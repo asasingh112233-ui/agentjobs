@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AgentJobs — Verified AI Agent Engineering Jobs at LangChain, OpenAI, Anthropic &amp; More</title>
+<meta name="description" content="Every AI agent engineering role on AgentJobs is pulled straight from a company career page or ATS and its apply link checked by hand. No aggregator reposts, no dead links. Free to browse, free to post." />
+<link rel="canonical" href="https://agent-jobs.pages.dev/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="AgentJobs" />
+<meta property="og:title" content="AgentJobs — Verified AI Agent Engineering Jobs" />
+<meta property="og:description" content="35 live roles at LangChain, OpenAI, Anthropic, LiveKit, n8n and more. Every apply link checked by hand. Free to browse, free to post." />
+<meta property="og:url" content="https://agent-jobs.pages.dev/" />
+<meta property="og:image" content="https://agent-jobs.pages.dev/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@AIAgentUseCase" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Ctext x='16' y='21' font-family='Arial,sans-serif' font-size='13' font-weight='700' fill='%235eead4' text-anchor='middle'%3EAJ%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#0b1020; --bg2:#0e1530; --panel:#121a35; --panel2:#16204a;
+    --line:#243059; --line2:#2e3d6e;
+    --text:#e7ecff; --muted:#93a0c8; --faint:#6b779d;
+    --accent:#5eead4; --accent2:#818cf8; --gold:#fbbf24;
+    --radius:14px; --radius-s:9px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  body{background:radial-gradient(1200px 600px at 70% -10%, #1b2657 0%, var(--bg) 55%), var(--bg);
+    color:var(--text); font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1060px; margin:0 auto; padding:0 20px}
+  header.site{position:sticky; top:0; z-index:40; backdrop-filter:blur(10px);
+    background:rgba(11,16,32,.78); border-bottom:1px solid var(--line)}
+  .header-in{display:flex; align-items:center; gap:14px; height:60px}
+  .brand{display:flex; align-items:center; gap:10px; text-decoration:none}
+  .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#134e4a,#0f172a);
+    display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--accent);
+    border:1px solid var(--line2)}
+  .brand-name{font-weight:800; font-size:16px; letter-spacing:.2px}
+  .brand-sub{display:block; font-size:11px; color:var(--faint); font-weight:500; margin-top:-2px}
+  nav{margin-left:auto; display:flex; gap:6px; align-items:center}
+  .navlink{color:var(--muted); text-decoration:none; font-size:14px; font-weight:600; padding:8px 12px; border-radius:8px}
+  .navlink:hover{color:var(--text); background:var(--panel)}
+  .cta{background:var(--accent); color:#06251f !important; border-radius:10px; padding:9px 14px}
+  .cta:hover{background:#7ff0dd}
+  .hero{padding:44px 0 10px}
+  .kicker{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700;
+    color:var(--accent); background:rgba(94,234,212,.08); border:1px solid rgba(94,234,212,.25);
+    padding:5px 12px; border-radius:99px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent); box-shadow:0 0 8px var(--accent)}
+  h1{font-size:clamp(27px,4.6vw,42px); line-height:1.15; letter-spacing:-.5px; margin:16px 0 12px; font-weight:800}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .sub{color:var(--muted); font-size:17px; max-width:640px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+  .chip{font-size:12.5px; font-weight:600; color:var(--muted); background:var(--panel);
+    border:1px solid var(--line); padding:6px 11px; border-radius:99px}
+  .chip b{color:var(--text)}
+  .controls{margin:26px 0 14px; display:grid; gap:10px}
+  .searchrow{display:flex; gap:10px}
+  .search{flex:1; position:relative}
+  .search svg{position:absolute; left:13px; top:50%; transform:translateY(-50%); opacity:.5}
+  input,select{background:var(--panel); border:1px solid var(--line); color:var(--text);
+    border-radius:10px; padding:11px 13px; font-size:14.5px; width:100%; outline:none}
+  input:focus,select:focus{border-color:var(--accent2); box-shadow:0 0 0 3px rgba(129,140,248,.18)}
+  .search input{padding-left:38px}
+  .filters{display:flex; gap:10px; flex-wrap:wrap}
+  .filters select{width:auto; min-width:150px; flex:1}
+  .meta-row{display:flex; justify-content:space-between; align-items:center; color:var(--faint); font-size:13px; margin:4px 0 14px; gap:10px}
+  .list{display:grid; gap:12px; padding-bottom:20px}
+  .card{display:block; text-decoration:none; background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px;
+    transition:border-color .15s ease, transform .15s ease}
+  .card:hover{border-color:var(--line2); transform:translateY(-1px)}
+  .card-top{display:flex; align-items:center; gap:10px}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none; display:grid; place-items:center;
+    font-weight:800; font-size:13px; color:#0b1020; background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .jt{font-weight:700; font-size:15.5px}
+  .jc{color:var(--muted); font-size:13px}
+  .badge{margin-left:auto; flex:none; font-size:11px; font-weight:700; color:var(--accent);
+    border:1px solid rgba(94,234,212,.35); background:rgba(94,234,212,.07); padding:3px 9px; border-radius:99px}
+  .badge.f{color:var(--gold); border-color:rgba(251,191,36,.4); background:rgba(251,191,36,.08)}
+  .sal{margin-top:10px; font-size:14.5px; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums}
+  .sal.empty{color:var(--faint); font-weight:600}
+  .tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px}
+  .tag{font-size:11.5px; color:var(--muted); background:rgba(147,160,200,.08); border:1px solid var(--line);
+    padding:2.5px 8px; border-radius:99px}
+  .card-foot{display:flex; gap:10px; align-items:center; margin-top:11px; color:var(--faint); font-size:12.5px; flex-wrap:wrap}
+  .vm{margin-left:auto; color:var(--accent); font-weight:700; font-size:13px}
+  .empty{padding:40px 0; text-align:center; color:var(--muted)}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px}
+  .grid2{display:grid; gap:14px; margin:26px 0}
+  @media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+  .panel h2{font-size:17px; margin-bottom:10px}
+  .panel p{color:var(--muted); font-size:14px}
+  .steps{display:grid; gap:10px}
+  .step{display:flex; gap:12px; align-items:flex-start}
+  .num{flex:none; width:26px; height:26px; border-radius:8px; background:rgba(94,234,212,.1);
+    border:1px solid rgba(94,234,212,.3); color:var(--accent); display:grid; place-items:center;
+    font-size:13px; font-weight:800}
+  .step p{font-size:14px}
+  .step b{color:var(--text)}
+  form.pj{display:grid; gap:10px}
+  .row2{display:grid; gap:10px}
+  @media(min-width:760px){.row2{grid-template-columns:1fr 1fr}}
+  label.f{font-size:12.5px; font-weight:700; color:var(--muted); display:block; margin-bottom:5px}
+  textarea{background:var(--panel2); border:1px solid var(--line); color:var(--text);
+    border-radius:10px; padding:11px 13px; font:inherit; width:100%; min-height:70px; outline:none}
+  textarea:focus{border-color:var(--accent2)}
+  .btn{background:var(--accent); color:#06251f; font-weight:800; font-size:15px; border:0;
+    border-radius:10px; padding:12px 18px; cursor:pointer; width:100%}
+  .btn:hover{background:#7ff0dd}
+  .note{font-size:12.5px; color:var(--faint); margin-top:8px}
+  .note a{color:var(--accent); text-decoration:none}
+  footer.site{border-top:1px solid var(--line); margin-top:30px; padding:22px 0 34px; color:var(--faint); font-size:13px}
+  footer.site a{color:var(--muted); text-decoration:none}
+  footer.site a:hover{color:var(--accent)}
+  .acq{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin-top:18px}
+  .acq b{color:var(--text)}
+  /* modal */
+  .overlay{position:fixed; inset:0; background:rgba(4,7,16,.7); backdrop-filter:blur(4px);
+    display:none; z-index:60; padding:18px; overflow-y:auto}
+  .overlay.open{display:block}
+  .sheet{max-width:640px; margin:6vh auto; background:var(--bg2); border:1px solid var(--line2);
+    border-radius:18px; padding:24px; position:relative}
+  .close{position:absolute; top:14px; right:14px; background:var(--panel); border:1px solid var(--line);
+    color:var(--muted); width:34px; height:34px; border-radius:9px; cursor:pointer; font-size:16px}
+  .sheet h2{font-size:21px; margin:10px 0 4px; letter-spacing:-.3px}
+  .sheet .co{color:var(--muted); font-size:14px}
+  .sheet .sal{font-size:19px; margin-top:14px}
+  .sheet p.sum{color:var(--text); font-size:14.5px; margin-top:14px; opacity:.92}
+  .apply{display:flex; gap:10px; margin-top:20px; flex-wrap:wrap}
+  .apply a{flex:1; text-align:center; min-width:150px; text-decoration:none; font-weight:800; font-size:14.5px;
+    border-radius:10px; padding:12px 16px}
+  .a1{background:var(--accent); color:#06251f}
+  .a2{border:1px solid var(--line2); color:var(--muted)}
+  .verifiedline{display:flex; gap:8px; align-items:center; color:var(--faint); font-size:12.5px; margin-top:16px}
+  .result-count b{color:var(--text)}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap header-in">
+    <a class="brand" href="#/">
+      <span class="mark">AJ</span>
+      <span><span class="brand-name">AgentJobs</span><span class="brand-sub">by @AIAgentUseCase</span></span>
+    </a>
+    <nav>
+      <a class="navlink" href="#/">Browse jobs</a>
+      <a class="navlink cta" href="#/post">Post a job</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section id="view-list">
+    <div class="hero">
+      <span class="kicker"><span class="dot"></span> Every apply link checked by hand</span>
+      <h1>AI agent engineering jobs, <span class="grad">verified at the source.</span></h1>
+      <p class="sub">Roles in agents, tool-calling, evals and agent infrastructure — pulled straight from company career pages and ATS boards. No aggregator reposts, no dead apply links, free to browse and free to post.</p>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="controls">
+      <div class="searchrow">
+        <div class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#93a0c8" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Search role, company, stack or location…" autocomplete="off" />
+        </div>
+        <select id="sort" style="width:auto">
+          <option value="0">Sort: verified order</option>
+          <option value="1">Salary: high to low</option>
+          <option value="2">Company A–Z</option>
+        </select>
+      </div>
+      <div class="filters">
+        <select id="fmode"><option value="">All work modes</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select>
+        <select id="floc"><option value="">All locations</option></select>
+        <button id="clear" class="navlink" style="border:1px solid var(--line)">Clear</button>
+      </div>
+    </div>
+    <div class="meta-row"><span class="result-count" id="count"></span><span id="updated"></span></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="view-post" hidden>
+    <div class="hero" style="padding-top:34px">
+      <h1>Post a role.</h1>
+      <p class="sub">Standard listings are <b style="color:var(--text)">free</b> while the board is in early access. Featured placement and sponsorship are by conversation — same form, mention it in the note.</p>
+    </div>
+    <form class="pj panel" id="pjform" style="margin-top:8px">
+      <div class="row2">
+        <div><label class="f" for="p-title">Role title *</label><input id="p-title" required placeholder="Staff Engineer, Agents" /></div>
+        <div><label class="f" for="p-company">Company *</label><input id="p-company" required placeholder="Acme AI" /></div>
+      </div>
+      <div class="row2">
+        <div><label class="f" for="p-mode">Work mode *</label><select id="p-mode"><option>Remote</option><option>Hybrid</option><option>On-site</option></select></div>
+        <div><label class="f" for="p-loc">Location *</label><input id="p-loc" required placeholder="Remote (US) / Bengaluru / …" /></div>
+      </div>
+      <div class="row2">
+        <div><label class="f" for="p-sal">Compensation (optional)</label><input id="p-sal" placeholder="$150K - $220K" /></div>
+        <div><label class="f" for="p-tags">Tags (comma-separated)</label><input id="p-tags" placeholder="Agents, Evals, TypeScript" /></div>
+      </div>
+      <div><label class="f" for="p-url">Apply URL *</label><input id="p-url" type="url" required placeholder="https://boards.greenhouse.io/…" /></div>
+      <div><label class="f" for="p-sum">Short summary *</label><textarea id="p-sum" required placeholder="Two or three sentences on what the engineer will build."></textarea></div>
+      <button class="btn" type="submit">Submit listing for review</button>
+      <p class="note">Submitting opens a pre-filled email to the curator. Every listing gets its apply link opened and checked before it goes live — the same standard as the rest of the board. Want a featured slot or a partnership? Say so in the note or DM <a href="https://x.com/AIAgentUseCase">@AIAgentUseCase</a>.</p>
+    </form>
+    <a class="navlink" href="#/" style="display:inline-block; margin-top:14px">← Back to all jobs</a>
+  </section>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <button class="close" id="closex" aria-label="Close">✕</button>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="acq"><b>Building in public.</b> Hiring teams, partnerships, featured placements — or an interest in acquiring the board itself — reach the curator directly: DM <a href="https://x.com/AIAgentUseCase">@AIAgentUseCase</a> on X or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</div>
+    <p style="margin-top:12px">AgentJobs · verified AI agent engineering roles · distributed with <a href="https://x.com/AIAgentUseCase">@AIAgentUseCase</a> · <a href="./data/jobs.json">open dataset</a></p>
+  </div>
+</footer>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let JOBS = [], META = {};
+const money = (s) => {
+  if (!s) return null;
+  const m = String(s).match(/[\d.,]+/g);
+  if (!m) return null;
+  const n = m.map(x => { let v = parseFloat(x.replace(/,/g,'')); if (/K/i.test(s)) v *= 1e3; if (/M/i.test(s)) v *= 1e6; return v; });
+  return n.reduce((a,b)=>a+b,0)/n.length;
+};
+const fmtSal = (s) => s || "Salary not listed";
+const initials = (c) => (c||"?").split(/[\s-]+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+
+async function boot(){
+  try {
+    const r = await fetch('./data/jobs.json', {cache:'no-store'});
+    const d = await r.json();
+    JOBS = d.jobs; META = d;
+  } catch(e) { JOBS = []; }
+  const companies = new Set(JOBS.map(j=>j.company));
+  $('#chips').innerHTML =
+    `<span class="chip"><b>${JOBS.length}</b> live roles</span>` +
+    `<span class="chip"><b>${companies.size}</b> companies</span>` +
+    `<span class="chip">Sourced from Ashby, Greenhouse &amp; Workable</span>` +
+    `<span class="chip">Verified ${META.updatedAt || ''}</span>` +
+    `<span class="chip">Free to browse &amp; post</span>`;
+  const locs = [...new Set(JOBS.map(j=>j.location))].sort();
+  $('#floc').innerHTML = '<option value="">All locations</option>' + locs.map(l=>`<option>${l}</option>`).join('');
+  $('#updated').textContent = 'Dataset verified ' + (META.updatedAt || '');
+  $('#count').innerHTML = `<b>${JOBS.length}</b> roles`;
+  render();
+  // JSON-LD for search engines
+  const ld = JOBS.slice(0,35).map(j=>({
+    "@type":"JobPosting","title":j.title,"hiringOrganization":{"@type":"Organization","name":j.company,"sameAs":j.companyUrl},
+    "jobLocationType":"TELECOMMUTE","applicantLocationRequirements":{"@type":"Country","name":j.location},
+    "employmentType":(j.employmentType||'FULL_TIME').toUpperCase().replace(' ','_'),
+    "datePosted":j.verifiedAt,"description":j.summary,"directApply":true,"url":j.applyUrl,
+    "identifier":{"@type":"PropertyValue","name":j.company,"value":j.id}
+  }));
+  const s = document.createElement('script'); s.type='application/ld+json';
+  s.textContent = JSON.stringify({"@context":"https://schema.org","@type":"ItemList","itemListElement":ld});
+  document.head.appendChild(s);
+}
+
+function visible(){
+  const q = $('#q').value.trim().toLowerCase();
+  const mode = $('#fmode').value, loc = $('#floc').value;
+  let out = JOBS.filter(j =>
+    (!mode || j.workMode === mode) &&
+    (!loc || j.location === loc) &&
+    (!q || (j.title+' '+j.company+' '+(j.tags||[]).join(' ')+' '+j.location).toLowerCase().includes(q)));
+  const sort = +$('#sort').value;
+  if (sort === 1) out = [...out].sort((a,b)=>(money(b.salary)||0)-(money(a.salary)||0));
+  if (sort === 2) out = [...out].sort((a,b)=>a.company.localeCompare(b.company));
+  return out;
+}
+
+function card(j){
+  return `<a class="card" href="#/job/${j.id}">
+    <div class="card-top">
+      <span class="logo">${initials(j.company)}</span>
+      <span><span class="jt">${j.title}</span><br><span class="jc">${j.company} · ${j.workMode} · ${j.location}</span></span>
+      <span class="badge">Verified ✓</span>
+    </div>
+    <div class="sal ${j.salary?'':'empty'}">${fmtSal(j.salary)}</div>
+    <div class="tags">${(j.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <div class="card-foot"><span>via ${j.sourceName}</span><span class="vm">View role →</span></div>
+  </a>`;
+}
+
+function render(){
+  const out = visible();
+  $('#list').innerHTML = out.length ? out.map(card).join('')
+    : `<div class="empty">No roles match those filters yet — try clearing them.</div>`;
+  $('#count').innerHTML = `<b>${out.length}</b> of ${JOBS.length} roles`;
+}
+
+function sheet(j){
+  $('#sheet-body').innerHTML = `
+    <span class="logo" style="width:44px;height:44px;font-size:15px">${initials(j.company)}</span>
+    <h2>${j.title}</h2>
+    <div class="co">${j.company} · ${j.employmentType} · ${j.workMode} · ${j.location}</div>
+    <div class="sal ${j.salary?'':'empty'}">${fmtSal(j.salary)}</div>
+    <p class="sum">${j.summary}</p>
+    <div class="tags" style="margin-top:14px">${(j.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <div class="apply">
+      <a class="a1" href="${j.applyUrl}" target="_blank" rel="noopener">Apply on ${j.sourceName} ↗</a>
+      <a class="a2" href="${j.sourceUrl}" target="_blank" rel="noopener">Original posting</a>
+    </div>
+    <div class="verifiedline"><span class="dot"></span> Apply link opened and verified ${j.verifiedAt} · sourced from ${j.sourceName}, not an aggregator</div>`;
+  $('#overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function route(){
+  const h = location.hash;
+  $('#overlay').classList.remove('open'); document.body.style.overflow = '';
+  if (h.startsWith('#/job/')) {
+    const j = JOBS.find(x => x.id === h.slice(6));
+    if (j) { sheet(j); return; }
+  }
+  const post = h.startsWith('#/post');
+  $('#view-post').hidden = !post;
+  $('#view-list').hidden = post;
+  if (post) document.title = 'Post a Job — AgentJobs'; else document.title = 'AgentJobs — Verified AI Agent Engineering Jobs';
+  window.scrollTo(0,0);
+}
+
+['q','fmode','floc','sort'].forEach(id => $('#'+id).addEventListener('input', render));
+$('#clear').addEventListener('click', () => { $('#q').value=''; $('#fmode').value=''; $('#floc').value=''; $('#sort').value='0'; render(); });
+$('#closex').addEventListener('click', () => { location.hash = '#/'; });
+$('#overlay').addEventListener('click', (e) => { if (e.target === $('#overlay')) location.hash = '#/'; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') location.hash = '#/'; });
+window.addEventListener('hashchange', route);
+
+$('#pjform').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = id => $('#' + id).value.trim();
+  const body = `Role title: ${v('p-title')}\nCompany: ${v('p-company')}\nWork mode: ${v('p-mode')}\nLocation: ${v('p-loc')}\nCompensation: ${v('p-sal')}\nTags: ${v('p-tags')}\nApply URL: ${v('p-url')}\n\nSummary:\n${v('p-sum')}\n\n— submitted via agent-jobs.pages.dev`;
+  location.href = 'mailto:asasingh112233@fo.wajo.ai?subject=' + encodeURIComponent('[AgentJobs listing] ' + v('p-title') + ' — ' + v('p-company')) + '&body=' + encodeURIComponent(body);
+});
+
+boot().then(route);
+</script>
+</body>
+</html>
