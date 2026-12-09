@@ -59,3 +59,12 @@ The page already used 44px targets for its main controls at mobile widths, but s
 - Inline links inside running prose (footer links such as "Privacy", "Terms", "Browse Jobs", "@AIAgentUseCase", the email address, and the "use the submission form" link inside the curator sentence) measure 18.4–40.8px tall because they are inline text in a sentence. WCAG's target-size criteria explicitly exempt targets inline in a block of text, and enlarging them would mean changing the copy layout, which this pass must not do.
 - Layout, type scale, colours other than the three pairs above, markup, copy and `data/jobs.json` are untouched.
 - No horizontal overflow, clipping or overlap was found at any tested width, so no responsive/stacking rules were altered.
+
+## 2026-12-09 (late evening): SEO launch pass from Ethan+'s brand-new-domain checklist
+- 50 static per-role pages generated at `jobs/<id>.html` (title, meta description, self-referencing absolute canonical, full role detail, Apply button, verified/source line, prev/next + "All 50 roles" internal links). They were previously reachable only as JS-rendered rows on the homepage, invisible to crawlers as pages.
+- `jobs/index.html` added: crawlable listing of all 50 roles with real `<a href>` links to every role page.
+- Homepage footer gained a real link to `./jobs/` (homepage → all-roles → every role page within 2 clicks).
+- Static WebSite + Organization JSON-LD added to the homepage head, with sameAs to X and GitHub profiles (schema was previously JS-injected ItemList only).
+- `sitemap.xml` regenerated: 54 URLs (home, all-roles, privacy, terms, 50 role pages), lastmod set only because every URL changes today.
+- IndexNow key file `9e5793adfa1c113a83b456f224fdfc36.txt` committed at root; IndexNow API pinged for all 54 URLs once the deploy is live.
+- Source: checklist from x.com/ethanplusai/status/2130649166414336263 ("everything I do on a brand new domain").
