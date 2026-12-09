@@ -1,0 +1,27 @@
+# AgentJobs
+
+> A free, hand-verified job board for AI agent engineering roles. Every listing is checked against the company's own ATS (Ashby, Greenhouse, Workable) before it goes live. No accounts, no payments, no middlemen: each job links straight to the company's application page.
+
+Every role here is for engineers building AI agents, evals, and tool-use infrastructure. 50 roles across 49 companies (17 fully remote) as of the last verification date shown on the page.
+
+## Pages
+
+- [Home: the full job list with filters](https://agent-jobs.pages.dev/)
+- [Privacy policy](https://agent-jobs.pages.dev/privacy.html)
+- [Terms of use](https://agent-jobs.pages.dev/terms.html)
+
+## Data
+
+- [The raw job dataset as JSON](https://agent-jobs.pages.dev/data/jobs.json): every field (title, company, work mode, location, salary, apply URL, verification date) is open and machine-readable. Sources are ATS boards (Ashby, Greenhouse, Workable); each job carries its sourceUrl.
+
+## For job seekers
+
+Filter by work mode, seniority, company and location, or search titles and tags. Apply links go directly to the employer's ATS. Listings are re-verified weekly; dead links are removed.
+
+## For employers
+
+Post a role free by email: the Post a Role link on the home page opens a prefilled mail to the editor. Only real, currently-open agent-engineering roles are accepted; each one is verified before publishing.
+
+## Contact
+
+Post a role or report a dead link via the email link on the home page.
