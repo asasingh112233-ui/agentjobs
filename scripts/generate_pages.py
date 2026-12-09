@@ -68,15 +68,14 @@ HEAD = """<!doctype html>
 
 STYLE_TAIL = "</style>"
 
-# jobs/index.html carries three stray CSS rules after the style close plus a
-# second </style>; reproduced byte-exact until the cleanup pass fixes it.
-INDEX_STYLE_TAIL = (
-    "</style>\n"
+# The all-roles listing adds list styling on top of the shared sheet.
+INDEX_CSS_EXTRA = (
+    "\n"
     "  ul { list-style:none; padding:0; }\n"
     "  li { margin:0 0 16px; font-size:15px; }\n"
     "  li a { text-decoration:underline; }\n"
-    "</style>"
 )
+INDEX_STYLE_TAIL = "</style>"
 
 
 def render_head(title, desc, canonical, style_tail=STYLE_TAIL):
@@ -85,7 +84,7 @@ def render_head(title, desc, canonical, style_tail=STYLE_TAIL):
         desc=esc_attr(desc),
         canonical=esc_attr(canonical),
         fonts=FONTS,
-        css=JOB_CSS,
+        css=JOB_CSS + (INDEX_CSS_EXTRA if style_tail is not STYLE_TAIL else ""),
     ).replace("</style>", style_tail, 1)
 
 
@@ -96,12 +95,14 @@ def render_job(job, prev_id, next_id, total):
     if next_id:
         nav += ' · <a href="./%s.html">Next role</a>' % next_id
     nav += "</p>"
-    meta = "%s (<a href=\"%s\" rel=\"noopener noreferrer\">%s</a>) · %s · %s · %s" % (
+    place_bits = [job["location"]]
+    if job["workMode"].strip().lower() != job["location"].strip().lower():
+        place_bits.append(job["workMode"])
+    meta = "%s (<a href=\"%s\" rel=\"noopener noreferrer\">%s</a>) · %s · %s" % (
         esc(job["company"]),
         esc_attr(job["companyUrl"]),
         esc(urlparse(job["companyUrl"]).netloc),
-        esc(job["location"]),
-        esc(job["workMode"]),
+        " · ".join(esc(x) for x in place_bits),
         esc(job["employmentType"]),
     )
     if job["salary"]:
