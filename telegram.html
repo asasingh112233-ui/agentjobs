@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<title>AgentJobs — AI Agent Jobs</title>
+<meta name="color-scheme" content="dark" />
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#0b0d12; --s1:#12151d; --s2:#181c26; --s3:#202533;
+    --border:rgba(237,236,232,.09); --border-strong:rgba(237,236,232,.20);
+    --text:#edece8; --t2:#a5a7b0; --mut:#888d9b;
+    --live:#3fb97e; --live-soft:rgba(63,185,126,.10); --live-bd:rgba(63,185,126,.28);
+    --feat:#d99b38; --feat-fg:#eab354;
+    --link:#8ab4f8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  body{padding-top:env(safe-area-inset-top)}
+  header{position:sticky;top:0;z-index:10;background:rgba(11,13,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:10px 14px calc(10px)}
+  .brand{display:flex;align-items:center;gap:8px}
+  .logo{width:26px;height:26px;border-radius:6px;border:1px solid var(--border-strong);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+  .logo i{width:5px;height:5px;border-radius:50%;background:var(--live);position:absolute;margin-left:14px;margin-top:-14px}
+  .brand b{font-size:15px;font-weight:600}
+  .brand span{font-size:11px;color:var(--mut);display:block;margin-top:1px}
+  .search{margin-top:9px;display:flex;gap:8px}
+  .search input{flex:1;background:var(--s1);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:9px 12px;font-size:14px;outline:none;min-width:0}
+  .search input::placeholder{color:var(--mut)}
+  .search input:focus{border-color:var(--border-strong)}
+  .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:9px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:1px solid var(--border);background:transparent;color:var(--t2);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:500;cursor:pointer}
+  .chip.on{background:var(--s3);color:var(--text);border-color:var(--border-strong)}
+  main{padding:12px 14px calc(24px + env(safe-area-inset-bottom))}
+  .meta{font-size:11px;color:var(--mut);margin:2px 2px 10px}
+  .card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:13px 14px;margin-bottom:10px}
+  .card:active{border-color:var(--border-strong)}
+  .row{display:flex;align-items:center;gap:8px}
+  .co{font-size:12px;color:var(--t2);font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+  .flag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--live-bd);background:var(--live-soft);color:var(--live)}
+  .feat{font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid rgba(217,155,56,.36);background:rgba(217,155,56,.08);color:var(--feat-fg)}
+  .title{font-size:15px;font-weight:600;line-height:1.3;margin-top:7px}
+  .sub{font-size:12px;color:var(--t2);margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 10px}
+  .pay{color:var(--text);font-weight:600}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .tag{font-size:10.5px;color:var(--mut);background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:3px 7px}
+  .apply{display:block;margin-top:11px;text-align:center;background:var(--text);color:#0b0d12;border-radius:9px;padding:9px;font-size:13px;font-weight:600;text-decoration:none}
+  .apply:active{background:#fff}
+  .empty{text-align:center;color:var(--mut);font-size:13px;padding:40px 20px}
+  .foot{text-align:center;color:var(--mut);font-size:11px;padding:18px 0 8px}
+  .foot a{color:var(--t2)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">AJ</div>
+    <div><b>AgentJobs</b><span>Verified AI agent engineering roles</span></div>
+  </div>
+  <div class="search"><input id="q" type="search" placeholder="Search role, company, stack" autocomplete="off" /></div>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <div class="meta" id="meta"></div>
+  <div id="list"></div>
+  <div class="foot">Sourced from company career pages and verified by hand · <a href="https://agent-jobs.pages.dev" target="_blank" rel="noopener">agent-jobs.pages.dev</a><br/>by <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener">@AIAgentUseCase</a></div>
+</main>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0b0d12'); tg.setBackgroundColor('#0b0d12'); } catch(e){} }
+const FILTERS = [
+  {id:'all', label:'All'},
+  {id:'remote', label:'Remote'},
+  {id:'featured', label:'Featured'},
+  {id:'research', label:'Research'},
+  {id:'evals', label:'Evals'},
+  {id:'agents', label:'Agent infra'},
+];
+let JOBS = [], mode = 'all', query = '';
+const $list = document.getElementById('list');
+
+function norm(s){ return (s||'').toString().toLowerCase(); }
+function matches(j){
+  if (mode==='remote' && norm(j.workMode).indexOf('remote')<0 && norm(j.location).indexOf('remote')<0) return false;
+  if (mode==='featured' && !j.featured) return false;
+  if (mode==='research'){ const t=(j.tags||[]).concat([j.title]).join(' ').toLowerCase(); if(t.indexOf('research')<0) return false; }
+  if (mode==='evals'){ const t=(j.tags||[]).concat([j.title]).join(' ').toLowerCase(); if(t.indexOf('eval')<0) return false; }
+  if (mode==='agents'){ const t=(j.tags||[]).concat([j.title]).join(' ').toLowerCase(); if(!/agent|tool.?use|harness/.test(t)) return false; }
+  if (query){ const hay=[j.title,j.company,(j.tags||[]).join(' '),j.location,j.summary].join(' ').toLowerCase();
+    return query.split(/\s+/).every(w=>hay.indexOf(w)>=0); }
+  return true;
+}
+function esc(s){ return (s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function open(url){
+  if (tg && tg.openLink) tg.openLink(url); else window.open(url,'_blank','noopener');
+  try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); } catch(e){}
+}
+function render(){
+  const jobs = JOBS.filter(matches);
+  document.getElementById('meta').textContent = jobs.length + ' of ' + JOBS.length + ' verified roles';
+  if (!jobs.length){ $list.innerHTML = '<div class="empty">Nothing matches — try a shorter search.</div>'; return; }
+  $list.innerHTML = jobs.map(j => {
+    const flags = (j.featured ? '<span class="feat">FEATURED</span>' : '') + (norm(j.workMode).indexOf('remote')>=0 ? '<span class="flag">REMOTE</span>' : '');
+    return '<div class="card">' +
+      '<div class="row"><span class="co">' + esc(j.company) + '</span>' + flags + '</div>' +
+      '<div class="title">' + esc(j.title) + '</div>' +
+      '<div class="sub"><span>' + esc(j.location) + '</span>' + (j.salary ? '<span class="pay">' + esc(j.salary) + '</span>' : '') + '</div>' +
+      ((j.tags&&j.tags.length) ? '<div class="tags">' + j.tags.slice(0,4).map(t=>'<span class="tag">'+esc(t)+'</span>').join('') + '</div>' : '') +
+      '<a class="apply" href="' + esc(j.applyUrl) + '" data-url="' + esc(j.applyUrl) + '">Apply on ' + esc(j.sourceName||'careers') + '</a>' +
+    '</div>';
+  }).join('');
+}
+$list.addEventListener('click', e => {
+  const a = e.target.closest('a.apply'); if (!a) return;
+  e.preventDefault(); open(a.dataset.url);
+});
+const chipsEl = document.getElementById('chips');
+chipsEl.innerHTML = FILTERS.map(f=>'<button class="chip'+(f.id==='all'?' on':'')+'" data-id="'+f.id+'">'+f.label+'</button>').join('');
+chipsEl.addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if(!b) return;
+  mode = b.dataset.id;
+  chipsEl.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c===b));
+  render();
+  try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch(e){}
+});
+let deb; document.getElementById('q').addEventListener('input', e => {
+  clearTimeout(deb); deb = setTimeout(()=>{ query = norm(e.target.value).trim(); render(); }, 120);
+});
+fetch('data/jobs.json?v=' + Date.now()).then(r=>r.json()).then(d=>{
+  JOBS = d.jobs || []; JOBS.sort((a,b)=>(b.featured?1:0)-(a.featured?1:0));
+  document.title = 'AgentJobs — ' + JOBS.length + ' AI agent jobs';
+  render();
+}).catch(()=>{ $list.innerHTML = '<div class="empty">Could not load jobs. Tap to retry.</div>'; $list.querySelector('.empty').onclick = ()=>location.reload(); });
+</script>
+</body>
+</html>
