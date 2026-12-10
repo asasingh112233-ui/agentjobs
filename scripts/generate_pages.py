@@ -60,10 +60,10 @@ HEAD = """<!doctype html>
 <meta name="description" content="{desc}" />
 <link rel="canonical" href="{canonical}" />
 <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-<link href="{fonts}" rel="stylesheet" />
 <style>{css}</style>
+<link rel="stylesheet" href="../agentjobs-v2.css" />
 </head>
-<body>
+<body class="aj-static">
 """
 
 

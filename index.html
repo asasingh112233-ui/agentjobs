@@ -23,9 +23,6 @@
 <meta name="theme-color" content="#0b0d12" />
 <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 <link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d12'/%3E%3Crect x='0.75' y='0.75' width='30.5' height='30.5' rx='5.25' fill='none' stroke='%23edece8' stroke-opacity='0.2' stroke-width='1.5'/%3E%3Ctext x='15' y='21' font-family='Georgia,serif' font-size='14' font-weight='500' fill='%23edece8' text-anchor='middle'%3EAJ%3C/text%3E%3Ccircle cx='25.5' cy='7.5' r='2.25' fill='%233fb97e'/%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
 <style>
   :root {
     /* Neutral Dark Ink surface ramp */
@@ -1930,10 +1927,13 @@
     }
   }
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"AgentJobs","alternateName":"AgentJobs — Verified AI Agent Engineering Jobs","url":"https://agent-jobs.pages.dev/"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AgentJobs","url":"https://agent-jobs.pages.dev/","logo":"https://agent-jobs.pages.dev/og-image.png","sameAs":["https://x.com/AIAgentUseCase","https://github.com/asasingh112233-ui"]}</script>
+
+
+<link rel="stylesheet" href="agentjobs-v2.css" />
 </head>
-<body>
+<body class="aj-home">
+<div hidden itemscope itemtype="https://schema.org/WebSite"><meta itemprop="name" content="AgentJobs" /><meta itemprop="alternateName" content="AgentJobs — Verified AI Agent Engineering Jobs" /><meta itemprop="url" content="https://agent-jobs.pages.dev/" /></div>
+<div hidden itemscope itemtype="https://schema.org/Organization"><meta itemprop="name" content="AgentJobs" /><meta itemprop="url" content="https://agent-jobs.pages.dev/" /><meta itemprop="logo" content="https://agent-jobs.pages.dev/og-image.png" /><meta itemprop="sameAs" content="https://x.com/AIAgentUseCase" /><meta itemprop="sameAs" content="https://github.com/asasingh112233-ui" /></div>
 <div class="scroll-progress-track" aria-hidden="true">
   <div class="scroll-progress-bar" id="scroll-progress"></div>
 </div>
@@ -1950,8 +1950,8 @@
       </span>
     </a>
     <nav class="top-nav" aria-label="Primary navigation">
-      <a class="navlink hide-xs" href="#/">Browse Jobs</a>
-      <a class="navlink hide-xs" href="#about">About</a>
+      <a class="navlink" href="#/">Browse Jobs</a>
+      <a class="navlink" href="#about">About</a>
       <a class="navlink nav-cta" href="#/post">Post a Role</a>
     </nav>
   </div>
@@ -1999,36 +1999,6 @@
           </div>
         </div>
 
-        <section class="about-editorial" id="about" aria-labelledby="about-heading">
-          <div class="about-head">
-            <div class="about-head-text">
-              <h2 id="about-heading" class="about-heading">About — Why This Board Exists</h2>
-              <p class="about-why">Stale aggregators and generic AI job spam bury real engineering work. <span translate="no">AgentJobs</span> indexes hand-checked, direct-<span translate="no">ATS</span> roles for engineers building agent harnesses, evals, tool calling, <span translate="no">MCP</span>, and sandbox infra — with zero candidate paywalls or login walls.</p>
-            </div>
-            <a class="about-link" href="./data/jobs.json">
-              <span>Open JSON Dataset</span>
-              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
-            </a>
-          </div>
-          <div class="about-grid" aria-label="How it works">
-            <div class="about-item">
-              <span class="about-num">01</span>
-              <h3>Free to Browse and Post</h3>
-              <p>Zero paywalls or candidate accounts — engineering teams submit agent roles at no cost</p>
-            </div>
-            <div class="about-item">
-              <span class="about-num">02</span>
-              <h3>Direct <span translate="no">ATS</span> Apply Links</h3>
-              <p>Every listing points directly to <span translate="no">Ashby</span>, <span translate="no">Greenhouse</span>, or company career pages</p>
-            </div>
-            <div class="about-item">
-              <span class="about-num">03</span>
-              <h3>Focused on Agent Systems</h3>
-              <p>Curated strictly for agent architectures, evals, tool calling, <span translate="no">MCP</span>, and sandbox infrastructure</p>
-            </div>
-          </div>
-          <p class="about-curator-line"><strong>For curators: submit a job</strong> — <a href="#/post">use the submission form</a>, DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> on X, or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
-        </section>
 
         <section id="jobs-board" aria-labelledby="jobs-board-heading">
           <h2 id="jobs-board-heading" class="section-heading">Verified Roles</h2>
@@ -2178,6 +2148,36 @@
               <div class="ledger-actions"><div class="sk-box sk-line" style="width:116px"></div><div class="sk-box sk-btn"></div></div>
             </article>
           </div>
+        </section>
+        <section class="about-editorial" id="about" aria-labelledby="about-heading">
+          <div class="about-head">
+            <div class="about-head-text">
+              <h2 id="about-heading" class="about-heading">About — Why This Board Exists</h2>
+              <p class="about-why">Stale aggregators and generic AI job spam bury real engineering work. <span translate="no">AgentJobs</span> indexes hand-checked, direct-<span translate="no">ATS</span> roles for engineers building agent harnesses, evals, tool calling, <span translate="no">MCP</span>, and sandbox infra — with zero candidate paywalls or login walls.</p>
+            </div>
+            <a class="about-link" href="./data/jobs.json">
+              <span>Open JSON Dataset</span>
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+            </a>
+          </div>
+          <div class="about-grid" aria-label="How it works">
+            <div class="about-item">
+              <span class="about-num">01</span>
+              <h3>Free to Browse and Post</h3>
+              <p>Zero paywalls or candidate accounts — engineering teams submit agent roles at no cost</p>
+            </div>
+            <div class="about-item">
+              <span class="about-num">02</span>
+              <h3>Direct <span translate="no">ATS</span> Apply Links</h3>
+              <p>Every listing points directly to <span translate="no">Ashby</span>, <span translate="no">Greenhouse</span>, or company career pages</p>
+            </div>
+            <div class="about-item">
+              <span class="about-num">03</span>
+              <h3>Focused on Agent Systems</h3>
+              <p>Curated strictly for agent architectures, evals, tool calling, <span translate="no">MCP</span>, and sandbox infrastructure</p>
+            </div>
+          </div>
+          <p class="about-curator-line"><strong>For curators: submit a job</strong> — <a href="#/post">use the submission form</a>, DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> on X, or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
         </section>
       </div>
     </div>
@@ -2350,13 +2350,13 @@
   </div>
 </footer>
 
-<script id="agentjobs-config" type="application/json">
+<div id="agentjobs-config" hidden>
 {
   "stripePaymentLinkUrl": "",
   "featuredPriceLabel": "$49 · 30 days",
   "lastVerifiedAt": "2026-12-10T08:34:32Z"
 }
-</script>
+</div>
 <script src="/app.js"></script>
 </body>
 </html>

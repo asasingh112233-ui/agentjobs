@@ -475,10 +475,33 @@ async function boot() {
     'url': j.applyUrl,
     'identifier': { '@type': 'PropertyValue', 'name': j.company, 'value': j.id }
   }));
-  const s = document.createElement('script');
-  s.type = 'application/ld+json';
-  s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': ld });
-  document.head.appendChild(s);
+  const priorSchema = document.getElementById('agentjobs-job-schema');
+  if (priorSchema) priorSchema.remove();
+  function schemaNode(value, prop) {
+    const node = document.createElement('div');
+    if (prop) node.setAttribute('itemprop', prop);
+    if (value['@type']) {
+      node.setAttribute('itemscope', '');
+      node.setAttribute('itemtype', 'https://schema.org/' + value['@type']);
+    }
+    for (const [key, raw] of Object.entries(value)) {
+      if (key.startsWith('@') || raw == null) continue;
+      for (const item of Array.isArray(raw) ? raw : [raw]) {
+        if (item && typeof item === 'object') node.appendChild(schemaNode(item, key));
+        else {
+          const meta = document.createElement('meta');
+          meta.setAttribute('itemprop', key);
+          meta.setAttribute('content', String(item));
+          node.appendChild(meta);
+        }
+      }
+    }
+    return node;
+  }
+  const schema = schemaNode({ '@type': 'ItemList', itemListElement: ld });
+  schema.id = 'agentjobs-job-schema';
+  schema.hidden = true;
+  document.body.appendChild(schema);
 }
 
 function visible() {

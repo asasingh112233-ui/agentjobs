@@ -1,0 +1,151 @@
+/* AgentJobs v2 — original, dependency-free, mobile-first skin. */
+:root {
+  color-scheme: dark;
+  --bg:#0b0d10; --surface-1:#12161b; --surface-2:#1a2027; --surface-3:#232b34;
+  --border:#29323b; --border-strong:#43515e;
+  --text:#f0f4f7; --text-2:#b4c0ca; --muted:#96a5b2;
+  --live:#83e5bc; --live-soft:#182e28; --live-bd:#355f50;
+  --primary-bg:#a2f0cf; --primary-hover:#c6ffe5; --primary-ink:#0b2118;
+  --font-display:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --font-sans:var(--font-display); --r-sm:8px; --r-md:12px; --r-lg:18px; --r-xl:24px;
+  --container-max:1240px;
+  --ink:var(--text); --dim:var(--text-2); --accent:var(--live); --line:var(--border);
+  --serif:var(--font-display); --sans:var(--font-sans); --s1:var(--surface-1); --s2:var(--surface-2); --s3:var(--surface-3); --t2:var(--text-2); --mut:var(--muted);
+}
+body {font-family:var(--font-sans);background:var(--bg);color:var(--text)}
+*,*::before,*::after {box-sizing:border-box}
+:focus-visible {outline:2px solid var(--live);outline-offset:3px}
+a,button,input,select,textarea {touch-action:manipulation}
+[hidden] {display:none!important}
+/* Homepage, original interaction hooks and routes retained. */
+.aj-home header.site {background:var(--bg);border-bottom:1px solid var(--border)}
+.aj-home .header-in {min-height:72px}
+.aj-home .mark,.aj-home .sheet-logo {background:var(--live-soft);color:var(--live);border-color:var(--live-bd);font-weight:750}
+.aj-home .brand-name {font-size:18px;letter-spacing:-.04em}
+.aj-home .nav-cta {background:var(--primary-bg);color:var(--primary-ink);border-color:transparent;font-weight:700}
+.aj-home .nav-cta:hover {background:var(--primary-hover);color:var(--primary-ink)}
+.aj-home .editorial-shell {display:block}
+.aj-home .section-rail {display:none}
+.aj-home .editorial-main {display:flex;flex-direction:column;min-width:0}
+.aj-home .hero {order:0;position:relative;isolation:isolate;overflow:hidden;margin:24px 0 32px;padding:32px 20px;border:1px solid var(--border);border-radius:24px;text-align:left;background:radial-gradient(ellipse at 90% 0%,#193b32 0%,transparent 57%),linear-gradient(145deg,#141a20,#0e1217)}
+.aj-home .hero::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(100deg,transparent 30%,#000)}
+.aj-home .masthead-kicker {color:var(--live);font:600 11px/1.5 var(--font-mono);letter-spacing:.065em;text-transform:uppercase}
+.aj-home .hero h1 {font-size:clamp(2.35rem,6.2vw,4.9rem);font-weight:730;letter-spacing:-.065em;line-height:1.03;max-width:15ch;margin:20px 0}
+.aj-home .hero-pitch {max-width:58ch;font-size:clamp(1rem,1.7vw,1.15rem);color:var(--text-2);line-height:1.65;margin:0}
+.aj-home .hero-actions {justify-content:flex-start;gap:10px;margin:24px 0}
+.aj-home .dispatch-bar {margin:30px 0 0;padding:18px 0 0;background:none;border:0;border-top:1px solid var(--border);border-radius:0;box-shadow:none}
+.aj-home .dispatch-summary {display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:flex-start}
+.aj-home .dispatch-summary .sep {display:none}
+.aj-home .dispatch-chip {border:1px solid var(--border);border-radius:9px;padding:7px 11px;background:#10171b;color:var(--text-2)}
+.aj-home .dispatch-chip strong {color:var(--text);font-size:1.05rem}
+.aj-home .dispatch-ticker {color:var(--live);margin-top:12px}
+.aj-home #jobs-board {order:1;margin:0 0 48px;scroll-margin-top:88px}
+.aj-home #about {order:2;margin:0 0 48px;scroll-margin-top:88px}
+.aj-home .section-heading,.aj-home .about-heading {font-family:var(--font-display);font-size:clamp(1.65rem,3.2vw,2.3rem);font-weight:700;letter-spacing:-.045em}
+.aj-home .controls {background:var(--surface-1);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:none}
+.aj-home .field {min-height:48px;border-radius:10px;background:var(--bg);border-color:var(--border-strong);font-size:16px}
+.aj-home .field:focus {border-color:var(--live)}
+.aj-home .seg-control {background:transparent;border:0;padding:0;gap:6px}
+.aj-home .pill {border:1px solid var(--border);background:var(--surface-2);border-radius:9px;padding:8px 12px;min-height:44px;white-space:normal}
+.aj-home .pill.active,.aj-home .pill[aria-pressed=true] {background:var(--live-soft);border-color:var(--live-bd);color:var(--live)}
+.aj-home .pill-bar {align-items:flex-start;flex-direction:column;gap:8px}
+.aj-home .filter-label,.aj-home .field-label {font-weight:650;color:var(--text-2)}
+.aj-home .meta-row {margin:20px 0 12px;gap:8px}
+.aj-home .jobs-ledger {display:grid;gap:12px;border:0;background:none;overflow:visible}
+.aj-home .ledger-row {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface-1);box-shadow:none;min-width:0;transition:border-color 160ms,background-color 160ms}
+.aj-home .ledger-row:last-child {border-bottom:1px solid var(--border)}
+.aj-home .ledger-main,.aj-home .ledger-meta,.aj-home .ledger-actions {min-width:0}
+.aj-home .ledger-title {font-family:var(--font-display);font-size:clamp(1.13rem,2vw,1.35rem);font-weight:680;letter-spacing:-.025em;line-height:1.35;margin:7px 0;overflow-wrap:anywhere}
+.aj-home .ledger-summary {color:var(--text-2);line-height:1.6;overflow-wrap:anywhere}
+.aj-home .ledger-company-line {gap:8px;flex-wrap:wrap}
+.aj-home .co-filter-btn {font-weight:700;color:var(--live)}
+.aj-home .ledger-meta {display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;overflow-wrap:anywhere}
+.aj-home .ledger-actions {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:12px;border-top:1px solid var(--border);padding-top:14px}
+.aj-home .salary-text {font-weight:700;white-space:normal;overflow-wrap:anywhere}
+.aj-home .btn-apply,.aj-home .btn-primary {background:var(--primary-bg);color:var(--primary-ink);border-color:transparent;font-weight:700;border-radius:10px}
+.aj-home .btn-apply:hover,.aj-home .btn-primary:hover {background:var(--primary-hover);color:var(--primary-ink)}
+.aj-home .btn-secondary,.aj-home .btn-details,.aj-home .share-btn {border-radius:10px;min-height:44px}
+.aj-home .action-row,.aj-home .share-group {flex-wrap:wrap}
+.aj-home .featured-grid {gap:12px}
+.aj-home .featured-grid article,.aj-home .about-item {border-radius:18px;padding:20px}
+.aj-home .about-grid {gap:12px}
+.aj-home .about-item {border:1px solid var(--border);background:var(--surface-1)}
+.aj-home .about-num {color:var(--live)}
+.aj-home .sheet {max-width:760px;padding:24px;border-radius:22px;background:var(--surface-1);border-color:var(--border-strong);box-shadow:0 24px 80px #0008}
+.aj-home .sheet h2 {font-size:clamp(1.65rem,4vw,2.6rem);font-weight:700;letter-spacing:-.04em;line-height:1.15}
+.aj-home .sheet .sal-big {font-size:1.05rem;color:var(--live);background:var(--live-soft);border-color:var(--live-bd)}
+.aj-home .sheet .sal-big.muted {color:var(--muted);background:var(--surface-2);border-color:var(--border)}
+.aj-home .sheet .apply-row {position:sticky;bottom:0;background:var(--surface-1);padding:12px 0;z-index:1}
+.aj-home footer.site {background:var(--bg)}
+@media(min-width:760px){
+ .aj-home .hero {padding:56px;margin:32px 0 42px}
+ .aj-home .controls {padding:24px}
+ .aj-home .ledger-row {grid-template-columns:minmax(0,1fr) minmax(180px,25%);gap:14px 24px;padding:24px}
+ .aj-home .ledger-row .ledger-main {grid-column:1;grid-row:1 / span 2}
+ .aj-home .ledger-row .ledger-meta {grid-column:2;grid-row:1;align-content:start}
+ .aj-home .ledger-row .ledger-actions {grid-column:2;grid-row:2;flex-direction:column;align-items:flex-start;border:0;padding:0}
+}
+@media(max-width:759px){
+ .aj-home .search-row,.aj-home .select-row {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ .aj-home .hero-actions>* {flex:1 1 100%;justify-content:center}
+ .aj-home .ledger-actions>.salary-text {flex-basis:100%}
+ .aj-home .sheet .apply-row>* {flex:1 1 100%;justify-content:center}
+ .aj-home .brand-sub {display:none}
+}
+@media(hover:hover){.aj-home .ledger-row:hover {border-color:var(--live-bd);background:#151d21}}
+/* Static job index and details generated from the authoritative JSON. */
+.aj-static {max-width:900px;margin:0 auto;padding:24px 16px 48px;line-height:1.65}
+.aj-static h1,.aj-legal h1,.aj-error h1 {font-family:var(--font-display);font-size:clamp(2rem,5vw,3.5rem);line-height:1.12;font-weight:730;letter-spacing:-.05em;margin:16px 0 20px;overflow-wrap:anywhere}
+.aj-static .eyebrow,.aj-legal .eyebrow,.aj-error .eyebrow {color:var(--live);letter-spacing:.08em;font-size:12px;font-weight:700}
+.aj-static .meta {padding:16px;border:1px solid var(--border);background:var(--surface-1);border-radius:14px;overflow-wrap:anywhere}
+.aj-static .summary {font-size:1.08rem;line-height:1.8;margin:24px 0;overflow-wrap:anywhere}
+.aj-static .tag {background:var(--surface-2);border-color:var(--border);border-radius:7px;font-size:13px;color:var(--text-2)}
+.aj-static a.btn,.aj-error a.btn {display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:var(--primary-bg);color:var(--primary-ink);border-radius:10px;font-weight:750}
+.aj-static .verified {border:1px solid var(--live-bd);background:var(--live-soft);border-radius:12px;padding:14px;color:var(--live);overflow-wrap:anywhere}
+.aj-static>ul {list-style:none;padding:0;display:grid;gap:12px}
+.aj-static>ul>li {padding:20px;border:1px solid var(--border);background:var(--surface-1);border-radius:16px;margin:0;color:var(--text-2);overflow-wrap:anywhere}
+.aj-static>ul>li>a {display:block;font-size:1.15rem;font-weight:700;text-decoration:none;color:var(--text);margin-bottom:6px}
+.aj-static>ul>li>a:hover {color:var(--live);text-decoration:underline}
+.aj-static .nav {gap:12px;justify-content:flex-start;align-items:center}
+.aj-static .nav a,.aj-legal .back {display:inline-flex;min-height:44px;align-items:center;color:var(--text-2)}
+.aj-static .closed-note,.aj-static .closed-flag {color:#ffb8a8}
+@media(min-width:760px){.aj-static {padding:64px 32px}.aj-static>ul {grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Legal and recovery views retain the exact existing text and links. */
+.aj-legal {padding:32px 16px;line-height:1.75}
+.aj-legal main {max-width:780px;margin:auto;background:var(--surface-1);border:1px solid var(--border);border-radius:22px;padding:24px;overflow-wrap:anywhere}
+.aj-legal h2 {font-family:var(--font-display);font-size:1.3rem;font-weight:700;letter-spacing:-.02em;margin:32px 0 10px}
+.aj-legal p,.aj-legal li {color:var(--text-2);font-size:16px}
+.aj-legal a {color:var(--live)}
+.aj-error main {border:1px solid var(--border);border-radius:24px;padding:36px 20px;background:var(--surface-1);max-width:620px;width:100%}
+@media(min-width:760px){.aj-legal {padding:64px 24px}.aj-legal main{padding:48px}}
+/* Telegram: keep SDK, controls and native link behavior intact. */
+.aj-telegram header {background:var(--bg);padding:16px max(16px,env(safe-area-inset-left)) 12px}
+.aj-telegram .logo {width:40px;height:40px;background:var(--live-soft);color:var(--live);border-color:var(--live-bd);font-weight:750;border-radius:11px}
+.aj-telegram .brand b {font-size:18px;letter-spacing:-.03em}
+.aj-telegram .brand span {color:var(--text-2);font-size:12px}
+.aj-telegram .search input {min-height:48px;font-size:16px;border-color:var(--border-strong)}
+.aj-telegram .chip {min-height:44px;font-size:13px;border-radius:10px}
+.aj-telegram .chip.on {background:var(--live-soft);color:var(--live);border-color:var(--live-bd)}
+.aj-telegram main {max-width:780px;margin:auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom))}
+.aj-telegram .card {padding:20px;border-radius:18px;background:var(--surface-1);margin-bottom:12px;overflow-wrap:anywhere}
+.aj-telegram .title {font-size:18px;letter-spacing:-.025em;line-height:1.35}
+.aj-telegram .co {color:var(--live);font-size:13px}
+.aj-telegram .sub,.aj-telegram .meta {font-size:13px}
+.aj-telegram .tag {font-size:12px}
+.aj-telegram .apply {min-height:48px;display:grid;place-items:center;background:var(--primary-bg);color:var(--primary-ink);font-size:14px;border-radius:10px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(max-width:600px){
+ .aj-home .header-in{flex-wrap:wrap;gap:4px;padding-top:6px;padding-bottom:6px}
+ .aj-home .top-nav{flex-wrap:wrap;gap:4px}
+ .aj-home .top-nav .navlink{font-size:13px;padding:6px 8px}
+ .aj-home .hero{scroll-margin-top:130px}
+ .aj-home #jobs-board,.aj-home #about{scroll-margin-top:130px}
+}
+@media(min-width:960px){
+ .aj-home .section-rail{display:flex;position:sticky;top:72px;z-index:25;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--border)}
+ .aj-home .rail-label,.aj-home .rail-divider{display:none}
+ .aj-home .rail-nav{display:flex;flex-direction:row;gap:6px;border:0}
+ .aj-home .rail-link{border-left:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;margin:0}
+ .aj-home .rail-link.is-active{border-bottom-color:var(--live);color:var(--live)}
+ .aj-home #overview,.aj-home #jobs-board,.aj-home #about{scroll-margin-top:140px}
+}
