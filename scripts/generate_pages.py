@@ -59,6 +59,14 @@ HEAD = """<!doctype html>
 <title>{title}</title>
 <meta name="description" content="{desc}" />
 <link rel="canonical" href="{canonical}" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="{title}" />
+<meta property="og:description" content="{desc}" />
+<meta property="og:url" content="{canonical}" />
+<meta property="og:image" content="https://agent-jobs.pages.dev/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
 <style>{css}</style>
 <link rel="stylesheet" href="../agentjobs-v2.css" />
@@ -127,12 +135,29 @@ def render_job(job, prev_id, next_id, total):
         + nav
     )
     title = "%s — %s | AgentJobs" % (job["title"], job["company"])
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "JobPosting",
+        "title": job["title"],
+        "description": job["summary"],
+        "datePosted": job["verifiedAt"][:10],
+        "employmentType": job["employmentType"],
+        "hiringOrganization": {"@type": "Organization", "name": job["company"]},
+        "url": "%s/jobs/%s.html" % (SITE, job["id"]),
+        "directApply": True,
+    }
+    if job.get("salary"):
+        ld["description"] = job["summary"] + " Compensation: " + job["salary"] + "."
+    if "remote" in job["workMode"].lower():
+        ld["jobLocationType"] = "TELECOMMUTE"
+    ld_html = '<script type="application/ld+json">%s</script>\n' % json.dumps(ld)
     return (
         render_head(
             title,
             meta_description(job["summary"]),
             "%s/jobs/%s.html" % (SITE, job["id"]),
         )
+        + ld_html
         + body
         + "\n</body>\n</html>\n"
     )
