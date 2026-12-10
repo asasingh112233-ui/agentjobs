@@ -5,6 +5,7 @@
     {
       "id": "langchain-senior-frontend-engineer-observability-evals-remote",
       "title": "Senior Frontend Engineer, AI Observability & Evals Platform",
+      "seniority": "Senior",
       "company": "LangChain",
       "companyUrl": "https://langchain.com",
       "workMode": "Remote",
@@ -28,6 +29,7 @@
     {
       "id": "n8n-staff-platform-engineer-agentic-engineering",
       "title": "Staff Platform Engineer, Agentic Engineering",
+      "seniority": "Staff & Lead",
       "company": "n8n",
       "companyUrl": "https://n8n.io",
       "workMode": "Remote",
@@ -51,6 +53,7 @@
     {
       "id": "livekit-software-engineer-agents",
       "title": "Software Engineer, Agents",
+      "seniority": "Mid / Core",
       "company": "LiveKit",
       "companyUrl": "https://livekit.com",
       "workMode": "Remote",
@@ -74,6 +77,7 @@
     {
       "id": "mastra-product-engineer-remote",
       "title": "Product Engineer",
+      "seniority": "Mid / Core",
       "company": "Mastra",
       "companyUrl": "https://mastra.ai",
       "workMode": "Remote",
@@ -97,6 +101,7 @@
     {
       "id": "elevenlabs-full-stack-engineer-creative-agents",
       "title": "Full-Stack Engineer - Creative Agents",
+      "seniority": "Mid / Core",
       "company": "ElevenLabs",
       "companyUrl": "https://elevenlabs.io",
       "workMode": "Remote",
@@ -120,6 +125,7 @@
     {
       "id": "deepgram-research-staff-llms-remote",
       "title": "Research Staff, LLMs",
+      "seniority": "Staff & Lead",
       "company": "Deepgram",
       "companyUrl": "https://deepgram.com",
       "workMode": "Remote",
@@ -143,6 +149,7 @@
     {
       "id": "e2b-platform-engineer-remote-eu",
       "title": "Platform Engineer",
+      "seniority": "Mid / Core",
       "company": "E2B",
       "companyUrl": "https://e2b.dev",
       "workMode": "Remote",
@@ -166,6 +173,7 @@
     {
       "id": "openrouter-software-engineer-platform-remote",
       "title": "Software Engineer, Platform",
+      "seniority": "Mid / Core",
       "company": "OpenRouter",
       "companyUrl": "https://openrouter.ai",
       "workMode": "Remote",
@@ -189,6 +197,7 @@
     {
       "id": "braintrust-software-engineer-sdk-remote",
       "title": "Software Engineer, SDK",
+      "seniority": "Mid / Core",
       "company": "Braintrust",
       "companyUrl": "https://www.braintrust.dev",
       "workMode": "Remote",
@@ -212,6 +221,7 @@
     {
       "id": "arize-ai-applied-ai-engineer-remote",
       "title": "Applied AI Engineer",
+      "seniority": "Mid / Core",
       "company": "Arize AI",
       "companyUrl": "https://arize.com",
       "workMode": "Remote",
@@ -235,6 +245,7 @@
     {
       "id": "together-ai-senior-swe-infra-agent-systems-india",
       "title": "Senior Software Engineer — Infra Agent Systems Remote India",
+      "seniority": "Senior",
       "company": "Together AI",
       "companyUrl": "https://together.ai",
       "workMode": "Remote",
@@ -258,6 +269,7 @@
     {
       "id": "huggingface-senior-open-source-python-engineer-ml-dev-tools",
       "title": "Senior Open-Source Python Engineer, ML Developer Tools - US Remote",
+      "seniority": "Senior",
       "company": "Hugging Face",
       "companyUrl": "https://huggingface.co",
       "workMode": "Remote",
@@ -281,6 +293,7 @@
     {
       "id": "ramp-research-engineer-agentic-systems",
       "title": "Research Engineer, Agentic Systems",
+      "seniority": "Mid / Core",
       "company": "Ramp",
       "companyUrl": "https://ramp.com",
       "workMode": "Remote",
@@ -304,6 +317,7 @@
     {
       "id": "temporal-staff-swe-ai-foundations-agent-optimization",
       "title": "Staff Software Engineer, AI Foundations (Agent Optimization)",
+      "seniority": "Staff & Lead",
       "company": "Temporal",
       "companyUrl": "https://temporal.io",
       "workMode": "Remote",
@@ -327,6 +341,7 @@
     {
       "id": "openai-software-engineer-cloud-agents",
       "title": "Software Engineer, Cloud Agents",
+      "seniority": "Mid / Core",
       "company": "OpenAI",
       "companyUrl": "https://openai.com",
       "workMode": "Hybrid",
@@ -350,6 +365,7 @@
     {
       "id": "anthropic-staff-research-engineer-multi-agent-scaling",
       "title": "Staff Research Engineer, Multi-Agent Scaling",
+      "seniority": "Staff & Lead",
       "company": "Anthropic",
       "companyUrl": "https://anthropic.com",
       "workMode": "Hybrid",
@@ -373,6 +389,7 @@
     {
       "id": "replit-staff-software-engineer-agent-platform",
       "title": "Staff Software Engineer, Agent Platform",
+      "seniority": "Staff & Lead",
       "company": "Replit",
       "companyUrl": "https://replit.com",
       "workMode": "Hybrid",
@@ -396,6 +413,7 @@
     {
       "id": "vercel-software-engineer-vercel-agent",
       "title": "Software Engineer, Vercel Agent",
+      "seniority": "Mid / Core",
       "company": "Vercel",
       "companyUrl": "https://vercel.com",
       "workMode": "Hybrid",
@@ -419,6 +437,7 @@
     {
       "id": "harvey-staff-software-engineer-agents",
       "title": "Staff Software Engineer, Agents",
+      "seniority": "Staff & Lead",
       "company": "Harvey",
       "companyUrl": "https://www.harvey.ai",
       "workMode": "Hybrid",
@@ -442,6 +461,7 @@
     {
       "id": "writer-software-engineer-agents-nyc",
       "title": "Software engineer, agents",
+      "seniority": "Mid / Core",
       "company": "Writer",
       "companyUrl": "https://writer.com",
       "workMode": "Hybrid",
@@ -465,6 +485,7 @@
     {
       "id": "cohere-forward-deployed-engineer-agentic-platform-europe",
       "title": "Forward Deployed Engineer, Agentic Platform (Europe)",
+      "seniority": "Mid / Core",
       "company": "Cohere",
       "companyUrl": "https://cohere.com",
       "workMode": "Hybrid",
@@ -488,6 +509,7 @@
     {
       "id": "fireworks-ai-mts-llm-infrastructure",
       "title": "Member of Technical Staff, LLM Infrastructure",
+      "seniority": "Mid / Core",
       "company": "Fireworks AI",
       "companyUrl": "https://fireworks.ai",
       "workMode": "Hybrid",
@@ -511,6 +533,7 @@
     {
       "id": "firecrawl-research-engineer-evals",
       "title": "Research Engineer - Evals",
+      "seniority": "Mid / Core",
       "company": "Firecrawl",
       "companyUrl": "https://www.firecrawl.dev",
       "workMode": "Hybrid",
@@ -534,6 +557,7 @@
     {
       "id": "relevance-ai-senior-ai-platform-engineer",
       "title": "Senior AI Platform Engineer",
+      "seniority": "Senior",
       "company": "Relevance AI",
       "companyUrl": "https://relevanceai.com",
       "workMode": "Hybrid",
@@ -557,6 +581,7 @@
     {
       "id": "llamaindex-technical-lead-manager-platform-engineering",
       "title": "Technical Lead Manager - Platform Engineering",
+      "seniority": "Staff & Lead",
       "company": "LlamaIndex",
       "companyUrl": "https://www.llamaindex.ai",
       "workMode": "Hybrid",
@@ -580,6 +605,7 @@
     {
       "id": "sierra-software-engineer-agent-sf",
       "title": "Software Engineer, Agent",
+      "seniority": "Mid / Core",
       "company": "Sierra",
       "companyUrl": "https://sierra.ai",
       "workMode": "On-site",
@@ -603,6 +629,7 @@
     {
       "id": "cognition-applied-ai-engineer-sf",
       "title": "Applied AI Engineer",
+      "seniority": "Mid / Core",
       "company": "Cognition",
       "companyUrl": "https://cognition.ai",
       "workMode": "On-site",
@@ -626,6 +653,7 @@
     {
       "id": "composio-forward-deployed-research-engineer",
       "title": "Forward Deployed Research Engineer",
+      "seniority": "Mid / Core",
       "company": "Composio",
       "companyUrl": "https://composio.dev",
       "workMode": "On-site",
@@ -649,6 +677,7 @@
     {
       "id": "cartesia-researcher-evals-sf",
       "title": "Researcher, Evals",
+      "seniority": "Mid / Core",
       "company": "Cartesia",
       "companyUrl": "https://www.cartesia.ai",
       "workMode": "On-site",
@@ -672,6 +701,7 @@
     {
       "id": "exa-forward-deployed-engineer-sf",
       "title": "Forward Deployed Engineer, SF",
+      "seniority": "Mid / Core",
       "company": "Exa",
       "companyUrl": "https://exa.ai",
       "workMode": "On-site",
@@ -695,6 +725,7 @@
     {
       "id": "factory-research-engineer-sf",
       "title": "Research Engineer",
+      "seniority": "Mid / Core",
       "company": "Factory",
       "companyUrl": "https://factory.com",
       "workMode": "On-site",
@@ -718,6 +749,7 @@
     {
       "id": "modal-inference-engineering-and-product-lead",
       "title": "Inference Engineering and Product Lead",
+      "seniority": "Staff & Lead",
       "company": "Modal",
       "companyUrl": "https://modal.com",
       "workMode": "On-site",
@@ -741,6 +773,7 @@
     {
       "id": "langchain-senior-fullstack-engineer-observability-evals-sf",
       "title": "Senior Fullstack Engineer, AI Observability & Evals Platform (SF)",
+      "seniority": "Senior",
       "company": "LangChain",
       "companyUrl": "https://langchain.com",
       "workMode": "On-site",
@@ -764,6 +797,7 @@
     {
       "id": "dust-software-engineer-paris",
       "title": "Software Engineer",
+      "seniority": "Mid / Core",
       "company": "Dust",
       "companyUrl": "https://dust.tt",
       "workMode": "On-site",
@@ -787,6 +821,7 @@
     {
       "id": "letta-software-engineer-agent-harness-sf",
       "title": "Software Engineer, Agent Harness",
+      "seniority": "Mid / Core",
       "company": "Letta",
       "companyUrl": "https://letta.com",
       "workMode": "On-site",
@@ -810,6 +845,7 @@
     {
       "id": "perplexity-mts-answer-quality-evals",
       "title": "Member of Technical Staff (Answer Quality & Evals)",
+      "seniority": "Mid / Core",
       "company": "Perplexity",
       "companyUrl": "https://www.perplexity.ai",
       "workMode": "Hybrid",
@@ -833,6 +869,7 @@
     {
       "id": "linear-senior-staff-product-engineer-applied-ai",
       "title": "Senior / Staff Product Engineer, Applied AI",
+      "seniority": "Staff & Lead",
       "company": "Linear",
       "companyUrl": "https://linear.app",
       "workMode": "Remote",
@@ -856,6 +893,7 @@
     {
       "id": "notion-staff-software-engineer-ai-agents",
       "title": "Staff Software Engineer, AI Agents",
+      "seniority": "Staff & Lead",
       "company": "Notion",
       "companyUrl": "https://www.notion.com",
       "workMode": "Hybrid",
@@ -879,6 +917,7 @@
     {
       "id": "granola-ai-engineer-core-harness-london",
       "title": "AI Engineer (Core Harness)",
+      "seniority": "Mid / Core",
       "company": "Granola",
       "companyUrl": "https://www.granola.ai",
       "workMode": "On-site",
@@ -902,6 +941,7 @@
     {
       "id": "decagon-staff-software-engineer-agent-platform",
       "title": "Staff Software Engineer, Agent Platform",
+      "seniority": "Staff & Lead",
       "company": "Decagon",
       "companyUrl": "https://decagon.ai",
       "workMode": "Hybrid",
@@ -925,6 +965,7 @@
     {
       "id": "baseten-software-engineer-voice-ai-inference-runtime",
       "title": "Software Engineer - Voice AI (Inference Runtime)",
+      "seniority": "Mid / Core",
       "company": "Baseten",
       "companyUrl": "https://www.baseten.co",
       "workMode": "Hybrid",
@@ -948,6 +989,7 @@
     {
       "id": "poolside-member-of-engineering-inference-infra",
       "title": "Member of Engineering (Inference Infrastructure)",
+      "seniority": "Mid / Core",
       "company": "Poolside",
       "companyUrl": "https://poolside.ai",
       "workMode": "Remote",
@@ -971,6 +1013,7 @@
     {
       "id": "clay-software-engineer-applied-ai-nyc",
       "title": "Software Engineer, Applied AI",
+      "seniority": "Mid / Core",
       "company": "Clay",
       "companyUrl": "https://www.clay.com",
       "workMode": "Hybrid",
@@ -994,6 +1037,7 @@
     {
       "id": "mistral-research-engineer-code-agents-infra",
       "title": "Research Engineer, Code Agents Infra",
+      "seniority": "Mid / Core",
       "company": "Mistral AI",
       "companyUrl": "https://mistral.ai",
       "workMode": "Hybrid",
@@ -1017,6 +1061,7 @@
     {
       "id": "browserbase-software-engineer-agent-platform",
       "title": "Software Engineer (Agent Platform)",
+      "seniority": "Mid / Core",
       "company": "Browserbase",
       "companyUrl": "https://www.browserbase.com",
       "workMode": "Hybrid",
@@ -1040,6 +1085,7 @@
     {
       "id": "cline-senior-agent-software-engineer",
       "title": "Senior Agent Software Engineer",
+      "seniority": "Senior",
       "company": "Cline",
       "companyUrl": "https://cline.bot",
       "workMode": "On-site",
@@ -1063,6 +1109,7 @@
     {
       "id": "stackblitz-staff-applied-ai-engineer-remote",
       "title": "Staff Applied AI Engineer",
+      "seniority": "Staff & Lead",
       "company": "StackBlitz",
       "companyUrl": "https://stackblitz.com",
       "workMode": "Remote",
@@ -1086,6 +1133,7 @@
     {
       "id": "glean-ai-engineer-data-and-evals",
       "title": "AI Engineer - Data and Evals",
+      "seniority": "Mid / Core",
       "company": "Glean",
       "companyUrl": "https://www.glean.com",
       "workMode": "Hybrid",
@@ -1109,6 +1157,7 @@
     {
       "id": "scale-ai-frontier-agents-engineer-applied-ai",
       "title": "Frontier Agents Engineer (Applied AI)",
+      "seniority": "Mid / Core",
       "company": "Scale AI",
       "companyUrl": "https://scale.com",
       "workMode": "On-site",
@@ -1132,6 +1181,7 @@
     {
       "id": "cloudflare-senior-swe-agentic-discovery",
       "title": "Senior Software Engineer, Agentic Discovery",
+      "seniority": "Senior",
       "company": "Cloudflare",
       "companyUrl": "https://www.cloudflare.com",
       "workMode": "Hybrid",

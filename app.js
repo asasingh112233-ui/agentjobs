@@ -1,0 +1,1180 @@
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+let JOBS = [];
+let META = {};
+let activeMode = '';
+let activeSen = '';
+let selectedTier = 'free';
+let lastFocusedBeforeModal = null;
+let modalCloseTimer = null;
+let modalOpenRaf = 0;
+let isInitialRoute = true;
+let lastRouteWasPost = false;
+let formSubmitInFlight = false;
+
+const numFmt = new Intl.NumberFormat('en-US');
+const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const dateTimeFmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+const relTimeFmt = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto', style: 'narrow' });
+
+const prefersReducedMotion = () =>
+  Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+function readConfig() {
+  let cfg = {
+    stripePaymentLinkUrl: '',
+    featuredPriceLabel: '$49 · 30 days',
+    lastVerifiedAt: '2026-12-07T16:25:00Z'
+  };
+  try {
+    const el = $('#agentjobs-config');
+    if (el && el.textContent) cfg = { ...cfg, ...JSON.parse(el.textContent) };
+  } catch {}
+  if (window.AGENTJOBS_CONFIG && typeof window.AGENTJOBS_CONFIG === 'object') {
+    cfg = { ...cfg, ...window.AGENTJOBS_CONFIG };
+  }
+  return cfg;
+}
+const CONFIG = readConfig();
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+const safeUrl = (v) => {
+  try {
+    const u = new URL(String(v || '').trim());
+    return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '#';
+  } catch { return '#'; }
+};
+
+function formatDateLabel(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    const ms = Date.parse(s + 'T00:00:00Z');
+    return Number.isFinite(ms) ? dateFmt.format(new Date(ms)) : s;
+  }
+  const ms = Date.parse(s);
+  return Number.isFinite(ms) ? dateFmt.format(new Date(ms)) : s;
+}
+
+function formatBrandNbsp(name) {
+  return String(name || '')
+    .replace(/\b(Scale|Mistral|Together|Arize|Fireworks|Relevance|Acme)\s+AI\b/g, '$1\u00A0AI')
+    .replace(/\bHugging\s+Face\b/g, 'Hugging\u00A0Face');
+}
+
+/* Unified 16px stroke=1.5 inline SVG icon helpers */
+function svgIcon(name, size = 16, extraClass = '') {
+  const cls = extraClass ? ` class="icon ${extraClass}"` : ' class="icon"';
+  const attrs = `${cls} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+  switch (name) {
+    case 'check':
+      return `<svg${attrs}><path d="M20 6 9 17l-5-5"/></svg>`;
+    case 'map-pin':
+      return `<svg${attrs}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+    case 'arrow-up-right':
+      return `<svg${attrs}><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>`;
+    case 'star':
+      return `<svg${attrs}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+    case 'link':
+      return `<svg${attrs}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+    case 'x-share':
+      return `<svg${attrs}><path d="M4 4l16 16"/><path d="M20 4 4 20"/></svg>`;
+    case 'linkedin':
+      return `<svg${attrs}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>`;
+    case 'search':
+      return `<svg${attrs}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`;
+    case 'alert':
+      return `<svg${attrs}><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>`;
+    case 'close':
+      return `<svg${attrs}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+    default:
+      return '';
+  }
+}
+
+const money = (s) => {
+  if (!s) return null;
+  const m = String(s).match(/[\d.,]+/g);
+  if (!m) return null;
+  const nums = m.map((x) => {
+    let v = parseFloat(x.replace(/,/g, ''));
+    if (/K/i.test(s)) v *= 1e3;
+    if (/M/i.test(s)) v *= 1e6;
+    return v;
+  }).filter((n) => Number.isFinite(n));
+  return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+};
+
+// Approximate FX to USD, for salary-tier filtering only (static rates, refreshed by hand occasionally): EUR 1.1, GBP 1.3, INR 0.012.
+const FX_TO_USD = { '$': 1, '€': 1.1, '£': 1.3, '₹': 0.012 };
+function salaryMinK(s) {
+  if (!s) return null;
+  const m = String(s).match(/^\s*([€£$₹])\s*([\d.,]+)\s*(k|K|m|M)?/);
+  if (!m) return null;
+  let n = parseFloat(m[2].replace(/,/g, ''));
+  if (!isFinite(n)) return null;
+  if (m[3] && /m/i.test(m[3])) n = n * 1000;
+  else if (!m[3] && n > 1000) n = n / 1000;
+  return n * (FX_TO_USD[m[1]] || 1);
+}
+
+const initials = (c) => (c || '?').split(/[\s-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+function getSeniority(title) {
+  const t = String(title || '');
+  if (!/member of technical staff/i.test(t) && /\b(staff|principal|lead|manager|director|head|vp)\b/i.test(t)) {
+    return 'Staff & Lead';
+  }
+  if (/\b(senior|sr\.?)\b/i.test(t)) return 'Senior';
+  return 'Mid / Core';
+}
+
+function formatSenLabel(sen) {
+  if (sen === 'Mid / Core') return 'Mid / Core';
+  if (sen === 'Staff & Lead') return 'Staff & Lead';
+  return sen || 'Mid / Core';
+}
+
+function modeClass(mode) {
+  const m = String(mode || '').toLowerCase();
+  if (m === 'remote') return 'mode-remote';
+  if (m === 'hybrid') return 'mode-hybrid';
+  return 'mode-onsite';
+}
+
+function jobShareUrl(j) {
+  const base = location.origin && location.origin !== 'null'
+    ? location.origin + location.pathname
+    : 'https://agent-jobs.pages.dev/';
+  return base + '#/job/' + encodeURIComponent(j.id);
+}
+
+function shareLinksHtml(j) {
+  const url = jobShareUrl(j);
+  const text = `${j.title} at ${j.company} (${j.workMode} · ${j.location}) — verified AI agent role on AgentJobs`;
+  const xHref = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+  const liHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+  return `
+    <div class="share-group" aria-label="Share job">
+      <a class="share-btn" href="${esc(xHref)}" target="_blank" rel="noopener noreferrer" aria-label="Share ${esc(j.title)} on X" title="Share on X">${svgIcon('x-share', 16)}</a>
+      <a class="share-btn" href="${esc(liHref)}" target="_blank" rel="noopener noreferrer" aria-label="Share ${esc(j.title)} on LinkedIn" title="Share on LinkedIn">${svgIcon('linkedin', 16)}</a>
+      <button type="button" class="share-btn copy-btn" data-copy-url="${esc(url)}" aria-label="Copy link for ${esc(j.title)}" title="Copy job link">${svgIcon('link', 16)}<span>Copy</span></button>
+    </div>`;
+}
+
+/* Stacked Status Toast (interruptible CSS transition) */
+function removeToastNode(el) {
+  if (!el || el.dataset.leaving) return;
+  el.dataset.leaving = '1';
+  if (prefersReducedMotion()) {
+    if (el.parentNode) el.remove();
+    return;
+  }
+  el.classList.add('is-leaving');
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    if (el.parentNode) el.remove();
+  };
+  el.addEventListener('transitionend', (ev) => {
+    if (ev.target === el) finish();
+  }, { once: true });
+  setTimeout(finish, 200);
+}
+
+function showToast({ message, undoLabel, onUndo, duration = 4200 }) {
+  const stack = $('#toast-stack');
+  if (!stack) return;
+  Array.from(stack.children).forEach((child) => {
+    const msgEl = child.querySelector('.toast-msg');
+    if (msgEl && msgEl.textContent === message) child.remove();
+  });
+  while (stack.children.length >= 3) {
+    stack.firstElementChild.remove();
+  }
+  const el = document.createElement('div');
+  el.className = prefersReducedMotion() ? 'toast-item' : 'toast-item is-entering';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `
+    <span class="toast-icon">${svgIcon('check', 16)}</span>
+    <span class="toast-msg">${esc(message)}</span>
+    ${undoLabel ? `<button type="button" class="toast-undo">${esc(undoLabel)}</button>` : ''}
+    <button type="button" class="toast-close" aria-label="Dismiss notification">${svgIcon('close', 16)}</button>
+  `;
+  const dismiss = () => removeToastNode(el);
+  const timer = setTimeout(dismiss, duration);
+  el.querySelector('.toast-close').addEventListener('click', () => {
+    clearTimeout(timer);
+    dismiss();
+  });
+  const undoBtn = el.querySelector('.toast-undo');
+  if (undoBtn && typeof onUndo === 'function') {
+    undoBtn.addEventListener('click', () => {
+      clearTimeout(timer);
+      onUndo();
+      dismiss();
+    });
+  }
+  stack.appendChild(el);
+  if (!prefersReducedMotion()) {
+    requestAnimationFrame(() => {
+      el.classList.remove('is-entering');
+    });
+  }
+}
+
+function captureFilterState() {
+  return {
+    q: $('#q').value,
+    mode: activeMode,
+    sen: activeSen,
+    company: $('#fcompany').value,
+    loc: $('#floc').value,
+    salary: $('#fsalary').value,
+    unsal: $('#finclunsal').checked,
+    sort: $('#sort').value
+  };
+}
+
+function restoreFilterState(state) {
+  if (!state) return;
+  $('#q').value = state.q || '';
+  activeMode = state.mode || '';
+  activeSen = state.sen || '';
+  $('#fcompany').value = state.company || '';
+  $('#floc').value = state.loc || '';
+  $('#fsalary').value = state.salary || '';
+  $('#finclunsal').checked = state.unsal !== false;
+  $('#sort').value = state.sort || '0';
+  syncSegGroup('#mode-pills', 'mode', activeMode);
+  syncSegGroup('#sen-pills', 'sen', activeSen);
+  render(true);
+}
+
+function hasActiveFilters() {
+  return Boolean(
+    $('#q').value.trim() ||
+    activeMode ||
+    activeSen ||
+    $('#fcompany').value ||
+    $('#floc').value ||
+    $('#fsalary').value ||
+    !$('#finclunsal').checked ||
+    $('#sort').value !== '0'
+  );
+}
+
+function buildFilterHash() {
+  const params = new URLSearchParams();
+  const qVal = $('#q').value.trim();
+  const company = $('#fcompany').value;
+  const loc = $('#floc').value;
+  const sort = $('#sort').value;
+  const sal = $('#fsalary').value;
+  if (qVal) params.set('q', qVal);
+  if (activeMode) params.set('mode', activeMode);
+  if (activeSen) params.set('sen', activeSen);
+  if (company) params.set('company', company);
+  if (loc) params.set('loc', loc);
+  if (sort && sort !== '0') params.set('sort', sort);
+  const qs = params.toString();
+  return qs ? `#/?${qs}` : '#/';
+}
+
+function syncUrlFromFilters() {
+  const h = location.hash;
+  if (h.startsWith('#/post') || h.startsWith('#/job/')) return;
+  const targetHash = buildFilterHash();
+  if (targetHash === '#/' && ['#overview', '#about', '#jobs-board', '#curator'].includes(h)) return;
+  if (h !== targetHash) {
+    history.replaceState(null, '', location.pathname + location.search + targetHash);
+  }
+}
+
+function hydrateFiltersFromUrl() {
+  const h = location.hash;
+  let qs = '';
+  if (h.startsWith('#/?')) qs = h.slice(3);
+  else if (location.search && (!h || h === '#/')) qs = location.search.slice(1);
+  const params = new URLSearchParams(qs);
+  const qVal = params.get('q') || '';
+  const modeVal = params.get('mode') || '';
+  const senVal = params.get('sen') || '';
+  const compVal = params.get('company') || '';
+  const locVal = params.get('loc') || '';
+  const sortVal = params.get('sort') || '0';
+  const salVal = params.get('sal') || '';
+
+  $('#q').value = qVal;
+  activeMode = ['Remote', 'Hybrid', 'On-site'].includes(modeVal) ? modeVal : '';
+  activeSen = ['Mid / Core', 'Senior', 'Staff & Lead'].includes(senVal) ? senVal : '';
+  const coSelect = $('#fcompany');
+  coSelect.value = Array.from(coSelect.options).some((o) => o.value === compVal) ? compVal : '';
+  const locSelect = $('#floc');
+  locSelect.value = Array.from(locSelect.options).some((o) => o.value === locVal) ? locVal : '';
+  const sortSelect = $('#sort');
+  sortSelect.value = ['0', '1', '2'].includes(sortVal) ? sortVal : '0';
+  const salSelect = $('#fsalary');
+  salSelect.value = ['100', '150', '200'].includes(salVal) ? salVal : '';
+
+  syncSegGroup('#mode-pills', 'mode', activeMode);
+  syncSegGroup('#sen-pills', 'sen', activeSen);
+}
+
+function setControlsDisabled(disabled) {
+  ['#q', '#sort', '#fcompany', '#floc', '#fsalary'].forEach((sel) => {
+    const el = $(sel);
+    if (el) el.disabled = disabled;
+  });
+  $$('#mode-pills .pill, #sen-pills .pill').forEach((btn) => {
+    btn.disabled = disabled;
+  });
+  if ($('#finclunsal')) $('#finclunsal').disabled = disabled;
+  if (disabled && $('#clear')) $('#clear').disabled = true;
+}
+
+function renderEmptyState(isError) {
+  if (isError) {
+    return `
+      <div class="empty-state" role="status">
+        <div>${svgIcon('alert', 20)}</div>
+        <h3 class="empty-title">Could Not Load Job Listings</h3>
+        <p class="empty-desc">The verified dataset could not be reached right now — reload the listings or open the JSON feed directly</p>
+        <div class="empty-actions">
+          <button type="button" class="btn-primary" id="empty-retry">Reload Job Listings</button>
+          <a class="btn-secondary" href="./data/jobs.json">Open JSON Dataset</a>
+        </div>
+      </div>`;
+  }
+  const activeParts = [];
+  const qVal = $('#q').value.trim();
+  if (qVal) activeParts.push(`“${esc(qVal)}”`);
+  if (activeMode) activeParts.push(esc(activeMode));
+  if (activeSen) activeParts.push(esc(formatSenLabel(activeSen)));
+  if ($('#fcompany').value) activeParts.push(esc(formatBrandNbsp($('#fcompany').value)));
+  if ($('#floc').value) activeParts.push(esc($('#floc').value));
+  if ($('#fsalary').value) activeParts.push(esc($('#fsalary').selectedOptions[0].textContent));
+  const detail = activeParts.length
+    ? `Active filters (${activeParts.join(' · ')}) returned zero verified roles`
+    : 'No verified roles match those filters right now';
+  return `
+    <div class="empty-state" role="status">
+      <div>${svgIcon('search', 20)}</div>
+      <h3 class="empty-title">No Matching Roles Found</h3>
+      <p class="empty-desc">${detail}</p>
+      <div class="empty-actions">
+        <button type="button" class="btn-primary" id="empty-reset">Reset All Filters</button>
+      </div>
+    </div>`;
+}
+
+async function boot() {
+  try {
+    const r = await fetch('./data/jobs.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    JOBS = (d.jobs || []).map((j) => ({ ...j, seniority: j.seniority || getSeniority(j.title) }));
+    META = d;
+  } catch (e) {
+    JOBS = [];
+    META = {};
+    $('#stat-roles').textContent = '—';
+    $('#stat-companies').textContent = '—';
+    $('#stat-remote').textContent = '—';
+    $('#hero-updated').textContent = 'unavailable';
+    $('#hero-browse-btn').textContent = 'Browse Open Roles';
+    $('#last-verified-text').textContent = 'Last verification check · dataset unreachable';
+    $('#updated').textContent = '';
+    $('#featured-section').hidden = true;
+    setControlsDisabled(true);
+    $('#list').setAttribute('aria-busy', 'false');
+    $('#list').innerHTML = renderEmptyState(true);
+    $('#count').textContent = 'Dataset unavailable';
+    const retryBtn = $('#empty-retry');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        retryBtn.disabled = true;
+        retryBtn.textContent = 'Retrying…';
+        $('#list').setAttribute('aria-busy', 'true');
+        boot().then(route);
+      });
+    }
+    return;
+  }
+
+  setControlsDisabled(false);
+
+  const companies = [...new Set(JOBS.map((j) => String(j.company || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const remoteCount = JOBS.filter((j) => j.workMode === 'Remote').length;
+  const hybridCount = JOBS.filter((j) => j.workMode === 'Hybrid').length;
+  const onsiteCount = JOBS.filter((j) => j.workMode === 'On-site').length;
+
+  $('#stat-roles').textContent = numFmt.format(JOBS.length);
+  $('#stat-companies').textContent = numFmt.format(companies.length);
+  $('#stat-remote').textContent = numFmt.format(remoteCount);
+  $('#hero-updated').textContent = META.updatedAt ? formatDateLabel(META.updatedAt) : 'verified';
+  $('#hero-browse-btn').textContent = `Browse ${numFmt.format(JOBS.length)}\u00A0Open Roles`;
+
+  updateVerificationTicker();
+
+  const modeCounts = { '': JOBS.length, 'Remote': remoteCount, 'Hybrid': hybridCount, 'On-site': onsiteCount };
+  $$('#mode-pills .pill').forEach((btn) => {
+    const m = btn.dataset.mode;
+    const label = m || 'All';
+    btn.innerHTML = `${esc(label)} <span class="pcnt tnum">${numFmt.format(modeCounts[m] ?? 0)}</span>`;
+  });
+
+  const senCounts = {
+    '': JOBS.length,
+    'Mid / Core': JOBS.filter((j) => j.seniority === 'Mid / Core').length,
+    'Senior': JOBS.filter((j) => j.seniority === 'Senior').length,
+    'Staff & Lead': JOBS.filter((j) => j.seniority === 'Staff & Lead').length
+  };
+  const senLabels = {
+    '': 'All Levels',
+    'Mid / Core': 'Mid / Core',
+    'Senior': 'Senior',
+    'Staff & Lead': 'Staff & Lead'
+  };
+  $$('#sen-pills .pill').forEach((btn) => {
+    const s = btn.dataset.sen;
+    const label = senLabels[s] || s;
+    btn.innerHTML = `${esc(label)} <span class="pcnt tnum">${numFmt.format(senCounts[s] ?? 0)}</span>`;
+  });
+
+  const coCounts = {};
+  JOBS.forEach((j) => { coCounts[j.company] = (coCounts[j.company] || 0) + 1; });
+  $('#fcompany').innerHTML = `<option value="">All Companies (${numFmt.format(companies.length)})</option>` +
+    companies.map((c) => `<option value="${esc(c)}">${esc(c)} (${numFmt.format(coCounts[c])})</option>`).join('');
+
+  const locs = [...new Set(JOBS.map((j) => j.location))].sort((a, b) => a.localeCompare(b));
+  $('#floc').innerHTML = `<option value="">All Locations (${numFmt.format(locs.length)})</option>` +
+    locs.map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+
+  $('#updated').textContent = META.updatedAt ? `Dataset verified ${formatDateLabel(META.updatedAt)}` : '';
+
+  hydrateFiltersFromUrl();
+  render(false);
+  $('#list').setAttribute('aria-busy', 'false');
+
+  const ld = JOBS.map((j) => ({
+    '@type': 'JobPosting',
+    'title': j.title,
+    'hiringOrganization': { '@type': 'Organization', 'name': j.company, 'sameAs': j.companyUrl },
+    'jobLocationType': j.workMode === 'Remote' ? 'TELECOMMUTE' : undefined,
+    'applicantLocationRequirements': { '@type': 'Country', 'name': j.location },
+    'employmentType': (j.employmentType || 'FULL_TIME').toUpperCase().replace(/\s+/g, '_'),
+    'datePosted': j.verifiedAt,
+    'description': j.summary,
+    'directApply': true,
+    'url': j.applyUrl,
+    'identifier': { '@type': 'PropertyValue', 'name': j.company, 'value': j.id }
+  }));
+  const s = document.createElement('script');
+  s.type = 'application/ld+json';
+  s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': ld });
+  document.head.appendChild(s);
+}
+
+function visible() {
+  const q = $('#q').value.trim().toLowerCase();
+  const company = $('#fcompany').value;
+  const loc = $('#floc').value;
+
+  let out = JOBS.filter((j) => {
+    if (activeMode && j.workMode !== activeMode) return false;
+    if (activeSen && j.seniority !== activeSen) return false;
+    if (company && j.company !== company) return false;
+    if (loc && j.location !== loc) return false;
+    const salTier = +($('#fsalary').value || 0);
+    if (salTier) {
+      const mn = salaryMinK(j.salary);
+      if (mn === null) { if (!$('#finclunsal').checked) return false; }
+      else if (mn < salTier) return false;
+    }
+    if (q) {
+      const hay = `${j.title} ${j.company} ${(j.tags || []).join(' ')} ${j.location} ${j.workMode} ${j.sourceName} ${j.summary || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const sort = +$('#sort').value;
+  out = [...out];
+  if (sort === 1) out.sort((a, b) => (money(b.salary) || 0) - (money(a.salary) || 0));
+  if (sort === 2) out.sort((a, b) => a.company.localeCompare(b.company));
+  out.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+  out.sort((a, b) => Number(a.status === 'closed') - Number(b.status === 'closed'));
+  return out;
+}
+
+function renderTagsLine(tags) {
+  const list = (tags || []).slice(0, 4);
+  const extra = (tags || []).length - list.length;
+  const parts = list.map((t) => `<span translate="no">${esc(t)}</span>`);
+  if (extra > 0) parts.push(`<span class="tnum">+${numFmt.format(extra)}</span>`);
+  return parts.join('<span class="ledger-tag-sep" aria-hidden="true">·</span>');
+}
+
+function featuredCard(j) {
+  const applyHref = safeUrl(j.applyUrl || j.sourceUrl);
+  const jobHref = `#/job/${encodeURIComponent(j.id)}`;
+  const senLabel = formatSenLabel(j.seniority);
+  const dateLabel = formatDateLabel(j.verifiedAt || '');
+  return `
+  <article class="featured-card" data-featured="true">
+    <div class="ledger-company-line">
+      <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
+      <span class="featured-badge">${svgIcon('star', 16)}<span>Featured</span></span>
+      <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
+    </div>
+    <h3 class="ledger-title"><a class="job-link" href="${jobHref}" title="${esc(j.title)}">${esc(j.title)}</a></h3>
+    <p class="ledger-summary">${esc(j.summary || '')}</p>
+    <div class="ledger-meta">
+      <span class="mode-indicator ${modeClass(j.workMode)}">${esc(j.workMode)}</span>
+      <span class="info-item">${svgIcon('map-pin', 16)}<span>${esc(j.location)}</span></span>
+      <span class="sen-label">${esc(senLabel)}</span>
+    </div>
+    <div class="ledger-tags">${renderTagsLine(j.tags)}</div>
+    <div class="action-row" style="justify-content:space-between;margin-top:auto;padding-top:var(--sp-1);border-top:1px solid var(--border)">
+      <span class="salary-text${j.salary ? '' : ' muted'}">${esc(j.salary || 'Salary unlisted')}</span>
+      <div class="action-row">
+        ${shareLinksHtml(j)}
+        <a class="btn-details" href="${jobHref}">Details</a>
+        <a class="btn-apply" href="${esc(applyHref)}" target="_blank" rel="noopener noreferrer">
+          <span>Apply</span>
+          ${svgIcon('arrow-up-right', 16)}
+        </a>
+      </div>
+    </div>
+  </article>`;
+}
+
+function ledgerRow(j) {
+  const applyHref = safeUrl(j.applyUrl || j.sourceUrl);
+  const jobHref = `#/job/${encodeURIComponent(j.id)}`;
+  const senLabel = formatSenLabel(j.seniority);
+  const dateLabel = formatDateLabel(j.verifiedAt || '');
+  return `
+  <article class="ledger-row">
+    <div class="ledger-main">
+      <div class="ledger-company-line">
+        <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
+        <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
+        <span class="verified-inline" title="Apply link checked ${esc(dateLabel)}">${svgIcon('check', 16)}<span>Verified</span></span>
+      </div>
+      <h3 class="ledger-title"><a class="job-link" href="${jobHref}" title="${esc(j.title)}">${esc(j.title)}</a></h3>
+      <p class="ledger-summary">${esc(j.summary || '')}</p>
+      <div class="ledger-tags">${renderTagsLine(j.tags)}</div>
+    </div>
+    <div class="ledger-meta">
+      <span class="mode-indicator ${modeClass(j.workMode)}">${esc(j.workMode)}</span>
+      <span class="info-item">${svgIcon('map-pin', 16)}<span>${esc(j.location)}</span></span>
+      <span class="sen-label">${esc(senLabel)}</span>
+    </div>
+    <div class="ledger-actions">
+      <span class="salary-text${j.salary ? '' : ' muted'}">${esc(j.salary || 'Salary unlisted')}</span>
+      <div class="action-row">
+        <a class="btn-details" href="${jobHref}">Details</a>
+        <a class="btn-apply" href="${esc(applyHref)}" target="_blank" rel="noopener noreferrer">
+          <span>Apply</span>
+          ${svgIcon('arrow-up-right', 16)}
+        </a>
+      </div>
+      ${shareLinksHtml(j)}
+    </div>
+  </article>`;
+}
+
+function updateCountDisplay(matched, total) {
+  const el = $('#count');
+  if (!el) return;
+  el.innerHTML = matched === total
+    ? `Showing <strong class="tnum">${numFmt.format(total)}</strong>\u00A0verified roles`
+    : `Showing <strong class="tnum">${numFmt.format(matched)}</strong> of <strong class="tnum">${numFmt.format(total)}</strong>\u00A0roles`;
+}
+
+function render(syncUrl = true) {
+  const qVal = $('#q').value;
+  $('#q-clear').classList.toggle('visible', qVal.length > 0);
+  if ($('#q-box')) $('#q-box').classList.toggle('has-value', qVal.length > 0);
+  $('#clear').disabled = !hasActiveFilters();
+
+  const out = visible();
+  const featured = out.filter((j) => Boolean(j.featured));
+  const standard = out.filter((j) => !j.featured);
+
+  const featuredSec = $('#featured-section');
+  const featuredList = $('#featured-list');
+  if (featured.length > 0) {
+    featuredList.innerHTML = featured.map(featuredCard).join('');
+    featuredSec.hidden = false;
+  } else {
+    featuredList.innerHTML = '';
+    featuredSec.hidden = true;
+  }
+
+  if (out.length === 0) {
+    $('#list').innerHTML = renderEmptyState(false);
+    const emptyBtn = $('#empty-reset');
+    if (emptyBtn) emptyBtn.addEventListener('click', () => resetFilters(true));
+  } else {
+    $('#list').innerHTML = standard.map(ledgerRow).join('');
+  }
+
+  updateCountDisplay(out.length, JOBS.length);
+  if (syncUrl && JOBS.length > 0) syncUrlFromFilters();
+}
+
+function syncSegGroup(groupSelector, attrName, value) {
+  $$(groupSelector + ' .pill').forEach((b) => {
+    const match = (b.dataset[attrName] || '') === value;
+    b.classList.toggle('active', match);
+    b.setAttribute('aria-pressed', match ? 'true' : 'false');
+  });
+}
+
+function resetFilters(withToast = false) {
+  const prev = captureFilterState();
+  const hadFilters = hasActiveFilters();
+  $('#q').value = '';
+  activeMode = '';
+  activeSen = '';
+  $('#fcompany').value = '';
+  $('#floc').value = '';
+  $('#fsalary').value = '';
+  $('#finclunsal').checked = true;
+  $('#sort').value = '0';
+  syncSegGroup('#mode-pills', 'mode', '');
+  syncSegGroup('#sen-pills', 'sen', '');
+  render(true);
+  if (withToast && hadFilters) {
+    showToast({
+      message: 'Filters reset',
+      undoLabel: 'Undo',
+      onUndo: () => restoreFilterState(prev)
+    });
+  }
+}
+
+function setBackgroundInert(isInert) {
+  [$('header.site'), $('main#main'), $('footer.site')].forEach((el) => {
+    if (!el) return;
+    el.inert = Boolean(isInert);
+  });
+}
+
+function hideOverlay() {
+  const ov = $('#overlay');
+  if (!ov) return;
+  if (modalOpenRaf) {
+    cancelAnimationFrame(modalOpenRaf);
+    modalOpenRaf = 0;
+  }
+  const wasActive = ov.classList.contains('open') || ov.classList.contains('is-visible');
+  if (!wasActive) return;
+  ov.classList.remove('open');
+  setBackgroundInert(false);
+  document.body.style.overflow = '';
+  if (prefersReducedMotion()) {
+    ov.classList.remove('is-visible', 'is-closing');
+    return;
+  }
+  ov.classList.add('is-closing');
+  clearTimeout(modalCloseTimer);
+  const cleanup = () => {
+    ov.classList.remove('is-visible', 'is-closing');
+  };
+  modalCloseTimer = setTimeout(cleanup, 180);
+  const sheetEl = ov.querySelector('.sheet');
+  if (sheetEl) {
+    sheetEl.addEventListener('transitionend', () => {
+      clearTimeout(modalCloseTimer);
+      cleanup();
+    }, { once: true });
+  }
+}
+
+function sheet(j, { skipAnim = false } = {}) {
+  lastFocusedBeforeModal = document.activeElement;
+  clearTimeout(modalCloseTimer);
+  if (modalOpenRaf) {
+    cancelAnimationFrame(modalOpenRaf);
+    modalOpenRaf = 0;
+  }
+  const applyHref = safeUrl(j.applyUrl || j.sourceUrl);
+  const srcHref = safeUrl(j.sourceUrl || j.applyUrl);
+  const senLabel = formatSenLabel(j.seniority);
+  const dateLabel = formatDateLabel(j.verifiedAt || '');
+  $('#sheet-body').innerHTML = `
+    <div style="display:flex;align-items:center;gap:var(--sp-2)">
+      <span class="sheet-logo" aria-hidden="true" translate="no">${esc(initials(j.company))}</span>
+      <div style="min-width:0">
+        <div class="co-line">
+          <strong style="color:var(--text);font-weight:500" translate="no">${esc(formatBrandNbsp(j.company))}</strong>
+          ${j.featured ? `<span class="featured-badge">${svgIcon('star', 16)}<span>Featured</span></span>` : ''}
+          <span class="mode-indicator ${modeClass(j.workMode)}">${esc(j.workMode)}</span>
+          <span class="sen-label">${esc(senLabel)}</span>
+        </div>
+      </div>
+    </div>
+    <h2 id="sheet-title">${esc(j.title)}</h2>
+    <div class="co-line">
+      <span>${esc(j.employmentType || 'Full-time')}</span>
+      <span aria-hidden="true">·</span>
+      <span class="info-item">${svgIcon('map-pin', 16)}<span>${esc(j.location)}</span></span>
+      <span aria-hidden="true">·</span>
+      <span>via <span translate="no">${esc(j.sourceName || 'company site')}</span></span>
+    </div>
+    <div class="sal-big tnum ${j.salary ? '' : 'muted'}">${esc(j.salary || 'Salary not listed')}</div>
+    <p class="summary">${esc(j.summary || '')}</p>
+    <div class="sheet-tags">${(j.tags || []).map((t) => `<span class="sheet-tag" translate="no">${esc(t)}</span>`).join('')}</div>
+    <div class="apply-row">
+      <a class="btn-primary btn-lg" href="${esc(applyHref)}" target="_blank" rel="noopener noreferrer">
+        <span>Apply on <span translate="no">${esc(j.sourceName || 'Company Site')}</span></span>
+        ${svgIcon('arrow-up-right', 16)}
+      </a>
+      <a class="btn-secondary" href="${esc(srcHref)}" target="_blank" rel="noopener noreferrer">Original Posting</a>
+    </div>
+    <div class="share-row">
+      <span style="font-size:var(--text-xs);color:var(--muted)">Share This Role</span>
+      ${shareLinksHtml(j)}
+    </div>
+    <div class="verified-line tnum">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span>Apply link verified ${esc(dateLabel)} · sourced directly from <span translate="no">${esc(j.sourceName || 'company ATS')}</span></span>
+    </div>`;
+
+  setBackgroundInert(true);
+  document.body.style.overflow = 'hidden';
+  const ov = $('#overlay');
+  ov.classList.remove('is-closing');
+  if (skipAnim || prefersReducedMotion()) {
+    ov.classList.add('no-anim', 'is-visible', 'open');
+    modalOpenRaf = requestAnimationFrame(() => {
+      modalOpenRaf = 0;
+      ov.classList.remove('no-anim');
+      $('#closex').focus();
+    });
+  } else {
+    ov.classList.remove('no-anim');
+    ov.classList.add('is-visible');
+    modalOpenRaf = requestAnimationFrame(() => {
+      modalOpenRaf = 0;
+      ov.classList.add('open');
+      $('#closex').focus();
+    });
+  }
+}
+
+function closeModal() {
+  const ov = $('#overlay');
+  if (ov.classList.contains('open') || ov.classList.contains('is-visible')) {
+    location.hash = buildFilterHash();
+  }
+}
+
+function isPostFormDirty() {
+  if ($('#view-post').hidden || formSubmitInFlight) return false;
+  return ['p-title', 'p-company', 'p-loc', 'p-sal', 'p-tags', 'p-url', 'p-sum']
+    .some((id) => $('#' + id) && $('#' + id).value.trim() !== '');
+}
+
+function route() {
+  const h = location.hash;
+  if (lastRouteWasPost && !h.startsWith('#/post') && isPostFormDirty()) {
+    const leave = window.confirm('Leave this page? Your unsaved role details will be cleared.');
+    if (!leave) {
+      history.replaceState(null, '', location.pathname + location.search + '#/post');
+      return;
+    }
+  }
+
+  const wasOpen = $('#overlay').classList.contains('open') || $('#overlay').classList.contains('is-visible');
+  hideOverlay();
+
+  if (h.startsWith('#/job/')) {
+    const id = decodeURIComponent(h.slice(6));
+    const j = JOBS.find((x) => x.id === id);
+    if (j) {
+      $('#view-post').hidden = true;
+      $('#view-list').hidden = false;
+      lastRouteWasPost = false;
+      sheet(j, { skipAnim: isInitialRoute });
+      isInitialRoute = false;
+      return;
+    }
+    if (JOBS.length > 0) {
+      history.replaceState(null, '', location.pathname + location.search + buildFilterHash());
+      showToast({ message: 'Role not found — showing all verified roles' });
+    }
+  }
+
+  if (wasOpen && lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+    lastFocusedBeforeModal.focus();
+    lastFocusedBeforeModal = null;
+  }
+
+  const isPost = h.startsWith('#/post');
+  lastRouteWasPost = isPost;
+  if (isPost && $('#toast-stack')) $('#toast-stack').innerHTML = '';
+  $('#view-post').hidden = !isPost;
+  $('#view-list').hidden = isPost;
+  document.title = isPost
+    ? 'Post a Role — AgentJobs'
+    : 'AgentJobs — Verified AI Agent Engineering Jobs';
+
+  if (!isPost && JOBS.length > 0 && (h === '' || h === '#/' || h.startsWith('#/?'))) {
+    hydrateFiltersFromUrl();
+    render(false);
+  }
+
+  isInitialRoute = false;
+
+  if (h === '#overview' || h === '#about' || h === '#jobs-board' || h === '#curator') {
+    const target = $(h);
+    if (target) target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    updateScrollProgress();
+    return;
+  }
+  window.scrollTo(0, 0);
+  updateScrollProgress();
+}
+
+/* Segmented controls with keyboard arrows */
+function wireSegControl(groupSelector, attrName, onSelect) {
+  const pills = $$(groupSelector + ' .pill');
+  pills.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset[attrName] || '';
+      onSelect(val);
+      syncSegGroup(groupSelector, attrName, val);
+      render(true);
+    });
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        const next = pills[(idx + 1) % pills.length];
+        next.focus();
+        next.click();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev = pills[(idx - 1 + pills.length) % pills.length];
+        prev.focus();
+        prev.click();
+      }
+    });
+  });
+}
+
+$('#q').addEventListener('input', () => render(true));
+$('#q').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  render(true);
+  const isCoarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  if (isCoarse) {
+    $('#q').blur();
+  } else {
+    const firstTarget = $('#featured-list .job-link, #list .job-link, #empty-reset');
+    if (firstTarget) firstTarget.focus();
+  }
+});
+$('#q-clear').addEventListener('click', () => { $('#q').value = ''; $('#q').focus(); render(true); });
+['fcompany', 'floc', 'sort', 'fsalary'].forEach((id) => $('#' + id).addEventListener('change', () => render(true)));
+$('#finclunsal').addEventListener('change', () => render(true));
+$('#clear').addEventListener('click', () => resetFilters(true));
+
+wireSegControl('#mode-pills', 'mode', (v) => { activeMode = v; });
+wireSegControl('#sen-pills', 'sen', (v) => { activeSen = v; });
+
+document.addEventListener('click', async (e) => {
+  const navLink = e.target.closest('a[href^="#"]');
+  if (navLink && isPostFormDirty()) {
+    const href = navLink.getAttribute('href') || '';
+    if (!href.startsWith('#/post')) {
+      const leave = window.confirm('Leave this page? Your unsaved role details will be cleared.');
+      if (!leave) {
+        e.preventDefault();
+        return;
+      }
+    }
+  }
+
+  const coBtn = e.target.closest('[data-filter-company]');
+  if (coBtn) {
+    const prev = captureFilterState();
+    const coName = coBtn.dataset.filterCompany;
+    $('#fcompany').value = coName;
+    render(true);
+    showToast({
+      message: `Filtered to ${coName}`,
+      undoLabel: 'Undo',
+      onUndo: () => restoreFilterState(prev)
+    });
+    return;
+  }
+  const copyBtn = e.target.closest('.copy-btn');
+  if (copyBtn) {
+    const url = copyBtn.dataset.copyUrl;
+    const origHtml = copyBtn.innerHTML;
+    try {
+      await navigator.clipboard.writeText(url);
+      copyBtn.classList.add('copied');
+      copyBtn.innerHTML = `${svgIcon('check', 16)}<span>Copied</span>`;
+      showToast({ message: 'Job link copied' });
+      setTimeout(() => {
+        copyBtn.innerHTML = origHtml;
+        copyBtn.classList.remove('copied');
+      }, 1600);
+    } catch {
+      showToast({ message: 'Could not copy link automatically — copy the URL from your browser address bar' });
+    }
+  }
+});
+
+$('#closex').addEventListener('click', closeModal);
+$('#overlay').addEventListener('click', (e) => { if (e.target === $('#overlay')) closeModal(); });
+document.addEventListener('keydown', (e) => {
+  const isOverlayOpen = $('#overlay').classList.contains('open') || $('#overlay').classList.contains('is-visible');
+  if (!isOverlayOpen) {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(e.target && e.target.isContentEditable);
+    if (!isTyping && !e.altKey) {
+      const isSlash = e.key === '/' && !e.metaKey && !e.ctrlKey;
+      const isCmdK = e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey);
+      if (isSlash || isCmdK) {
+        const qEl = $('#q');
+        if (qEl && !$('#view-list').hidden) {
+          e.preventDefault();
+          qEl.focus();
+          qEl.select();
+        }
+        return;
+      }
+    }
+    return;
+  }
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    closeModal();
+    return;
+  }
+  if (e.key === 'Tab') {
+    const focusables = $$('#overlay .sheet a[href], #overlay .sheet button:not([disabled]), #overlay .sheet [tabindex]:not([tabindex="-1"])');
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+});
+window.addEventListener('hashchange', route);
+window.addEventListener('beforeunload', (e) => {
+  if (isPostFormDirty()) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+function renderTierPrice(label) {
+  const raw = String(label || '$49 · 30 days').trim();
+  const parts = raw.split(/\s*[·/]\s*/);
+  const amt = parts[0] || '$49';
+  const period = parts.slice(1).join(' · ').replace(/(\d+)\s+days\b/gi, '$1\u00A0days');
+  return period
+    ? `<span class="price-amt">${esc(amt)}</span><span class="price-period">/ ${esc(period)}</span>`
+    : `<span class="price-amt">${esc(amt)}</span>`;
+}
+
+function syncTierUI(tier) {
+  selectedTier = tier === 'featured' ? 'featured' : 'free';
+  $('#p-tier').value = selectedTier;
+  $('#tier-card-free').classList.toggle('selected', selectedTier === 'free');
+  $('#tier-card-featured').classList.toggle('selected', selectedTier === 'featured');
+  const freeBtn = $('#choose-free-btn');
+  const featBtn = $('#choose-featured-btn');
+  freeBtn.textContent = selectedTier === 'free' ? 'Using Free Listing' : 'Choose Free Listing';
+  featBtn.textContent = selectedTier === 'featured' ? 'Using Featured Listing' : 'Choose Featured Listing';
+  freeBtn.className = 'btn-secondary tier-btn';
+  featBtn.className = (selectedTier === 'featured' ? 'btn-secondary' : 'btn-primary') + ' tier-btn';
+  freeBtn.setAttribute('aria-pressed', selectedTier === 'free' ? 'true' : 'false');
+  featBtn.setAttribute('aria-pressed', selectedTier === 'featured' ? 'true' : 'false');
+  $('#pj-submit-btn').textContent = selectedTier === 'featured'
+    ? 'Email Featured Listing for Review'
+    : 'Email Free Listing for Review';
+
+  const priceText = CONFIG.featuredPriceLabel || '$49 · 30 days';
+  $('#featured-price-display').innerHTML = renderTierPrice(priceText);
+
+  const payHref = safeUrl(CONFIG.stripePaymentLinkUrl);
+  const hasPayLink = payHref !== '#';
+  const payBtn = $('#stripe-pay-btn');
+  const payStatus = $('#stripe-link-status');
+  if (hasPayLink) {
+    payBtn.href = payHref;
+    payBtn.hidden = false;
+    payStatus.textContent = 'Direct checkout link ready';
+  } else {
+    payBtn.hidden = true;
+    payBtn.href = '#/post';
+    payStatus.textContent = 'Direct checkout link is not active yet — submit the form below to request Featured placement by email';
+  }
+}
+
+$('#choose-free-btn').addEventListener('click', () => syncTierUI('free'));
+$('#choose-featured-btn').addEventListener('click', () => syncTierUI('featured'));
+$('#p-tier').addEventListener('change', (e) => syncTierUI(e.target.value));
+syncTierUI('free');
+
+function setFieldError(id, msg) {
+  const input = $('#' + id);
+  const errEl = $('#err-' + id);
+  if (!input || !errEl) return;
+  if (msg) {
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', 'err-' + id);
+    errEl.textContent = msg;
+    errEl.hidden = false;
+  } else {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+    errEl.textContent = '';
+    errEl.hidden = true;
+  }
+}
+
+['p-title', 'p-company', 'p-loc', 'p-url', 'p-sum'].forEach((id) => {
+  const el = $('#' + id);
+  if (el) el.addEventListener('input', () => setFieldError(id, ''));
+});
+
+$('#pjform').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = (id) => $('#' + id).value.trim();
+
+  const checks = [
+    ['p-title', v('p-title') ? '' : 'Enter a role title (e.g., Staff Engineer, Agents)'],
+    ['p-company', v('p-company') ? '' : 'Enter your company name'],
+    ['p-loc', v('p-loc') ? '' : 'Enter a location or remote region'],
+    ['p-url', !v('p-url')
+      ? 'Enter the direct ATS apply URL'
+      : (safeUrl(v('p-url')) === '#' ? 'Enter a valid URL starting with https:// or http://' : '')],
+    ['p-sum', v('p-sum') ? '' : 'Add 2–3 sentences describing what the engineer will build']
+  ];
+
+  let firstInvalid = null;
+  checks.forEach(([id, msg]) => {
+    setFieldError(id, msg);
+    if (msg && !firstInvalid) firstInvalid = $('#' + id);
+  });
+  if (firstInvalid) {
+    firstInvalid.focus();
+    return;
+  }
+
+  const tierLabel = selectedTier === 'featured'
+    ? `Featured (${(CONFIG.featuredPriceLabel || '$49 · 30 days').replace(/(\d+)\s+days\b/gi, '$1\u00A0days')})`
+    : 'Free ($0)';
+  const payHref = safeUrl(CONFIG.stripePaymentLinkUrl);
+  const payLine = selectedTier === 'featured'
+    ? `\nPayment link: ${payHref !== '#' ? payHref : 'Requested via email'}`
+    : '';
+  const body = `Listing tier: ${tierLabel}${payLine}\nRole title: ${v('p-title')}\nCompany: ${v('p-company')}\nWork mode: ${v('p-mode')}\nLocation: ${v('p-loc')}\nCompensation: ${v('p-sal')}\nTags: ${v('p-tags')}\nApply URL: ${v('p-url')}\n\nSummary:\n${v('p-sum')}\n\n— submitted via agent-jobs.pages.dev`;
+
+  formSubmitInFlight = true;
+  location.href = 'mailto:asasingh112233@fo.wajo.ai?subject=' + encodeURIComponent('[AgentJobs ' + selectedTier.toUpperCase() + ' listing] ' + v('p-title') + ' — ' + v('p-company')) + '&body=' + encodeURIComponent(body);
+  setTimeout(() => { formSubmitInFlight = false; }, 1000);
+});
+
+function formatRelativeAge(tsMs) {
+  if (!Number.isFinite(tsMs)) return '';
+  const diffSec = Math.max(0, Math.floor((Date.now() - tsMs) / 1000));
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 1) return relTimeFmt.format(0, 'minute').replace(/\s+/g, '\u00A0');
+  if (mins < 60) return relTimeFmt.format(-mins, 'minute').replace(/\s+/g, '\u00A0');
+  const hours = Math.floor(mins / 60);
+  const remMins = mins % 60;
+  if (hours < 24) {
+    return remMins > 0
+      ? `${hours}h\u00A0${remMins}m\u00A0ago`
+      : relTimeFmt.format(-hours, 'hour').replace(/\s+/g, '\u00A0');
+  }
+  const days = Math.floor(hours / 24);
+  return relTimeFmt.format(-days, 'day').replace(/\s+/g, '\u00A0');
+}
+
+function updateVerificationTicker() {
+  const el = $('#last-verified-text');
+  if (!el) return;
+  const raw = CONFIG.lastVerifiedAt || META.updatedAt || '';
+  const tsMs = Date.parse(raw);
+  const rel = formatRelativeAge(tsMs);
+  el.textContent = rel ? `Last verification check · ${rel}` : 'Last verification check · verified';
+  if (Number.isFinite(tsMs)) {
+    el.title = `Last verified ${dateTimeFmt.format(new Date(tsMs))}`;
+  }
+}
+
+/* Scroll Progress Rail + Sticky Section Rail Index tracking */
+let scrollRaf = 0;
+function updateScrollProgress() {
+  const doc = document.documentElement;
+  const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+  const p = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+  const bar = $('#scroll-progress');
+  if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
+}
+
+window.addEventListener('scroll', () => {
+  if (scrollRaf) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    updateScrollProgress();
+  });
+}, { passive: true });
+window.addEventListener('resize', updateScrollProgress, { passive: true });
+
+function initSectionRail() {
+  const links = $$('.rail-link');
+  if (!links.length || typeof IntersectionObserver === 'undefined') return;
+  const sections = links
+    .map((a) => ({ link: a, el: document.getElementById(a.dataset.railTarget) }))
+    .filter((item) => item.el);
+  if (!sections.length) return;
+
+  const setActive = (id) => {
+    links.forEach((a) => {
+      const match = a.dataset.railTarget === id;
+      a.classList.toggle('is-active', match);
+      if (match) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  };
+
+  const io = new IntersectionObserver((entries) => {
+    const visibleEntries = entries.filter((en) => en.isIntersecting);
+    if (!visibleEntries.length) return;
+    visibleEntries.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    setActive(visibleEntries[0].target.id);
+  }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+
+  sections.forEach(({ el }) => io.observe(el));
+}
+
+updateVerificationTicker();
+setInterval(updateVerificationTicker, 30000);
+initSectionRail();
+updateScrollProgress();
+
+boot().then(route);

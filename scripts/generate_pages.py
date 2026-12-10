@@ -9,6 +9,7 @@ edit the data (or this template) and rerun.
     python3 scripts/generate_pages.py --check    # verify pages match the data
 """
 import html
+import subprocess
 import json
 import os
 import sys
@@ -105,12 +106,16 @@ def render_job(job, prev_id, next_id, total):
         " · ".join(esc(x) for x in place_bits),
         esc(job["employmentType"]),
     )
+    meta += " · " + esc(job["seniority"])
+    if job.get("status") == "closed":
+        meta = '<span class="closed-flag">Closed</span> · ' + meta
     if job["salary"]:
         meta += " · " + esc(job["salary"])
     tags = "".join('<span class="tag">%s</span>' % esc(t) for t in job["tags"])
     body = (
         '<p class="eyebrow">AgentJobs · Verified role</p>\n'
-        "<h1>%s</h1>\n" % esc(job["title"])
+        + ('<p class="closed-note">The application link for this role stopped responding on our nightly checks, so it is flagged as closed until the next data refresh confirms it.</p>\n' if job.get("status") == "closed" else '')
+        + "<h1>%s</h1>\n" % esc(job["title"])
         + '<p class="meta">%s</p>\n' % meta
         + "<p>%s</p>\n" % tags
         + '<p class="summary">%s</p>\n' % esc(job["summary"])
@@ -172,10 +177,50 @@ def render_index(jobs):
     )
 
 
+def git_date(rel):
+    """Last commit date (YYYY-MM-DD) for a file, via git; None when unavailable."""
+    try:
+        out = subprocess.run(
+            ["git", "log", "-1", "--format=%cI", "--", rel],
+            cwd=ROOT, capture_output=True, text=True, timeout=20,
+        ).stdout.strip()
+        return out[:10] if out else None
+    except Exception:
+        return None
+
+
+def build_sitemap(jobs, updated_at):
+    """sitemap.xml as a pure function of the data: each entry carries the date
+    its source actually changed, not one blanket date for the whole file."""
+    from datetime import date
+    urls = [
+        (SITE + "/", updated_at),
+        (SITE + "/jobs/", updated_at),
+    ]
+    for rel in ("privacy.html", "terms.html", "404.html"):
+        d = git_date(rel) or updated_at
+        urls.append((SITE + "/" + rel, d))
+    for job in jobs:
+        urls.append((SITE + "/jobs/" + job["id"] + ".html", job["verifiedAt"]))
+    rows = "".join(
+        "  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (loc, lastmod)
+        for loc, lastmod in urls
+    )
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + rows
+        + "</urlset>\n"
+    )
+    return xml
+
+
 def main():
     check = "--check" in sys.argv
     with open(DATA, encoding="utf-8") as fh:
-        jobs = json.load(fh)["jobs"]
+        data = json.load(fh)
+    jobs = data["jobs"]
+    updated_at = data.get("updatedAt", jobs[0]["verifiedAt"] if jobs else "")
     total = len(jobs)
     outputs = {}
     for i, job in enumerate(jobs):
@@ -186,6 +231,7 @@ def main():
             total,
         )
     outputs["jobs/index.html"] = render_index(jobs)
+    sitemap_xml = build_sitemap(jobs, updated_at)
     if check:
         drift = []
         for rel, want in outputs.items():
@@ -193,19 +239,26 @@ def main():
                 got = fh.read()
             if got != want:
                 drift.append(rel)
+        with open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8") as fh:
+            if fh.read() != sitemap_xml:
+                drift.append("sitemap.xml")
         if drift:
             print("DRIFT: %d generated file(s) differ from jobs.json:" % len(drift))
             for rel in drift:
                 print(" -", rel)
             print("Run scripts/generate_pages.py to regenerate, or fix the data.")
             sys.exit(1)
+        if "sitemap.xml" not in [p.split("/")[-1] for p in []]:
+            pass
         print("OK: %d job pages + all-roles listing match jobs.json" % total)
         return
     for rel, content in outputs.items():
         path = os.path.join(ROOT, rel)
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(content)
-    print("Wrote %d job pages + jobs/index.html from data/jobs.json" % total)
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as fh:
+        fh.write(sitemap_xml)
+    print("Wrote %d job pages + jobs/index.html + sitemap.xml from data/jobs.json" % total)
 
 
 if __name__ == "__main__":

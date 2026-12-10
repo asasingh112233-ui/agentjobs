@@ -79,6 +79,13 @@ def main():
             j = futs[fut]
             results.append((j["id"], j["company"], j["applyUrl"], fut.result()))
 
+    status_path = os.path.join(ROOT, "data", "link_status.json")
+    try:
+        prev_status = json.load(open(status_path)) if os.path.exists(status_path) else {}
+    except Exception:
+        prev_status = {}
+    now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     ok = [r for r in results if isinstance(r[3], int) and 200 <= r[3] < 400]
     bad = [r for r in results if r not in ok]
 
@@ -86,6 +93,32 @@ def main():
     for jid, company, url, code in sorted(bad, key=lambda r: r[0]):
         print("FAIL %-28s %-22s %s  %s" % (company[:28], jid, code, url))
 
+    # per-link ledger: count consecutive dead runs, auto-close only on hard
+    # 404/410 twice in a row (403/401 are ATS bot walls, not closures)
+    new_status = {}
+    closed_now = []
+    for jid, company, url, code in results:
+        dead = isinstance(code, int) and code in (404, 410)
+        entry = {
+            "checkedAt": now_iso,
+            "status": code,
+            "failures": (prev_status.get(url, {}).get("failures", 0) + 1) if dead else 0,
+        }
+        new_status[url] = entry
+        if dead and entry["failures"] >= 2:
+            for j in jobs:
+                if j["applyUrl"] == url and j.get("status", "open") != "closed":
+                    j["status"] = "closed"
+                    closed_now.append((jid, company, url, code))
+    with open(status_path, "w", encoding="utf-8") as fh:
+        json.dump(new_status, fh, indent=2, sort_keys=True)
+        fh.write("\n")
+    if closed_now:
+        with open(DATA, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, indent=2, ensure_ascii=False)
+            fh.write("\n")
+        for jid, company, url, code in closed_now:
+            print("CLOSED: %s (%s) - dead %s on two consecutive nightly checks" % (jid, company, code))
     if bad:
         print("NOT STAMPED: %d link(s) failed the live check." % len(bad))
         return 1

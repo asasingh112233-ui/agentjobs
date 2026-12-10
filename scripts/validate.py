@@ -23,9 +23,11 @@ SITE = "https://agent-jobs.pages.dev"
 REQUIRED_JOB_FIELDS = {
     "applyUrl": str, "company": str, "companyUrl": str, "employmentType": str,
     "featured": bool, "id": str, "location": str, "salary": str,
-    "sourceName": str, "sourceUrl": str, "summary": str, "tags": list,
-    "title": str, "verifiedAt": str, "workMode": str,
+    "seniority": str, "sourceName": str, "sourceUrl": str, "summary": str,
+    "tags": list, "title": str, "verifiedAt": str, "workMode": str,
 }
+OPTIONAL_JOB_FIELDS = {"status"}  # only "closed", set by nightly link verification
+SENIORITY_LEVELS = {"Mid / Core", "Senior", "Staff & Lead"}
 WORK_MODES = {"Remote", "Hybrid", "On-site"}
 EMPLOYMENT_TYPES = {"Full-time"}
 SOURCE_NAMES = {"Ashby", "Greenhouse", "Hugging Face"}
@@ -58,7 +60,7 @@ def main():
     check(len(ids) == len(set(ids)), "job ids must be unique")
     for j in jobs:
         jid = j.get("id", "<missing id>")
-        check(set(j) == set(REQUIRED_JOB_FIELDS), "job %s: field set must be exactly the 15 canonical fields, got %s" % (jid, sorted(j)))
+        check(set(j) - OPTIONAL_JOB_FIELDS == set(REQUIRED_JOB_FIELDS), "job %s: field set must be the 16 canonical fields (+optional status), got %s" % (jid, sorted(j)))
         for field, typ in REQUIRED_JOB_FIELDS.items():
             if field in j:
                 check(isinstance(j[field], typ), "job %s: %s must be %s" % (jid, field, typ.__name__))
@@ -67,6 +69,8 @@ def main():
         check(bool(j.get("summary")), "job %s: empty summary" % jid)
         check(bool(j.get("tags")), "job %s: no tags" % jid)
         check(j.get("workMode") in WORK_MODES, "job %s: workMode %r not in %s" % (jid, j.get("workMode"), sorted(WORK_MODES)))
+        check(j.get("seniority") in SENIORITY_LEVELS, "job %s: seniority %r not in %s" % (jid, j.get("seniority"), sorted(SENIORITY_LEVELS)))
+        check(j.get("status", "open") == "open" or j.get("status") == "closed", "job %s: status %r must be open or closed" % (jid, j.get("status")))
         check(j.get("employmentType") in EMPLOYMENT_TYPES, "job %s: employmentType %r not in %s" % (jid, j.get("employmentType"), sorted(EMPLOYMENT_TYPES)))
         check(j.get("sourceName") in SOURCE_NAMES, "job %s: sourceName %r not in %s" % (jid, j.get("sourceName"), sorted(SOURCE_NAMES)))
         for field in ("applyUrl", "companyUrl", "sourceUrl"):
