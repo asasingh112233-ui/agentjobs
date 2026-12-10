@@ -68,3 +68,10 @@ The page already used 44px targets for its main controls at mobile widths, but s
 - `sitemap.xml` regenerated: 54 URLs (home, all-roles, privacy, terms, 50 role pages), lastmod set only because every URL changes today.
 - IndexNow key file `9e5793adfa1c113a83b456f224fdfc36.txt` committed at root; IndexNow API pinged for all 54 URLs once the deploy is live.
 - Source: checklist from x.com/ethanplusai/status/2130649166414336263 ("everything I do on a brand new domain").
+
+## Thu Dec 10 ~11:50 PM IST (v2 skin follow-up, murphmaxxing "20 UI tips" pass)
+- Stale-while-revalidate boot: jobs.json cached in localStorage (`agentjobs-jobs-cache-v1`); repeat visits paint instantly from cache, background revalidation re-renders only when `updatedAt` changes. First-load failure path unchanged.
+- Command menu: Cmd/Ctrl+K now opens a real command palette (search-as-first-item, mode/seniority/sort filters, clear filters, post/section jumps). `/` still focuses the search field.
+- View Transitions API on discrete filter changes (pills, selects, company chips, clear); search keystrokes stay plain renders. 140ms crossfade, reduced-motion aware.
+- Swipe-to-dismiss on the job sheet for touch devices (<640px): 110px threshold, spring-back via existing class transitions, only engages when the scroll container is at top.
+- Already on the site from earlier passes (verified, no change needed): skeleton rows while loading, undo toasts on filter actions, tabular-nums everywhere, text-wrap balance on headings, safe-area insets, keyboard arrow navigation on pill groups, focus trap in the overlay.

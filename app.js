@@ -373,39 +373,9 @@ function renderEmptyState(isError) {
     </div>`;
 }
 
-async function boot() {
-  try {
-    const r = await fetch('./data/jobs.json', { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const d = await r.json();
+function applyData(d) {
     JOBS = (d.jobs || []).map((j) => ({ ...j, seniority: j.seniority || getSeniority(j.title) }));
     META = d;
-  } catch (e) {
-    JOBS = [];
-    META = {};
-    $('#stat-roles').textContent = '—';
-    $('#stat-companies').textContent = '—';
-    $('#stat-remote').textContent = '—';
-    $('#hero-updated').textContent = 'unavailable';
-    $('#hero-browse-btn').textContent = 'Browse Open Roles';
-    $('#last-verified-text').textContent = 'Last verification check · dataset unreachable';
-    $('#updated').textContent = '';
-    $('#featured-section').hidden = true;
-    setControlsDisabled(true);
-    $('#list').setAttribute('aria-busy', 'false');
-    $('#list').innerHTML = renderEmptyState(true);
-    $('#count').textContent = 'Dataset unavailable';
-    const retryBtn = $('#empty-retry');
-    if (retryBtn) {
-      retryBtn.addEventListener('click', () => {
-        retryBtn.disabled = true;
-        retryBtn.textContent = 'Retrying…';
-        $('#list').setAttribute('aria-busy', 'true');
-        boot().then(route);
-      });
-    }
-    return;
-  }
 
   setControlsDisabled(false);
 
@@ -502,6 +472,62 @@ async function boot() {
   schema.id = 'agentjobs-job-schema';
   schema.hidden = true;
   document.body.appendChild(schema);
+}
+
+/* Stale-while-revalidate dataset boot: paint from the localStorage copy instantly,
+   revalidate jobs.json in the background, re-render only when the dataset changed. */
+const JOBS_CACHE_KEY = 'agentjobs-jobs-cache-v1';
+function readJobsCache() {
+  try {
+    const raw = localStorage.getItem(JOBS_CACHE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (d && Array.isArray(d.jobs) && d.jobs.length && d.updatedAt) return d;
+  } catch (e) {}
+  return null;
+}
+function writeJobsCache(d) {
+  try { localStorage.setItem(JOBS_CACHE_KEY, JSON.stringify(d)); } catch (e) {}
+}
+async function boot() {
+  const cached = readJobsCache();
+  if (cached) {
+    applyData(cached);
+  }
+  let fresh = null;
+  try {
+    const r = await fetch('./data/jobs.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    fresh = await r.json();
+    writeJobsCache(fresh);
+  } catch (e) {
+    JOBS = [];
+    META = {};
+    $('#stat-roles').textContent = '—';
+    $('#stat-companies').textContent = '—';
+    $('#stat-remote').textContent = '—';
+    $('#hero-updated').textContent = 'unavailable';
+    $('#hero-browse-btn').textContent = 'Browse Open Roles';
+    $('#last-verified-text').textContent = 'Last verification check · dataset unreachable';
+    $('#updated').textContent = '';
+    $('#featured-section').hidden = true;
+    setControlsDisabled(true);
+    $('#list').setAttribute('aria-busy', 'false');
+    $('#list').innerHTML = renderEmptyState(true);
+    $('#count').textContent = 'Dataset unavailable';
+    const retryBtn = $('#empty-retry');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        retryBtn.disabled = true;
+        retryBtn.textContent = 'Retrying…';
+        $('#list').setAttribute('aria-busy', 'true');
+        boot().then(route);
+      });
+    }
+    return;
+  }
+  if (cached && fresh && String(cached.updatedAt) === String(fresh.updatedAt) && (cached.jobs || []).length === (fresh.jobs || []).length) return;
+  applyData(fresh);
 }
 
 function visible() {
@@ -652,6 +678,12 @@ function render(syncUrl = true) {
 
   updateCountDisplay(out.length, JOBS.length);
   if (syncUrl && JOBS.length > 0) syncUrlFromFilters();
+}
+
+/* View transitions on discrete filter changes (search keystrokes stay plain renders) */
+function renderWithViewTransition(syncUrl = true) {
+  if (!document.startViewTransition || prefersReducedMotion()) { render(syncUrl); return; }
+  document.startViewTransition(() => render(syncUrl));
 }
 
 function syncSegGroup(groupSelector, attrName, value) {
@@ -877,7 +909,7 @@ function wireSegControl(groupSelector, attrName, onSelect) {
       const val = btn.dataset[attrName] || '';
       onSelect(val);
       syncSegGroup(groupSelector, attrName, val);
-      render(true);
+      renderWithViewTransition(true);
     });
     btn.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
@@ -909,8 +941,8 @@ $('#q').addEventListener('keydown', (e) => {
   }
 });
 $('#q-clear').addEventListener('click', () => { $('#q').value = ''; $('#q').focus(); render(true); });
-['fcompany', 'floc', 'sort', 'fsalary'].forEach((id) => $('#' + id).addEventListener('change', () => render(true)));
-$('#finclunsal').addEventListener('change', () => render(true));
+['fcompany', 'floc', 'sort', 'fsalary'].forEach((id) => $('#' + id).addEventListener('change', () => renderWithViewTransition(true)));
+$('#finclunsal').addEventListener('change', () => renderWithViewTransition(true));
 $('#clear').addEventListener('click', () => resetFilters(true));
 
 wireSegControl('#mode-pills', 'mode', (v) => { activeMode = v; });
@@ -934,7 +966,7 @@ document.addEventListener('click', async (e) => {
     const prev = captureFilterState();
     const coName = coBtn.dataset.filterCompany;
     $('#fcompany').value = coName;
-    render(true);
+    renderWithViewTransition(true);
     showToast({
       message: `Filtered to ${coName}`,
       undoLabel: 'Undo',
@@ -971,7 +1003,12 @@ document.addEventListener('keydown', (e) => {
     if (!isTyping && !e.altKey) {
       const isSlash = e.key === '/' && !e.metaKey && !e.ctrlKey;
       const isCmdK = e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey);
-      if (isSlash || isCmdK) {
+      if (isCmdK) {
+        e.preventDefault();
+        togglePalette();
+        return;
+      }
+      if (isSlash) {
         const qEl = $('#q');
         if (qEl && !$('#view-list').hidden) {
           e.preventDefault();
@@ -1201,3 +1238,185 @@ initSectionRail();
 updateScrollProgress();
 
 boot().then(route);
+
+/* ===================== ⌘K command menu ===================== */
+let paletteEl = null, paletteInput = null, paletteList = null;
+let paletteIsOpen = false, paletteActive = 0, paletteFiltered = [];
+
+function paletteCommands() {
+  const cmds = [];
+  const q = paletteInput ? paletteInput.value.trim() : '';
+  if (q) {
+    cmds.push({
+      label: 'Search "' + q + '"',
+      hint: 'search',
+      run: () => { $('#q').value = q; renderWithViewTransition(true); }
+    });
+  }
+  const modeLabels = { '': 'All roles', 'Remote': 'Remote roles only', 'Hybrid': 'Hybrid roles only', 'On-site': 'On-site roles only' };
+  ['Remote', 'Hybrid', 'On-site', ''].forEach((m) => {
+    cmds.push({
+      label: modeLabels[m],
+      hint: 'filter',
+      active: activeMode === m,
+      run: () => { activeMode = m; syncSegGroup('#mode-pills', 'mode', m); renderWithViewTransition(true); }
+    });
+  });
+  const senLabels = { '': 'All levels', 'Mid / Core': 'Mid / Core roles', 'Senior': 'Senior roles', 'Staff & Lead': 'Staff & Lead roles' };
+  ['Mid / Core', 'Senior', 'Staff & Lead', ''].forEach((s) => {
+    cmds.push({
+      label: senLabels[s],
+      hint: 'filter',
+      active: activeSen === s,
+      run: () => { activeSen = s; syncSegGroup('#sen-pills', 'sen', s); renderWithViewTransition(true); }
+    });
+  });
+  [['0', 'Sort: Verified order'], ['1', 'Sort: Salary high to low'], ['2', 'Sort: Company A\u2013Z']].forEach(([v, label]) => {
+    cmds.push({
+      label: label,
+      hint: 'sort',
+      active: $('#sort') && $('#sort').value === v,
+      run: () => { $('#sort').value = v; renderWithViewTransition(true); }
+    });
+  });
+  cmds.push({ label: 'Clear all filters', hint: 'action', run: () => resetFilters(true) });
+  cmds.push({ label: 'Post a role', hint: 'page', run: () => { location.hash = '#/post'; } });
+  cmds.push({ label: 'Go to job board', hint: 'page', run: () => { location.hash = '#jobs-board'; } });
+  cmds.push({ label: 'About AgentJobs', hint: 'page', run: () => { location.hash = '#about'; } });
+  cmds.push({ label: 'Curation & partnerships', hint: 'page', run: () => { location.hash = '#curator'; } });
+  return cmds;
+}
+
+function buildPalette() {
+  if (paletteEl) return;
+  paletteEl = document.createElement('div');
+  paletteEl.className = 'cmdk-overlay';
+  paletteEl.hidden = true;
+  paletteEl.innerHTML =
+    '<div class="cmdk" role="dialog" aria-modal="true" aria-label="Command menu">' +
+      '<input class="cmdk-input" type="text" placeholder="Search or jump to\u2026" autocomplete="off" spellcheck="false" />' +
+      '<div class="cmdk-list" role="listbox" aria-label="Commands"></div>' +
+      '<div class="cmdk-foot"><span>\u2191\u2193 navigate</span><span>\u21b5 select</span><span>esc close</span></div>' +
+    '</div>';
+  document.body.appendChild(paletteEl);
+  paletteInput = paletteEl.querySelector('.cmdk-input');
+  paletteList = paletteEl.querySelector('.cmdk-list');
+  paletteInput.addEventListener('input', () => { paletteActive = 0; renderPaletteList(); });
+  paletteInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); movePalette(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); movePalette(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); runPaletteActive(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closePalette(); }
+  });
+  paletteEl.addEventListener('mousedown', (e) => { if (e.target === paletteEl) closePalette(); });
+}
+
+function renderPaletteList() {
+  const q = paletteInput.value.trim().toLowerCase();
+  paletteFiltered = paletteCommands().filter((c) => !q || c.label.toLowerCase().includes(q));
+  if (!paletteFiltered.length) {
+    paletteList.innerHTML = '<div class="cmdk-empty">No matching commands</div>';
+    return;
+  }
+  if (paletteActive >= paletteFiltered.length) paletteActive = paletteFiltered.length - 1;
+  if (paletteActive < 0) paletteActive = 0;
+  paletteList.innerHTML = paletteFiltered.map((c, i) =>
+    '<div class="cmdk-item' + (i === paletteActive ? ' active' : '') + '" role="option" aria-selected="' + (i === paletteActive) + '" data-idx="' + i + '">' +
+      '<span>' + esc(c.label) + '</span><span class="cmdk-hint">' + esc(c.hint) + '</span></div>'
+  ).join('');
+  Array.prototype.forEach.call(paletteList.querySelectorAll('.cmdk-item'), (el) => {
+    el.addEventListener('click', () => { paletteActive = Number(el.dataset.idx); runPaletteActive(); });
+    el.addEventListener('mousemove', () => {
+      const i = Number(el.dataset.idx);
+      if (i !== paletteActive) {
+        paletteActive = i;
+        Array.prototype.forEach.call(paletteList.children, (n, j) => n.classList.toggle('active', j === paletteActive));
+      }
+    });
+  });
+  const activeEl = paletteList.children[paletteActive];
+  if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: 'nearest' });
+}
+
+function movePalette(dir) {
+  if (!paletteFiltered.length) return;
+  paletteActive = (paletteActive + dir + paletteFiltered.length) % paletteFiltered.length;
+  Array.prototype.forEach.call(paletteList.children, (n, j) => n.classList.toggle('active', j === paletteActive));
+  const activeEl = paletteList.children[paletteActive];
+  if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: 'nearest' });
+}
+
+function runPaletteActive() {
+  const cmd = paletteFiltered[paletteActive];
+  if (!cmd) return;
+  closePalette();
+  cmd.run();
+}
+
+function openPalette() {
+  buildPalette();
+  paletteIsOpen = true;
+  paletteEl.hidden = false;
+  paletteInput.value = '';
+  paletteActive = 0;
+  renderPaletteList();
+  paletteInput.focus();
+}
+
+function closePalette() {
+  paletteIsOpen = false;
+  if (paletteEl) paletteEl.hidden = true;
+}
+
+function togglePalette() {
+  if (paletteIsOpen) closePalette(); else openPalette();
+}
+
+/* ============ swipe-to-dismiss sheet (mobile) ============ */
+let sheetSwipe = null;
+
+function nearestScrollableY(el) {
+  while (el && el !== document.body) {
+    const st = window.getComputedStyle(el);
+    if (/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 1) return el;
+    el = el.parentElement;
+  }
+  return null;
+}
+
+function initSheetSwipe() {
+  const sheetEl = document.querySelector('#overlay .sheet');
+  if (!sheetEl) return;
+  sheetEl.addEventListener('touchstart', (e) => {
+    if (window.innerWidth >= 640 || e.touches.length !== 1 || sheetSwipe) return;
+    const scroller = nearestScrollableY(e.target);
+    const atTop = !scroller || scroller.scrollTop <= 0;
+    sheetSwipe = { startY: e.touches[0].clientY, maxDown: 0, engaged: false, atTop, scroller };
+  }, { passive: true });
+  sheetEl.addEventListener('touchmove', (e) => {
+    if (!sheetSwipe) return;
+    const dy = e.touches[0].clientY - sheetSwipe.startY;
+    const scrollTop = sheetSwipe.scroller ? sheetSwipe.scroller.scrollTop : 0;
+    if (dy > 0 && scrollTop <= 0) {
+      sheetSwipe.engaged = true;
+      sheetSwipe.maxDown = dy;
+      sheetEl.style.transition = 'none';
+      sheetEl.style.transform = 'translateY(' + Math.round(dy * 0.9) + 'px)';
+    }
+  }, { passive: true });
+  sheetEl.addEventListener('touchend', () => {
+    if (!sheetSwipe) return;
+    const dy = sheetSwipe.maxDown;
+    sheetSwipe = null;
+    sheetEl.style.transition = '';
+    sheetEl.style.transform = '';
+    if (dy > 110) closeModal();
+  });
+  sheetEl.addEventListener('touchcancel', () => {
+    if (!sheetSwipe) return;
+    sheetSwipe = null;
+    sheetEl.style.transition = '';
+    sheetEl.style.transform = '';
+  });
+}
+initSheetSwipe();
