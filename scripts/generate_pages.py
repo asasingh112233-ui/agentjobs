@@ -197,9 +197,11 @@ def build_sitemap(jobs, updated_at):
         (SITE + "/", updated_at),
         (SITE + "/jobs/", updated_at),
     ]
+    # Static pages carry the data's updatedAt, not a git-derived date: the
+    # sitemap must be a pure function of jobs.json so CI (shallow checkout,
+    # no git history) regenerates byte-identical output.
     for rel in ("privacy.html", "terms.html", "404.html"):
-        d = git_date(rel) or updated_at
-        urls.append((SITE + "/" + rel, d))
+        urls.append((SITE + "/" + rel, updated_at))
     for job in jobs:
         urls.append((SITE + "/jobs/" + job["id"] + ".html", job["verifiedAt"]))
     rows = "".join(
