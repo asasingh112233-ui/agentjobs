@@ -9,7 +9,7 @@
       "company": "LangChain",
       "companyUrl": "https://langchain.com",
       "workMode": "Remote",
-      "location": "Remote - US",
+      "location": "Remote (US)",
       "employmentType": "Full-time",
       "salary": "$180K - $240K",
       "tags": [
@@ -129,7 +129,7 @@
       "company": "Deepgram",
       "companyUrl": "https://deepgram.com",
       "workMode": "Remote",
-      "location": "USA - Remote",
+      "location": "Remote (US)",
       "employmentType": "Full-time",
       "salary": "$149K - $338K",
       "tags": [
@@ -153,7 +153,7 @@
       "company": "E2B",
       "companyUrl": "https://e2b.dev",
       "workMode": "Remote",
-      "location": "Remote - EU",
+      "location": "Remote (EU)",
       "employmentType": "Full-time",
       "salary": "",
       "tags": [
@@ -225,7 +225,7 @@
       "company": "Arize AI",
       "companyUrl": "https://arize.com",
       "workMode": "Remote",
-      "location": "Remote (San Francisco Bay Area)",
+      "location": "Remote (US)",
       "employmentType": "Full-time",
       "salary": "$100,000 - $175,000",
       "tags": [
@@ -243,37 +243,13 @@
       "featured": false
     },
     {
-      "id": "together-ai-senior-swe-infra-agent-systems-india",
-      "title": "Senior Software Engineer — Infra Agent Systems Remote India",
-      "seniority": "Senior",
-      "company": "Together AI",
-      "companyUrl": "https://together.ai",
-      "workMode": "Remote",
-      "location": "India (Remote)",
-      "employmentType": "Full-time",
-      "salary": "",
-      "tags": [
-        "Infra Agents",
-        "Knowledge Graphs",
-        "Orchestration",
-        "Go",
-        "Python"
-      ],
-      "summary": "Design and operate production AI agents that diagnose hardware failures, correlate fleet telemetry, and automate remediation across Together AI’s GPU infrastructure. Build the underlying agent platform including knowledge graphs, retrieval systems, orchestration, and evaluations.",
-      "applyUrl": "https://job-boards.greenhouse.io/togetherai/jobs/5217063007#app",
-      "sourceUrl": "https://job-boards.greenhouse.io/togetherai/jobs/5217063007",
-      "sourceName": "Greenhouse",
-      "verifiedAt": "2026-12-06",
-      "featured": false
-    },
-    {
       "id": "huggingface-senior-open-source-python-engineer-ml-dev-tools",
       "title": "Senior Open-Source Python Engineer, ML Developer Tools - US Remote",
       "seniority": "Senior",
       "company": "Hugging Face",
       "companyUrl": "https://huggingface.co",
       "workMode": "Remote",
-      "location": "US Remote",
+      "location": "Remote (US)",
       "employmentType": "Full-time",
       "salary": "",
       "tags": [
@@ -321,7 +297,7 @@
       "company": "Temporal",
       "companyUrl": "https://temporal.io",
       "workMode": "Remote",
-      "location": "United States (Remote)",
+      "location": "Remote (US)",
       "employmentType": "Full-time",
       "salary": "$169,600 - $278,250",
       "tags": [
@@ -417,7 +393,7 @@
       "company": "Vercel",
       "companyUrl": "https://vercel.com",
       "workMode": "Hybrid",
-      "location": "New York City, NY",
+      "location": "New York, NY",
       "employmentType": "Full-time",
       "salary": "$232,000 - $348,000 (SF base range)",
       "tags": [
@@ -465,7 +441,7 @@
       "company": "Writer",
       "companyUrl": "https://writer.com",
       "workMode": "Hybrid",
-      "location": "New York City, NY",
+      "location": "New York, NY",
       "employmentType": "Full-time",
       "salary": "$132K - $240K",
       "tags": [
@@ -1137,7 +1113,7 @@
       "company": "Glean",
       "companyUrl": "https://www.glean.com",
       "workMode": "Hybrid",
-      "location": "San Francisco Bay Area, CA",
+      "location": "San Francisco, CA",
       "employmentType": "Full-time",
       "salary": "$200,000 - $280,000",
       "tags": [
