@@ -228,6 +228,71 @@ function showToast({ message, undoLabel, onUndo, duration = 4200 }) {
   }
 }
 
+/* Saved-jobs shortlist (localStorage) */
+const SAVED_KEY = 'agentjobs_saved_v1';
+let savedOnly = false;
+function savedSet() {
+  try { return new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || '[]')); } catch { return new Set(); }
+}
+function writeSaved(set) {
+  try { localStorage.setItem(SAVED_KEY, JSON.stringify([...set])); } catch {}
+}
+function saveBtnHtml(j) {
+  const on = savedSet().has(j.id);
+  return `<button type="button" class="save-btn${on ? ' is-saved' : ''}" data-save-id="${esc(j.id)}" aria-pressed="${on}" aria-label="${on ? 'Remove from saved' : 'Save job'}" title="${on ? 'Remove from saved' : 'Save job'}">${svgIcon('star', 16)}</button>`;
+}
+function refreshSavedUi() {
+  const set = savedSet();
+  $$('[data-save-id]').forEach((b) => {
+    const on = set.has(b.dataset.saveId);
+    b.classList.toggle('is-saved', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.title = on ? 'Remove from saved' : 'Save job';
+  });
+  const n = $('#saved-n');
+  if (n) n.textContent = String(set.size);
+}
+function updateSavedChipState() {
+  const b = $('#saved-toggle');
+  if (b) {
+    b.classList.toggle('is-active', savedOnly);
+    b.setAttribute('aria-pressed', String(savedOnly));
+  }
+}
+function initSavedUi() {
+  const countEl = $('#count');
+  if (countEl && !$('#saved-toggle')) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'saved-toggle';
+    b.className = 'saved-chip';
+    b.title = 'Show only saved jobs';
+    b.innerHTML = `${svgIcon('star', 14)}<span>Saved\u00A0(<span class="tnum" id="saved-n">0</span>)</span>`;
+    countEl.insertAdjacentElement('afterend', b);
+    b.addEventListener('click', () => {
+      savedOnly = !savedOnly;
+      updateSavedChipState();
+      render(true);
+    });
+  }
+  refreshSavedUi();
+}
+function toggleSaved(id) {
+  const set = savedSet();
+  if (set.has(id)) {
+    set.delete(id);
+    writeSaved(set);
+    showToast({ message: 'Removed from saved', undoLabel: 'Undo', onUndo: () => {
+      const s2 = savedSet(); s2.add(id); writeSaved(s2); refreshSavedUi(); updateSavedChipState();
+    } });
+  } else {
+    set.add(id);
+    writeSaved(set);
+    showToast({ message: 'Saved to your shortlist' });
+  }
+  refreshSavedUi();
+}
+
 function captureFilterState() {
   return {
     q: $('#q').value,
@@ -363,11 +428,20 @@ function renderEmptyState(isError) {
   const detail = activeParts.length
     ? `Active filters (${activeParts.join(' · ')}) returned zero verified roles`
     : 'No verified roles match those filters right now';
+  const suggest = JOBS.filter((j) => j.status !== 'closed')
+    .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured))
+      || String(b.verifiedAt || '').localeCompare(String(a.verifiedAt || '')))
+    .slice(0, 3);
+  const suggestHtml = suggest.length ? `
+      <div class="empty-suggest">
+        <p class="empty-suggest-title">Popular right now</p>
+        ${suggest.map((j) => `<a class="empty-suggest-link" href="#/job/${encodeURIComponent(j.id)}">${esc(j.title)}</a><span class="empty-suggest-co">${esc(j.company)}</span>`).join('')}
+      </div>` : '';
   return `
     <div class="empty-state" role="status">
       <div>${svgIcon('search', 20)}</div>
       <h3 class="empty-title">No Matching Roles Found</h3>
-      <p class="empty-desc">${detail}</p>
+      <p class="empty-desc">${detail}</p>${suggestHtml}
       <div class="empty-actions">
         <button type="button" class="btn-primary" id="empty-reset">Reset All Filters</button>
       </div>
@@ -491,6 +565,7 @@ function writeJobsCache(d) {
   try { localStorage.setItem(JOBS_CACHE_KEY, JSON.stringify(d)); } catch (e) {}
 }
 async function boot() {
+  initSavedUi();
   const cached = readJobsCache();
   if (cached) {
     applyData(cached);
@@ -537,6 +612,7 @@ function visible() {
   const loc = $('#floc').value;
 
   let out = JOBS.filter((j) => {
+    if (savedOnly && !savedSet().has(j.id)) return false;
     if (activeMode && j.workMode !== activeMode) return false;
     if (activeSen && j.seniority !== activeSen) return false;
     if (company && j.company !== company) return false;
@@ -595,6 +671,7 @@ function featuredCard(j) {
       <span class="salary-text${j.salary ? '' : ' muted'}">${esc(j.salary || 'Salary unlisted')}</span>
       <div class="action-row">
         ${shareLinksHtml(j)}
+        ${saveBtnHtml(j)}
         <a class="btn-details" href="${jobHref}">Details</a>
         <a class="btn-apply" href="${esc(applyHref)}" target="_blank" rel="noopener noreferrer">
           <span>Apply</span>
@@ -637,6 +714,7 @@ function ledgerRow(j) {
         </a>
       </div>
       ${shareLinksHtml(j)}
+      ${saveBtnHtml(j)}
     </div>
   </article>`;
 }
@@ -678,6 +756,7 @@ function render(syncUrl = true) {
   }
 
   updateCountDisplay(out.length, JOBS.length);
+  refreshSavedUi();
   if (syncUrl && JOBS.length > 0) syncUrlFromFilters();
 }
 
@@ -696,6 +775,8 @@ function syncSegGroup(groupSelector, attrName, value) {
 }
 
 function resetFilters(withToast = false) {
+  savedOnly = false;
+  updateSavedChipState();
   const prev = captureFilterState();
   const hadFilters = hasActiveFilters();
   $('#q').value = '';
@@ -960,6 +1041,12 @@ document.addEventListener('click', async (e) => {
         return;
       }
     }
+  }
+
+  const saveBtn = e.target.closest('[data-save-id]');
+  if (saveBtn) {
+    toggleSaved(saveBtn.dataset.saveId);
+    return;
   }
 
   const coBtn = e.target.closest('[data-filter-company]');

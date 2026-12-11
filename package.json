@@ -6,7 +6,7 @@
     "build": "next build && node scripts/postbuild.mjs",
     "start": "next start",
     "lint": "next lint",
-    "postbuild": "node scripts/postbuild-discovery.mjs"
+    "postbuild": "node scripts/postbuild-discovery.mjs && node scripts/gen-sitemap.mjs"
   },
   "dependencies": {
     "next": "15.5.4",

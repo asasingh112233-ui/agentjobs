@@ -1,5 +1,6 @@
 import { JOBS, SITE } from '../lib/data';
 import { esc, escAttr, atsLabel } from '../lib/htmlutil';
+import { cityForLocation } from '../lib/cities';
 
 export function generateJobMetadata({ params }) {
   const job = JOBS.jobs.find((j) => j.id === params.slug);
@@ -34,6 +35,11 @@ export default function JobStatic({ slug }) {
   if (nextId) nav += ' \u00b7 <a href="./' + nextId + '.html">Next role</a>';
   nav += '</p>';
 
+  const city = cityForLocation(job.location);
+  const crumbs = '<p class="crumbs"><a href="/">AgentJobs</a> <span class="crumb-sep" aria-hidden="true">\u203a</span> '
+    + '<a href="' + SITE + '/jobs/">All roles</a>'
+    + (city ? ' <span class="crumb-sep" aria-hidden="true">\u203a</span> <a href="' + SITE + '/jobs/' + city.slug + '/">' + esc(city.name) + '</a>' : '')
+    + ' <span class="crumb-sep" aria-hidden="true">\u203a</span> ' + esc(job.title) + '</p>\n';
   const placeBits = [job.location];
   if (job.workMode.trim().toLowerCase() !== job.location.trim().toLowerCase()) placeBits.push(job.workMode);
   let meta = esc(job.company) + ' (<a href="' + escAttr(job.companyUrl) + '" rel="noopener noreferrer">' + esc(new URL(job.companyUrl).host) + '</a>) \u00b7 '
@@ -42,13 +48,14 @@ export default function JobStatic({ slug }) {
   if (job.status === 'closed') meta = '<span class="closed-flag">Closed</span> \u00b7 ' + meta;
   if (job.salary) meta += ' \u00b7 ' + esc(job.salary);
   const tags = job.tags.map((t) => '<span class="tag">' + esc(t) + '</span>').join('');
-  const body =
-    '<p class="eyebrow">AgentJobs \u00b7 Verified role</p>\n'
+  const body = crumbs
+    + '<p class="eyebrow">AgentJobs \u00b7 Verified role</p>\n'
     + (job.status === 'closed' ? '<p class="closed-note">The application link for this role stopped responding on our nightly checks, so it is flagged as closed until the next data refresh confirms it.</p>\n' : '')
     + '<h1>' + esc(job.title) + '</h1>\n'
     + '<p class="meta">' + meta + '</p>\n'
     + '<p>' + tags + '</p>\n'
     + '<p class="summary">' + esc(job.summary) + '</p>\n'
+    + (city ? '<p class="nav city-more"><a href="' + SITE + '/jobs/' + city.slug + '/">More AI agent engineering jobs in ' + esc(city.name) + '</a></p>\n' : '')
     + '<a class="btn" href="' + escAttr(job.applyUrl) + '" rel="noopener noreferrer">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</a>\n'
     + '<p class="verified">Verified ' + esc(job.verifiedAt.slice(0, 10)) + ' \u00b7 <a href="' + escAttr(job.sourceUrl) + '" rel="noopener noreferrer">Original posting</a></p>\n'
     + '<hr />\n' + nav;

@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://agent-jobs.pages.dev/</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/jobs/</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/privacy.html</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/terms.html</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/404.html</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/remote/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/san-francisco/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/new-york/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/london/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/privacy.html</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/terms.html</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/404.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/langchain-senior-frontend-engineer-observability-evals-remote.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/n8n-staff-platform-engineer-agentic-engineering.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/livekit-software-engineer-agents.html</loc><lastmod>2026-12-06</lastmod></url>
@@ -15,7 +19,6 @@
   <url><loc>https://agent-jobs.pages.dev/jobs/openrouter-software-engineer-platform-remote.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/braintrust-software-engineer-sdk-remote.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/arize-ai-applied-ai-engineer-remote.html</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/jobs/together-ai-senior-swe-infra-agent-systems-india.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/huggingface-senior-open-source-python-engineer-ml-dev-tools.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/ramp-research-engineer-agentic-systems.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/temporal-staff-swe-ai-foundations-agent-optimization.html</loc><lastmod>2026-12-06</lastmod></url>

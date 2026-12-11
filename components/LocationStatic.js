@@ -1,0 +1,45 @@
+import { SITE } from '../lib/data';
+import { openJobs, jobPath } from '../lib/job-discovery';
+import { CITIES, jobsForCity } from '../lib/cities';
+import { esc, escAttr } from '../lib/htmlutil';
+
+export function generateLocationMetadata(city) {
+  const n = jobsForCity(city, openJobs).length;
+  const title = 'AI agent engineering jobs in ' + city.name + ' | AgentJobs';
+  const desc = n + ' verified AI agent engineering role' + (n === 1 ? '' : 's') + ' hiring in ' + city.name +
+    '. Every listing is re-checked against its original posting before it goes up.';
+  return {
+    title,
+    description: desc,
+    alternates: { canonical: SITE + '/jobs/' + city.slug + '/' },
+    openGraph: { type: 'website', title, description: desc, url: SITE + '/jobs/' + city.slug + '/' },
+  };
+}
+
+export default function LocationStatic({ city }) {
+  const jobs = jobsForCity(city, openJobs).sort((a, b) => b.verifiedAt.localeCompare(a.verifiedAt));
+  const siblings = CITIES.filter((c) => c.slug !== city.slug)
+    .map((c) => '<a href="/jobs/' + c.slug + '/">' + esc(c.name) + '</a>')
+    .join(' \u00b7 ');
+  const list = jobs.map((job) =>
+    '<li><a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a> \u2014 '
+    + esc(job.company) + ' \u00b7 ' + esc(job.location)
+    + (job.salary ? ' \u00b7 ' + esc(job.salary) : '')
+    + '</li>'
+  ).join('\n');
+  const body =
+    '<p class="eyebrow">AgentJobs \u00b7 ' + esc(city.name) + ' roles</p>\n'
+    + '<h1>AI agent engineering jobs in ' + esc(city.name) + '</h1>\n'
+    + '<p class="meta">' + jobs.length + ' verified role' + (jobs.length === 1 ? '' : 's')
+    + ' hiring in ' + esc(city.name) + ' right now. Every listing is re-checked against its original posting before it goes up.</p>\n'
+    + '<p class="nav"><a href="/">AgentJobs home</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 '
+    + '<a href="/jobs/remote/">Remote jobs</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
+    + '<ul>\n' + list + '\n</ul>\n'
+    + '<hr />\n'
+    + '<p class="nav">Also browsing: ' + siblings + ' \u00b7 <a href="/jobs/">All ' + openJobs.length + ' roles</a></p>\n';
+  return (
+    <main>
+      <div dangerouslySetInnerHTML={{ __html: body }} />
+    </main>
+  );
+}
