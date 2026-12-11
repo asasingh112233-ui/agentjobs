@@ -1,0 +1,75 @@
+import { JOBS, SITE } from '../lib/data';
+import { esc, escAttr, atsLabel } from '../lib/htmlutil';
+
+export function generateJobMetadata({ params }) {
+  const job = JOBS.jobs.find((j) => j.id === params.slug);
+  if (!job) return {};
+  const title = job.title + ' \u2014 ' + job.company + ' | AgentJobs';
+  const desc = job.summary.slice(0, 157).replace(/\s+$/, '');
+  return {
+    title,
+    description: desc,
+    alternates: { canonical: SITE + '/jobs/' + job.id },
+    openGraph: {
+      type: 'website',
+      title,
+      description: desc,
+      url: SITE + '/jobs/' + job.id,
+      images: [{ url: SITE + '/og-image.png', width: 1200, height: 630 }],
+    },
+    twitter: { card: 'summary_large_image', images: [SITE + '/og-image.png'] },
+  };
+}
+
+export default function JobStatic({ slug }) {
+  const jobs = JOBS.jobs;
+  const i = jobs.findIndex((j) => j.id === slug);
+  const job = jobs[i];
+  const total = jobs.length;
+  const prevId = i > 0 ? jobs[i - 1].id : null;
+  const nextId = i < total - 1 ? jobs[i + 1].id : null;
+
+  let nav = '<p class="nav"><a href="' + SITE + '/jobs/">All ' + total + ' roles</a>';
+  if (prevId) nav += ' \u00b7 <a href="./' + prevId + '.html">Previous role</a>';
+  if (nextId) nav += ' \u00b7 <a href="./' + nextId + '.html">Next role</a>';
+  nav += '</p>';
+
+  const placeBits = [job.location];
+  if (job.workMode.trim().toLowerCase() !== job.location.trim().toLowerCase()) placeBits.push(job.workMode);
+  let meta = esc(job.company) + ' (<a href="' + escAttr(job.companyUrl) + '" rel="noopener noreferrer">' + esc(new URL(job.companyUrl).host) + '</a>) \u00b7 '
+    + placeBits.map(esc).join(' \u00b7 ') + ' \u00b7 ' + esc(job.employmentType);
+  meta += ' \u00b7 ' + esc(job.seniority);
+  if (job.status === 'closed') meta = '<span class="closed-flag">Closed</span> \u00b7 ' + meta;
+  if (job.salary) meta += ' \u00b7 ' + esc(job.salary);
+  const tags = job.tags.map((t) => '<span class="tag">' + esc(t) + '</span>').join('');
+  const body =
+    '<p class="eyebrow">AgentJobs \u00b7 Verified role</p>\n'
+    + (job.status === 'closed' ? '<p class="closed-note">The application link for this role stopped responding on our nightly checks, so it is flagged as closed until the next data refresh confirms it.</p>\n' : '')
+    + '<h1>' + esc(job.title) + '</h1>\n'
+    + '<p class="meta">' + meta + '</p>\n'
+    + '<p>' + tags + '</p>\n'
+    + '<p class="summary">' + esc(job.summary) + '</p>\n'
+    + '<a class="btn" href="' + escAttr(job.applyUrl) + '" rel="noopener noreferrer">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</a>\n'
+    + '<p class="verified">Verified ' + esc(job.verifiedAt.slice(0, 10)) + ' \u00b7 <a href="' + escAttr(job.sourceUrl) + '" rel="noopener noreferrer">Original posting</a></p>\n'
+    + '<hr />\n' + nav;
+
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'JobPosting',
+    title: job.title,
+    description: job.salary ? job.summary + ' Compensation: ' + job.salary + '.' : job.summary,
+    datePosted: job.verifiedAt.slice(0, 10),
+    employmentType: job.employmentType,
+    hiringOrganization: { '@type': 'Organization', name: job.company },
+    url: SITE + '/jobs/' + job.id + '.html',
+    directApply: true,
+  };
+  if (job.workMode.toLowerCase().indexOf('remote') !== -1) ld.jobLocationType = 'TELECOMMUTE';
+
+  return (
+    <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <div dangerouslySetInnerHTML={{ __html: body }} />
+    </main>
+  );
+}

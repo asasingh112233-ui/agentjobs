@@ -1,0 +1,455 @@
+export const metadata = {
+  title: 'AgentJobs — Verified AI Agent Engineering Jobs',
+  description: 'Direct ATS job index for engineers building AI agents, evals, and tool-use infrastructure. Free to browse, free to post.',
+  alternates: { canonical: 'https://agent-jobs.pages.dev/' },
+  openGraph: {
+    type: 'website',
+    siteName: 'AgentJobs',
+    title: 'AgentJobs — Verified AI Agent Engineering Jobs',
+    description: 'Direct ATS roles building AI agents, evals, and tool-use infrastructure at LangChain, OpenAI, Anthropic, LiveKit, n8n, and more.',
+    url: 'https://agent-jobs.pages.dev/',
+    images: [{ url: 'https://agent-jobs.pages.dev/og-image.png', width: 1200, height: 630, alt: 'AgentJobs — Verified AI Agent Engineering Jobs' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@AIAgentUseCase',
+    title: 'AgentJobs — Verified AI Agent Engineering Jobs',
+    description: 'Direct ATS roles building agents, evals, and tool-use infrastructure. Free to browse, free to post.',
+    images: ['https://agent-jobs.pages.dev/og-image.png'],
+  },
+};
+
+export const viewport = { themeColor: '#0b0d12' };
+
+export default function Home() {
+  return (
+    <>
+
+<div hidden itemScope itemtype="https://schema.org/WebSite"><meta itemprop="name" content="AgentJobs" /><meta itemprop="alternateName" content="AgentJobs — Verified AI Agent Engineering Jobs" /><meta itemprop="url" content="https://agent-jobs.pages.dev/" /></div>
+<div hidden itemScope itemtype="https://schema.org/Organization"><meta itemprop="name" content="AgentJobs" /><meta itemprop="url" content="https://agent-jobs.pages.dev/" /><meta itemprop="logo" content="https://agent-jobs.pages.dev/og-image.png" /><meta itemprop="sameAs" content="https://x.com/AIAgentUseCase" /><meta itemprop="sameAs" content="https://github.com/asasingh112233-ui" /></div>
+<div className="scroll-progress-track" aria-hidden="true">
+  <div className="scroll-progress-bar" id="scroll-progress"></div>
+</div>
+
+<a className="skip-link" href="#main">Skip to main content</a>
+
+<header className="site">
+  <div className="wrap header-in">
+    <a className="brand" href="#/">
+      <span className="mark" aria-hidden="true" translate="no">AJ</span>
+      <span className="brand-text">
+        <span className="brand-name" translate="no">AgentJobs</span>
+        <span className="brand-sub">by <span translate="no">@AIAgentUseCase</span></span>
+      </span>
+    </a>
+    <nav className="top-nav" aria-label="Primary navigation">
+      <a className="navlink" href="#/">Browse Jobs</a>
+      <a className="navlink" href="#about">About</a>
+      <a className="navlink nav-cta" href="#/post">Post a Role</a>
+    </nav>
+  </div>
+</header>
+
+<main className="wrap" id="main" tabIndex="-1">
+  <section id="view-list">
+    <div className="editorial-shell">
+      <aside className="section-rail" aria-label="Section index">
+        <div className="rail-label">Index</div>
+        <nav className="rail-nav" aria-label="Page sections">
+          <a className="rail-link is-active" href="#overview" data-rail-target="overview">Overview</a>
+          <a className="rail-link" href="#about" data-rail-target="about">About</a>
+          <a className="rail-link" href="#jobs-board" data-rail-target="jobs-board">Open Roles</a>
+          <a className="rail-link" href="#curator" data-rail-target="curator">Curator</a>
+        </nav>
+        <div className="rail-divider" aria-hidden="true"></div>
+        <a className="rail-post-link" href="#/post">
+          <span >Post a Role</span>
+          <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+        </a>
+      </aside>
+
+      <div className="editorial-main">
+        <div className="hero" id="overview">
+          <p className="masthead-kicker">Direct <span translate="no">ATS</span> index · AI agents, evals, and tool-use</p>
+          <h1 >AI Agent Engineering Jobs, Verified at the Source</h1>
+          <p className="hero-pitch">Direct <span translate="no">ATS</span> roles building agents, evals, and tool-use infrastructure — free to browse, free to post, every apply link checked by hand</p>
+          <div className="hero-actions">
+            <a className="btn-primary btn-lg" href="#jobs-board" id="hero-browse-btn">Browse Open Roles</a>
+            <a className="btn-secondary" href="#/post">
+              <span >Post a Role Free</span>
+              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+            </a>
+          </div>
+
+          <div className="dispatch-bar" id="dispatch-bar" role="region" aria-label="Verification status">
+            <div className="dispatch-summary" id="dispatch-summary">
+              <span className="dispatch-chip"><strong id="stat-roles">50</strong> open roles</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip"><strong id="stat-companies">49</strong> companies</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip"><strong id="stat-remote">17</strong> remote</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip">Dataset <span className="mono" id="hero-updated">Loading…</span></span>
+            </div>
+            <div className="dispatch-ticker" id="last-verified-ticker">
+              <span className="live-dot" aria-hidden="true"></span>
+              <span id="last-verified-text">Last verification check · …</span>
+            </div>
+          </div>
+        </div>
+
+
+        <section id="jobs-board" aria-labelledby="jobs-board-heading">
+          <h2 id="jobs-board-heading" className="section-heading">Verified Roles</h2>
+          <div className="controls" role="region" aria-label="Search and filter jobs">
+            <div className="search-row">
+              <div className="field-group">
+                <label className="field-label" htmlFor="q">Search Roles</label>
+                <div className="search-box" id="q-box">
+                  <svg className="icon-search" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+                  <input id="q" name="q" className="field" type="search" placeholder="Search roles, companies, stack…" autocomplete="off" />
+                  <kbd className="search-kbd" id="q-kbd" aria-hidden="true">/</kbd>
+                  <button type="button" className="search-clear" id="q-clear" aria-label="Clear search">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                  </button>
+                </div>
+              </div>
+              <div className="field-group">
+                <label className="field-label" htmlFor="sort">Sort By</label>
+                <div className="select-wrap">
+                  <select id="sort" name="sort" className="field">
+                    <option value="0">Verified Order</option>
+                    <option value="1">Salary High to Low</option>
+                    <option value="2">Company A–Z</option>
+                  </select>
+                  <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                </div>
+              </div>
+            </div>
+
+            <div className="filter-groups">
+              <div className="seg-row">
+                <div className="pill-bar" id="mode-pills" role="group" aria-labelledby="mode-filter-label">
+                  <span className="filter-label" id="mode-filter-label">Work Mode</span>
+                  <div className="seg-control">
+                    <button type="button" className="pill active" data-mode="" aria-pressed="true">All</button>
+                    <button type="button" className="pill" data-mode="Remote" aria-pressed="false">Remote</button>
+                    <button type="button" className="pill" data-mode="Hybrid" aria-pressed="false">Hybrid</button>
+                    <button type="button" className="pill" data-mode="On-site" aria-pressed="false">On-site</button>
+                  </div>
+                </div>
+
+                <div className="pill-bar" id="sen-pills" role="group" aria-labelledby="sen-filter-label">
+                  <span className="filter-label" id="sen-filter-label">Seniority</span>
+                  <div className="seg-control">
+                    <button type="button" className="pill active" data-sen="" aria-pressed="true">All Levels</button>
+                    <button type="button" className="pill" data-sen="Mid / Core" aria-pressed="false">Mid / Core</button>
+                    <button type="button" className="pill" data-sen="Senior" aria-pressed="false">Senior</button>
+                    <button type="button" className="pill" data-sen="Staff & Lead" aria-pressed="false">Staff &amp; Lead</button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="select-row">
+                <div className="field-group">
+                  <label className="field-label" htmlFor="fcompany">Company</label>
+                  <div className="select-wrap">
+                    <select id="fcompany" name="company" className="field">
+                      <option value="">All Companies</option>
+                    </select>
+                    <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                  </div>
+                </div>
+                <div className="field-group">
+                  <label className="field-label" htmlFor="floc">Location</label>
+                  <div className="select-wrap">
+                    <select id="floc" name="location" className="field">
+                      <option value="">All Locations</option>
+                    </select>
+                    <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                  </div>
+                </div>
+                <div className="field-group">
+                  <label className="field-label" htmlFor="fsalary">Salary</label>
+                  <div className="select-wrap">
+                    <select id="fsalary" name="salary" className="field">
+                      <option value="">Any salary</option>
+                      <option value="100">$100k+</option>
+                      <option value="150">$150k+</option>
+                      <option value="200">$200k+</option>
+                    </select>
+                    <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                  </div>
+                  <label style={{ display: 'flex', gap: '6px', alignItems: 'center', marginTop: '6px', fontSize: '11px', color: 'var(--t2)' }}><input type="checkbox" id="finclunsal" checked /> include roles without a listed salary</label>
+                </div>
+                <button type="button" id="clear" className="btn-reset">Reset Filters</button>
+              </div>
+            </div>
+          </div>
+
+          <div className="meta-row">
+            <span className="result-count tnum" id="count" aria-live="polite">Loading verified roles…</span>
+            <span className="mono-meta tnum" id="updated"></span>
+          </div>
+
+          <div id="featured-section" className="featured-section" hidden>
+            <h3 className="featured-heading">
+              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+              <span >Featured Placements</span>
+            </h3>
+            <div className="featured-grid" id="featured-list"></div>
+          </div>
+
+          <div className="jobs-ledger" id="list" aria-busy="true">
+            <article className="ledger-row skeleton-row" aria-hidden="true">
+              <div className="ledger-main">
+                <div className="sk-box sk-line" style={{ width: '180px' }}></div>
+                <div className="sk-box sk-title"></div>
+                <div className="sk-box sk-summary"></div>
+              </div>
+              <div className="ledger-meta"><div className="sk-box sk-meta"></div><div className="sk-box sk-line" style={{ width: '96px' }}></div></div>
+              <div className="ledger-actions"><div className="sk-box sk-line" style={{ width: '112px' }}></div><div className="sk-box sk-btn"></div></div>
+            </article>
+            <article className="ledger-row skeleton-row" aria-hidden="true">
+              <div className="ledger-main">
+                <div className="sk-box sk-line" style={{ width: '160px' }}></div>
+                <div className="sk-box sk-title"></div>
+                <div className="sk-box sk-summary"></div>
+              </div>
+              <div className="ledger-meta"><div className="sk-box sk-meta"></div><div className="sk-box sk-line" style={{ width: '88px' }}></div></div>
+              <div className="ledger-actions"><div className="sk-box sk-line" style={{ width: '104px' }}></div><div className="sk-box sk-btn"></div></div>
+            </article>
+            <article className="ledger-row skeleton-row" aria-hidden="true">
+              <div className="ledger-main">
+                <div className="sk-box sk-line" style={{ width: '196px' }}></div>
+                <div className="sk-box sk-title"></div>
+                <div className="sk-box sk-summary"></div>
+              </div>
+              <div className="ledger-meta"><div className="sk-box sk-meta"></div><div className="sk-box sk-line" style={{ width: '104px' }}></div></div>
+              <div className="ledger-actions"><div className="sk-box sk-line" style={{ width: '120px' }}></div><div className="sk-box sk-btn"></div></div>
+            </article>
+            <article className="ledger-row skeleton-row" aria-hidden="true">
+              <div className="ledger-main">
+                <div className="sk-box sk-line" style={{ width: '152px' }}></div>
+                <div className="sk-box sk-title"></div>
+                <div className="sk-box sk-summary"></div>
+              </div>
+              <div className="ledger-meta"><div className="sk-box sk-meta"></div><div className="sk-box sk-line" style={{ width: '92px' }}></div></div>
+              <div className="ledger-actions"><div className="sk-box sk-line" style={{ width: '108px' }}></div><div className="sk-box sk-btn"></div></div>
+            </article>
+            <article className="ledger-row skeleton-row" aria-hidden="true">
+              <div className="ledger-main">
+                <div className="sk-box sk-line" style={{ width: '172px' }}></div>
+                <div className="sk-box sk-title"></div>
+                <div className="sk-box sk-summary"></div>
+              </div>
+              <div className="ledger-meta"><div className="sk-box sk-meta"></div><div className="sk-box sk-line" style={{ width: '96px' }}></div></div>
+              <div className="ledger-actions"><div className="sk-box sk-line" style={{ width: '116px' }}></div><div className="sk-box sk-btn"></div></div>
+            </article>
+          </div>
+        </section>
+        <section className="about-editorial" id="about" aria-labelledby="about-heading">
+          <div className="about-head">
+            <div className="about-head-text">
+              <h2 id="about-heading" className="about-heading">About — Why This Board Exists</h2>
+              <p className="about-why">Stale aggregators and generic AI job spam bury real engineering work. <span translate="no">AgentJobs</span> indexes hand-checked, direct-<span translate="no">ATS</span> roles for engineers building agent harnesses, evals, tool calling, <span translate="no">MCP</span>, and sandbox infra — with zero candidate paywalls or login walls.</p>
+            </div>
+            <a className="about-link" href="./data/jobs.json">
+              <span >Open JSON Dataset</span>
+              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
+            </a>
+          </div>
+          <div className="about-grid" aria-label="How it works">
+            <div className="about-item">
+              <span className="about-num">01</span>
+              <h3 >Free to Browse and Post</h3>
+              <p >Zero paywalls or candidate accounts — engineering teams submit agent roles at no cost</p>
+            </div>
+            <div className="about-item">
+              <span className="about-num">02</span>
+              <h3 >Direct <span translate="no">ATS</span> Apply Links</h3>
+              <p >Every listing points directly to <span translate="no">Ashby</span>, <span translate="no">Greenhouse</span>, or company career pages</p>
+            </div>
+            <div className="about-item">
+              <span className="about-num">03</span>
+              <h3 >Focused on Agent Systems</h3>
+              <p >Curated strictly for agent architectures, evals, tool calling, <span translate="no">MCP</span>, and sandbox infrastructure</p>
+            </div>
+          </div>
+          <p className="about-curator-line"><strong >For curators: submit a job</strong> — <a href="#/post">use the submission form</a>, DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> on X, or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-post" hidden>
+    <div className="hero">
+      <p className="masthead-kicker">Curated submission · hand-checked <span translate="no">ATS</span> links</p>
+      <h1 >Post an AI Agent Role</h1>
+      <p className="hero-pitch">Submit a free standard listing or choose Featured placement for pinned visibility above the main ledger</p>
+    </div>
+
+    <div className="pricing-panel" aria-label="Listing tiers">
+      <h2 className="section-heading">Choose a Listing Tier</h2>
+      <div className="pricing-grid">
+        <section className="tier-card selected" id="tier-card-free" aria-labelledby="tier-free-title">
+          <div className="tier-head">
+            <h3 className="tier-name" id="tier-free-title">Free</h3>
+            <span className="tier-tag">Standard listing</span>
+          </div>
+          <div className="tier-price muted tnum"><span className="price-amt">$0</span><span className="price-period">/ listing</span></div>
+          <ul className="tier-list">
+            <li >
+              <svg className="icon ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              <span >Included in the verified roles ledger</span>
+            </li>
+            <li >
+              <svg className="icon ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              <span >Direct <span translate="no">ATS</span> apply link and shareable permalink</span>
+            </li>
+            <li >
+              <svg className="icon ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              <span >Standard verified-order placement</span>
+            </li>
+          </ul>
+          <div className="tier-actions">
+            <button type="button" className="btn-secondary tier-btn" id="choose-free-btn">Using Free Listing</button>
+          </div>
+        </section>
+
+        <section className="tier-card featured-tier" id="tier-card-featured" aria-labelledby="tier-featured-title">
+          <div className="tier-head">
+            <h3 className="tier-name" id="tier-featured-title">Featured</h3>
+            <span className="featured-badge">
+              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+              <span >Featured Placement</span>
+            </span>
+          </div>
+          <div className="tier-price tnum" id="featured-price-display"><span className="price-amt">$49</span><span className="price-period">/ 30&nbsp;days</span></div>
+          <ul className="tier-list">
+            <li >
+              <svg className="icon ck-star" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+              <span >Highlighted card with Featured badge</span>
+            </li>
+            <li >
+              <svg className="icon ck-star" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+              <span >Pinned above the standard verified roles ledger</span>
+            </li>
+            <li >
+              <svg className="icon ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+              <span >Includes all standard verified listing features</span>
+            </li>
+          </ul>
+          <div className="tier-actions">
+            <button type="button" className="btn-secondary tier-btn" id="choose-featured-btn">Choose Featured Listing</button>
+            <a className="btn-secondary tier-btn" id="stripe-pay-btn" href="#/post" hidden target="_blank" rel="noopener noreferrer">
+              <span >Pay via Payment Link</span>
+              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
+            </a>
+            <div className="pay-link-box" id="stripe-link-status" aria-live="polite">Direct checkout link is not active yet — submit the form below to request Featured placement by email</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <h2 className="section-heading">Role Details</h2>
+    <form className="pj panel" id="pjform" noValidate>
+      <div className="row2">
+        <div >
+          <label className="f" htmlFor="p-tier">Listing tier *</label>
+          <div className="select-wrap">
+            <select className="field" id="p-tier" name="tier" autocomplete="off">
+              <option value="free">Free — Standard listing ($0)</option>
+              <option value="featured">Featured — Pinned placement ($49 / 30&nbsp;days)</option>
+            </select>
+            <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </div>
+        </div>
+        <div >
+          <label className="f" htmlFor="p-title">Role title *</label>
+          <input className="field" id="p-title" name="title" autocomplete="off" required placeholder="Staff Engineer, Agents…" />
+          <p className="field-error" id="err-p-title" aria-live="polite" hidden></p>
+        </div>
+      </div>
+      <div className="row2">
+        <div >
+          <label className="f" htmlFor="p-company">Company *</label>
+          <input className="field" id="p-company" name="company" autocomplete="organization" required placeholder="Acme&nbsp;AI…" />
+          <p className="field-error" id="err-p-company" aria-live="polite" hidden></p>
+        </div>
+        <div >
+          <label className="f" htmlFor="p-mode">Work mode *</label>
+          <div className="select-wrap">
+            <select className="field" id="p-mode" name="workMode" autocomplete="off"><option >Remote</option><option >Hybrid</option><option >On-site</option></select>
+            <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </div>
+        </div>
+      </div>
+      <div className="row2">
+        <div >
+          <label className="f" htmlFor="p-loc">Location *</label>
+          <input className="field" id="p-loc" name="location" autocomplete="off" required placeholder="Remote (US) / SF…" />
+          <p className="field-error" id="err-p-loc" aria-live="polite" hidden></p>
+        </div>
+        <div >
+          <label className="f" htmlFor="p-sal">Compensation (optional)</label>
+          <input className="field" id="p-sal" name="salary" autocomplete="off" placeholder="$160K–$240K…" />
+        </div>
+      </div>
+      <div className="row2">
+        <div >
+          <label className="f" htmlFor="p-tags">Stack / tags (comma-separated)</label>
+          <input className="field" id="p-tags" name="tags" autocomplete="off" placeholder="Agents, Evals, TypeScript…" />
+        </div>
+        <div >
+          <label className="f" htmlFor="p-url">Direct apply URL *</label>
+          <input className="field" id="p-url" name="applyUrl" type="url" inputmode="url" spellCheck="false" autocomplete="url" required placeholder="https://jobs.ashbyhq.com/company/role…" />
+          <p className="field-error" id="err-p-url" aria-live="polite" hidden></p>
+        </div>
+      </div>
+      <div >
+        <label className="f" htmlFor="p-sum">Short role summary *</label>
+        <textarea className="field" id="p-sum" name="summary" autocomplete="off" required placeholder="2–3 sentences on what the engineer will build…"></textarea>
+        <p className="field-error" id="err-p-sum" aria-live="polite" hidden></p>
+      </div>
+      <button className="btn-primary btn-lg" type="submit" id="pj-submit-btn">Email Free Listing for Review</button>
+      <p className="note" id="pj-note">Opens a pre-filled email draft to <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a> for curator review</p>
+    </form>
+    <p style={{ marginTop: 'var(--sp-3)' }}>
+      <a className="navlink" href="#/">
+        <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
+        <span >Back to All Jobs</span>
+      </a>
+    </p>
+  </section>
+</main>
+
+<div className="overlay" id="overlay">
+  <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <button type="button" className="close-btn" id="closex" aria-label="Close job details">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+    </button>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+
+<div className="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+<footer className="site" id="curator">
+  <div className="wrap">
+    <div className="acq-box">
+      <h2 className="acq-heading">For Curators &amp; Hiring Teams</h2>
+      <p ><strong >For curators: submit a job</strong> via the <a href="#/post">submission form</a>, DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> on X, or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
+      <p className="acq-sub">Featured placements, partnerships, or acquisition inquiries: DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> on X or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
+    </div>
+    <div className="footer-meta">
+      <span ><span translate="no">AgentJobs</span> · Verified AI agent engineering roles · <a href="./data/jobs.json">Open JSON Dataset</a></span>
+      <span ><a href="#/">Browse Jobs</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All 50 Roles</a> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></span>
+    </div>
+  </div>
+</footer>
+
+<div id="agentjobs-config" hidden>
+&#123;
+  "stripePaymentLinkUrl": "",
+  "featuredPriceLabel": "$49 · 30 days",
+  "lastVerifiedAt": "2026-12-10T08:34:32Z"
+&#125;
+</div>
+    </>
+  );
+}
