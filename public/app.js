@@ -148,9 +148,9 @@ function modeClass(mode) {
 
 function jobShareUrl(j) {
   const base = location.origin && location.origin !== 'null'
-    ? location.origin + location.pathname
-    : 'https://agent-jobs.pages.dev/';
-  return base + '#/job/' + encodeURIComponent(j.id);
+    ? location.origin
+    : 'https://agent-jobs.pages.dev';
+  return base.replace(/\/$/, '') + '/jobs/' + encodeURIComponent(j.id);
 }
 
 function shareLinksHtml(j) {
