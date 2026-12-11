@@ -165,3 +165,31 @@ a,button,input,select,textarea {touch-action:manipulation}
 
 /* ============ view transitions ============ */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; animation-timing-function: ease-out; }
+
+/* UX pass: additive only — no layout or colour changes.
+   Balance long headlines, keep numeric columns from jittering, make the
+   keyboard ring consistent, and keep transitions interruptible. */
+.aj-home .hero h1,
+.aj-home .about-heading,
+.aj-home .sheet h2,
+.aj-static h1,
+.aj-legal h1,
+.aj-error h1 { text-wrap: balance; }
+.tnum,
+.mono-meta,
+.price-amt,
+.price-period { font-variant-numeric: tabular-nums; }
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ledger-row,
+  .pill,
+  .btn-primary,
+  .btn-secondary,
+  .navlink,
+  .rail-link { transition-duration: 160ms; transition-timing-function: cubic-bezier(.2,.7,.2,1); }
+}

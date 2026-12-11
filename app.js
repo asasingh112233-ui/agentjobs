@@ -15,6 +15,7 @@ let formSubmitInFlight = false;
 
 const numFmt = new Intl.NumberFormat('en-US');
 const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const dayMonthFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const dateTimeFmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 const relTimeFmt = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto', style: 'narrow' });
 
@@ -58,6 +59,26 @@ function formatDateLabel(raw) {
   }
   const ms = Date.parse(s);
   return Number.isFinite(ms) ? dateFmt.format(new Date(ms)) : s;
+}
+
+/* "10 Dec" — the dated proof badge on every card, from the dataset's lastVerifiedAt. */
+function checkedDayLabel() {
+  const raw = CONFIG.lastVerifiedAt || META.lastVerifiedAt || META.updatedAt || '';
+  const ms = Date.parse(raw);
+  return Number.isFinite(ms) ? dayMonthFmt.format(new Date(ms)) : '';
+}
+
+function leadModeClass(mode) {
+  if (mode === 'Remote') return 'mode-pill';
+  return mode === 'Hybrid' ? 'mode-pill is-hybrid' : 'mode-pill is-onsite';
+}
+
+function cardLeadHtml(j) {
+  return `
+    <div class="card-lead">
+      <span class="salary-lead${j.salary ? '' : ' muted'}">${esc(j.salary || 'Salary unlisted')}</span>
+      <span class="${leadModeClass(j.workMode)}">${esc(j.workMode)}</span>
+    </div>`;
 }
 
 function formatBrandNbsp(name) {
@@ -575,12 +596,15 @@ function featuredCard(j) {
   const jobHref = `#/job/${encodeURIComponent(j.id)}`;
   const senLabel = formatSenLabel(j.seniority);
   const dateLabel = formatDateLabel(j.verifiedAt || '');
+  const checkedDay = checkedDayLabel();
   return `
   <article class="featured-card" data-featured="true">
+    ${cardLeadHtml(j)}
     <div class="ledger-company-line">
       <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
       <span class="featured-badge">${svgIcon('star', 16)}<span>Featured</span></span>
       <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
+      ${checkedDay ? `<span class="card-check" title="Last live check of this apply link">apply link checked ${esc(checkedDay)}</span>` : ''}
     </div>
     <h3 class="ledger-title"><a class="job-link" href="${jobHref}" title="${esc(j.title)}">${esc(j.title)}</a></h3>
     <p class="ledger-summary">${esc(j.summary || '')}</p>
@@ -591,7 +615,6 @@ function featuredCard(j) {
     </div>
     <div class="ledger-tags">${renderTagsLine(j.tags)}</div>
     <div class="action-row" style="justify-content:space-between;margin-top:auto;padding-top:var(--sp-1);border-top:1px solid var(--border)">
-      <span class="salary-text${j.salary ? '' : ' muted'}">${esc(j.salary || 'Salary unlisted')}</span>
       <div class="action-row">
         ${shareLinksHtml(j)}
         <a class="btn-details" href="${jobHref}">Details</a>
@@ -609,13 +632,15 @@ function ledgerRow(j) {
   const jobHref = `#/job/${encodeURIComponent(j.id)}`;
   const senLabel = formatSenLabel(j.seniority);
   const dateLabel = formatDateLabel(j.verifiedAt || '');
+  const checkedDay = checkedDayLabel();
   return `
   <article class="ledger-row">
     <div class="ledger-main">
+      ${cardLeadHtml(j)}
       <div class="ledger-company-line">
         <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
         <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
-        <span class="verified-inline" title="Apply link checked ${esc(dateLabel)}">${svgIcon('check', 16)}<span>Verified</span></span>
+        ${checkedDay ? `<span class="verified-inline" title="Last live check of this apply link">${svgIcon('check', 16)}<span>apply link checked ${esc(checkedDay)}</span></span>` : ''}
       </div>
       <h3 class="ledger-title"><a class="job-link" href="${jobHref}" title="${esc(j.title)}">${esc(j.title)}</a></h3>
       <p class="ledger-summary">${esc(j.summary || '')}</p>
@@ -627,7 +652,6 @@ function ledgerRow(j) {
       <span class="sen-label">${esc(senLabel)}</span>
     </div>
     <div class="ledger-actions">
-      <span class="salary-text${j.salary ? '' : ' muted'}">${esc(j.salary || 'Salary unlisted')}</span>
       <div class="action-row">
         <a class="btn-details" href="${jobHref}">Details</a>
         <a class="btn-apply" href="${esc(applyHref)}" target="_blank" rel="noopener noreferrer">

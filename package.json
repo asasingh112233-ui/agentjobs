@@ -1,0 +1,25 @@
+{
+  "name": "agentjobs",
+  "version": "3.0.0",
+  "private": true,
+  "description": "AgentJobs \u2014 verified AI agent engineering jobs. Next.js static export.",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack && python3 scripts/assemble_export.py",
+    "start": "next start",
+    "validate": "python3 scripts/validate.py",
+    "validate:next": "python3 scripts/validate_next.py",
+    "test": "python3 scripts/validate.py && python3 scripts/validate_next.py"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.9.0"
+  }
+}

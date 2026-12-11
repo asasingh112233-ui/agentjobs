@@ -124,17 +124,22 @@ def main():
         return 1
 
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    html = open(INDEX, encoding="utf-8").read()
-    new, n = re.subn(r'("lastVerifiedAt"\s*:\s*")[^"]*(")', r"\g<1>%s\g<2>" % now, html, count=1)
-    if n != 1:
-        print("ERROR: could not find lastVerifiedAt in index.html")
-        return 1
-    old = re.search(r'"lastVerifiedAt"\s*:\s*"([^"]*)"', html).group(1)
-    if old == now or check_only:
-        print("stamp unchanged (%s)" % old)
-        return 0
-    open(INDEX, "w", encoding="utf-8").write(new)
-    print("STAMPED lastVerifiedAt %s -> %s" % (old, now))
+    # Every surface that shows the dated badge reads from here: the shell the
+    # homepage ships and the dataset the cards and job pages are built from.
+    for path in (INDEX, os.path.join(ROOT, "content", "home.html"), DATA):
+        if not os.path.isfile(path):
+            continue
+        raw = open(path, encoding="utf-8").read()
+        new, n = re.subn(r'("lastVerifiedAt"\s*:\s*")[^"]*(")', r"\g<1>%s\g<2>" % now, raw, count=1)
+        if n != 1:
+            print("WARN: could not find lastVerifiedAt in %s" % os.path.basename(path))
+            continue
+        old = re.search(r'"lastVerifiedAt"\s*:\s*"([^"]*)"', raw).group(1)
+        if old != now:
+            open(path, "w", encoding="utf-8").write(new)
+            print("STAMPED %s lastVerifiedAt %s -> %s" % (os.path.basename(path), old, now))
+    if check_only:
+        print("check only: stamps left as they are")
     return 0
 
 

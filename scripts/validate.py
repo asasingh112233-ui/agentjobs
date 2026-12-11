@@ -51,9 +51,13 @@ def main():
         data = json.load(fh)
 
     # --- jobs.json schema: the shape the generator depends on ---
-    check(set(data) == {"updatedAt", "sourceSummary", "jobs"},
-          "jobs.json top-level keys must be exactly updatedAt/sourceSummary/jobs, got %s" % sorted(data))
+    allowed = {"updatedAt", "sourceSummary", "jobs", "lastVerifiedAt"}
+    check(set(data) <= allowed and {"updatedAt", "sourceSummary", "jobs"} <= set(data),
+          "jobs.json top-level keys must be a subset of %s, got %s" % (sorted(allowed), sorted(data)))
     check(bool(DATE_RE.fullmatch(data.get("updatedAt", ""))), "updatedAt must be YYYY-MM-DD")
+    if "lastVerifiedAt" in data:
+        check(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", str(data["lastVerifiedAt"]))),
+              "lastVerifiedAt must be an ISO UTC timestamp, got %r" % data["lastVerifiedAt"])
     jobs = data.get("jobs", [])
     check(isinstance(jobs, list) and jobs, "jobs must be a non-empty list")
     ids = [j.get("id") for j in jobs]
@@ -157,7 +161,7 @@ def main():
     # --- every relative href/img resolves to a real file ---
     href_re = re.compile(r'(?:href|src)="([^"]+)"')
     for dirpath, _dirs, files in os.walk(ROOT):
-        if ".git" in dirpath:
+        if any(part in (".git", ".next", "node_modules", "content") for part in dirpath.split(os.sep)):
             continue
         for name in files:
             if not name.endswith(".html"):
@@ -170,8 +174,18 @@ def main():
             for url in href_re.findall(doc):
                 if url.startswith(("http://", "https://", "mailto:", "#", "data:")):
                     continue
-                target = os.path.normpath(os.path.join(dirpath, url.split("#")[0]))
-                check(os.path.exists(target), "%s: broken relative link %r" % (os.path.relpath(path, ROOT), url))
+                raw = url.split("#")[0].split("?")[0]
+                if not raw:
+                    continue
+                target = os.path.normpath(os.path.join(dirpath, raw))
+                # Pages serves clean URLs: ./slug, ./slug/, and ./slug.html all
+                # resolve to slug.html. Accept every form before failing.
+                found = (
+                    os.path.exists(target)
+                    or os.path.exists(target + ".html")
+                    or os.path.exists(os.path.join(target, "index.html"))
+                )
+                check(found, "%s: broken relative link %r" % (os.path.relpath(path, ROOT), url))
 
     # --- homepage Post-a-Role mailto must be the editor inbox ---
     home = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
