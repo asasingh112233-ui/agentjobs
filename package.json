@@ -5,7 +5,8 @@
     "dev": "next dev",
     "build": "next build && node scripts/postbuild.mjs",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "postbuild": "node scripts/postbuild-discovery.mjs"
   },
   "dependencies": {
     "next": "15.5.4",
