@@ -282,7 +282,6 @@ function buildFilterHash() {
   if (company) params.set('company', company);
   if (loc) params.set('loc', loc);
   if (sort && sort !== '0') params.set('sort', sort);
-  const sal = $('#fsalary').value;
   if (sal) params.set('sal', sal);
   const qs = params.toString();
   return qs ? `#/?${qs}` : '#/';
