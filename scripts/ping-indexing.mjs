@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import crypto from 'node:crypto';
 
-const data = JSON.parse(readFileSync('public/data/jobs.json', 'utf8'));
+const data = JSON.parse(readFileSync('data/jobs.json', 'utf8'));
 const jobs = (data.jobs || []).filter((j) => j.status !== 'closed');
 const STATE = 'scripts/.indexing-state.json';
 let prev = {};

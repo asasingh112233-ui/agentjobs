@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { JOBS, SITE } from '../lib/data';
 import { esc, escAttr, atsLabel } from '../lib/htmlutil';
 import { cityForLocation } from '../lib/cities';
@@ -6,6 +8,8 @@ export function generateJobMetadata({ params }) {
   const job = JOBS.jobs.find((j) => j.id === params.slug);
   if (!job) return {};
   const title = job.title + ' \u2014 ' + job.company + ' | AgentJobs';
+  const roleImage = '/og/jobs/' + job.id + '.png';
+  const image = SITE + (existsSync(join(process.cwd(), 'public', roleImage)) ? roleImage : '/og-image.png');
   const desc = job.summary.slice(0, 157).replace(/\s+$/, '');
   return {
     title,
@@ -16,9 +20,9 @@ export function generateJobMetadata({ params }) {
       title,
       description: desc,
       url: SITE + '/jobs/' + job.id,
-      images: [{ url: SITE + '/og/jobs/' + job.id + '.png', width: 1200, height: 630, alt: job.title + ' at ' + job.company }],
+      images: [{ url: image, width: 1200, height: 630, alt: job.title + ' at ' + job.company }],
     },
-    twitter: { card: 'summary_large_image', images: [SITE + '/og/jobs/' + job.id + '.png'] },
+    twitter: { card: 'summary_large_image', images: [image] },
   };
 }
 

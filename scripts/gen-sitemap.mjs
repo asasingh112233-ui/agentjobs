@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 const SITE = 'https://agent-jobs.pages.dev';
 const today = new Date().toISOString().slice(0, 10);
-const data = JSON.parse(readFileSync('public/data/jobs.json', 'utf8'));
+const data = JSON.parse(readFileSync('data/jobs.json', 'utf8'));
 const jobs = (data.jobs || []).filter((j) => j.status !== 'closed');
 
 const CITIES = [
@@ -18,6 +18,7 @@ const urls = [
   { loc: SITE + '/', lastmod: today },
   { loc: SITE + '/jobs/', lastmod: today },
   { loc: SITE + '/jobs/remote/', lastmod: today },
+  ...['mcp', 'resume-checker', 'job-alerts'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
   ...CITIES.map((c) => ({ loc: SITE + '/jobs/' + c.slug + '/', lastmod: today })),
   { loc: SITE + '/privacy.html', lastmod: today },
   { loc: SITE + '/terms.html', lastmod: today },

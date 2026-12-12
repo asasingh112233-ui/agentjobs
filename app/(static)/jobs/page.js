@@ -34,6 +34,7 @@ const BODY =
   + '<h1>All ' + n + ' verified AI agent engineering roles</h1>\n'
   + '<p class="meta">Every role is verified against its original posting before it goes up. Rotated weekly.</p>\n'
   + '<p class="nav">Browse by city: ' + cityLine + ' \u00b7 <a href="/jobs/remote/">Remote jobs</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
+  + '<p class="nav"><a href="/mcp">MCP</a> \u00b7 <a href="/resume-checker">Resume checker</a> \u00b7 <a href="/job-alerts">Job alerts</a></p>\n'
   + '<ul>\n' + list + '\n</ul>\n'
   + '<hr />\n'
   + '<p class="nav"><a href="' + SITE + '/">AgentJobs home</a> \u00b7 <a href="' + SITE + '/#/post">Post a Role</a> \u00b7 '

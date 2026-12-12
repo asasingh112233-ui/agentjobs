@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://agent-jobs.pages.dev/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/jobs/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/jobs/remote/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/jobs/san-francisco/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/jobs/new-york/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/jobs/london/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/privacy.html</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/terms.html</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://agent-jobs.pages.dev/404.html</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/remote/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/mcp</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/resume-checker</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/job-alerts</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/san-francisco/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/new-york/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/london/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/privacy.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/terms.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/404.html</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/langchain-senior-frontend-engineer-observability-evals-remote.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/n8n-staff-platform-engineer-agentic-engineering.html</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/livekit-software-engineer-agents.html</loc><lastmod>2026-12-06</lastmod></url>
@@ -58,4 +61,14 @@
   <url><loc>https://agent-jobs.pages.dev/jobs/glean-ai-engineer-data-and-evals.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/scale-ai-frontier-agents-engineer-applied-ai.html</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://agent-jobs.pages.dev/jobs/cloudflare-senior-swe-agentic-discovery.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/replit-ai-agent-security-architect.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/cohere-staff-software-engineer-agentic-analytics.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/mistral-ai-ai-scientist-agentic-cad.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/decagon-senior-software-engineer-agent-platform.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/openai-software-engineer-agent-platform.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/langchain-deployed-engineer-charlotte.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/baseten-software-engineer-compute-isolation-agent-infra.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/sierra-software-engineer-agent-runtime.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/n8n-internal-context-engineer.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://agent-jobs.pages.dev/jobs/writer-software-engineer-agents-uk.html</loc><lastmod>2026-12-12</lastmod></url>
 </urlset>

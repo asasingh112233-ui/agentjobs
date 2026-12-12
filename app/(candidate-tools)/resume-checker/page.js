@@ -1,0 +1,32 @@
+import { SITE } from '../../../lib/data';
+import styles from '../../../components/JobTools.module.css';
+
+export const metadata = {
+  title: 'AI agent engineering resume checker | AgentJobs',
+  description: 'Check your resume for MCP, evals, tool calling, RAG and agent framework experience. All checks run in your browser.',
+  alternates: { canonical: SITE + '/resume-checker' },
+};
+
+export default function ResumeChecker() {
+  return (
+    <main className={styles.tools}>
+      <p className="nav"><a href="/">AgentJobs</a> · <a href="/jobs/">All roles</a></p>
+      <h1>AI agent engineering resume checker</h1>
+      <p>See where your resume signals MCP, evals, tool calling, RAG and agent frameworks. Your resume stays in this browser.</p>
+      <form id="resume-checker">
+        <label htmlFor="resume-text">Paste your resume text</label>
+        <textarea id="resume-text" rows="12" minLength="30" maxLength="50000" required spellCheck={false} autoComplete="off" />
+        <button id="check-resume" type="submit" disabled>Check resume</button>
+      </form>
+      <noscript><p>Enable JavaScript to run the checker in your browser.</p></noscript>
+      <section id="resume-results" aria-labelledby="resume-results-title" tabIndex={-1} hidden>
+        <h2 id="resume-results-title">Skill coverage</h2>
+        <p id="resume-score"></p>
+        <p>Keyword matches show what your resume mentions. Use the prompts to add concrete evidence where it reflects work you’ve done.</p>
+        <ul id="resume-signals" className={styles.signals}></ul>
+      </section>
+      <p className="nav"><a href="/jobs/">Browse agent engineering roles</a> · <a href="/mcp">Use AgentJobs with MCP</a></p>
+      <script src="/resume-checker.js" defer />
+    </main>
+  );
+}

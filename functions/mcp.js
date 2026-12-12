@@ -1,0 +1,188 @@
+import catalogue from '../data/jobs.json';
+import { readJson } from '../lib/read-request-json.mjs';
+
+const versions = ['2025-11-25', '2025-06-18', '2025-03-26'];
+const openRoles = catalogue.jobs.filter((job) => job.status !== 'closed');
+const rolesById = new Map(openRoles.map((job) => [job.id, job]));
+const readOnly = { readOnlyHint: true, openWorldHint: false };
+const tools = [
+  {
+    name: 'search_roles',
+    description: 'Find verified AI agent jobs. Role searches titles, tags and summaries. Salary minimum uses the published annual USD lower bound and excludes unlisted and non-USD pay.',
+    annotations: readOnly,
+    inputSchema: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        role: { type: 'string', minLength: 1, maxLength: 150 },
+        work_mode: { type: 'string', enum: ['remote', 'hybrid', 'on-site'] },
+        seniority: { type: 'string', enum: ['mid / core', 'senior', 'staff & lead'] },
+        salary_min: { type: 'number', minimum: 0 },
+        limit: { type: 'integer', minimum: 1, maximum: 50, default: 10 },
+      },
+    },
+  },
+  {
+    name: 'get_role',
+    description: 'Look up a single open role by the ID returned by search_roles, with its original posting and apply URL.',
+    annotations: readOnly,
+    inputSchema: {
+      type: 'object', additionalProperties: false, required: ['id'],
+      properties: { id: { type: 'string', pattern: '^[a-z0-9-]+$', maxLength: 200 } },
+    },
+  },
+  {
+    name: 'get_stats',
+    description: 'Count open roles, companies, roles by work mode and roles with published pay.',
+    annotations: readOnly,
+    inputSchema: { type: 'object', additionalProperties: false, properties: {} },
+  },
+];
+
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+function usdLowerBound(salary) {
+  const match = salary.match(/^(?:US\$|\$)([\d,.]+)(K)?(?=\s|$)/i);
+  if (!match || /\b(?:CAD|AUD|NZD|SGD|HKD|hour|hr|month|week)\b/i.test(salary)) return null;
+  const amount = Number(match[1].replaceAll(',', '')) * (match[2] ? 1000 : 1);
+  return Number.isFinite(amount) ? amount : null;
+}
+
+function roleRecord(job, origin) {
+  return { ...job, url: new URL('/jobs/' + job.id, origin).href };
+}
+
+function searchRoles(args, origin) {
+  const terms = args.role?.trim().toLowerCase().split(/\s+/) ?? [];
+  const matches = openRoles.filter((job) => {
+    if (args.work_mode && job.workMode.toLowerCase() !== args.work_mode) return false;
+    if (args.seniority && job.seniority.toLowerCase() !== args.seniority) return false;
+    if (args.salary_min !== undefined) {
+      const lowerBound = usdLowerBound(job.salary);
+      if (lowerBound === null || lowerBound < args.salary_min) return false;
+    }
+    const searchable = [job.title, ...job.tags, job.summary].join(' ').toLowerCase();
+    return terms.every((term) => searchable.includes(term));
+  });
+  matches.sort((a, b) => b.verifiedAt.localeCompare(a.verifiedAt) || a.id.localeCompare(b.id));
+  return { total: matches.length, roles: matches.slice(0, args.limit ?? 10).map((job) => roleRecord(job, origin)) };
+}
+
+function stats() {
+  const by_work_mode = {};
+  for (const { workMode } of openRoles) by_work_mode[workMode] = (by_work_mode[workMode] ?? 0) + 1;
+  return {
+    open_roles: openRoles.length,
+    companies: new Set(openRoles.map((job) => job.company)).size,
+    roles_with_salary: openRoles.filter((job) => job.salary).length,
+    by_work_mode,
+    catalogue_updated_at: catalogue.updatedAt,
+  };
+}
+
+function validArguments(args, schema) {
+  if (!isObject(args) || !(schema.required ?? []).every((key) => Object.hasOwn(args, key))) return false;
+  return Object.entries(args).every(([key, value]) => {
+    if (!Object.hasOwn(schema.properties, key)) return false;
+    const rule = schema.properties[key];
+    if (rule.type === 'string') {
+      return typeof value === 'string' && !!value.trim() && value.length <= (rule.maxLength ?? Infinity) &&
+        (!rule.enum || rule.enum.includes(value)) && (!rule.pattern || new RegExp(rule.pattern).test(value));
+    }
+    return typeof value === 'number' && Number.isFinite(value) &&
+      (rule.type !== 'integer' || Number.isInteger(value)) &&
+      value >= rule.minimum && value <= (rule.maximum ?? Infinity);
+  });
+}
+
+function json(id, payload, status = 200) {
+  return Response.json({ jsonrpc: '2.0', id, ...payload }, { status, headers: { 'Cache-Control': 'no-store' } });
+}
+
+function rpcError(id, code, message, status) {
+  return json(id, { error: { code, message } }, status);
+}
+
+export async function onRequest(context) {
+  const { request } = context;
+  const origin = new URL(request.url).origin;
+  const incomingOrigin = request.headers.get('Origin');
+  if (incomingOrigin !== null && incomingOrigin !== origin) {
+    return rpcError(null, -32600, 'Origin is not allowed', 403);
+  }
+
+  const accept = request.headers.get('Accept') ?? '';
+  if (request.method === 'HEAD' || (request.method === 'GET' && !accept.includes('text/event-stream'))) {
+    return context.next();
+  }
+  if (request.method !== 'POST') {
+    return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD, POST' } });
+  }
+  if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    return rpcError(null, -32600, 'Content-Type must be application/json', 415);
+  }
+  const protocolVersion = request.headers.get('MCP-Protocol-Version');
+  if (protocolVersion && !versions.includes(protocolVersion)) {
+    return rpcError(null, -32600, 'Unsupported MCP-Protocol-Version', 400);
+  }
+
+  let input;
+  try {
+    input = await readJson(request, 16_384);
+  } catch {
+    return rpcError(null, -32700, 'Parse error', 400);
+  }
+  if (input.tooLarge) return rpcError(null, -32600, 'Request too large', 413);
+
+  const message = input.message;
+  if (!isObject(message) || message.jsonrpc !== '2.0') return rpcError(null, -32600, 'Invalid request', 400);
+  const hasId = Object.hasOwn(message, 'id');
+  const id = hasId ? message.id : null;
+  if (typeof message.method !== 'string') {
+    if (hasId && (Object.hasOwn(message, 'result') || Object.hasOwn(message, 'error'))) {
+      return new Response(null, { status: 202 });
+    }
+    return rpcError(null, -32600, 'Invalid request', 400);
+  }
+  if (hasId && typeof id !== 'string' && !Number.isFinite(id)) return rpcError(null, -32600, 'Invalid request ID', 400);
+  if (!hasId) return new Response(null, { status: 202 });
+  if (message.params !== undefined && !isObject(message.params)) return rpcError(id, -32602, 'Invalid params');
+  const params = message.params ?? {};
+
+  switch (message.method) {
+    case 'initialize':
+      if (typeof params.protocolVersion !== 'string') return rpcError(id, -32602, 'protocolVersion is required');
+      return json(id, { result: {
+        protocolVersion: versions.includes(params.protocolVersion) ? params.protocolVersion : versions[0],
+        capabilities: { tools: {} },
+        serverInfo: { name: 'agentjobs', version: '1.0.0' },
+        instructions: 'Use search_roles to find open AI agent jobs. Refer to the original posting for location, compensation and application details.',
+      } });
+    case 'ping':
+      return json(id, { result: {} });
+    case 'tools/list':
+      return json(id, { result: { tools } });
+    case 'tools/call': {
+      const tool = tools.find(({ name }) => name === params.name);
+      if (!tool) return rpcError(id, -32602, 'Unknown tool');
+      const args = params.arguments === undefined ? {} : params.arguments;
+      if (!validArguments(args, tool.inputSchema)) return rpcError(id, -32602, 'Invalid tool arguments');
+
+      let result;
+      if (tool.name === 'search_roles') result = searchRoles(args, origin);
+      if (tool.name === 'get_stats') result = stats();
+      if (tool.name === 'get_role') {
+        const job = rolesById.get(args.id);
+        if (!job) return json(id, { result: {
+          isError: true, content: [{ type: 'text', text: 'No open role has that ID.' }],
+        } });
+        result = roleRecord(job, origin);
+      }
+      return json(id, { result: {
+        content: [{ type: 'text', text: JSON.stringify(result) }],
+        structuredContent: result,
+      } });
+    }
+    default:
+      return rpcError(id, -32601, 'Method not found');
+  }
+}

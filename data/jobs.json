@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-10",
-  "sourceSummary": "50 verified AI agent engineering roles across 49 companies, sourced live via Ashby (39), Greenhouse (10), and Hugging Face / Workable (1) and verified on 2026-12-10",
+  "updatedAt": "2026-12-12",
+  "sourceSummary": "59 verified AI agent engineering roles across 48 companies, sourced live via Ashby (49), Greenhouse (9), and Hugging Face / Workable (1) and verified on 2026-12-12",
   "jobs": [
     {
       "id": "langchain-senior-frontend-engineer-observability-evals-remote",
@@ -1176,6 +1176,229 @@
       "sourceUrl": "https://job-boards.greenhouse.io/cloudflare/jobs/8262000?gh_jid=8262000",
       "sourceName": "Greenhouse",
       "verifiedAt": "2026-12-07",
+      "featured": false
+    },
+    {
+      "id": "replit-ai-agent-security-architect",
+      "title": "AI Agent Security Architect",
+      "seniority": "Staff & Lead",
+      "company": "Replit",
+      "companyUrl": "https://replit.com",
+      "workMode": "Hybrid",
+      "location": "Foster City, CA",
+      "employmentType": "Full-time",
+      "salary": "",
+      "tags": [
+        "Agent Security",
+        "Sandboxing",
+        "Guardrails"
+      ],
+      "summary": "Lead the technical design of security controls for Replit’s autonomous agents. Build runtime defenses and sandboxing systems for agents that execute code and call tools.",
+      "applyUrl": "https://jobs.ashbyhq.com/replit/df7b6d30-9da1-4ace-8121-17c2aa55aa6f/application",
+      "sourceUrl": "https://jobs.ashbyhq.com/replit/df7b6d30-9da1-4ace-8121-17c2aa55aa6f",
+      "sourceName": "Ashby",
+      "verifiedAt": "2026-12-12",
+      "featured": false
+    },
+    {
+      "id": "cohere-staff-software-engineer-agentic-analytics",
+      "title": "Staff Software Engineer, Agentic Analytics",
+      "seniority": "Staff & Lead",
+      "company": "Cohere",
+      "companyUrl": "https://cohere.com",
+      "workMode": "Remote",
+      "location": "Remote - US and Canada",
+      "employmentType": "Full-time",
+      "salary": "$250K - $325K (US range varies by state)",
+      "tags": [
+        "Agentic Analytics",
+        "Evals",
+        "Data Governance"
+      ],
+      "summary": "Lead a new team building an agent for internal business analytics. Design how it queries governed data, reports its sources and freshness, and handles ambiguous questions.",
+      "applyUrl": "https://jobs.ashbyhq.com/cohere/39cab400-c976-41d9-9002-880ac6985b64/application",
+      "sourceUrl": "https://jobs.ashbyhq.com/cohere/39cab400-c976-41d9-9002-880ac6985b64",
+      "sourceName": "Ashby",
+      "verifiedAt": "2026-12-12",
+      "featured": false
+    },
+    {
+      "id": "mistral-ai-ai-scientist-agentic-cad",
+      "title": "AI Scientist, Agentic CAD (AI4Engineering)",
+      "seniority": "Mid / Core",
+      "company": "Mistral AI",
+      "companyUrl": "https://mistral.ai",
+      "workMode": "Hybrid",
+      "location": "Paris, Palo Alto, Amsterdam, Linz, Munich, London, or Berlin",
+      "employmentType": "Full-time",
+      "salary": "",
+      "tags": [
+        "CAD",
+        "Agentic Engineering",
+        "Evals",
+        "Reinforcement Learning"
+      ],
+      "summary": "Develop and evaluate models that can generate and modify computer-aided designs. Work on the CAD agent’s data, training and evaluation with the AI4Engineering research group.",
+      "applyUrl": "https://jobs.ashbyhq.com/mistral.ai/f090ef1d-372e-40dc-bf46-ce0bf2850204/application",
+      "sourceUrl": "https://jobs.ashbyhq.com/mistral.ai/f090ef1d-372e-40dc-bf46-ce0bf2850204",
+      "sourceName": "Ashby",
+      "verifiedAt": "2026-12-12",
+      "featured": false
+    },
+    {
+      "id": "decagon-senior-software-engineer-agent-platform",
+      "title": "Senior Software Engineer, Agent Platform",
+      "seniority": "Senior",
+      "company": "Decagon",
+      "companyUrl": "https://decagon.ai",
+      "workMode": "On-site",
+      "location": "San Francisco, CA",
+      "employmentType": "Full-time",
+      "salary": "$200K - $400K",
+      "tags": [
+        "Agent Runtime",
+        "Model Orchestration",
+        "Tool Calling"
+      ],
+      "summary": "Build the runtime and model orchestration systems behind Decagon’s customer-facing agents. Develop the production layer that runs workflows, calls tools and applies guardrails.",
+      "applyUrl": "https://jobs.ashbyhq.com/decagon/75f544ae-7838-4ffa-9e6b-33d7e2b6ea2b/application",
+      "sourceUrl": "https://jobs.ashbyhq.com/decagon/75f544ae-7838-4ffa-9e6b-33d7e2b6ea2b",
+      "sourceName": "Ashby",
+      "verifiedAt": "2026-12-12",
+      "featured": false
+    },
+    {
+      "id": "openai-software-engineer-agent-platform",
+      "title": "Software Engineer, Agent Platform",
+      "seniority": "Mid / Core",
+      "company": "OpenAI",
+      "companyUrl": "https://openai.com",
+      "workMode": "Hybrid",
+      "location": "San Francisco, CA",
+      "employmentType": "Full-time",
+      "salary": "$230K - $385K",
+      "tags": [
+        "Agent Platform",
+        "Tool Calling",
+        "Code Execution"
+      ],
+      "summary": "Build and scale services that let agents execute code, use tools and interact with software. Work with product, research and infrastructure teams on execution environments and integrations.",
+      "applyUrl": "https://jobs.ashbyhq.com/openai/783704d7-5afa-45aa-899b-1d6799f73004/application",
+      "sourceUrl": "https://jobs.ashbyhq.com/openai/783704d7-5afa-45aa-899b-1d6799f73004",
+      "sourceName": "Ashby",
+      "verifiedAt": "2026-12-12",
+      "featured": false
+    },
+    {
+      "id": "langchain-deployed-engineer-charlotte",
+      "title": "Deployed Engineer (Charlotte)",
+      "seniority": "Mid / Core",
+      "company": "LangChain",
+      "companyUrl": "https://langchain.com",
+      "workMode": "Remote",
+      "location": "Remote - Charlotte, NC",
+      "employmentType": "Full-time",
+      "salary": "$150K - $250K",
+      "tags": [
+        "LangChain",
+        "Agent Engineering",
+        "Customer Engineering"
+      ],
+      "summary": "Work with customer engineering teams to design and deploy production AI agents. Bring lessons from deployments back to LangChain’s product and engineering teams.",
+      "applyUrl": "https://jobs.ashbyhq.com/langchain/d7454c6d-7025-4e46-befc-e23bedd8f452/application",
+      "sourceUrl": "https://jobs.ashbyhq.com/langchain/d7454c6d-7025-4e46-befc-e23bedd8f452",
+      "sourceName": "Ashby",
+      "verifiedAt": "2026-12-12",
+      "featured": false
+    },
+    {
+      "id": "baseten-software-engineer-compute-isolation-agent-infra",
+      "title": "Software Engineer - Compute & Isolation (Agent Infra)",
+      "seniority": "Mid / Core",
+      "company": "Baseten",
+      "companyUrl": "https://www.baseten.co",
+      "workMode": "Hybrid",
+      "location": "San Francisco, CA",
+      "employmentType": "Full-time",
+      "salary": "$165K - $330K",
+      "tags": [
+        "Agent Infrastructure",
+        "MicroVMs",
+        "Sandboxing",
+        "Linux"
+      ],
+      "summary": "Build the microVM sandbox infrastructure that runs agents on bare-metal servers. Own the sandbox lifecycle and work on isolation, performance, storage and networking.",
+      "applyUrl": "https://jobs.ashbyhq.com/baseten/7c0ba27d-2f09-42f2-9277-1b756076b00b/application",
+      "sourceUrl": "https://jobs.ashbyhq.com/baseten/7c0ba27d-2f09-42f2-9277-1b756076b00b",
+      "sourceName": "Ashby",
+      "verifiedAt": "2026-12-12",
+      "featured": false
+    },
+    {
+      "id": "sierra-software-engineer-agent-runtime",
+      "title": "Software Engineer, Agent Runtime",
+      "seniority": "Mid / Core",
+      "company": "Sierra",
+      "companyUrl": "https://sierra.ai",
+      "workMode": "On-site",
+      "location": "San Francisco, CA",
+      "employmentType": "Full-time",
+      "salary": "$230K - $390K",
+      "tags": [
+        "Agent Runtime",
+        "Agent Frameworks",
+        "Production AI"
+      ],
+      "summary": "Design runtime primitives that help customer-facing agents stay steerable and verifiable. Build the systems that support their conversations and actions in production.",
+      "applyUrl": "https://jobs.ashbyhq.com/Sierra/0cb4da3e-3c67-4f14-a84d-956042669275/application",
+      "sourceUrl": "https://jobs.ashbyhq.com/Sierra/0cb4da3e-3c67-4f14-a84d-956042669275",
+      "sourceName": "Ashby",
+      "verifiedAt": "2026-12-12",
+      "featured": false
+    },
+    {
+      "id": "n8n-internal-context-engineer",
+      "title": "Internal Context Engineer",
+      "seniority": "Mid / Core",
+      "company": "n8n",
+      "companyUrl": "https://n8n.io",
+      "workMode": "Remote",
+      "location": "Remote - Europe (see eligible countries)",
+      "employmentType": "Full-time",
+      "salary": "€65.5K - €103.6K (EUR ranges vary by country)",
+      "tags": [
+        "Context Infrastructure",
+        "Knowledge Systems",
+        "Agent Engineering"
+      ],
+      "summary": "Build n8n’s internal knowledge infrastructure so employees and AI agents can find accurate, governed information. Develop standards for how teams structure, contribute and maintain that context.",
+      "applyUrl": "https://jobs.ashbyhq.com/n8n/d16d63fa-2198-4bde-8b00-b8bf30f19644/application",
+      "sourceUrl": "https://jobs.ashbyhq.com/n8n/d16d63fa-2198-4bde-8b00-b8bf30f19644",
+      "sourceName": "Ashby",
+      "verifiedAt": "2026-12-12",
+      "featured": false
+    },
+    {
+      "id": "writer-software-engineer-agents-uk",
+      "title": "Software engineer, agents (UK)",
+      "seniority": "Mid / Core",
+      "company": "Writer",
+      "companyUrl": "https://writer.com",
+      "workMode": "Hybrid",
+      "location": "London, UK",
+      "employmentType": "Full-time",
+      "salary": "",
+      "tags": [
+        "AI Agents",
+        "Python",
+        "Distributed Systems",
+        "Tool Calling"
+      ],
+      "summary": "Build enterprise agents that run multi-step workflows and integrate with company data and services. Design and scale the supporting full-stack and backend systems.",
+      "applyUrl": "https://jobs.ashbyhq.com/WRITER/19ebb038-e398-4a45-b40b-53333d534777/application",
+      "sourceUrl": "https://jobs.ashbyhq.com/WRITER/19ebb038-e398-4a45-b40b-53333d534777",
+      "sourceName": "Ashby",
+      "verifiedAt": "2026-12-12",
       "featured": false
     }
   ]

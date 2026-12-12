@@ -2,7 +2,7 @@
 
 > A free, hand-verified job board for AI agent engineering roles. Every listing is checked against the company's own ATS (Ashby, Greenhouse, Workable) before it goes live. No accounts, no payments, no middlemen: each job links straight to the company's application page.
 
-Every role here is for engineers building AI agents, evals, and tool-use infrastructure. 50 roles across 49 companies (17 fully remote) as of the last verification date shown on the page.
+Every role here is for engineers building AI agents, evals, and tool-use infrastructure. Coverage and verification dates are published in the dataset and through the MCP server.
 
 ## Pages
 
@@ -10,13 +10,21 @@ Every role here is for engineers building AI agents, evals, and tool-use infrast
 - [Privacy policy](https://agent-jobs.pages.dev/privacy.html)
 - [Terms of use](https://agent-jobs.pages.dev/terms.html)
 
+## MCP
+
+- [Setup guide and Streamable HTTP endpoint](https://agent-jobs.pages.dev/mcp): use GET for the guide and JSON-RPC POST for the public, read-only server.
+- `search_roles` takes optional `role`, `work_mode`, `seniority`, `salary_min` (annual USD floor), and `limit` (1–50).
+- `get_role` takes a listing `id`. `get_stats` takes no arguments.
+- [Resume checker](https://agent-jobs.pages.dev/resume-checker): reviews pasted text for AI agent engineering skills in the browser.
+- [Job alerts](https://agent-jobs.pages.dev/job-alerts): email signup.
+
 ## Data
 
 - [The raw job dataset as JSON](https://agent-jobs.pages.dev/data/jobs.json): every field (title, company, work mode, location, salary, apply URL, verification date) is open and machine-readable. Sources are ATS boards (Ashby, Greenhouse, Workable); each job carries its sourceUrl.
 
 ## For job seekers
 
-Filter by work mode, seniority, company and location, or search titles and tags. Apply links go directly to the employer's ATS. Listings are re-verified weekly; dead links are removed.
+Filter by work mode, seniority, company and location, or search titles and tags. Apply links go directly to the employer's ATS. Each role shows when its employer posting was checked.
 
 ## For employers
 
