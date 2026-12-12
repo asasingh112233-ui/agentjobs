@@ -52,23 +52,23 @@ const levels = LEVELS.map((level) => {
 
 const list = withPay
   .slice(0, 25)
-  .map((r) => '<li><a href="/jobs/' + r.job.id + '/">' + r.job.title + '</a> \u00b7 ' + r.job.company + ' \u00b7 ' + r.job.salary + '</li>')
+  .map((r) => '<li><a href="/jobs/' + r.job.id + '/">' + r.job.title + '</a> · ' + r.job.company + ' · ' + r.job.salary + '</li>')
   .join('\n');
 
 export default function Salaries() {
   return (
     <main>
-      <p className="nav"><a href="/">AgentJobs</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/mcp">Use with AI</a></p>
+      <p className="nav"><a href="/">AgentJobs</a> · <a href="/jobs/">All roles</a> · <a href="/mcp">Use with AI</a></p>
       <h1>What AI agent engineering roles pay</h1>
       <p>
-        Posted pay from the original listings on AgentJobs \u2014 {overall.count} of {openJobs.length} open roles publish an annual
+        Posted pay from the original listings on AgentJobs — {overall.count} of {openJobs.length} open roles publish an annual
         USD range. Figures are exactly what employers posted, never estimates. Median across posted ranges:
-        {' '}{fmt(overall.medLow)} \u2013 {fmt(overall.medHigh)} base.
+        {' '}{fmt(overall.medLow)} – {fmt(overall.medHigh)} base.
       </p>
       <h2>By level</h2>
       <ul>
         {levels.map((l) => (
-          <li key={l.level}>{l.level} ({l.count} roles): {fmt(l.medLow)} \u2013 {fmt(l.medHigh)} median posted range</li>
+          <li key={l.level}>{l.level} ({l.count} roles): {fmt(l.medLow)} – {fmt(l.medHigh)} median posted range</li>
         ))}
       </ul>
       <h2>Highest posted ranges</h2>
@@ -79,7 +79,7 @@ export default function Salaries() {
         (dataset updated {data.updatedAt}).
       </p>
       <p className="nav">
-        <a href="/jobs/">Browse all {openJobs.length} roles</a> \u00b7 <a href="/about">About AgentJobs</a> \u00b7 <a href="/contact">Contact</a>
+        <a href="/jobs/">Browse all {openJobs.length} roles</a> · <a href="/about">About AgentJobs</a> · <a href="/contact">Contact</a>
       </p>
     </main>
   );
