@@ -2,7 +2,7 @@
   "name": "agentjobs",
   "version": "3.0.0",
   "private": true,
-  "description": "AgentJobs \u2014 verified AI agent engineering jobs. Next.js static export.",
+  "description": "AgentJobs — verified AI agent engineering jobs. Next.js static export.",
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack && python3 scripts/assemble_export.py",
@@ -20,6 +20,8 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "typescript": "^5.9.0"
+    "jsdom": "^28.1.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
   }
 }
