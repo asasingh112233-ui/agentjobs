@@ -8,10 +8,11 @@ hydration, and the homepage JS budget.
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
-from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "out")
@@ -91,6 +92,27 @@ def meta_content(tags, key):
     return None
 
 
+def canonical_links(tags):
+    return [dict(a).get("href") for t, a in tags if t == "link" and dict(a).get("rel") == "canonical"]
+
+
+def check_png(rel):
+    """The referenced share image must exist in the export and be a PNG."""
+    path = os.path.join(OUT, rel.lstrip("/"))
+    if not os.path.isfile(path):
+        fail("share image missing from export: out/%s" % rel.lstrip("/"))
+        return
+    with open(path, "rb") as fh:
+        if fh.read(8) != b"\x89PNG\r\n\x1a\n":
+            fail("share image is not a PNG: out/%s" % rel.lstrip("/"))
+
+
+def check_exact(tags, key, expected, page):
+    actual = meta_content(tags, key)
+    if actual != expected:
+        fail("%s: %s is %r, expected %r" % (page, key, actual, expected))
+
+
 def main():
     if not os.path.isdir(OUT):
         sys.exit("out/ missing — run `npm run build` first")
@@ -129,14 +151,19 @@ def main():
     except Exception as exc:  # noqa: BLE001
         fail("sitemap.xml does not parse: %s" % exc)
 
-    # Homepage head + zero hydration.
+    # Homepage head + zero hydration. Presence is not enough: the values are
+    # what search engines and social previews read, so compare them.
     home = parse(os.path.join(OUT, "index.html"))
-    for key in ("description", "og:title", "og:description", "og:url", "og:image",
-                "twitter:card", "twitter:image"):
+    for key in ("description", "og:title", "og:description", "twitter:card"):
         if not has_meta(home.tags, key):
             fail("homepage missing %s" % key)
-    if not any(t == "link" and dict(a).get("rel") == "canonical" for t, a in home.tags):
-        fail("homepage missing canonical")
+    home_url = SITE + "/"
+    if canonical_links(home.tags) != [home_url]:
+        fail("homepage canonical is %r, expected %r" % (canonical_links(home.tags), home_url))
+    check_exact(home.tags, "og:url", home_url, "homepage")
+    check_exact(home.tags, "og:image", SITE + "/og-image.png", "homepage")
+    check_exact(home.tags, "twitter:image", SITE + "/og-image.png", "homepage")
+    check_png("/og-image.png")
 
     script_bytes = 0
     for dirpath, _dirs, files in os.walk(OUT):
@@ -157,15 +184,36 @@ def main():
     if script_bytes > JS_BUDGET:
         fail("homepage JS is %d bytes, over the %d-byte budget" % (script_bytes, JS_BUDGET))
 
-    # Every job page: title, canonical, JSON-LD, Apply link.
+    # The shipped JS must at least parse: a byte budget alone lets a
+    # syntax-broken app.js (the mutation the audit caught) ship green.
+    node = shutil.which("node") or shutil.which("nodejs")
+    if not node:
+        fail("node not found — cannot run the JS syntax gate (node --check)")
+    else:
+        for name in ("app.js", "telegram-app.js"):
+            js_path = os.path.join(OUT, name)
+            if not os.path.isfile(js_path):
+                fail("missing out/%s for the JS syntax gate" % name)
+                continue
+            r = subprocess.run([node, "--check", js_path], capture_output=True, text=True)
+            if r.returncode != 0:
+                fail("out/%s fails node --check: %s" % (name, (r.stderr or r.stdout).strip()))
+
+    # Every job page: title, canonical, OG values, JSON-LD, share image.
     for job in jobs[: total]:
         path = os.path.join(OUT, "jobs", job["id"] + ".html")
         if not os.path.isfile(path):
+            fail("%s job page missing from export" % job["id"])
             continue
         p = parse(path)
-        canon = [dict(a).get("href") for t, a in p.tags if t == "link" and dict(a).get("rel") == "canonical"]
-        if canon != [SITE + "/jobs/" + job["id"]]:
-            fail("%s canonical is %r" % (job["id"], canon))
+        expected_url = SITE + "/jobs/" + job["id"]
+        if canonical_links(p.tags) != [expected_url]:
+            fail("%s canonical is %r" % (job["id"], canonical_links(p.tags)))
+        check_exact(p.tags, "og:url", expected_url, job["id"])
+        expected_og = SITE + "/og/" + job["id"] + ".png"
+        check_exact(p.tags, "og:image", expected_og, job["id"])
+        check_exact(p.tags, "twitter:image", expected_og, job["id"])
+        check_png("/og/" + job["id"] + ".png")
         if not p.ldjson:
             fail("%s has no JobPosting JSON-LD" % job["id"])
         else:
@@ -173,7 +221,7 @@ def main():
                 ld = json.loads("".join(p.ldjson))
                 if ld.get("@type") != "JobPosting" or ld.get("title") != job["title"]:
                     fail("%s JSON-LD does not match the data" % job["id"])
-                if ld.get("url") != SITE + "/jobs/" + job["id"]:
+                if ld.get("url") != expected_url:
                     fail("%s JSON-LD url is not the frozen URL" % job["id"])
             except json.JSONDecodeError as exc:
                 fail("%s JSON-LD does not parse: %s" % (job["id"], exc))
@@ -197,8 +245,8 @@ def main():
             print(" -", p)
         sys.exit(1)
     print(
-        "OK: %d job pages, sitemap %d URLs, canonical/JSON-LD match, "
-        "zero Next runtime, homepage JS %d bytes (budget %d)"
+        "OK: %d job pages, sitemap %d URLs, canonical/OG/JSON-LD match, "
+        "og images present, JS parses, zero Next runtime, homepage JS %d bytes (budget %d)"
         % (total, 4 + total, script_bytes, JS_BUDGET)
     )
 

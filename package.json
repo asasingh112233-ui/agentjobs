@@ -9,7 +9,7 @@
     "start": "next start",
     "validate": "python3 scripts/validate.py",
     "validate:next": "python3 scripts/validate_next.py",
-    "test": "python3 scripts/validate.py && python3 scripts/validate_next.py"
+    "test": "npm run build && python3 scripts/validate_next.py && python3 scripts/validate.py"
   },
   "dependencies": {
     "next": "16.5.1",

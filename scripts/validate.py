@@ -158,8 +158,14 @@ def main():
     else:
         fail("robots.txt missing")
 
-    # --- every relative href/img resolves to a real file ---
+    # --- every href/img resolves to a real file ---
+    # A relative link is resolved next to the page that contains it. A
+    # site-root link ("/app.js", "/fonts/x.woff2") is absolute, not relative:
+    # it resolves against the built export in out/, which is what Pages
+    # actually serves. Treating "/..." as a relative path produced false
+    # positives after `npm run build` and hid real missing assets.
     href_re = re.compile(r'(?:href|src)="([^"]+)"')
+    out_dir = os.path.join(ROOT, "out")
     for dirpath, _dirs, files in os.walk(ROOT):
         if any(part in (".git", ".next", "node_modules", "content") for part in dirpath.split(os.sep)):
             continue
@@ -172,12 +178,18 @@ def main():
             # static markup's links can be checked on disk.
             doc = re.sub(r"<script\b.*?</script>", "", doc, flags=re.S)
             for url in href_re.findall(doc):
-                if url.startswith(("http://", "https://", "mailto:", "#", "data:")):
+                if url.startswith(("http://", "https://", "mailto:", "#", "data:", "//")):
                     continue
                 raw = url.split("#")[0].split("?")[0]
                 if not raw:
                     continue
-                target = os.path.normpath(os.path.join(dirpath, raw))
+                if raw.startswith("/"):
+                    # Site-root reference: check the deployed tree when it
+                    # exists, else the repo root (clean clone before a build).
+                    base = out_dir if os.path.isdir(out_dir) else ROOT
+                    target = os.path.normpath(os.path.join(base, raw.lstrip("/")))
+                else:
+                    target = os.path.normpath(os.path.join(dirpath, raw))
                 # Pages serves clean URLs: ./slug, ./slug/, and ./slug.html all
                 # resolve to slug.html. Accept every form before failing.
                 found = (
@@ -185,7 +197,7 @@ def main():
                     or os.path.exists(target + ".html")
                     or os.path.exists(os.path.join(target, "index.html"))
                 )
-                check(found, "%s: broken relative link %r" % (os.path.relpath(path, ROOT), url))
+                check(found, "%s: broken link %r" % (os.path.relpath(path, ROOT), url))
 
     # --- homepage Post-a-Role mailto must be the editor inbox ---
     home = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
