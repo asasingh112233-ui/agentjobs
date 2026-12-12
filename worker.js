@@ -231,7 +231,10 @@ export class Main {
   }
 
   async wallJson() {
-    const wall = (await this.ctx.storage.get("wall")) || [];
+    let wall = (await this.ctx.storage.get("wall")) || [];
+    // one-time cleanup: drop test entries from launch-night QA
+    const clean = wall.filter(e => !(e && e.a === "from A" && e.b === "from B"));
+    if (clean.length !== wall.length) { wall = clean; await this.ctx.storage.put("wall", wall); }
     return jres({ entries: wall.slice(-100).reverse() });
   }
 }
