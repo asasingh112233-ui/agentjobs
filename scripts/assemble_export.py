@@ -15,11 +15,15 @@ only JS is app.js (the existing interaction layer) plus the optional,
 lazily-loaded analytics snippet. That is what keeps content pages at zero
 hydration and the homepage script budget under 60 KB.
 """
+import base64
+import calendar
+import hashlib
 import json
 import os
 import re
 import shutil
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "out")
@@ -101,11 +105,16 @@ def write_redirects(jobs):
     write(os.path.join(OUT, "_redirects"), "\n".join(lines) + "\n")
 
 
-def write_headers():
+def write_headers(script_hashes):
+    # analytics.js loads PostHog's snippet from posthogHost + '/static/array.js',
+    # which defaults to us.i.posthog.com: script-src must name that exact host,
+    # and it never carries 'unsafe-inline' (OWASP strict-CSP: hashes instead).
     csp = (
         "default-src 'self'; "
         "script-src 'self' https://telegram.org "
-        "https://us-assets.i.posthog.com https://browser.sentry-cdn.com; "
+        "https://us.i.posthog.com https://browser.sentry-cdn.com"
+        + "".join(" '%s'" % h for h in script_hashes)
+        + "; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
         "img-src 'self' data:; "
@@ -122,6 +131,127 @@ def write_headers():
         "  Strict-Transport-Security: max-age=31536000; includeSubDomains\n"
         "  Content-Security-Policy: " + csp + "\n",
     )
+
+
+INLINE_EXEC_SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.S)
+DATA_SCRIPT_TYPES = ("application/ld+json", "importmap")
+
+
+def collect_inline_script_hashes():
+    """sha256 'sha256-<b64>' of every executable inline <script> left in the
+    export. Data blocks (JSON-LD, importmap) are never executed, so CSP's
+    script-src does not govern them. The hashes land in script-src so the
+    policy stays strict even if a future snippet ships inline."""
+    hashes = set()
+    for dirpath, _dirs, files in os.walk(OUT):
+        for name in files:
+            if not name.endswith(".html"):
+                continue
+            with open(os.path.join(dirpath, name), encoding="utf-8") as fh:
+                html = fh.read()
+            for m in INLINE_EXEC_SCRIPT.finditer(html):
+                attrs, body = m.group(1), m.group(2)
+                if "src=" in attrs:
+                    continue
+                if any(("type=\"%s\"" % t) in attrs or ("type='%s'" % t) in attrs for t in DATA_SCRIPT_TYPES):
+                    continue
+                digest = hashlib.sha256(body.encode("utf-8")).digest()
+                hashes.add("sha256-" + base64.b64encode(digest).decode("ascii"))
+    return sorted(hashes)
+
+
+STAT_RE = re.compile(r'(id="stat-(roles|companies|remote)"[^>]*>)[^<]*(</strong>)')
+FOOTER_ROLES_RE = re.compile(r"All \d+ Roles</a>")
+LLMS_COUNTS_RE = re.compile(r"\d+ roles across \d+ companies \(\d+ fully remote\)")
+
+
+def dataset_counts(jobs):
+    return {
+        "roles": len(jobs),
+        "companies": len({j["company"] for j in jobs}),
+        "remote": sum(1 for j in jobs if str(j.get("workMode", "")).lower() == "remote"),
+    }
+
+
+def is_expired(job, now=None):
+    """Same rule as lib/jobs.ts isExpired: an explicit expiresAt/closedAt date
+    in the past. Dates are only ever set from real data, never invented."""
+    now = now or time.time()
+    for key in ("expiresAt", "closedAt"):
+        raw = str(job.get(key) or "")[:10]
+        if not raw:
+            continue
+        try:
+            stamp = calendar.timegm(time.strptime(raw, "%Y-%m-%d"))
+        except ValueError:
+            continue
+        if stamp < now - (now % 86400) - 3600 * 12:  # day-granular compare
+            return True
+    return False
+
+
+def active_counts(jobs):
+    live = [j for j in jobs if not is_expired(j)]
+    c = dataset_counts(live)
+    c["hidden"] = len(jobs) - len(live)
+    return c
+
+
+def build_source_summary(jobs):
+    """The canonical sourceSummary wording, generated from the jobs array so
+    the shipped counts can never drift from the data (validate.py owns the
+    wording pattern; this generator reproduces it exactly)."""
+    c = dataset_counts(jobs)
+    by_source = {}
+    for j in jobs:
+        by_source[j.get("sourceName", "")] = by_source.get(j.get("sourceName", ""), 0) + 1
+    sources = "Ashby (%d), Greenhouse (%d)" % (by_source.get("Ashby", 0), by_source.get("Greenhouse", 0))
+    if by_source.get("Hugging Face"):
+        sources += ", and Hugging Face / Workable (%d)" % by_source["Hugging Face"]
+    verified = max(j["verifiedAt"] for j in jobs)
+    return (
+        "%d verified AI agent engineering roles across %d companies, sourced live via %s and verified on %s"
+        % (c["roles"], c["companies"], sources, verified)
+    )
+
+
+def paint_counts(jobs):
+    """Crawlers and no-JS visitors read the prerendered shell, so its numbers
+    are painted from data/jobs.json at build time; app.js keeps them live."""
+    c = active_counts(jobs)
+    path = os.path.join(OUT, "index.html")
+    with open(path, encoding="utf-8") as fh:
+        html = fh.read()
+    for key, value in (("roles", c["roles"]), ("companies", c["companies"]), ("remote", c["remote"])):
+        html = STAT_RE.sub(
+            lambda m, _key=key, _v=value: (m.group(1) + str(_v) + m.group(3)) if m.group(2) == _key else m.group(0),
+            html,
+        )
+    html = FOOTER_ROLES_RE.sub("All %d Roles</a>" % c["roles"], html)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(html)
+
+
+def paint_llms_counts(jobs):
+    c = dataset_counts(jobs)
+    path = os.path.join(OUT, "llms.txt")
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    text = LLMS_COUNTS_RE.sub(
+        "%d roles across %d companies (%d fully remote)" % (c["roles"], c["companies"], c["remote"]), text
+    )
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+
+
+def paint_dataset_summary(jobs):
+    path = os.path.join(OUT, "data", "jobs.json")
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    data["sourceSummary"] = build_source_summary(jobs)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
 
 
 def write_analytics():
@@ -272,14 +402,26 @@ def main():
     copy_assets()
     write(os.path.join(OUT, "sitemap.xml"), build_sitemap(jobs, data.get("updatedAt", "")))
     write_redirects(jobs)
-    write_headers()
     write_analytics()
     relocate_jobs_index()
     stripped = strip_hydration()
+    paint_counts(jobs)
+    paint_llms_counts(jobs)
+    paint_dataset_summary(jobs)
     drop_next_runtime()
+    # CSP last: the hashes cover whatever executable inline scripts survived
+    # the hydration strip; the policy never carries 'unsafe-inline' for scripts.
+    script_hashes = collect_inline_script_hashes()
+    write_headers(script_hashes)
+    with open(os.path.join(OUT, "_headers"), encoding="utf-8") as fh:
+        policy = fh.read()
+    for h in script_hashes:
+        if h not in policy:
+            sys.exit("CSP assembly bug: hash %s missing from out/_headers" % h)
     print(
         "Assembled out/: %d job pages, sitemap, redirects, headers, analytics; "
-        "removed Next hydration scripts from %d HTML files" % (len(jobs), stripped)
+        "removed Next hydration scripts from %d HTML files; "
+        "strict script-src with %d inline-script hash(es)" % (len(jobs), stripped, len(script_hashes))
     )
 
 

@@ -5,9 +5,12 @@ hydration, and the homepage JS budget.
 
     python3 scripts/validate_next.py
 """
+import base64
+import hashlib
 import json
 import os
 import re
+import time
 import shutil
 import subprocess
 import sys
@@ -239,6 +242,87 @@ def main():
     if "requestIdleCallback" not in analytics:
         fail("analytics.js does not defer to idle time")
 
+    # --- strict CSP (OWASP): no 'unsafe-inline' for scripts, every inline script hashed ---
+    headers_text = open(os.path.join(OUT, "_headers"), encoding="utf-8").read()
+    csp_lines = [l for l in headers_text.splitlines() if l.startswith("  Content-Security-Policy:")]
+    if len(csp_lines) != 1:
+        fail("out/_headers must carry exactly one Content-Security-Policy line")
+    else:
+        csp = csp_lines[0].split("Content-Security-Policy:", 1)[1].strip()
+        directives = {}
+        for part in csp.split(";"):
+            bits = part.strip().split()
+            if bits:
+                directives[bits[0]] = bits[1:]
+        script_src = directives.get("script-src", [])
+        if "'unsafe-inline'" in script_src:
+            fail("script-src still allows 'unsafe-inline' (OWASP strict CSP)")
+        for host in ("https://telegram.org", "https://us.i.posthog.com", "https://browser.sentry-cdn.com"):
+            if host not in script_src:
+                fail("script-src is missing %s" % host)
+        inline_exec = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.S)
+        for dirpath, _dirs, files in os.walk(OUT):
+            for name in files:
+                if not name.endswith(".html"):
+                    continue
+                path = os.path.join(dirpath, name)
+                with open(path, encoding="utf-8") as fh:
+                    html = fh.read()
+                for m in inline_exec.finditer(html):
+                    attrs, body = m.group(1), m.group(2)
+                    if "src=" in attrs or "application/ld+json" in attrs or "importmap" in attrs:
+                        continue
+                    digest = hashlib.sha256(body.encode("utf-8")).digest()
+                    want = "sha256-" + base64.b64encode(digest).decode("ascii")
+                    if want not in script_src:
+                        fail("%s: inline script not covered by CSP hash %s" % (os.path.relpath(path, OUT), want))
+
+    # --- counts: every shipped number is generated from the jobs array ---
+    shipped = json.load(open(os.path.join(OUT, "data", "jobs.json"), encoding="utf-8"))
+    src = shipped.get("sourceSummary", "")
+    m_src = re.search(r"(\d+) verified AI agent engineering roles across (\d+) companies", src)
+    if not m_src:
+        fail("shipped sourceSummary lost the canonical wording")
+    else:
+        if int(m_src.group(1)) != len(shipped["jobs"]):
+            fail("shipped sourceSummary role count %s != %d jobs" % (m_src.group(1), len(shipped["jobs"])))
+        if int(m_src.group(2)) != len({j["company"] for j in shipped["jobs"]}):
+            fail("shipped sourceSummary company count drifts from the array")
+    today = time.strftime("%Y-%m-%d")
+
+    def _expired(job):
+        return any((str(job.get(k) or "")[:10] and str(job.get(k) or "")[:10] < today)
+                   for k in ("expiresAt", "closedAt"))
+
+    live = [j for j in shipped["jobs"] if not _expired(j)]
+    roles_n, comp_n = len(live), len({j["company"] for j in live})
+    remote_n = sum(1 for j in live if str(j.get("workMode", "")).lower() == "remote")
+    home = open(os.path.join(OUT, "index.html"), encoding="utf-8").read()
+    for sid, want in (("stat-roles", roles_n), ("stat-companies", comp_n), ("stat-remote", remote_n)):
+        mm = re.search(r'id="%s"[^>]*>([^<]*)<' % sid, home)
+        if not mm or mm.group(1) != str(want):
+            fail("homepage stat %s is %r, the data says %d" % (sid, mm.group(1) if mm else None, want))
+    llms = open(os.path.join(OUT, "llms.txt"), encoding="utf-8").read()
+    lm = re.search(r"(\d+) roles across (\d+) companies \((\d+) fully remote\)", llms)
+    totals = (len(shipped["jobs"]), len({j["company"] for j in shipped["jobs"]}),
+              sum(1 for j in shipped["jobs"] if str(j.get("workMode", "")).lower() == "remote"))
+    if not lm or tuple(int(x) for x in lm.groups()) != totals:
+        fail("llms.txt counts do not match the dataset (%s)" % (totals,))
+
+    # --- mobile nav render check (375/412/768), skipped without a browser ---
+    r = subprocess.run(["node", os.path.join(ROOT, "scripts", "check_mobile.mjs")],
+                       capture_output=True, text=True, cwd=ROOT, timeout=180)
+    if r.returncode != 0:
+        fail("mobile render check failed:\n" + ((r.stdout or "") + (r.stderr or "")).strip())
+    else:
+        mobile_note = ((r.stdout or "").strip().splitlines() or [""])[-1]
+
+    # --- freshness: expired roles never ship on the boards ---
+    index_html = open(os.path.join(OUT, "jobs", "index.html"), encoding="utf-8").read()
+    for job in shipped["jobs"]:
+        if _expired(job) and job["id"] in index_html:
+            fail("expired role %s is still listed on /jobs/" % job["id"])
+
     if problems:
         print("FAIL: %d problem(s)" % len(problems))
         for p in problems:
@@ -246,8 +330,9 @@ def main():
         sys.exit(1)
     print(
         "OK: %d job pages, sitemap %d URLs, canonical/OG/JSON-LD match, "
-        "og images present, JS parses, zero Next runtime, homepage JS %d bytes (budget %d)"
-        % (total, 4 + total, script_bytes, JS_BUDGET)
+        "og images present, JS parses, zero Next runtime, homepage JS %d bytes (budget %d), "
+        "strict CSP, counts generated, %s, %d active roles on the boards"
+        % (total, 4 + total, script_bytes, JS_BUDGET, mobile_note, len(live))
     )
 
 

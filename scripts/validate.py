@@ -26,7 +26,7 @@ REQUIRED_JOB_FIELDS = {
     "seniority": str, "sourceName": str, "sourceUrl": str, "summary": str,
     "tags": list, "title": str, "verifiedAt": str, "workMode": str,
 }
-OPTIONAL_JOB_FIELDS = {"status"}  # only "closed", set by nightly link verification
+OPTIONAL_JOB_FIELDS = {"status", "publishedAt", "expiresAt", "closedAt"}  # status only "closed", set by nightly link verification; the three dates are only ever set from real data, never invented
 SENIORITY_LEVELS = {"Mid / Core", "Senior", "Staff & Lead"}
 WORK_MODES = {"Remote", "Hybrid", "On-site"}
 EMPLOYMENT_TYPES = {"Full-time"}
@@ -82,6 +82,12 @@ def main():
         for field in ("updatedAt_",):
             pass
         check(bool(DATE_RE.fullmatch(j.get("verifiedAt", ""))), "job %s: verifiedAt must be YYYY-MM-DD" % jid)
+        for field in ("publishedAt", "expiresAt", "closedAt"):
+            if j.get(field):
+                check(bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?", str(j[field]))),
+                      "job %s: %s must be YYYY-MM-DD or ISO UTC, got %r" % (jid, field, j[field]))
+        if j.get("status") == "closed":
+            check(bool(j.get("closedAt")), "job %s: status closed needs the closedAt date the check confirmed it" % jid)
         if j.get("salary"):
             check("$" in j["salary"] or "€" in j["salary"] or "£" in j["salary"],
                   "job %s: salary %r carries no currency symbol" % (jid, j["salary"]))

@@ -83,7 +83,8 @@ export default function JobPage({ job, prevId, nextId, total, lastVerifiedAt }: 
       {job.status === 'closed' && (
         <p className="closed-note">
           The application link for this role stopped responding on our nightly checks, so it is
-          flagged as closed until the next data refresh confirms it.
+          flagged as closed{job.closedAt ? ` on ${checkedLabel(job.closedAt)}` : ''} until the next
+          data refresh confirms it.
         </p>
       )}
       <h1>{job.title}</h1>
@@ -109,6 +110,7 @@ export default function JobPage({ job, prevId, nextId, total, lastVerifiedAt }: 
         <p className="apply-trust">No sign-up. Opens the company&apos;s own ATS directly.</p>
       </div>
       <p className="verified">
+        {job.publishedAt ? `Posted ${checkedLabel(job.publishedAt)} · ` : ''}
         Apply link checked {checked} ·{' '}
         <a href={job.sourceUrl} rel="noopener noreferrer">Original posting</a>
       </p>

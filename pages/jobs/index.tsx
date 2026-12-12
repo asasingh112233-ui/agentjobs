@@ -1,14 +1,16 @@
 import Head from 'next/head';
 import type { GetStaticProps } from 'next';
-import { companyCount } from '@/lib/jobs';
+import { companyCount, isExpired } from '@/lib/jobs';
 import { INDEX_CSS_EXTRA, JOB_CSS } from '@/lib/jobCss';
 import { checkedLabel, OG_IMAGE, SITE, type Job } from '@/lib/site';
 
 type Props = { jobs: Job[]; lastVerifiedAt?: string };
 
 export default function JobsIndex({ jobs, lastVerifiedAt }: Props) {
-  const total = jobs.length;
-  const companies = companyCount(jobs);
+  const activeJobs = jobs.filter((job) => !isExpired(job));
+  const total = activeJobs.length;
+  const companies = companyCount(activeJobs);
+  const hidden = jobs.length - activeJobs.length;
   const title = `All ${total} verified AI agent engineering roles | AgentJobs`;
   const desc = `Every verified AI agent engineering role on AgentJobs: ${total} roles at ${companies} companies with location, salary and direct apply links.`;
   const canonical = `${SITE}/jobs/`;
@@ -39,8 +41,14 @@ export default function JobsIndex({ jobs, lastVerifiedAt }: Props) {
       <p className="meta">
         Every role is verified against its original posting before it goes up. Rotated weekly.
       </p>
+      {hidden > 0 && (
+        <p className="meta">
+          {hidden} older {hidden === 1 ? 'role is' : 'roles are'} closed or expired and hidden from
+          this list.
+        </p>
+      )}
       <ul>
-        {jobs.map((job) => (
+        {activeJobs.map((job) => (
           <li key={job.id}>
             <article className="job-card">
               <div className="card-lead">

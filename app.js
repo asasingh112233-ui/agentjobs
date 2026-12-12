@@ -400,16 +400,17 @@ function applyData(d) {
 
   setControlsDisabled(false);
 
-  const companies = [...new Set(JOBS.map((j) => String(j.company || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const remoteCount = JOBS.filter((j) => j.workMode === 'Remote').length;
+  const activeJobs = JOBS.filter((j) => !isExpiredJob(j));
+  const companies = [...new Set(activeJobs.map((j) => String(j.company || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const remoteCount = activeJobs.filter((j) => j.workMode === 'Remote').length;
   const hybridCount = JOBS.filter((j) => j.workMode === 'Hybrid').length;
   const onsiteCount = JOBS.filter((j) => j.workMode === 'On-site').length;
 
-  $('#stat-roles').textContent = numFmt.format(JOBS.length);
+  $('#stat-roles').textContent = numFmt.format(activeJobs.length);
   $('#stat-companies').textContent = numFmt.format(companies.length);
   $('#stat-remote').textContent = numFmt.format(remoteCount);
   $('#hero-updated').textContent = META.updatedAt ? formatDateLabel(META.updatedAt) : 'verified';
-  $('#hero-browse-btn').textContent = `Browse ${numFmt.format(JOBS.length)}\u00A0Open Roles`;
+  $('#hero-browse-btn').textContent = `Browse ${numFmt.format(activeJobs.length)}\u00A0Open Roles`;
 
   updateVerificationTicker();
 
@@ -551,12 +552,26 @@ async function boot() {
   applyData(fresh);
 }
 
+const SHOW_ALL = new URLSearchParams(window.location.search).has('show-all');
+
+/** A role is expired once its explicit expiresAt or closedAt date has passed.
+ * Dates come only from real data, never invented; ?show-all lifts the filter. */
+function isExpiredJob(j) {
+  if (SHOW_ALL) return false;
+  const dates = [j.expiresAt, j.closedAt].filter(Boolean);
+  return dates.some((d) => {
+    const t = new Date(d).getTime();
+    return !Number.isNaN(t) && t < Date.now();
+  });
+}
+
 function visible() {
   const q = $('#q').value.trim().toLowerCase();
   const company = $('#fcompany').value;
   const loc = $('#floc').value;
 
   let out = JOBS.filter((j) => {
+    if (isExpiredJob(j)) return false;
     if (activeMode && j.workMode !== activeMode) return false;
     if (activeSen && j.seniority !== activeSen) return false;
     if (company && j.company !== company) return false;

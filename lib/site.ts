@@ -24,6 +24,15 @@ export type Job = {
   verifiedAt: string;
   featured: boolean;
   status?: 'closed';
+  /** Publication date (ISO) when the source ATS exposes one. Never inferred:
+   * a record without one simply has no known publication date. */
+  publishedAt?: string;
+  /** After this ISO date the role is treated as expired: hidden from the
+   * boards, still reachable on its own URL and clearly marked there. */
+  expiresAt?: string;
+  /** ISO date a live check confirmed the role closed. Only ever set from a
+   * real verification result, never invented. */
+  closedAt?: string;
 };
 
 export type Dataset = {
