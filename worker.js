@@ -70,7 +70,10 @@ export default {
 };
 
 export class Main {
-  constructor(state, env) { this.ctx = state; }
+  constructor(state, env) {
+    this.ctx = state;
+    try { this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong")); } catch (e) {}
+  }
 
   async fetch(request) {
     const url = new URL(request.url);
@@ -81,14 +84,38 @@ export class Main {
     if (p === "/api/leave") return this.leave(await readBody(request));
     if (p === "/api/state") return this.state(url);
     if (p === "/api/wall.json") return this.wallJson();
+    if (p === "/api/ws") return this.wsConnect(url);
     return jres({ ok: false });
+  }
+
+  async wsConnect(url) {
+    const room = clampText(url.searchParams.get("room"), 32);
+    const ticket = clampText(url.searchParams.get("ticket"), 64);
+    const [rooms, r] = await this.loadRoom(room);
+    if (!r || (ticket !== r.a && ticket !== r.b)) return jres({ ok: false }, 403);
+    const pair = new WebSocketPair();
+    this.ctx.acceptWebSocket(pair[1], [room]);
+    pair[1].serializeAttachment({ room, ticket });
+    return new Response(null, { status: 101, webSocket: pair[0] });
+  }
+
+  broadcast(room) {
+    for (const ws of this.ctx.getWebSockets(room)) {
+      try { ws.send(JSON.stringify({ e: "u" })); } catch (e) {}
+    }
+  }
+
+  closeRoom(room) {
+    for (const ws of this.ctx.getWebSockets(room)) {
+      try { ws.close(1000, "expired"); } catch (e) {}
+    }
   }
 
   async prune(rooms, wall) {
     const now = Date.now();
     let dirty = false;
     for (const k of Object.keys(rooms)) {
-      if (now - rooms[k].created > 4 * 3600e3) { delete rooms[k]; dirty = true; }
+      if (now - rooms[k].created > 4 * 3600e3) { delete rooms[k]; dirty = true; this.closeRoom(k); }
     }
     if (wall && wall.length > 300) { wall = wall.slice(-300); dirty = true; }
     if (dirty && rooms) await this.ctx.storage.put("rooms", rooms);
@@ -116,6 +143,7 @@ export class Main {
       };
       await this.ctx.storage.put("rooms", rooms);
       await this.ctx.storage.delete("waiting");
+      this.broadcast(room);
       return jres({ status: "paired", room });
     }
     if (waiting && waiting.ticket === ticket) return jres({ status: "waiting" });
@@ -137,6 +165,7 @@ export class Main {
     r[side + "Ans"] = clampText(text, 600).trim() || null;
     r[side + "Seen"] = Date.now();
     await this.ctx.storage.put("rooms", rooms);
+    this.broadcast(room);
     return jres({ ok: true });
   }
 
@@ -149,6 +178,7 @@ export class Main {
     r[side + "Wall"] = !!yes;
     r[side + "Seen"] = Date.now();
     await this.ctx.storage.put("rooms", rooms);
+    this.broadcast(room);
     return jres({ ok: true });
   }
 
@@ -160,6 +190,7 @@ export class Main {
     if (!side) return jres({ ok: true });
     r[side + "Seen"] = 0;
     await this.ctx.storage.put("rooms", rooms);
+    this.broadcast(room);
     return jres({ ok: true });
   }
 
@@ -180,6 +211,7 @@ export class Main {
       wall.push({ q: r.q, a: r.aAns, b: r.bAns, d: now });
       await this.ctx.storage.put("wall", wall.slice(-300));
       r.posted = true;
+      this.broadcast(room);
       await this.ctx.storage.put("rooms", rooms);
     }
     const partnerGone = r[other + "Seen"] === 0 || now - r[other + "Seen"] > 90e3;
@@ -366,11 +398,11 @@ function homeHtml() {
     notboth: document.getElementById('s-notboth'),
     gone: document.getElementById('s-gone')
   };
-  var room = null, mode = 'landing', timer = null, startedAt = 0, stopped = false;
+  var room = null, mode = 'landing', timer = null, startedAt = 0, stopped = false, ws = null, wsClosing = false;
   function show(name){ for (var k in S) S[k].classList.add('hidden'); if (S[name]) S[name].classList.remove('hidden'); mode = name; }
   function ticket(){ var t = sessionStorage.getItem('sq_t'); if (!t){ t = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()) + Date.now()); sessionStorage.setItem('sq_t', t); } return t; }
   function post(path, body){ return fetch(path, { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body) }).then(function(r){ return r.json(); }); }
-  function stopAll(){ stopped = true; if (timer){ clearInterval(timer); timer = null; } }
+  function stopAll(){ stopped = true; if (timer){ clearInterval(timer); timer = null; } if (ws){ wsClosing = true; try { ws.close(); } catch(e){} ws = null; } }
   function startLoop(fn, ms){ stopLoop(); stopped = false; timer = setInterval(fn, ms); fn(); }
   function stopLoop(){ if (timer){ clearInterval(timer); timer = null; } }
   function reset(){ room = null; stopAll(); show('landing'); }
@@ -407,9 +439,20 @@ function homeHtml() {
       document.getElementById('qecho').textContent = document.getElementById('question').textContent;
       document.getElementById('qecho2').textContent = document.getElementById('question').textContent;
       show('waiting');
-      startLoop(poll, 3000);
+      connectWS();
     });
   };
+
+  function connectWS(){
+    try {
+      wsClosing = false;
+      ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/ws?room=' + encodeURIComponent(room) + '&ticket=' + encodeURIComponent(ticket()));
+      ws.onopen = function(){ if (!stopped) startLoop(poll, 60000); };
+      ws.onmessage = function(ev){ if (stopped) return; if (String(ev.data).indexOf('"e":"u"') !== -1) poll(); };
+      ws.onclose = function(){ if (!wsClosing && !stopped) startLoop(poll, 3000); };
+      ws.onerror = ws.onclose;
+    } catch (e) { startLoop(poll, 3000); }
+  }
 
   function poll(){
     fetch('/api/state?room=' + encodeURIComponent(room) + '&ticket=' + encodeURIComponent(ticket())).then(function(r){ return r.json(); }).then(function(d){
