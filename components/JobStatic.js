@@ -4,8 +4,9 @@ import { JOBS, SITE } from '../lib/data';
 import { esc, escAttr, atsLabel } from '../lib/htmlutil';
 import { cityForLocation } from '../lib/cities';
 
-export function generateJobMetadata({ params }) {
-  const job = JOBS.jobs.find((j) => j.id === params.slug);
+export async function generateJobMetadata({ params }) {
+  const { slug } = await params;
+  const job = JOBS.jobs.find((j) => j.id === slug);
   if (!job) return {};
   const title = job.title + ' \u2014 ' + job.company + ' | AgentJobs';
   const roleImage = '/og/jobs/' + job.id + '.png';

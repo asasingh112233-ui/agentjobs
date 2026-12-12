@@ -33,3 +33,7 @@ Post a role free by email: the Post a Role link on the home page opens a prefill
 ## Contact
 
 Post a role or report a dead link via the email link on the home page.
+
+- [Salary data](https://agent-jobs.pages.dev/salaries): median posted pay by level and the highest posted ranges, from the original listings.
+- [About](https://agent-jobs.pages.dev/about): what AgentJobs is and how roles are verified nightly.
+- [Contact](https://agent-jobs.pages.dev/contact): submit a role or report a closed posting.

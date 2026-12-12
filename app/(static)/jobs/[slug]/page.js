@@ -7,6 +7,7 @@ export function generateStaticParams() {
 
 export const generateMetadata = generateJobMetadata;
 
-export default function Job({ params }) {
-  return <JobStatic slug={params.slug} />;
+export default async function Job({ params }) {
+  const { slug } = await params;
+  return <JobStatic slug={slug} />;
 }

@@ -18,7 +18,7 @@ const urls = [
   { loc: SITE + '/', lastmod: today },
   { loc: SITE + '/jobs/', lastmod: today },
   { loc: SITE + '/jobs/remote/', lastmod: today },
-  ...['mcp', 'resume-checker', 'job-alerts'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
+  ...['mcp', 'resume-checker', 'job-alerts', 'salaries', 'about', 'contact'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
   ...CITIES.map((c) => ({ loc: SITE + '/jobs/' + c.slug + '/', lastmod: today })),
   { loc: SITE + '/privacy.html', lastmod: today },
   { loc: SITE + '/terms.html', lastmod: today },

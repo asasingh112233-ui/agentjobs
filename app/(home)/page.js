@@ -443,7 +443,7 @@ export default function Home() {
     </div>
     <div className="footer-meta">
       <span ><span translate="no">AgentJobs</span> · Verified AI agent engineering roles · <a href="./data/jobs.json">Open JSON Dataset</a></span>
-      <span ><a href="#/">Browse Jobs</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All {roleCount} Roles</a> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></span>
+      <span ><a href="#/">Browse Jobs</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All {roleCount} Roles</a> · <a href="./salaries">Salaries</a> · <a href="./about">About</a> · <a href="./mcp">Use with AI</a> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></span>
     </div>
   </div>
 </footer>

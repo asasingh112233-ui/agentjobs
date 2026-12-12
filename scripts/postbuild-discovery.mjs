@@ -103,7 +103,7 @@ async function inlineCatalogueStyles(html) {
 
   // Inline the compiled CSS in place and keep its precedence so React can reuse
   // the styles if the exported page hydrates. Leave the role and home layouts alone.
-  const links = [...html.matchAll(/<link rel="stylesheet" href="(\/_next\/static\/css\/[\w.-]+\.css)" data-precedence="([^"]+)"\/?\s*>/g)];
+  const links = [...html.matchAll(/<link rel="stylesheet" href="(\/_next\/static\/(?:css|chunks)\/[\w.-]+\.css)" data-precedence="([^"]+)"\/?\s*>/g)];
   if (!links.length) throw new Error('The static catalogue export has no compiled stylesheet links.');
 
   for (const [tag, href, precedence] of links) {
