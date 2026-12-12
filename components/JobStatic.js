@@ -16,9 +16,9 @@ export function generateJobMetadata({ params }) {
       title,
       description: desc,
       url: SITE + '/jobs/' + job.id,
-      images: [{ url: SITE + '/og-image.png', width: 1200, height: 630 }],
+      images: [{ url: SITE + '/og/jobs/' + job.id + '.png', width: 1200, height: 630, alt: job.title + ' at ' + job.company }],
     },
-    twitter: { card: 'summary_large_image', images: [SITE + '/og-image.png'] },
+    twitter: { card: 'summary_large_image', images: [SITE + '/og/jobs/' + job.id + '.png'] },
   };
 }
 
@@ -31,8 +31,8 @@ export default function JobStatic({ slug }) {
   const nextId = i < total - 1 ? jobs[i + 1].id : null;
 
   let nav = '<p class="nav"><a href="' + SITE + '/jobs/">All ' + total + ' roles</a>';
-  if (prevId) nav += ' \u00b7 <a href="./' + prevId + '.html">Previous role</a>';
-  if (nextId) nav += ' \u00b7 <a href="./' + nextId + '.html">Next role</a>';
+  if (prevId) nav += ' \u00b7 <a href="./' + prevId + '">Previous role</a>';
+  if (nextId) nav += ' \u00b7 <a href="./' + nextId + '">Next role</a>';
   nav += '</p>';
 
   const city = cityForLocation(job.location);
@@ -68,7 +68,7 @@ export default function JobStatic({ slug }) {
     datePosted: job.verifiedAt.slice(0, 10),
     employmentType: job.employmentType,
     hiringOrganization: { '@type': 'Organization', name: job.company },
-    url: SITE + '/jobs/' + job.id + '.html',
+    url: SITE + '/jobs/' + job.id,
     directApply: true,
   };
   if (job.workMode.toLowerCase().indexOf('remote') !== -1) ld.jobLocationType = 'TELECOMMUTE';

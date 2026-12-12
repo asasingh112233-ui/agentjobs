@@ -1,3 +1,5 @@
+import { JOBS } from '../../lib/data';
+
 export const metadata = {
   title: 'AgentJobs — Verified AI Agent Engineering Jobs',
   description: 'Direct ATS job index for engineers building AI agents, evals, and tool-use infrastructure. Free to browse, free to post.',
@@ -22,6 +24,9 @@ export const metadata = {
 export const viewport = { themeColor: '#0b0d12' };
 
 export default function Home() {
+  const roleCount = JOBS.jobs.length;
+  const companyCount = new Set(JOBS.jobs.map((j) => j.company)).size;
+  const remoteCount = JOBS.jobs.filter((j) => (j.workMode || '').toLowerCase().indexOf('remote') !== -1).length;
   return (
     <>
 
@@ -83,11 +88,11 @@ export default function Home() {
 
           <div className="dispatch-bar" id="dispatch-bar" role="region" aria-label="Verification status">
             <div className="dispatch-summary" id="dispatch-summary">
-              <span className="dispatch-chip"><strong id="stat-roles">50</strong> open roles</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip"><strong id="stat-companies">49</strong> companies</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip"><strong id="stat-remote">17</strong> remote</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip">Dataset <span className="mono" id="hero-updated">Loading…</span></span>
+              <span className="dispatch-chip"><strong id="stat-roles" suppressHydrationWarning>{roleCount}</strong> open roles</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip"><strong id="stat-companies" suppressHydrationWarning>{companyCount}</strong> companies</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip"><strong id="stat-remote" suppressHydrationWarning>{remoteCount}</strong> remote</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip">Dataset <span className="mono" id="hero-updated" suppressHydrationWarning>Loading…</span></span>
             </div>
             <div className="dispatch-ticker" id="last-verified-ticker">
               <span className="live-dot" aria-hidden="true"></span>
-              <span id="last-verified-text">Last verification check · …</span>
+              <span id="last-verified-text" suppressHydrationWarning>Last verification check · …</span>
             </div>
           </div>
         </div>
@@ -438,7 +443,7 @@ export default function Home() {
     </div>
     <div className="footer-meta">
       <span ><span translate="no">AgentJobs</span> · Verified AI agent engineering roles · <a href="./data/jobs.json">Open JSON Dataset</a></span>
-      <span ><a href="#/">Browse Jobs</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All 50 Roles</a> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></span>
+      <span ><a href="#/">Browse Jobs</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All {roleCount} Roles</a> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></span>
     </div>
   </div>
 </footer>
