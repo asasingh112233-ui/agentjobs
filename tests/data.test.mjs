@@ -48,6 +48,12 @@ describe('dataset integrity (what ships)', () => {
     }
   });
 
+  it('ship-time invariant: no expired or closed role is in the dataset', () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const stale = jobs.filter((j) => j.status === 'closed' || [j.expiresAt, j.closedAt].some((d) => d && d.slice(0, 10) < today));
+    expect(stale.map((j) => j.id), 'expired/closed roles shipped').toEqual([]);
+  });
+
   it('keeps llms.txt counts in lockstep with the dataset', () => {
     const m = llms.match(/(\d+) roles across (\d+) companies \((\d+) fully remote\)/);
     expect(Number(m[1])).toBe(jobs.length);
@@ -79,7 +85,7 @@ describe('strict CSP', () => {
         const [, attrs, body] = m;
         if (attrs.includes('src=') || attrs.includes('application/ld+json') || attrs.includes('importmap')) continue;
         const hash = 'sha256-' + createHash('sha256').update(body).digest('base64');
-        if (!scriptSrc.includes(hash)) failures.push(`${file}: ${hash}`);
+        if (!scriptSrc.includes(`'${hash}'`)) failures.push(`${file}: ${hash}`);
       }
     }
     expect(failures, 'unhashed inline scripts').toEqual([]);

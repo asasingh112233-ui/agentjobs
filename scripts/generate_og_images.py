@@ -18,12 +18,12 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "jobs.json")
-OUT = os.path.join(ROOT, "og")
+OUT = os.path.join(ROOT, "public", "og", "jobs")
 
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
-    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome", "/workspace/.local/bin/chrome",
     "/usr/bin/chromium",
 ]
 

@@ -23,7 +23,7 @@ const urls = [
   { loc: SITE + '/privacy.html', lastmod: today },
   { loc: SITE + '/terms.html', lastmod: today },
   { loc: SITE + '/404.html', lastmod: today },
-  ...jobs.map((j) => ({ loc: SITE + '/jobs/' + j.id + '.html', lastmod: String(j.verifiedAt || '').slice(0, 10) || today })),
+  ...jobs.map((j) => ({ loc: SITE + '/jobs/' + j.id, lastmod: String(j.verifiedAt || '').slice(0, 10) || today })),
 ];
 
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n'

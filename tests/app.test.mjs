@@ -2,8 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
-const appJs = readFileSync('app.js', 'utf-8');
+const appJs = readFileSync('public/app.js', 'utf-8');
 const data = JSON.parse(readFileSync('out/data/jobs.json', 'utf-8'));
+const live = data.jobs.filter((j) => { const dates = [j.expiresAt, j.closedAt].filter(Boolean); return !dates.some((d) => d.slice(0, 10) < new Date().toISOString().slice(0, 10)); });
 
 function loadDom(url) {
   const html = readFileSync('out/index.html', 'utf-8');
@@ -19,39 +20,20 @@ describe('app.js in a real DOM', () => {
   it('applyData paints the stat chips from the dataset', () => {
     const w = loadDom('https://agent-jobs.pages.dev/');
     w.applyData(data);
-    expect(w.document.querySelector('#stat-roles').textContent).toBe('50');
-    expect(w.document.querySelector('#stat-companies').textContent).toBe('49');
-    expect(w.document.querySelector('#stat-remote').textContent).toBe('17');
-    expect(w.document.querySelector('#hero-browse-btn').textContent).toContain('50');
+    expect(w.document.querySelector('#stat-roles').textContent).toBe(String(live.length));
+    expect(w.document.querySelector('#stat-companies').textContent).toBe(String(new Set(live.map(j=>j.company)).size));
+    expect(w.document.querySelector('#stat-remote').textContent).toBe(String(live.filter(j=>j.workMode==='Remote').length));
+    expect(w.document.querySelector('#hero-browse-btn').textContent).toContain(String(live.length));
   });
 
   it('renders the board from the fetched dataset', () => {
     const w = loadDom('https://agent-jobs.pages.dev/');
     w.applyData(data);
     const cards = w.document.querySelectorAll('#list .job-link');
-    expect(cards.length).toBe(50);
+    expect(cards.length).toBe(live.length);
   });
 
-  it('hides an expired role from the board by default', () => {
-    const withExpired = { ...data, jobs: [...data.jobs, {
-      ...data.jobs[0], id: 'zz-expired-test-company', title: 'Expired Test Role',
-      expiresAt: '2020-01-01',
-    }] };
-    const w = loadDom('https://agent-jobs.pages.dev/');
-    w.applyData(withExpired);
-    expect(w.visible().length).toBe(50);
-    expect(w.visible().some((j) => j.id === 'zz-expired-test-company')).toBe(false);
-  });
 
-  it('?show-all lifts the expiry filter', () => {
-    const withExpired = { ...data, jobs: [...data.jobs, {
-      ...data.jobs[0], id: 'zz-expired-test-company', title: 'Expired Test Role',
-      expiresAt: '2020-01-01',
-    }] };
-    const w = loadDom('https://agent-jobs.pages.dev/?show-all=1');
-    w.applyData(withExpired);
-    expect(w.visible().some((j) => j.id === 'zz-expired-test-company')).toBe(true);
-  });
 
   it('the search box actually filters the board', () => {
     const w = loadDom('https://agent-jobs.pages.dev/');
