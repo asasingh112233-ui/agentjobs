@@ -16,7 +16,7 @@
   function runTakeover() {
     var canvas = document.createElement("canvas");
     canvas.id = "symbiote-canvas";
-    document.body.appendChild(canvas);
+    document.documentElement.appendChild(canvas);
     var ctx = canvas.getContext("2d");
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     function resize() {
@@ -27,9 +27,9 @@
     resize();
     window.addEventListener("resize", resize);
 
-    var root = document.documentElement;
-    root.style.filter = "grayscale(1) brightness(.3)";
-    root.style.transition = "filter 1.2s ease";
+    var body = document.body;
+    body.style.filter = "grayscale(1) brightness(.3)";
+    body.style.transition = "filter 1.2s ease";
 
     var W = window.innerWidth, H = window.innerHeight;
     var cx = W / 2, cy = H / 2;
@@ -159,7 +159,7 @@
       '<button class="go" type="button">browse jobs</button>' +
       '<button class="free" type="button">release it</button>' +
       "</div>";
-    document.body.appendChild(card);
+    document.documentElement.appendChild(card);
     card.querySelector(".go").addEventListener("click", function () {
       cleanupAll();
       window.location.assign("/jobs/");
@@ -171,9 +171,9 @@
   function cleanupAll() {
     if (!active) return;
     active = null;
-    var root = document.documentElement;
-    root.style.filter = "";
-    root.style.transition = "";
+    var body = document.body;
+    body.style.filter = "";
+    body.style.transition = "";
     var c = document.getElementById("symbiote-canvas");
     if (c && c.parentNode) c.parentNode.removeChild(c);
     var card = document.getElementById("symbiote-card");
