@@ -1508,3 +1508,66 @@ function initSheetSwipe() {
   });
 }
 initSheetSwipe();
+
+/* symbiote loader: orb or "venom" lazily loads /symbiote.js */
+(function () {
+  var orb = document.createElement("button");
+  orb.id = "symbiote-orb";
+  orb.setAttribute("aria-label", "the symbiote");
+  orb.title = "feed it";
+  document.body.appendChild(orb);
+  var css = document.createElement("style");
+  css.textContent =
+    "#symbiote-orb{position:fixed;right:18px;bottom:18px;width:30px;height:30px;border-radius:50%;" +
+    "border:0;padding:0;z-index:9998;cursor:pointer;opacity:.85;transition:opacity .2s,transform .2s;" +
+    "background:radial-gradient(circle at 35% 30%,#2b2b34,#05050a 72%);" +
+    "box-shadow:0 0 0 1px rgba(255,255,255,.10),0 2px 12px rgba(0,0,0,.65);}" +
+    "#symbiote-orb:hover{opacity:1;transform:scale(1.12);}" +
+    "#symbiote-orb::after{content:'';position:absolute;inset:-4px;border-radius:50%;" +
+    "border:1px solid rgba(255,255,255,.12);animation:symbPulse 2.6s ease-out infinite;}" +
+    "@keyframes symbPulse{0%{transform:scale(.9);opacity:.7;}70%{transform:scale(1.5);opacity:0;}100%{opacity:0;}}" +
+    "#symbiote-canvas{position:fixed;inset:0;z-index:9999;cursor:pointer;}" +
+    "#symbiote-card{position:fixed;inset:0;z-index:10000;background:#050508;color:#edece8;" +
+    "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;" +
+    "text-align:center;padding:24px;font-family:inherit;transition:opacity .6s ease;}" +
+    "#symbiote-card h2{font-size:clamp(28px,6vw,44px);letter-spacing:.02em;margin:0;font-weight:700;}" +
+    "#symbiote-card p{color:#a5a7b0;margin:0;font-size:15px;}" +
+    "#symbiote-card .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;}" +
+    "#symbiote-card button{border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;}" +
+    "#symbiote-card .go{background:#edece8;color:#0b0d12;border:1px solid #edece8;}" +
+    "#symbiote-card .free{background:transparent;color:#edece8;border:1px solid rgba(237,236,232,.28);}";
+  document.head.appendChild(css);
+  var typed = "", loaded = false, pending = false;
+  function go() {
+    if (pending) return;
+    if (loaded) {
+      if (window.SymbioteEgg) window.SymbioteEgg.start();
+      return;
+    }
+    pending = true;
+    var s = document.createElement("script");
+    s.src = "/symbiote.js";
+    s.onload = function () {
+      loaded = true; pending = false;
+      if (window.SymbioteEgg) window.SymbioteEgg.start();
+    };
+    s.onerror = function () { pending = false; orb.style.display = "none"; };
+    document.head.appendChild(s);
+  }
+  orb.addEventListener("click", go);
+  window.addEventListener("keydown", function (e) {
+    if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+    if (e.key && e.key.length === 1) {
+      typed = (typed + e.key.toLowerCase()).slice(-5);
+      if (typed === "venom") { typed = ""; go(); }
+    }
+  });
+  window.addEventListener("symbiote:released", function () {
+    orb.style.opacity = "0.25";
+    orb.style.pointerEvents = "none";
+    setTimeout(function () {
+      orb.style.opacity = "";
+      orb.style.pointerEvents = "";
+    }, 60000);
+  });
+})();
