@@ -29,6 +29,7 @@ SITE = "https://agent-jobs.pages.dev"
 COPY = [
     "agentjobs-v2.css",
     "app.js",
+    "symbiote.js",
     "telegram-app.js",
     "favicon.svg",
     "og-image.png",
