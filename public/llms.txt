@@ -4,11 +4,16 @@
 
 Every role here is for engineers building AI agents, evals, and tool-use infrastructure. Coverage and verification dates are published in the dataset and through the MCP server.
 
+
+59 roles across 48 companies (19 fully remote)
 ## Pages
 
 - [Home: the full job list with filters](https://agent-jobs.pages.dev/)
-- [Privacy policy](https://agent-jobs.pages.dev/privacy.html)
-- [Terms of use](https://agent-jobs.pages.dev/terms.html)
+- [The full verified ledger, all roles](https://agent-jobs.pages.dev/jobs/)
+- [Browse by topic](https://agent-jobs.pages.dev/jobs/evals/): [Evals & observability](https://agent-jobs.pages.dev/jobs/evals/), [Platform & infrastructure](https://agent-jobs.pages.dev/jobs/infrastructure/), [Developer tools](https://agent-jobs.pages.dev/jobs/developer-tools/), [Agent systems](https://agent-jobs.pages.dev/jobs/agent-systems/), [Models & inference](https://agent-jobs.pages.dev/jobs/models/), [Voice & multimodal](https://agent-jobs.pages.dev/jobs/voice/), [Applied AI & product](https://agent-jobs.pages.dev/jobs/applied-ai/), [MCP engineer roles](https://agent-jobs.pages.dev/jobs/mcp-engineer/)
+- [Browse by place](https://agent-jobs.pages.dev/jobs/remote/): [Remote](https://agent-jobs.pages.dev/jobs/remote/), [San Francisco](https://agent-jobs.pages.dev/jobs/san-francisco/), [New York](https://agent-jobs.pages.dev/jobs/new-york/), [London](https://agent-jobs.pages.dev/jobs/london/), [$200K+ salary bands](https://agent-jobs.pages.dev/jobs/200k/)
+- [Privacy policy](https://agent-jobs.pages.dev/privacy)
+- [Terms of use](https://agent-jobs.pages.dev/terms)
 
 ## MCP
 

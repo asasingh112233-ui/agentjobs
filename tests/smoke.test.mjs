@@ -7,10 +7,15 @@ const sitemap = readFileSync('out/sitemap.xml', 'utf-8');
 describe('build smoke: everything the site promises exists on disk', () => {
   it('sitemap lists every job URL plus the static pages', () => {
     const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(urls.length).toBe(data.jobs.length + 4);
-    for (const job of data.jobs) {
+    const live = data.jobs.filter((j) => j.status !== 'closed');
+    expect(urls.length).toBe(live.length + 23);
+    for (const job of live) {
       expect(urls, job.id).toContain(`https://agent-jobs.pages.dev/jobs/${job.id}`);
     }
+    for (const page of ['/jobs/', '/jobs/remote/', '/jobs/evals/', '/jobs/200k/', '/jobs/san-francisco/', '/mcp', '/privacy']) {
+      expect(urls, page).toContain(`https://agent-jobs.pages.dev${page}`);
+    }
+    expect(urls.some((u) => u.endsWith('/404.html'))).toBe(false);
   });
 
   it('every sitemap URL resolves to a real file in out/', () => {
@@ -30,21 +35,22 @@ describe('build smoke: everything the site promises exists on disk', () => {
   });
 
   it('the runtime assets the pages reference are all shipped', () => {
-    for (const asset of ['app.js', 'analytics.js', 'data/jobs.json', 'llms.txt', 'robots.txt', '_headers', '_redirects']) {
+    for (const asset of ['app.js', 'data/jobs.json', 'llms.txt', 'robots.txt', '_headers', '_redirects']) {
       expect(existsSync(`out/${asset}`), asset).toBe(true);
     }
   });
 
   it('app.js ships without inline credentials or keys', () => {
-    const src = readFileSync('app.js', 'utf-8');
+    const src = readFileSync('public/app.js', 'utf-8');
     expect(src).not.toMatch(/posthogKey:\s*"[^"]/);
     expect(src).not.toMatch(/sentryDsn:\s*"https?:/);
   });
 
-  it('analytics.js is the generated no-op', () => {
-    const src = readFileSync('out/analytics.js', 'utf-8');
-    expect(src).toContain('posthogKey: ""');
-    expect(src).toContain('sentryDsn: ""');
-    expect(src).toContain('requestIdleCallback');
+  it('no third-party analytics script ships in the export', () => {
+    for (const f of ['index.html', 'telegram.html']) {
+      const html = readFileSync(`out/${f}`, 'utf-8');
+      expect(html, f).not.toContain('us.i.posthog.com/array.js');
+      expect(html, f).not.toContain('browser.sentry-cdn.com');
+    }
   });
 });

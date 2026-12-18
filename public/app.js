@@ -610,8 +610,10 @@ function visible() {
   const q = $('#q').value.trim().toLowerCase();
   const company = $('#fcompany').value;
   const loc = $('#floc').value;
+  const showAllExpired = new URLSearchParams(location.search).has('show-all');
 
   let out = JOBS.filter((j) => {
+    if (!showAllExpired && j.expiresAt && new Date(j.expiresAt) <= new Date()) return false;
     if (savedOnly && !savedSet().has(j.id)) return false;
     if (activeMode && j.workMode !== activeMode) return false;
     if (activeSen && j.seniority !== activeSen) return false;

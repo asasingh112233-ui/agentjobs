@@ -1,6 +1,10 @@
 // Regenerates public/sitemap.xml (and out/sitemap.xml after a build) from the
 // live dataset, so lastmod moves whenever a job's verification moves and new
-// pages (cities, job pages) appear automatically. Run by the postbuild hook.
+// pages (cities, topics, job pages) appear automatically. Run by the postbuild
+// hook. Canonical URL forms: question-shaped pages carry a trailing slash
+// (postbuild ships a directory index for each), job pages drop the .html
+// (Pages serves the extensionless form directly), legal pages use /privacy and
+// /terms, and /404.html is never listed.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 const SITE = 'https://agent-jobs.pages.dev';
@@ -8,22 +12,21 @@ const today = new Date().toISOString().slice(0, 10);
 const data = JSON.parse(readFileSync('data/jobs.json', 'utf8'));
 const jobs = (data.jobs || []).filter((j) => j.status !== 'closed');
 
-const CITIES = [
-  { slug: 'san-francisco' },
-  { slug: 'new-york' },
-  { slug: 'london' },
-];
+// Keep in sync with TOPIC_PAGES in lib/topic-pages.mjs.
+const TOPIC_SLUGS = ['evals', 'infrastructure', 'developer-tools', 'agent-systems', 'models', 'voice', 'applied-ai', 'mcp-engineer'];
+const CITIES = ['san-francisco', 'new-york', 'london'];
 
 const urls = [
   { loc: SITE + '/', lastmod: today },
   { loc: SITE + '/jobs/', lastmod: today },
   { loc: SITE + '/jobs/remote/', lastmod: today },
+  ...TOPIC_SLUGS.map((s) => ({ loc: SITE + '/jobs/' + s + '/', lastmod: today })),
+  { loc: SITE + '/jobs/200k/', lastmod: today },
+  ...CITIES.map((s) => ({ loc: SITE + '/jobs/' + s + '/', lastmod: today })),
   ...['mcp', 'resume-checker', 'job-alerts', 'salaries', 'about', 'contact'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
-  ...CITIES.map((c) => ({ loc: SITE + '/jobs/' + c.slug + '/', lastmod: today })),
-  { loc: SITE + '/privacy.html', lastmod: today },
-  { loc: SITE + '/terms.html', lastmod: today },
-  { loc: SITE + '/404.html', lastmod: today },
-  ...jobs.map((j) => ({ loc: SITE + '/jobs/' + j.id + '.html', lastmod: String(j.verifiedAt || '').slice(0, 10) || today })),
+  { loc: SITE + '/privacy', lastmod: today },
+  { loc: SITE + '/terms', lastmod: today },
+  ...jobs.map((j) => ({ loc: SITE + '/jobs/' + j.id, lastmod: String(j.verifiedAt || '').slice(0, 10) || today })),
 ];
 
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -34,3 +37,20 @@ const xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
 writeFileSync('public/sitemap.xml', xml);
 if (existsSync('out')) writeFileSync('out/sitemap.xml', xml);
 console.log('sitemap regenerated:', urls.length, 'urls');
+
+// llms.txt: the count line stays derived from the dataset.
+const llmsFiles = ['out/llms.txt', 'public/llms.txt'].filter((f) => existsSync(f));
+if (llmsFiles.length > 0) {
+  const companies = new Set(jobs.map((j) => j.company)).size;
+  const remote = jobs.filter((j) => j.workMode === 'Remote').length;
+  const line = jobs.length + ' roles across ' + companies + ' companies (' + remote + ' fully remote)';
+  let txt = llmsFiles[0] ? readFileSync(llmsFiles[0], 'utf8') : readFileSync('public/llms.txt', 'utf8');
+  if (/\d+ roles across \d+ companies \(\d+ fully remote\)/.test(txt)) {
+    txt = txt.replace(/\d+ roles across \d+ companies \(\d+ fully remote\)/, line);
+  } else {
+    const at = txt.indexOf('\n##');
+    txt = at > 0 ? txt.slice(0, at) + '\n\n' + line + txt.slice(at) : txt.trimEnd() + '\n\n' + line + '\n';
+  }
+  for (const f of llmsFiles) writeFileSync(f, txt);
+  console.log('llms.txt count line: ' + line);
+}

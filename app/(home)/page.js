@@ -1,21 +1,52 @@
 import { JOBS } from '../../lib/data';
+import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../lib/topic-pages';
+import { CITIES, jobsForCity } from '../../lib/cities';
+import { esc } from '../../lib/htmlutil';
+
+const SSR_JOBS = JOBS.jobs.filter((j) => j.status !== 'closed');
+const STAMP = monthStamp();
+const HOME_TITLE = 'AgentJobs \u2014 ' + SSR_JOBS.length + ' Verified AI Agent Engineering Jobs (' + STAMP + ')';
+const HOME_DESC = 'Direct ATS job index for engineers building AI agents, evals, and tool-use infrastructure. '
+  + SSR_JOBS.length + ' verified roles in ' + STAMP + '. Free to browse, free to post.';
+const SSR_REMOTE_N = SSR_JOBS.filter((j) => j.workMode === 'Remote').length;
+function bandTop(salary) {
+  const m = String(salary || '').match(/^\$(?:US\$)?([\d,.]+)(K)?\s*-\s*\$(?:US\$)?([\d,.]+)(K)?$/i);
+  if (!m) return null;
+  const toNum = (x, k) => { const v = parseFloat(String(x).replace(/,/g, '')); return k ? v * 1000 : v; };
+  return toNum(m[3], m[4]);
+}
+const SSR_HIGH_N = SSR_JOBS.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
+const SSR_LAST_VERIFIED = SSR_JOBS.map((j) => String(j.verifiedAt || '')).sort().pop() || '';
+const modeClassOf = (mode) => {
+  const m = String(mode || '').toLowerCase();
+  if (m === 'remote') return 'mode-remote';
+  if (m === 'hybrid') return 'mode-hybrid';
+  return 'mode-onsite';
+};
+const SSR_TOPIC_BROWSE_HTML = 'Browse by topic: ' + TOPIC_PAGES
+  .map((t) => '<a href="/jobs/' + t.slug + '/">' + esc(t.label) + ' (' + jobsForTopic(t).length + ')</a>')
+  .join(' \u00b7 ');
+const SSR_PLACE_BROWSE_HTML = 'Browse by place: '
+  + '<a href="/jobs/remote/">Remote (' + SSR_REMOTE_N + ')</a> \u00b7 '
+  + CITIES.map((c) => '<a href="/jobs/' + c.slug + '/">' + esc(c.name) + ' (' + jobsForCity(c, SSR_JOBS).length + ')</a>').join(' \u00b7 ')
+  + ' \u00b7 <a href="/jobs/200k/">$200K+ (' + SSR_HIGH_N + ')</a>';
 
 export const metadata = {
-  title: 'AgentJobs — Verified AI Agent Engineering Jobs',
-  description: 'Direct ATS job index for engineers building AI agents, evals, and tool-use infrastructure. Free to browse, free to post.',
+  title: HOME_TITLE,
+  description: HOME_DESC,
   alternates: { canonical: 'https://agent-jobs.pages.dev/' },
   openGraph: {
     type: 'website',
     siteName: 'AgentJobs',
-    title: 'AgentJobs — Verified AI Agent Engineering Jobs',
+    title: HOME_TITLE,
     description: 'Direct ATS roles building AI agents, evals, and tool-use infrastructure at LangChain, OpenAI, Anthropic, LiveKit, n8n, and more.',
     url: 'https://agent-jobs.pages.dev/',
-    images: [{ url: 'https://agent-jobs.pages.dev/og-image.png', width: 1200, height: 630, alt: 'AgentJobs — Verified AI Agent Engineering Jobs' }],
+    images: [{ url: 'https://agent-jobs.pages.dev/og-image.png', width: 1200, height: 630, alt: HOME_TITLE }],
   },
   twitter: {
     card: 'summary_large_image',
     site: '@AIAgentUseCase',
-    title: 'AgentJobs — Verified AI Agent Engineering Jobs',
+    title: HOME_TITLE,
     description: 'Direct ATS roles building agents, evals, and tool-use infrastructure. Free to browse, free to post.',
     images: ['https://agent-jobs.pages.dev/og-image.png'],
   },
@@ -30,7 +61,7 @@ export default function Home() {
   return (
     <>
 
-<div hidden itemScope itemtype="https://schema.org/WebSite"><meta itemprop="name" content="AgentJobs" /><meta itemprop="alternateName" content="AgentJobs — Verified AI Agent Engineering Jobs" /><meta itemprop="url" content="https://agent-jobs.pages.dev/" /></div>
+<div hidden itemScope itemtype="https://schema.org/WebSite"><meta itemprop="name" content="AgentJobs" /><meta itemprop="alternateName" content={HOME_TITLE} /><meta itemprop="url" content="https://agent-jobs.pages.dev/" /></div>
 <div hidden itemScope itemtype="https://schema.org/Organization"><meta itemprop="name" content="AgentJobs" /><meta itemprop="url" content="https://agent-jobs.pages.dev/" /><meta itemprop="logo" content="https://agent-jobs.pages.dev/og-image.png" /><meta itemprop="sameAs" content="https://x.com/AIAgentUseCase" /><meta itemprop="sameAs" content="https://github.com/asasingh112233-ui" /></div>
 <div className="scroll-progress-track" aria-hidden="true">
   <div className="scroll-progress-bar" id="scroll-progress"></div>
@@ -88,11 +119,11 @@ export default function Home() {
 
           <div className="dispatch-bar" id="dispatch-bar" role="region" aria-label="Verification status">
             <div className="dispatch-summary" id="dispatch-summary">
-              <span className="dispatch-chip"><strong id="stat-roles" suppressHydrationWarning>{roleCount}</strong> open roles</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip"><strong id="stat-companies" suppressHydrationWarning>{companyCount}</strong> companies</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip"><strong id="stat-remote" suppressHydrationWarning>{remoteCount}</strong> remote</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip">Dataset <span className="mono" id="hero-updated" suppressHydrationWarning>Loading…</span></span>
+              <span className="dispatch-chip"><strong id="stat-roles" suppressHydrationWarning>{roleCount}</strong> open roles</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip"><strong id="stat-companies" suppressHydrationWarning>{companyCount}</strong> companies</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip"><strong id="stat-remote" suppressHydrationWarning>{remoteCount}</strong> remote</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip">Dataset <span className="mono" id="hero-updated" suppressHydrationWarning>{JOBS.updatedAt}</span></span>
             </div>
             <div className="dispatch-ticker" id="last-verified-ticker">
               <span className="live-dot" aria-hidden="true"></span>
-              <span id="last-verified-text" suppressHydrationWarning>Last verification check · …</span>
+              <span id="last-verified-text" suppressHydrationWarning>Last verification check · {SSR_LAST_VERIFIED.slice(0, 10)}</span>
             </div>
           </div>
         </div>
@@ -187,7 +218,7 @@ export default function Home() {
           </div>
 
           <div className="meta-row">
-            <span className="result-count tnum" id="count" aria-live="polite">Loading verified roles…</span>
+            <span className="result-count tnum" id="count" aria-live="polite">Showing <strong className="tnum">{SSR_JOBS.length}</strong> verified roles</span>
             <span className="mono-meta tnum" id="updated"></span>
           </div>
 
@@ -199,52 +230,32 @@ export default function Home() {
             <div className="featured-grid" id="featured-list"></div>
           </div>
 
-          <div className="jobs-ledger" id="list" aria-busy="true">
-            <article className="ledger-row skeleton-row" aria-hidden="true">
-              <div className="ledger-main">
-                <div className="sk-box sk-line" style={{ width: '180px' }}></div>
-                <div className="sk-box sk-title"></div>
-                <div className="sk-box sk-summary"></div>
-              </div>
-              <div className="ledger-meta"><div className="sk-box sk-meta"></div><div className="sk-box sk-line" style={{ width: '96px' }}></div></div>
-              <div className="ledger-actions"><div className="sk-box sk-line" style={{ width: '112px' }}></div><div className="sk-box sk-btn"></div></div>
-            </article>
-            <article className="ledger-row skeleton-row" aria-hidden="true">
-              <div className="ledger-main">
-                <div className="sk-box sk-line" style={{ width: '160px' }}></div>
-                <div className="sk-box sk-title"></div>
-                <div className="sk-box sk-summary"></div>
-              </div>
-              <div className="ledger-meta"><div className="sk-box sk-meta"></div><div className="sk-box sk-line" style={{ width: '88px' }}></div></div>
-              <div className="ledger-actions"><div className="sk-box sk-line" style={{ width: '104px' }}></div><div className="sk-box sk-btn"></div></div>
-            </article>
-            <article className="ledger-row skeleton-row" aria-hidden="true">
-              <div className="ledger-main">
-                <div className="sk-box sk-line" style={{ width: '196px' }}></div>
-                <div className="sk-box sk-title"></div>
-                <div className="sk-box sk-summary"></div>
-              </div>
-              <div className="ledger-meta"><div className="sk-box sk-meta"></div><div className="sk-box sk-line" style={{ width: '104px' }}></div></div>
-              <div className="ledger-actions"><div className="sk-box sk-line" style={{ width: '120px' }}></div><div className="sk-box sk-btn"></div></div>
-            </article>
-            <article className="ledger-row skeleton-row" aria-hidden="true">
-              <div className="ledger-main">
-                <div className="sk-box sk-line" style={{ width: '152px' }}></div>
-                <div className="sk-box sk-title"></div>
-                <div className="sk-box sk-summary"></div>
-              </div>
-              <div className="ledger-meta"><div className="sk-box sk-meta"></div><div className="sk-box sk-line" style={{ width: '92px' }}></div></div>
-              <div className="ledger-actions"><div className="sk-box sk-line" style={{ width: '108px' }}></div><div className="sk-box sk-btn"></div></div>
-            </article>
-            <article className="ledger-row skeleton-row" aria-hidden="true">
-              <div className="ledger-main">
-                <div className="sk-box sk-line" style={{ width: '172px' }}></div>
-                <div className="sk-box sk-title"></div>
-                <div className="sk-box sk-summary"></div>
-              </div>
-              <div className="ledger-meta"><div className="sk-box sk-meta"></div><div className="sk-box sk-line" style={{ width: '96px' }}></div></div>
-              <div className="ledger-actions"><div className="sk-box sk-line" style={{ width: '116px' }}></div><div className="sk-box sk-btn"></div></div>
-            </article>
+<div className="jobs-ledger" id="list">
+            {SSR_JOBS.map((job) => (
+              <article className="ledger-row" key={job.id}>
+                <div className="ledger-main">
+                  <div className="ledger-company-line">
+                    <span className="ledger-source"><span translate="no">{job.sourceName || 'ATS'}</span> \u00b7 {String(job.verifiedAt || '').slice(0, 10)}</span>
+                    <span className="verified-inline">Verified</span>
+                  </div>
+                  <h3 className="ledger-title"><a className="job-link" href={'/jobs/' + job.id}>{job.title}</a></h3>
+                  <p className="ledger-summary">{job.summary || ''}</p>
+                  <div className="ledger-tags">{(job.tags || []).map((t) => <span className="tag" key={t}>{t}</span>)}</div>
+                </div>
+                <div className="ledger-meta">
+                  <span className={'mode-indicator ' + modeClassOf(job.workMode)}>{job.workMode}</span>
+                  <span className="info-item">{job.location}</span>
+                  <span className="sen-label">{job.seniority}</span>
+                </div>
+                <div className="ledger-actions">
+                  <span className={'salary-text' + (job.salary ? '' : ' muted')}>{job.salary || 'Salary unlisted'}</span>
+                  <div className="action-row">
+                    <a className="btn-details" href={'/jobs/' + job.id}>Details</a>
+                    <a className="btn-apply" href={job.applyUrl || job.sourceUrl} target="_blank" rel="noopener noreferrer"><span>Apply</span></a>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
         </section>
         <section className="about-editorial" id="about" aria-labelledby="about-heading">
@@ -442,8 +453,10 @@ export default function Home() {
       <p className="acq-sub">Featured placements, partnerships, or acquisition inquiries: DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> on X or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
     </div>
     <div className="footer-meta">
+      <span dangerouslySetInnerHTML={{ __html: SSR_TOPIC_BROWSE_HTML }} />
+      <span dangerouslySetInnerHTML={{ __html: SSR_PLACE_BROWSE_HTML }} />
       <span ><span translate="no">AgentJobs</span> · Verified AI agent engineering roles · <a href="./data/jobs.json">Open JSON Dataset</a></span>
-      <span ><a href="#/">Browse Jobs</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All {roleCount} Roles</a> · <a href="./salaries">Salaries</a> · <a href="./about">About</a> · <a href="./mcp">Use with AI</a> · <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></span>
+      <span ><a href="#/">Browse Jobs</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All {roleCount} Roles</a> · <a href="./salaries">Salaries</a> · <a href="./about">About</a> · <a href="./mcp">Use with AI</a> · <a href="./privacy">Privacy</a> · <a href="./terms">Terms</a></span>
     </div>
   </div>
 </footer>

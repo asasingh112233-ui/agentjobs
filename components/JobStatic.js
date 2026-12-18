@@ -3,12 +3,16 @@ import { join } from 'node:path';
 import { JOBS, SITE } from '../lib/data';
 import { esc, escAttr, atsLabel } from '../lib/htmlutil';
 import { cityForLocation } from '../lib/cities';
+import { jobTopics, topicsFor } from '../lib/job-topics.mjs';
 
 export async function generateJobMetadata({ params }) {
   const { slug } = await params;
   const job = JOBS.jobs.find((j) => j.id === slug);
   if (!job) return {};
-  const title = job.title + ' \u2014 ' + job.company + ' | AgentJobs';
+  const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const ym = String(job.verifiedAt || '').slice(0, 7);
+  const vstamp = /^\d{4}-\d{2}$/.test(ym) ? MONTH_NAMES[Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4) : '';
+  const title = job.title + ' \u2014 ' + job.company + (vstamp ? ' (verified ' + vstamp + ')' : '') + ' | AgentJobs';
   const roleImage = '/og/jobs/' + job.id + '.png';
   const image = SITE + (existsSync(join(process.cwd(), 'public', roleImage)) ? roleImage : '/og-image.png');
   const desc = job.summary.slice(0, 157).replace(/\s+$/, '');
@@ -53,6 +57,11 @@ export default function JobStatic({ slug }) {
   if (job.status === 'closed') meta = '<span class="closed-flag">Closed</span> \u00b7 ' + meta;
   if (job.salary) meta += ' \u00b7 ' + esc(job.salary);
   const tags = job.tags.map((t) => '<span class="tag">' + esc(t) + '</span>').join('');
+  const myTopics = topicsFor(job, jobTopics);
+  const topicLinks = myTopics.map((id) => {
+    const entry = jobTopics.find(([tid]) => tid === id);
+    return '<a href="' + SITE + '/jobs/' + id + '/">' + esc(entry ? entry[1] : id) + '</a>';
+  }).join(' \u00b7 ');
   const body = crumbs
     + '<p class="eyebrow">AgentJobs \u00b7 Verified role</p>\n'
     + (job.status === 'closed' ? '<p class="closed-note">The application link for this role stopped responding on our nightly checks, so it is flagged as closed until the next data refresh confirms it.</p>\n' : '')
@@ -61,6 +70,7 @@ export default function JobStatic({ slug }) {
     + '<p>' + tags + '</p>\n'
     + '<p class="summary">' + esc(job.summary) + '</p>\n'
     + (city ? '<p class="nav city-more"><a href="' + SITE + '/jobs/' + city.slug + '/">More AI agent engineering jobs in ' + esc(city.name) + '</a></p>\n' : '')
+    + '<p class="nav">More by topic: ' + topicLinks + '</p>\n'
     + '<a class="btn" href="' + escAttr(job.applyUrl) + '" rel="noopener noreferrer">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</a>\n'
     + '<p class="verified">Verified ' + esc(job.verifiedAt.slice(0, 10)) + ' \u00b7 <a href="' + escAttr(job.sourceUrl) + '" rel="noopener noreferrer">Original posting</a></p>\n'
     + '<hr />\n' + nav;

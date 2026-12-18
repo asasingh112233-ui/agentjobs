@@ -1,22 +1,30 @@
 import { SITE } from '../../../lib/data';
 import { openJobs, jobPath } from '../../../lib/job-discovery';
-import { CITIES } from '../../../lib/cities';
+import { CITIES, jobsForCity } from '../../../lib/cities';
+import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../../lib/topic-pages';
 import { esc, escAttr } from '../../../lib/htmlutil';
 
 const n = openJobs.length;
-const cities = CITIES.map((c) => {
-  const count = openJobs.filter((job) =>
-    job.status !== 'closed' &&
-    c.tokens.some((t) => String(job.location || '').toLowerCase().includes(t))
-  ).length;
-  return { ...c, count };
-});
+const stamp = monthStamp();
+const cities = CITIES.map((c) => ({ ...c, count: jobsForCity(c, openJobs).length }));
+const remoteN = openJobs.filter((j) => j.workMode === 'Remote').length;
+
+// Same top-of-band parse the salaries page uses: the upper end of the posted
+// band reaching $200K or more.
+function bandTop(salary) {
+  const m = String(salary || '').match(/^\$(?:US\$)?([\d,.]+)(K)?\s*-\s*\$(?:US\$)?([\d,.]+)(K)?$/i);
+  if (!m) return null;
+  const toNum = (x, k) => { const v = parseFloat(String(x).replace(/,/g, '')); return k ? v * 1000 : v; };
+  return toNum(m[3], m[4]);
+}
+const highPayN = openJobs.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
 
 export const metadata = {
-  title: 'All ' + n + ' verified AI agent engineering roles | AgentJobs',
-  description: 'Every verified AI agent engineering role on AgentJobs: ' + n + ' roles with location, salary and direct apply links, re-checked nightly.',
+  title: 'All ' + n + ' verified AI agent engineering roles (' + stamp + ') | AgentJobs',
+  description: 'Every verified AI agent engineering role on AgentJobs: ' + n + ' roles in ' + stamp
+    + ' with location, salary and direct apply links, re-checked nightly.',
   alternates: { canonical: SITE + '/jobs/' },
-  openGraph: { type: 'website', title: 'All ' + n + ' verified AI agent engineering roles | AgentJobs', url: SITE + '/jobs/' },
+  openGraph: { type: 'website', title: 'All ' + n + ' verified AI agent engineering roles (' + stamp + ') | AgentJobs', url: SITE + '/jobs/' },
 };
 
 const list = openJobs.map((job) => {
@@ -28,13 +36,18 @@ const list = openJobs.map((job) => {
 const cityLine = cities.map((c) =>
   '<a href="/jobs/' + c.slug + '/">' + esc(c.name) + ' (' + c.count + ')</a>'
 ).join(' \u00b7 ');
+const topicLine = TOPIC_PAGES.map((t) =>
+  '<a href="/jobs/' + t.slug + '/">' + esc(t.label) + ' (' + jobsForTopic(t).length + ')</a>'
+).join(' \u00b7 ');
 
 const BODY =
   '<p class="eyebrow">AgentJobs \u00b7 The full ledger</p>\n'
   + '<h1>All ' + n + ' verified AI agent engineering roles</h1>\n'
-  + '<p class="meta">Every role is verified against its original posting before it goes up. Rotated weekly.</p>\n'
-  + '<p class="nav">Browse by city: ' + cityLine + ' \u00b7 <a href="/jobs/remote/">Remote jobs</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
-  + '<p class="nav"><a href="/mcp">MCP</a> \u00b7 <a href="/resume-checker">Resume checker</a> \u00b7 <a href="/job-alerts">Job alerts</a></p>\n'
+  + '<p class="meta">Every role is verified against its original posting before it goes up. Snapshot: ' + stamp + '.</p>\n'
+  + '<p class="nav">Browse by place: <a href="/jobs/remote/">Remote (' + remoteN + ')</a> \u00b7 ' + cityLine
+  + ' \u00b7 <a href="/jobs/200k/">$200K+ salary bands (' + highPayN + ')</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
+  + '<p class="nav">Browse by topic: ' + topicLine + '</p>\n'
+  + '<p class="nav"><a href="/mcp">MCP</a> \u00b7 <a href="/resume-checker">Resume checker</a> \u00b7 <a href="/job-alerts">Job alerts</a> \u00b7 <a href="/salaries">Salaries</a></p>\n'
   + '<ul>\n' + list + '\n</ul>\n'
   + '<hr />\n'
   + '<p class="nav"><a href="' + SITE + '/">AgentJobs home</a> \u00b7 <a href="' + SITE + '/#/post">Post a Role</a> \u00b7 '

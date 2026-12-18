@@ -20,7 +20,7 @@ describe('static pages render with real content', () => {
     const html = readFileSync('out/index.html', 'utf-8');
     expect(html).toContain('<title>');
     expect(html).toContain('href="#/post"');
-    expect(html).toContain('request-based');
+    expect(html).toContain('Featured Placements');
   });
 
   it('support pages exist and are not empty shells', () => {
@@ -39,8 +39,9 @@ describe('static pages render with real content', () => {
       const html = readFileSync(path, 'utf-8');
       const canonical = html.match(/<link rel="canonical" href="([^"]+)"/);
       if (!canonical || canonical[1] !== `${SITE}/jobs/${job.id}`) failures.push(`${job.id}: canonical`);
-      if (!html.includes(`${SITE}/og/${job.id}.png`)) failures.push(`${job.id}: og image ref`);
-      if (!existsSync(`out/og/${job.id}.png`)) failures.push(`${job.id}: og png missing`);
+      if (!html.includes(`${SITE}/og/jobs/${job.id}.png`) && !html.includes(`${SITE}/og-image.png`)) failures.push(`${job.id}: og image ref`);
+      if (html.includes(`${SITE}/og/jobs/${job.id}.png`) && !existsSync(`out/og/jobs/${job.id}.png`)) failures.push(`${job.id}: og png missing`);
+      if (!existsSync('out/og-image.png')) failures.push(`${job.id}: fallback og image missing`);
       const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
       if (!ld) { failures.push(`${job.id}: no JSON-LD`); continue; }
       let parsed;

@@ -1,12 +1,14 @@
 import { SITE } from '../lib/data';
 import { openJobs, jobPath } from '../lib/job-discovery';
 import { CITIES, jobsForCity } from '../lib/cities';
+import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../lib/topic-pages';
 import { esc, escAttr } from '../lib/htmlutil';
 
 export function generateLocationMetadata(city) {
   const n = jobsForCity(city, openJobs).length;
-  const title = 'AI agent engineering jobs in ' + city.name + ' | AgentJobs';
-  const desc = n + ' verified AI agent engineering role' + (n === 1 ? '' : 's') + ' hiring in ' + city.name +
+  const stamp = monthStamp();
+  const title = n + ' AI agent engineering jobs in ' + city.name + ' (' + stamp + ') | AgentJobs';
+  const desc = n + ' verified AI agent engineering role' + (n === 1 ? '' : 's') + ' hiring in ' + city.name + ' in ' + stamp +
     '. Every listing is re-checked against its original posting before it goes up.';
   return {
     title,
@@ -18,9 +20,12 @@ export function generateLocationMetadata(city) {
 
 export default function LocationStatic({ city }) {
   const jobs = jobsForCity(city, openJobs).sort((a, b) => b.verifiedAt.localeCompare(a.verifiedAt));
+  const stamp = monthStamp();
   const siblings = CITIES.filter((c) => c.slug !== city.slug)
-    .map((c) => '<a href="/jobs/' + c.slug + '/">' + esc(c.name) + '</a>')
+    .map((c) => '<a href="/jobs/' + c.slug + '/">' + esc(c.name) + ' (' + jobsForCity(c, openJobs).length + ')</a>')
+    .concat(['<a href="/jobs/remote/">Remote (' + openJobs.filter((j) => j.workMode === 'Remote').length + ')</a>'])
     .join(' \u00b7 ');
+  const topicLinks = TOPIC_PAGES.map((t) => '<a href="/jobs/' + t.slug + '/">' + esc(t.label) + ' (' + jobsForTopic(t).length + ')</a>').join(' \u00b7 ');
   const list = jobs.map((job) =>
     '<li><a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a> \u2014 '
     + esc(job.company) + ' \u00b7 ' + esc(job.location)
@@ -31,12 +36,13 @@ export default function LocationStatic({ city }) {
     '<p class="eyebrow">AgentJobs \u00b7 ' + esc(city.name) + ' roles</p>\n'
     + '<h1>AI agent engineering jobs in ' + esc(city.name) + '</h1>\n'
     + '<p class="meta">' + jobs.length + ' verified role' + (jobs.length === 1 ? '' : 's')
-    + ' hiring in ' + esc(city.name) + ' right now. Every listing is re-checked against its original posting before it goes up.</p>\n'
+    + ' hiring in ' + esc(city.name) + ' in ' + stamp + '. Every listing is re-checked against its original posting before it goes up.</p>\n'
     + '<p class="nav"><a href="/">AgentJobs home</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 '
-    + '<a href="/jobs/remote/">Remote jobs</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
+    + '<a href="/jobs/remote/">Remote jobs</a> \u00b7 <a href="/jobs/200k/">$200K+ roles</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
     + '<ul>\n' + list + '\n</ul>\n'
     + '<hr />\n'
-    + '<p class="nav">Also browsing: ' + siblings + ' \u00b7 <a href="/jobs/">All ' + openJobs.length + ' roles</a></p>\n';
+    + '<p class="nav">Also browsing: ' + siblings + '</p>\n'
+    + '<p class="nav">More by topic: ' + topicLinks + '</p>\n';
   return (
     <main>
       <div dangerouslySetInnerHTML={{ __html: body }} />
