@@ -2,7 +2,7 @@
 
 > A free, hand-verified job board for AI agent engineering roles. Every listing is checked against the company's own ATS (Ashby, Greenhouse, Workable) before it goes live. No accounts, no payments, no middlemen: each job links straight to the company's application page.
 
-Every role here is for engineers building AI agents, evals, and tool-use infrastructure. 50 roles across 49 companies (17 fully remote) as of the last verification date shown on the page.
+Every role here is for engineers building AI agents, evals, and tool-use infrastructure. 49 roles across 49 companies (16 fully remote) as of the last verification date shown on the page.
 
 ## Pages
 
