@@ -1,32 +1,8 @@
 {
   "updatedAt": "2026-12-10",
-  "lastVerifiedAt": "2026-12-18T00:53:45Z",
-  "sourceSummary": "50 verified AI agent engineering roles across 49 companies, sourced live via Ashby (39), Greenhouse (10), and Hugging Face / Workable (1) and verified on 2026-12-10",
+  "lastVerifiedAt": "2026-12-19T03:01:22Z",
+  "sourceSummary": "49 verified AI agent engineering roles across 49 companies, sourced live via Ashby (38), Greenhouse (10), and Hugging Face / Workable (1) and verified on 2026-12-10",
   "jobs": [
-    {
-      "id": "langchain-senior-frontend-engineer-observability-evals-remote",
-      "title": "Senior Frontend Engineer, AI Observability & Evals Platform",
-      "seniority": "Senior",
-      "company": "LangChain",
-      "companyUrl": "https://langchain.com",
-      "workMode": "Remote",
-      "location": "Remote - US",
-      "employmentType": "Full-time",
-      "salary": "$180K - $240K",
-      "tags": [
-        "LangSmith",
-        "LLM Observability",
-        "Evals",
-        "React",
-        "TypeScript"
-      ],
-      "summary": "Develop and enhance user-facing features on LangSmith, LangChain’s enterprise platform for LLM and agent observability, testing, and debugging. Build reusable React and TypeScript components and collaborate with backend engineers and designers to optimize developer workflows at scale.",
-      "applyUrl": "https://jobs.ashbyhq.com/langchain/afb91b9b-46d5-4c9d-aa84-a4f1a3f74263/application",
-      "sourceUrl": "https://jobs.ashbyhq.com/langchain/afb91b9b-46d5-4c9d-aa84-a4f1a3f74263",
-      "sourceName": "Ashby",
-      "verifiedAt": "2026-12-06",
-      "featured": false
-    },
     {
       "id": "n8n-staff-platform-engineer-agentic-engineering",
       "title": "Staff Platform Engineer, Agentic Engineering",
