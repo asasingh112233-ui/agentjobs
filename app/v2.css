@@ -1,10 +1,10 @@
 /* AgentJobs v2 — original, dependency-free, mobile-first skin. */
 :root {
   color-scheme: dark;
-  --bg:#0b0d10; --surface-1:#12161b; --surface-2:#1a2027; --surface-3:#232b34;
-  --border:#29323b; --border-strong:#43515e;
-  --text:#f0f4f7; --text-2:#b4c0ca; --muted:#96a5b2;
-  --live:#83e5bc; --live-soft:#182e28; --live-bd:#355f50;
+  --bg:#0c1611; --surface-1:#12211a; --surface-2:#182b22; --surface-3:#1f362b;
+  --border:#28453a; --border-strong:#3c5c4e;
+  --text:#eef8f2; --text-2:#b2c8bd; --muted:#93ab9f;
+  --live:#83e5bc; --live-soft:#17352a; --live-bd:#35604f;
   --primary-bg:#a2f0cf; --primary-hover:#c6ffe5; --primary-ink:#0b2118;
   --font-display:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --font-sans:var(--font-display); --r-sm:8px; --r-md:12px; --r-lg:18px; --r-xl:24px;
@@ -35,7 +35,7 @@ a,button,input,select,textarea {touch-action:manipulation}
 .aj-home .editorial-shell {display:block}
 .aj-home .section-rail {display:none}
 .aj-home .editorial-main {display:flex;flex-direction:column;min-width:0}
-.aj-home .hero {order:0;position:relative;isolation:isolate;overflow:hidden;margin:24px 0 32px;padding:32px 20px;border:1px solid var(--border);border-radius:24px;text-align:left;background:radial-gradient(ellipse at 90% 0%,#193b32 0%,transparent 57%),linear-gradient(145deg,#141a20,#0e1217)}
+.aj-home .hero {order:0;position:relative;isolation:isolate;overflow:hidden;margin:24px 0 32px;padding:32px 20px;border:1px solid var(--border);border-radius:24px;text-align:left;background:radial-gradient(ellipse at 90% 0%,#1b4a36 0%,transparent 57%),linear-gradient(145deg,#142a21,#0e1a14)}
 .aj-home .hero::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(100deg,transparent 30%,#000)}
 .aj-home .masthead-kicker {color:var(--live);font:600 11px/1.5 var(--font-mono);letter-spacing:.065em;text-transform:uppercase}
 .aj-home .hero h1 {font-size:clamp(2.35rem,6.2vw,4.9rem);font-weight:730;letter-spacing:-.065em;line-height:1.03;max-width:15ch;margin:20px 0}
@@ -44,7 +44,7 @@ a,button,input,select,textarea {touch-action:manipulation}
 .aj-home .dispatch-bar {margin:30px 0 0;padding:18px 0 0;background:none;border:0;border-top:1px solid var(--border);border-radius:0;box-shadow:none}
 .aj-home .dispatch-summary {display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:flex-start}
 .aj-home .dispatch-summary .sep {display:none}
-.aj-home .dispatch-chip {border:1px solid var(--border);border-radius:9px;padding:7px 11px;background:#10171b;color:var(--text-2)}
+.aj-home .dispatch-chip {border:1px solid var(--border);border-radius:9px;padding:7px 11px;background:#0f1f18;color:var(--text-2)}
 .aj-home .dispatch-chip strong {color:var(--text);font-size:1.05rem}
 .aj-home .dispatch-ticker {color:var(--live);margin-top:12px}
 .aj-home #jobs-board {order:1;margin:0 0 48px;scroll-margin-top:88px}
@@ -60,7 +60,7 @@ a,button,input,select,textarea {touch-action:manipulation}
 .aj-home .filter-label,.aj-home .field-label {font-weight:650;color:var(--text-2)}
 .aj-home .meta-row {margin:20px 0 12px;gap:8px}
 .aj-home .jobs-ledger {display:grid;gap:12px;border:0;background:none;overflow:visible}
-.aj-home .ledger-row {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface-1);box-shadow:none;min-width:0;transition:border-color 160ms,background-color 160ms}
+.aj-home .ledger-row {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface-1);box-shadow:none;min-width:0;transition:border-color 200ms,background-color 200ms,transform 220ms,box-shadow 220ms}
 .aj-home .ledger-row:last-child {border-bottom:1px solid var(--border)}
 .aj-home .ledger-main,.aj-home .ledger-meta,.aj-home .ledger-actions {min-width:0}
 .aj-home .ledger-title {font-family:var(--font-display);font-size:clamp(1.13rem,2vw,1.35rem);font-weight:680;letter-spacing:-.025em;line-height:1.35;margin:7px 0;overflow-wrap:anywhere}
@@ -186,3 +186,17 @@ a,button,input,select,textarea {touch-action:manipulation}
 .empty-suggest-title{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8a8f98);margin:0 0 8px}
 .empty-suggest-link{display:block;color:var(--text,#e6e7e8);text-decoration:underline;text-underline-offset:3px;padding:2px 0}
 .empty-suggest-co{display:block;color:var(--muted,#8a8f98);font-size:12px;margin:0 0 6px}
+
+.aj-home .ledger-row {position:relative;transition:border-color 200ms,background-color 200ms,transform 220ms,box-shadow 220ms}
+.aj-home .ledger-row::before {content:"";position:absolute;left:-1px;top:18px;bottom:18px;width:3px;border-radius:99px;background:var(--live);opacity:0;transform:scaleY(.55);transition:opacity 240ms,transform 240ms}
+@media (hover:hover) {
+  .aj-home .ledger-row:hover {transform:translateY(-3px);border-color:var(--live-bd);background:var(--surface-2);box-shadow:0 14px 34px #0007}
+  .aj-home .ledger-row:hover::before {opacity:1;transform:scaleY(1)}
+}
+.aj-home .ledger-row:active {transform:translateY(0) scale(.985);transition-duration:90ms}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .aj-home .ledger-row {animation:aj-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+    @keyframes aj-reveal {from {opacity:0} to {opacity:1}}
+  }
+}

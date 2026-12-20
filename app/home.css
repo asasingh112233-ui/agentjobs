@@ -1,9 +1,9 @@
   :root {
     /* Neutral Dark Ink surface ramp */
-    --bg: #0b0d12;
-    --surface-1: #12151d;
-    --surface-2: #181c26;
-    --surface-3: #202533;
+    --bg: #0c1611;
+    --surface-1: #12211a;
+    --surface-2: #182b22;
+    --surface-3: #1f362b;
 
     /* Crisp hairline borders */
     --border: rgba(237, 236, 232, 0.09);
@@ -28,7 +28,7 @@
     /* Primary action ink */
     --primary-bg: #edece8;
     --primary-hover: #ffffff;
-    --primary-ink: #0b0d12;
+    --primary-ink: #0a1f18;
 
     /* Quiet top highlight catchlight (paired with 1px --border hairline) */
     --border-apple: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
@@ -1908,7 +1908,7 @@
 /* apply microcopy + sticky mobile apply bar */
 .apply-note { font-size: var(--text-xs, 12px); color: var(--muted); margin: 8px 0 0; }
 @media (max-width: 720px) {
-  .sheet .apply-row { position: sticky; bottom: 0; z-index: 6; background: var(--bg, #0b0d12); padding: 12px 0 4px; margin-top: 12px; border-top: 1px solid var(--border); box-shadow: 0 -10px 28px rgba(0,0,0,.45); }
+  .sheet .apply-row { position: sticky; bottom: 0; z-index: 6; background: var(--bg, #0c1611); padding: 12px 0 4px; margin-top: 12px; border-top: 1px solid var(--border); box-shadow: 0 -10px 28px rgba(0,0,0,.45); }
   .sheet .apply-note { margin: 6px 0 10px; }
 }
 /* a11y: visible focus + reduced motion */
