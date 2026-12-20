@@ -99,10 +99,27 @@ for (const page of QUESTION_PAGES) {
 }
 console.log('question-page directory indexes: ' + QUESTION_PAGES.length + ' forms ensured');
 
+// Company pages: every /companies/<slug>/ gets a directory index next to its
+// .html export, and the .html form 308s to the canonical extensionless URL.
+if (existsSync('out/companies')) {
+  const COMPANY_FILES = readdirSync('out/companies').filter((f) => f.endsWith('.html'));
+  for (const f of COMPANY_FILES) {
+    const page = 'companies/' + f.slice(0, -5);
+    mkdirSync('out/' + page, { recursive: true });
+    copyFileSync('out/' + page + '.html', 'out/' + page + '/index.html');
+  }
+  console.log('company-page directory indexes: ' + COMPANY_FILES.length + ' forms ensured');
+}
+
 // _redirects: the extensionless job URLs are canonical; each .html form 308s to it.
 const JOB_FILES = readdirSync('out/jobs').filter((f) => f.endsWith('.html'));
 const redirectLines = JOB_FILES.map((f) => '/jobs/' + f + ' /jobs/' + f.slice(0, -5) + '  308');
 redirectLines.push('/privacy.html /privacy  308', '/terms.html /terms  308');
+if (existsSync('out/companies')) {
+  for (const f of readdirSync('out/companies').filter((f) => f.endsWith('.html'))) {
+    redirectLines.push('/companies/' + f + ' /companies/' + f.slice(0, -5) + '  308');
+  }
+}
 writeFileSync('out/_redirects', redirectLines.join('\n') + '\n');
 console.log('redirects: ' + redirectLines.length + ' lines');
 

@@ -39,7 +39,9 @@ export default function JobStatic({ slug }) {
   const prevId = i > 0 ? jobs[i - 1].id : null;
   const nextId = i < total - 1 ? jobs[i + 1].id : null;
 
+  const companySlug = String(job.company || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   let nav = '<p class="nav"><a href="' + SITE + '/jobs/">All ' + total + ' roles</a>';
+  if (companySlug) nav += ' \u00b7 <a href="/companies/' + escAttr(companySlug) + '/">More roles at ' + esc(job.company) + '</a>';
   if (prevId) nav += ' \u00b7 <a href="./' + prevId + '">Previous role</a>';
   if (nextId) nav += ' \u00b7 <a href="./' + nextId + '">Next role</a>';
   nav += '</p>';

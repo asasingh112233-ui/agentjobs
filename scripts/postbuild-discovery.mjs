@@ -1,6 +1,7 @@
 // This runs after the existing export. The legacy app.js source and existing
 // Next.js templates stay available for independent changes to cards and apply UI.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { jobTopics, topicsFor } from '../lib/job-topics.mjs';
 
@@ -132,3 +133,20 @@ await Promise.all([
   writeFile(join(output, 'jobs', 'remote.html'), remote),
   writeFile(join(output, 'jobs', 'remote', 'index.html'), remote),
 ]);
+
+// Every directory the sitemap lists needs an index.html on disk (companies/, how-we-verify/, future routes).
+const sitemapText = await readFile(join(output, 'sitemap.xml'), 'utf8');
+let ensuredIdx = 0;
+for (const m of sitemapText.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+  const path = m[1].replace('https://agent-jobs.pages.dev/', '');
+  if (!path || !path.endsWith('/')) continue;
+  const name = path.replace(/\/+$/, '');
+  const dir = join(output, name);
+  const dirHtml = join(output, `${name}.html`);
+  if (existsSync(dirHtml) && !existsSync(join(dir, 'index.html'))) {
+    await mkdir(dir, { recursive: true });
+    await copyFile(dirHtml, join(dir, 'index.html'));
+    ensuredIdx += 1;
+  }
+}
+if (ensuredIdx) console.log(`directory indexes ensured from sitemap: ${ensuredIdx}`);
