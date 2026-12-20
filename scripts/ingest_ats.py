@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Ingest open roles straight from companies' own ATS job-board APIs (free, public).
+Every listing comes back live from the ATS = the opening exists right now.
+Phase 1: bounded batch per run. Writes data/jobs.json, keeps the hand-curated 49."""
+import json, re, sys, time, datetime, urllib.request, concurrent.futures as cf
+
+UA = {"User-Agent": "Mozilla/5.0 (compatible; AgentJobs-ingest/1.0)"}
+TODAY = datetime.date.today().isoformat()
+NOW = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+def get(url, timeout=25):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8", "ignore"))
+
+def clean(s, n=220):
+    if not s: return ""
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = re.sub(r"\s+", " ", s).replace("&amp;", "&").replace("&#39;", "'").replace("&nbsp;", " ").strip()
+    return s[:n].rsplit(" ", 1)[0] if len(s) > n else s
+
+def seniority(title):
+    t = title.lower()
+    if re.search(r"\b(vp|vice president|head of)\b", t): return "Director & above"
+    if re.search(r"\b(director)\b", t): return "Director & above"
+    if re.search(r"\b(staff|principal)\b", t): return "Staff & Lead"
+    if re.search(r"\b(lead)\b", t): return "Staff & Lead"
+    if re.search(r"\b(senior|sr\.?)\b", t): return "Senior"
+    if re.search(r"\b(junior|jr\.?|entry|graduate|associate)\b", t): return "Entry"
+    if re.search(r"\bintern", t): return "Internship"
+    return ""
+
+def pretty(slug):
+    return re.sub(r"[-_]+", " ", slug).title().strip()
+
+def work_mode(title, loc, remote_flag=False):
+    hay = f"{title} {loc or ''}".lower()
+    if remote_flag or "remote" in hay: return "Remote"
+    if "hybrid" in hay: return "Hybrid"
+    return "Onsite"
+
+GREENHOUSE = """stripe doordash robinhood coinbase nubank wayfair clip flexport plaid dropbox
+reddit2 23andme duolingo twilio lyft pinterest airbnb databricks anthropic coupang cloudflare mongodb
+rippling carvana elastic figma squarespace binance sofi axiom awin gradle scout24 seesaw b12 emarketer
+broadlume genius netflix plaid zetwerk""".split()
+LEVER = """netflix box palantir cred groww zepto meesho jupiter-money zetwerk slice zeta khatabook
+moco breathe""".split()
+ASHBY = """openai n8n MUI linear perplexity together langchain groq huggingface bentoml
+stainless oreilly""".split()
+WORKABLE = """bayutdubizzle broadlume mytutor wallapop postman"""
+SMART = """ServiceNow wework Bosch BoschGroup Coface HMGroup HoYoverse metgroup sgs"""
+
+def gh_jobs(slug):
+    d = get(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true")
+    out = []
+    for j in d.get("jobs", []):
+        out.append({
+            "id": f"{slug}-{j.get('id')}", "title": j.get("title", ""), "company": pretty(slug),
+            "companyUrl": "", "location": (j.get("location") or {}).get("name", ""),
+            "workMode": work_mode(j.get("title", ""), (j.get("location") or {}).get("name", "")),
+            "employmentType": "Full-time", "salary": "", "seniority": seniority(j.get("title", "")),
+            "tags": [], "summary": clean((j.get("content") or "")[:400]),
+            "applyUrl": j.get("absolute_url", ""), "sourceUrl": j.get("absolute_url", ""),
+            "sourceName": "Greenhouse", "verifiedAt": TODAY, "featured": False})
+    return out
+
+def lever_jobs(slug):
+    d = get(f"https://api.lever.co/v0/postings/{slug}?mode=json")
+    out = []
+    for j in d if isinstance(d, list) else []:
+        cat = j.get("categories") or {}
+        loc = cat.get("location", "")
+        et = {"Full-time": "Full-time", "Part-time": "Part-time", "Contract": "Contract", "Internship": "Internship"}.get(cat.get("commitment", ""), "Full-time")
+        out.append({
+            "id": f"{slug}-{j.get('id')}", "title": j.get("text", ""), "company": pretty(slug),
+            "companyUrl": "", "location": loc, "workMode": work_mode(j.get("text", ""), loc),
+            "employmentType": et, "salary": "", "seniority": seniority(j.get("text", "")),
+            "tags": [], "summary": clean(j.get("descriptionPlain", "")),
+            "applyUrl": j.get("applyUrl") or j.get("hostedUrl", ""), "sourceUrl": j.get("hostedUrl", ""),
+            "sourceName": "Lever", "verifiedAt": TODAY, "featured": False})
+    return out
+
+def ashby_jobs(slug):
+    d = get(f"https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true")
+    out = []
+    for j in d.get("jobs", []):
+        loc = j.get("location", "")
+        comp = j.get("compensation") or {}
+        sal = ""
+        if comp.get("compensationPeriodSummary"): sal = str(comp["compensationPeriodSummary"])
+        et = {"FullTime": "Full-time", "PartTime": "Part-time", "Contract": "Contract", "Internship": "Internship"}.get(j.get("employmentType", ""), "Full-time")
+        out.append({
+            "id": f"{slug.lower()}-{j.get('id')}", "title": j.get("title", ""), "company": pretty(slug),
+            "companyUrl": "", "location": loc,
+            "workMode": work_mode(j.get("title", ""), loc, bool(j.get("isRemote"))),
+            "employmentType": et, "salary": sal, "seniority": seniority(j.get("title", "")),
+            "tags": [], "summary": "",
+            "applyUrl": f"https://jobs.ashbyhq.com/{slug}/{j.get('id')}", "sourceUrl": f"https://jobs.ashbyhq.com/{slug}/{j.get('id')}",
+            "sourceName": "Ashby", "verifiedAt": TODAY, "featured": False})
+    return out
+
+def smart_jobs(slug):
+    out = []
+    for off in (0, 100, 200):
+        d = get(f"https://api.smartrecruiters.com/v1/companies/{slug}/postings?limit=100&offset={off}")
+        items = d.get("content", [])
+        out.extend(items)
+        if len(items) < 100: break
+    comp_name = pretty(slug)
+    res = []
+    for j in out:
+        locobj = j.get("location") or {}
+        loc = ", ".join(x for x in [locobj.get("city"), locobj.get("country")] if x)
+        ref = j.get("refNumber", "")
+        if not ref: continue
+        res.append({
+            "id": f"{slug.lower()}-{j.get('id')}", "title": j.get("name", ""), "company": comp_name,
+            "companyUrl": "", "location": loc,
+            "workMode": work_mode(j.get("name", ""), loc, bool(locobj.get("remote"))),
+            "employmentType": "Full-time", "salary": "", "seniority": seniority(j.get("name", "")),
+            "tags": [], "summary": "",
+            "applyUrl": f"https://jobs.smartrecruiters.com/{j.get('company', {}).get('identifier', slug)}/{ref}",
+            "sourceUrl": f"https://jobs.smartrecruiters.com/{j.get('company', {}).get('identifier', slug)}/{ref}",
+            "sourceName": "SmartRecruiters", "verifiedAt": TODAY, "featured": False})
+    return res
+
+PROVIDERS = [("greenhouse", GREENHOUSE, gh_jobs), ("lever", LEVER, lever_jobs),
+             ("ashby", ASHBY, ashby_jobs), ("smartrecruiters", SMART.split(), smart_jobs)]
+
+def main(limit_per_board=400):
+    counts, new_jobs = {}, []
+    for name, slugs, fn in PROVIDERS:
+        got, boards = [], 0
+        def one(s):
+            try: return (s, fn(s))
+            except Exception:
+                return (s, None)
+        with cf.ThreadPoolExecutor(max_workers=12) as ex:
+            for s, jobs in ex.map(one, slugs):
+                if jobs is None: continue
+                if not jobs: continue
+                boards += 1
+                got.extend(jobs[:limit_per_board])
+        counts[name] = (boards, len(got))
+        new_jobs.extend(got)
+    data = json.load(open("data/jobs.json"))
+    old = data.get("jobs", [])
+    seen = {j.get("applyUrl") for j in old}
+    merged = list(old)
+    dupes = 0
+    for j in new_jobs:
+        if not j.get("applyUrl") or not j.get("title"): continue
+        if j["applyUrl"] in seen: dupes += 1; continue
+        seen.add(j["applyUrl"]); merged.append(j)
+    totals = {name: c[1] for name, c in counts.items()}
+    parts = []
+    label = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "smartrecruiters": "SmartRecruiters"}
+    for name in ("greenhouse", "lever", "ashby", "smartrecruiters"):
+        b, n = counts[name]
+        if b: parts.append(f"{label[name]} ({b} boards, {n} roles)")
+    data["jobs"] = merged
+    data["updatedAt"] = TODAY
+    data["lastVerifiedAt"] = NOW
+    data["sourceSummary"] = f"{len(old)} hand-verified AI agent engineering roles across 49 companies plus {len(merged)-old.__len__()} open roles ingested live from company ATS boards ({'; '.join(parts)}) and verified {TODAY}"
+    json.dump(data, open("data/jobs.json", "w"), indent=1)
+    print("counts per provider (boards, roles):", counts)
+    print("dupes skipped:", dupes)
+    print("TOTAL merged:", len(merged))
+
+if __name__ == "__main__":
+    main()

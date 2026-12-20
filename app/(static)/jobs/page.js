@@ -20,14 +20,15 @@ function bandTop(salary) {
 const highPayN = openJobs.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
 
 export const metadata = {
-  title: 'All ' + n + ' verified AI agent engineering roles (' + stamp + ') | AgentJobs',
+  title: 'All ' + n + ' verified open roles (' + stamp + ') | AgentJobs',
   description: 'Every verified AI agent engineering role on AgentJobs: ' + n + ' roles in ' + stamp
     + ' with location, salary and direct apply links, re-checked nightly.',
   alternates: { canonical: SITE + '/jobs/' },
-  openGraph: { type: 'website', title: 'All ' + n + ' verified AI agent engineering roles (' + stamp + ') | AgentJobs', url: SITE + '/jobs/' },
+  openGraph: { type: 'website', title: 'All ' + n + ' verified open roles (' + stamp + ') | AgentJobs', url: SITE + '/jobs/' },
 };
 
-const list = openJobs.map((job) => {
+const shown = openJobs.slice(0, 100);
+const list = shown.map((job) => {
   const bits = ['<a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a>', esc(job.company), esc(job.location)];
   if (job.salary) bits.push(esc(job.salary));
   return '<li>' + bits.join(' \u00b7 ') + '</li>';
@@ -48,6 +49,7 @@ const BODY =
   + ' \u00b7 <a href="/jobs/200k/">$200K+ salary bands (' + highPayN + ')</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
   + '<p class="nav">Browse by topic: ' + topicLine + '</p>\n'
   + '<p class="nav"><a href="/mcp">MCP</a> \u00b7 <a href="/resume-checker">Resume checker</a> \u00b7 <a href="/job-alerts">Job alerts</a> \u00b7 <a href="/salaries">Salaries</a></p>\n'
+  + '<p class="meta">Showing the 100 newest of ' + n + ' roles. Full dataset: <a href="/data/jobs.json">open JSON</a>.</p>\n'
   + '<ul>\n' + list + '\n</ul>\n'
   + '<hr />\n'
   + '<p class="nav"><a href="' + SITE + '/">AgentJobs home</a> \u00b7 <a href="' + SITE + '/#/post">Post a Role</a> \u00b7 '

@@ -5,7 +5,7 @@ import { esc } from '../../lib/htmlutil';
 
 const SSR_JOBS = JOBS.jobs.filter((j) => j.status !== 'closed');
 const STAMP = monthStamp();
-const HOME_TITLE = 'AgentJobs \u2014 ' + SSR_JOBS.length + ' Verified AI Agent Engineering Jobs (' + STAMP + ')';
+const HOME_TITLE = 'AgentJobs \u2014 ' + SSR_JOBS.length + ' Verified AI & Engineering Jobs (' + STAMP + ')';
 const HOME_DESC = 'Direct ATS job index for engineers building AI agents, evals, and tool-use infrastructure. '
   + SSR_JOBS.length + ' verified roles in ' + STAMP + '. Free to browse, free to post.';
 const SSR_REMOTE_N = SSR_JOBS.filter((j) => j.workMode === 'Remote').length;
@@ -17,6 +17,7 @@ function bandTop(salary) {
 }
 const SSR_HIGH_N = SSR_JOBS.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
 const SSR_LAST_VERIFIED = SSR_JOBS.map((j) => String(j.verifiedAt || '')).sort().pop() || '';
+const SSR_LEDGER = SSR_JOBS.slice(0, 100); // no-JS/SEO fallback: 100 newest; app.js loads the full board client-side
 const modeClassOf = (mode) => {
   const m = String(mode || '').toLowerCase();
   if (m === 'remote') return 'mode-remote';
@@ -107,7 +108,7 @@ export default function Home() {
       <div className="editorial-main">
         <div className="hero" id="overview">
           <p className="masthead-kicker">Direct <span translate="no">ATS</span> index · AI agents, evals, and tool-use</p>
-          <h1 >AI Agent Engineering Jobs, Verified at the Source</h1>
+          <h1 >AI & Engineering Jobs, Verified at the Source</h1>
           <p className="hero-pitch">Direct <span translate="no">ATS</span> roles building agents, evals, and tool-use infrastructure — free to browse, free to post, every apply link checked by hand</p>
           <div className="hero-actions">
             <a className="btn-primary btn-lg" href="#jobs-board" id="hero-browse-btn">Browse Open Roles</a>
@@ -231,7 +232,7 @@ export default function Home() {
           </div>
 
 <div className="jobs-ledger" id="list">
-            {SSR_JOBS.map((job) => (
+            {SSR_LEDGER.map((job) => (
               <article className="ledger-row" key={job.id}>
                 <div className="ledger-main">
                   <div className="ledger-company-line">
@@ -256,6 +257,7 @@ export default function Home() {
                 </div>
               </article>
             ))}
+            <p className="ledger-note">Showing the 100 newest of {SSR_JOBS.length} verified roles. The full searchable board loads on the live site.</p>
           </div>
         </section>
         <section className="about-editorial" id="about" aria-labelledby="about-heading">
@@ -455,7 +457,7 @@ export default function Home() {
     <div className="footer-meta">
       <span dangerouslySetInnerHTML={{ __html: SSR_TOPIC_BROWSE_HTML }} />
       <span dangerouslySetInnerHTML={{ __html: SSR_PLACE_BROWSE_HTML }} />
-      <span ><span translate="no">AgentJobs</span> · Verified AI agent engineering roles · <a href="./data/jobs.json">Open JSON Dataset</a></span>
+      <span ><span translate="no">AgentJobs</span> · Verified AI & engineering roles · <a href="./data/jobs.json">Open JSON Dataset</a></span>
       <span ><a href="#/">Browse Jobs</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All {roleCount} Roles</a> · <a href="./salaries">Salaries</a> · <a href="./about">About</a> · <a href="./mcp">Use with AI</a> · <a href="./privacy">Privacy</a> · <a href="./terms">Terms</a></span>
     </div>
   </div>

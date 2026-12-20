@@ -26,7 +26,7 @@ describe('dataset integrity (what ships)', () => {
   });
 
   it('keeps sourceSummary in lockstep with the jobs array', () => {
-    const m = data.sourceSummary.match(/(\d+) verified AI agent engineering roles across (\d+) companies/);
+    const m = data.sourceSummary.match(/(\d+) verified open roles across (\d+) companies/);
     expect(m, 'canonical wording').toBeTruthy();
     expect(Number(m[1])).toBe(jobs.length);
     expect(Number(m[2])).toBe(new Set(jobs.map((j) => j.company)).size);

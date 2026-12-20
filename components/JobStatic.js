@@ -51,7 +51,9 @@ export default function JobStatic({ slug }) {
     + ' <span class="crumb-sep" aria-hidden="true">\u203a</span> ' + esc(job.title) + '</p>\n';
   const placeBits = [job.location];
   if (job.workMode.trim().toLowerCase() !== job.location.trim().toLowerCase()) placeBits.push(job.workMode);
-  let meta = esc(job.company) + ' (<a href="' + escAttr(job.companyUrl) + '" rel="noopener noreferrer">' + esc(new URL(job.companyUrl).host) + '</a>) \u00b7 '
+  let companyHost = '';
+  try { companyHost = job.companyUrl ? esc(new URL(job.companyUrl).host) : ''; } catch {}
+  let meta = esc(job.company) + (companyHost ? ' (<a href="' + escAttr(job.companyUrl) + '" rel="noopener noreferrer">' + companyHost + '</a>)' : '') + ' \u00b7 '
     + placeBits.map(esc).join(' \u00b7 ') + ' \u00b7 ' + esc(job.employmentType);
   meta += ' \u00b7 ' + esc(job.seniority);
   if (job.status === 'closed') meta = '<span class="closed-flag">Closed</span> \u00b7 ' + meta;
