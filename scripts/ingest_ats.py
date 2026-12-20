@@ -161,7 +161,12 @@ def main(limit_per_board=400):
     data["jobs"] = merged
     data["updatedAt"] = TODAY
     data["lastVerifiedAt"] = NOW
-    data["sourceSummary"] = f"{len(old)} hand-verified AI agent engineering roles across 49 companies plus {len(merged)-old.__len__()} open roles ingested live from company ATS boards ({'; '.join(parts)}) and verified {TODAY}"
+    n_companies = len({j.get("company", "") for j in merged})
+    data["sourceSummary"] = (
+        f"{len(merged)} verified open roles across {n_companies} companies: "
+        f"{len(old)} hand-verified AI agent engineering roles plus open roles ingested live "
+        f"from company ATS boards ({'; '.join(parts)}) and re-checked {TODAY}."
+    )
     json.dump(data, open("data/jobs.json", "w"), indent=1)
     print("counts per provider (boards, roles):", counts)
     print("dupes skipped:", dupes)
