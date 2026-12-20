@@ -79,7 +79,7 @@ describe('strict CSP', () => {
         const [, attrs, body] = m;
         if (attrs.includes('src=') || attrs.includes('application/ld+json') || attrs.includes('importmap')) continue;
         const hash = 'sha256-' + createHash('sha256').update(body).digest('base64');
-        if (!scriptSrc.includes(hash)) failures.push(`${file}: ${hash}`);
+        if (!scriptSrc.includes(`'${hash}'`)) failures.push(`${file}: ${hash}`);
       }
     }
     expect(failures, 'unhashed inline scripts').toEqual([]);
