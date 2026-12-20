@@ -12,6 +12,14 @@
   --ink:var(--text); --dim:var(--text-2); --accent:var(--live); --line:var(--border);
   --serif:var(--font-display); --sans:var(--font-sans); --s1:var(--surface-1); --s2:var(--surface-2); --s3:var(--surface-3); --t2:var(--text-2); --mut:var(--muted);
 }
+[data-theme="light"] {
+  color-scheme: light;
+  --bg:#f6f5f1; --surface-1:#ffffff; --surface-2:#eef0f2; --surface-3:#e2e6ea;
+  --border:#dce2e7; --border-strong:#c2ccd4;
+  --text:#10161b; --text-2:#3f4a54; --muted:#68747f;
+  --live:#0c7a50; --live-soft:#e2f4ea; --live-bd:#b5dcc9;
+  --primary-bg:#0c7a50; --primary-hover:#0a6844; --primary-ink:#ffffff;
+}
 body {font-family:var(--font-sans);background:var(--bg);color:var(--text)}
 *,*::before,*::after {box-sizing:border-box}
 :focus-visible {outline:2px solid var(--live);outline-offset:3px}

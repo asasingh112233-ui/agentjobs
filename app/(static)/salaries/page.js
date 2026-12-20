@@ -50,6 +50,17 @@ const levels = LEVELS.map((level) => {
   };
 }).filter((l) => l.count);
 
+
+// Distribution of posted salary midpoints, USD only, rendered as a pure-SVG chart.
+const MIDPOINTS = withPay.map((r) => (r.range.low + r.range.high) / 2);
+const BANDS = [[100, 140], [140, 180], [180, 220], [220, 260], [260, 320], [320, Infinity]];
+const BAND_LABELS = ['$100-140K', '$140-180K', '$180-220K', '$220-260K', '$260-320K', '$320K+'];
+const bandCounts = BANDS.map(([lo, hi]) => MIDPOINTS.filter((m) => m >= lo * 1000 && m < hi * 1000).length);
+const bandMax = Math.max(...bandCounts, 1);
+const CHART_ROW_H = 30;
+const chartRows = BAND_LABELS.map((label, i) => ({ label, count: bandCounts[i], i }))
+  .filter((row) => bandCounts[row.i] > 0 || MIDPOINTS.length > 0);
+
 const list = withPay
   .slice(0, 25)
   .map((r) => '<li><a href="/jobs/' + r.job.id + '/">' + r.job.title + '</a> · ' + r.job.company + ' · ' + r.job.salary + '</li>')
@@ -65,6 +76,24 @@ export default function Salaries() {
         USD range. Figures are exactly what employers posted, never estimates. Median across posted ranges:
         {' '}{fmt(overall.medLow)} – {fmt(overall.medHigh)} base.
       </p>
+      <h2>How posted pay is distributed</h2>
+      <p>
+        Count of open roles by posted-range midpoint (USD only). {overall.count} of {openJobs.length}{' '}
+        open roles publish a range, so this chart describes posted data, not the whole market.
+      </p>
+      <svg className="sal-chart" role="img" aria-label="Distribution of posted salary midpoints across open roles" viewBox={`0 0 520 ${chartRows.length * CHART_ROW_H + 10}`}>
+        {chartRows.map((row) => {
+          const y = row.i * CHART_ROW_H + 4;
+          const w = Math.round((row.count / bandMax) * 330);
+          return (
+            <g key={row.label}>
+              <text x="0" y={y + 14} className="sal-band">{row.label}</text>
+              <rect x="110" y={y} width={Math.max(w, 2)} height="18" rx="4" className="sal-bar" />
+              <text x={110 + Math.max(w, 2) + 8} y={y + 14} className="sal-count">{row.count}</text>
+            </g>
+          );
+        })}
+      </svg>
       <h2>By level</h2>
       <ul>
         {levels.map((l) => (

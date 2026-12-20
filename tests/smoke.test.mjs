@@ -8,7 +8,7 @@ describe('build smoke: everything the site promises exists on disk', () => {
   it('sitemap lists every job URL plus the static pages', () => {
     const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     const live = data.jobs.filter((j) => j.status !== 'closed');
-    expect(urls.length).toBe(live.length + 23);
+    expect(urls.length).toBe(live.length + 24);
     for (const job of live) {
       expect(urls, job.id).toContain(`https://agent-jobs.pages.dev/jobs/${job.id}`);
     }

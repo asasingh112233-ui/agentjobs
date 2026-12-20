@@ -684,6 +684,13 @@ function featuredCard(j) {
   </article>`;
 }
 
+function coTile(j) {
+  let h = 0;
+  for (const c of String(j.company || '')) h = (h * 31 + c.codePointAt(0)) % 997;
+  const init = String(j.company || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  return `<span class="co-tile ct${h % 12}" aria-hidden="true">${esc(init)}</span>`;
+}
+
 function ledgerRow(j) {
   const applyHref = safeUrl(j.applyUrl || j.sourceUrl);
   const jobHref = `#/job/${encodeURIComponent(j.id)}`;
@@ -692,7 +699,9 @@ function ledgerRow(j) {
   return `
   <article class="ledger-row">
     <div class="ledger-main">
+      ${coTile(j)}
       <div class="ledger-company-line">
+        <span class="co-name" translate="no">${esc(formatBrandNbsp(j.company))}</span>
         <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
         <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
         <span class="verified-inline" title="Apply link checked ${esc(dateLabel)}">${svgIcon('check', 16)}<span>Verified</span></span>

@@ -73,6 +73,10 @@ def draw_job(job, checked):
     return img
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=0, help="render at most N missing images (0 = all)")
+    args = ap.parse_args()
     data = json.load(open(DATA, encoding="utf-8"))
     jobs = data["jobs"]
     checked = ""
@@ -85,6 +89,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     made = 0
     for job in jobs:
+        if args.limit and made >= args.limit:
+            break
         png = os.path.join(OUT, job["id"] + ".png")
         if os.path.isfile(png):
             continue

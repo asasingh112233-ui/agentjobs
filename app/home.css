@@ -1916,3 +1916,55 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+  /* Fresh drops strip: newest verified roles, above the fold */
+  .fresh-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-5); }
+  .fresh-label { font-size: var(--text-xs); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .fresh-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); list-style: none; margin: 0; padding: 0; }
+  .fresh-card { display: flex; align-items: center; gap: var(--sp-2); max-width: 340px; padding: 8px 14px 8px 8px;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-lg);
+    text-decoration: none; transition: border-color var(--dur-base) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) { .fresh-card:hover { border-color: var(--live-bd); } }
+  .co-tile { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+    flex: 0 0 auto; color: #fff; font-weight: 600; font-size: 15px; letter-spacing: 0.02em; user-select: none; }
+  .co-tile.ct0 { background: hsl(158 45% 34%); } .co-tile.ct1 { background: hsl(205 55% 38%); }
+  .co-tile.ct2 { background: hsl(262 45% 42%); } .co-tile.ct3 { background: hsl(20 55% 42%); }
+  .co-tile.ct4 { background: hsl(340 45% 40%); } .co-tile.ct5 { background: hsl(42 55% 38%); }
+  .co-tile.ct6 { background: hsl(185 50% 34%); } .co-tile.ct7 { background: hsl(285 45% 42%); }
+  .co-tile.ct8 { background: hsl(100 40% 34%); } .co-tile.ct9 { background: hsl(225 50% 42%); }
+  .co-tile.ct10 { background: hsl(330 50% 38%); } .co-tile.ct11 { background: hsl(75 40% 34%); }
+  .fresh-text { min-width: 0; display: flex; flex-direction: column; }
+  .fresh-role { color: var(--text); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fresh-co { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fresh-more { color: var(--live); font-size: var(--text-sm); text-decoration: none; }
+  @media (hover: hover) and (pointer: fine) { .fresh-more:hover { text-decoration: underline; } }
+
+  /* Company tile inside ledger rows */
+  .ledger-main { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: start; }
+  .ledger-main .co-tile { grid-column: 1; grid-row: 1 / span 4; width: 44px; height: 44px; }
+  .ledger-main > .ledger-company-line, .ledger-main > .ledger-title, .ledger-main > .ledger-summary, .ledger-main > .ledger-tags { grid-column: 2; }
+  .co-name { color: var(--text); font-weight: 500; }
+  @media (min-width: 768px) {
+    .ledger-main .co-tile { width: 44px; height: 44px; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ledger-row:hover { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
+  }
+
+  /* Tighten the gap between the masthead and the board */
+  #jobs-board > .section-heading { margin-top: var(--sp-6); }
+
+  /* Salary distribution chart */
+  .sal-chart { width: 100%; max-width: 560px; height: auto; margin: var(--sp-3) 0; }
+  .sal-band { font-size: 12px; fill: var(--text-2); font-family: var(--font-mono, monospace); }
+  .sal-bar { fill: var(--live); opacity: 0.85; }
+  .sal-count { font-size: 12px; fill: var(--text-2); font-family: var(--font-mono, monospace); }
+
+  /* Theme toggle */
+  .theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+    border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text-2);
+    cursor: pointer; font-size: 15px; line-height: 1; transition: border-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out); }
+  .theme-toggle::before { content: "\2600\FE0E"; }
+  [data-theme="light"] .theme-toggle::before { content: "\263E\FE0E"; }
+  @media (hover: hover) and (pointer: fine) { .theme-toggle:hover { border-color: var(--live-bd); color: var(--live); } }
+  .theme-toggle-float { position: fixed; top: 14px; right: 14px; z-index: 60; background: var(--surface-1); }

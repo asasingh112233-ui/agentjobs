@@ -17,7 +17,10 @@ function bandTop(salary) {
 }
 const SSR_HIGH_N = SSR_JOBS.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
 const SSR_LAST_VERIFIED = SSR_JOBS.map((j) => String(j.verifiedAt || '')).sort().pop() || '';
-const SSR_LEDGER = SSR_JOBS.slice(0, 100); // no-JS/SEO fallback: 100 newest; app.js loads the full board client-side
+const SSR_LEDGER = SSR_JOBS.slice(0, 100);
+const hueBucket = (s) => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.codePointAt(0)) % 997; return h % 12; };
+const initialsOf = (s) => String(s || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const SSR_FRESH = SSR_JOBS.slice(0, 3); // no-JS/SEO fallback: 100 newest; app.js loads the full board client-side
 const modeClassOf = (mode) => {
   const m = String(mode || '').toLowerCase();
   if (m === 'remote') return 'mode-remote';
@@ -82,6 +85,7 @@ export default function Home() {
     <nav className="top-nav" aria-label="Primary navigation">
       <a className="navlink" href="#/">Browse Jobs</a>
       <a className="navlink" href="#about">About</a>
+      <button type="button" className="theme-toggle" data-theme-toggle aria-label="Switch color theme"></button>
       <a className="navlink nav-cta" href="#/post">Post a Role</a>
     </nav>
   </div>
@@ -129,6 +133,24 @@ export default function Home() {
           </div>
         </div>
 
+
+        <div className="fresh-strip" id="fresh-strip" aria-label="Newest verified roles">
+          <span className="fresh-label mono" translate="no">Fresh drops</span>
+          <ul className="fresh-list">
+            {SSR_FRESH.map((job) => (
+              <li key={job.id}>
+                <a className="fresh-card" href={'/jobs/' + job.id}>
+                  <span className={'co-tile ct' + hueBucket(job.company)} aria-hidden="true">{initialsOf(job.company)}</span>
+                  <span className="fresh-text">
+                    <span className="fresh-role">{job.title}</span>
+                    <span className="fresh-co mono" translate="no">{job.company} · {job.workMode}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a className="fresh-more" href="/new">See what’s new →</a>
+        </div>
 
         <section id="jobs-board" aria-labelledby="jobs-board-heading">
           <h2 id="jobs-board-heading" className="section-heading">Verified Roles</h2>
@@ -235,7 +257,9 @@ export default function Home() {
             {SSR_LEDGER.map((job) => (
               <article className="ledger-row" key={job.id}>
                 <div className="ledger-main">
+                  <span className={'co-tile ct' + hueBucket(job.company)} aria-hidden="true">{initialsOf(job.company)}</span>
                   <div className="ledger-company-line">
+                    <span className="co-name" translate="no">{job.company}</span>
                     <span className="ledger-source"><span translate="no">{job.sourceName || 'ATS'}</span> \u00b7 {String(job.verifiedAt || '').slice(0, 10)}</span>
                     <span className="verified-inline">Verified</span>
                   </div>

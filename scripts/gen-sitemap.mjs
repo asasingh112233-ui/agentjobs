@@ -22,6 +22,7 @@ const urls = [
   { loc: SITE + '/jobs/remote/', lastmod: today },
   ...TOPIC_SLUGS.map((s) => ({ loc: SITE + '/jobs/' + s + '/', lastmod: today })),
   { loc: SITE + '/jobs/200k/', lastmod: today },
+  { loc: SITE + '/new', lastmod: today },
   ...CITIES.map((s) => ({ loc: SITE + '/jobs/' + s + '/', lastmod: today })),
   ...['mcp', 'resume-checker', 'job-alerts', 'salaries', 'about', 'contact'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
   { loc: SITE + '/privacy', lastmod: today },
