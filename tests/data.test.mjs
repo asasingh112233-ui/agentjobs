@@ -26,10 +26,21 @@ describe('dataset integrity (what ships)', () => {
   });
 
   it('keeps sourceSummary in lockstep with the jobs array', () => {
-    const m = data.sourceSummary.match(/(\d+) verified open roles across (\d+) companies/);
+    const m = data.sourceSummary.match(
+      /(\d+) verified open roles across (\d+) companies: (\d+) hand-verified AI agent engineering roles plus open roles ingested live from company ATS boards \(Greenhouse (\d+), Ashby (\d+), Lever (\d+), SmartRecruiters (\d+)\) and re-checked (\d{4}-\d{2}-\d{2})\./,
+    );
     expect(m, 'canonical wording').toBeTruthy();
+    // Keep in sync with scripts/source_summary.py (same seed cutoff, same counts).
+    const seedLast = '2026-12-10';
+    const ats = (name) => jobs.filter((j) => j.sourceName === name && j.verifiedAt.slice(0, 10) > seedLast).length;
     expect(Number(m[1])).toBe(jobs.length);
     expect(Number(m[2])).toBe(new Set(jobs.map((j) => j.company)).size);
+    expect(Number(m[3]), 'hand-verified count').toBe(jobs.filter((j) => j.verifiedAt.slice(0, 10) <= seedLast).length);
+    expect(Number(m[4]), 'Greenhouse ingested').toBe(ats('Greenhouse'));
+    expect(Number(m[5]), 'Ashby ingested').toBe(ats('Ashby'));
+    expect(Number(m[6]), 'Lever ingested').toBe(ats('Lever'));
+    expect(Number(m[7]), 'SmartRecruiters ingested').toBe(ats('SmartRecruiters'));
+    expect(m[8], 're-checked date').toBe([...new Set(jobs.map((j) => j.verifiedAt.slice(0, 10)))].sort().pop());
   });
 
   it('paints homepage stat chips from the data, not from hand', () => {

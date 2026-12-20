@@ -16,6 +16,9 @@ import sys
 import xml.etree.ElementTree as ET
 from urllib.parse import urlparse
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from source_summary import ATS_SOURCES, SEED_LAST_VERIFIED, hand_verified_count
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "jobs.json")
 SITE = "https://agent-jobs.pages.dev"
@@ -96,22 +99,24 @@ def main():
 
     # --- sourceSummary must agree with the data it summarizes ---
     src = data.get("sourceSummary", "")
-    m = re.search(r"(\d+) verified AI agent engineering roles across (\d+) companies, "
-                  r"sourced live via Ashby \((\d+)\), Greenhouse \((\d+)\), and Hugging Face / Workable \((\d+)\) "
-                  r"and verified on (\d{4}-\d{2}-\d{2})", src)
+    m = re.search(r"(\d+) verified open roles across (\d+) companies: (\d+) hand-verified "
+                  r"AI agent engineering roles plus open roles ingested live from company ATS boards "
+                  r"\(Greenhouse (\d+), Ashby (\d+), Lever (\d+), SmartRecruiters (\d+)\) "
+                  r"and re-checked (\d{4}-\d{2}-\d{2})", src)
     if not m:
         fail("sourceSummary does not match the canonical wording pattern; update scripts/validate.py if the wording changed")
     else:
-        n_roles, n_companies, n_ashby, n_gh, n_hf, verified_on = m.groups()
-        by_source = {}
-        for j in jobs:
-            by_source[j["sourceName"]] = by_source.get(j["sourceName"], 0) + 1
+        n_roles, n_companies, n_hand, n_gh, n_ashby, n_lever, n_sr, rechecked = m.groups()
+        hand = hand_verified_count(jobs)
+        ats = {name: sum(1 for j in jobs if j["sourceName"] == name and j["verifiedAt"][:10] > SEED_LAST_VERIFIED)
+               for name in ATS_SOURCES}
         check(int(n_roles) == len(jobs), "sourceSummary role count %s != %d jobs" % (n_roles, len(jobs)))
         check(int(n_companies) == len({j["company"] for j in jobs}), "sourceSummary company count %s != %d unique companies" % (n_companies, len({j["company"] for j in jobs})))
-        check(int(n_ashby) == by_source.get("Ashby", 0), "sourceSummary Ashby count %s != %d" % (n_ashby, by_source.get("Ashby", 0)))
-        check(int(n_gh) == by_source.get("Greenhouse", 0), "sourceSummary Greenhouse count %s != %d" % (n_gh, by_source.get("Greenhouse", 0)))
-        check(int(n_hf) == by_source.get("Hugging Face", 0), "sourceSummary Hugging Face count %s != %d" % (n_hf, by_source.get("Hugging Face", 0)))
-        check(verified_on == max(j["verifiedAt"] for j in jobs), "sourceSummary verified-on date %s is not the newest verifiedAt (%s)" % (verified_on, max(j["verifiedAt"] for j in jobs)))
+        check(int(n_hand) == hand, "sourceSummary hand-verified count %s != %d" % (n_hand, hand))
+        for label, got in (("Greenhouse", n_gh), ("Ashby", n_ashby), ("Lever", n_lever), ("SmartRecruiters", n_sr)):
+            check(int(got) == ats[label], "sourceSummary %s ingested count %s != %d" % (label, got, ats[label]))
+        check(rechecked == max(j["verifiedAt"] for j in jobs)[:10],
+              "sourceSummary re-checked date %s is not the newest verifiedAt (%s)" % (rechecked, max(j["verifiedAt"] for j in jobs)[:10]))
 
     # --- generated pages: pure function of the data ---
     r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "generate_pages.py"), "--check"],

@@ -25,6 +25,8 @@ import shutil
 import sys
 import time
 
+from source_summary import build_source_summary  # canonical wording lives in scripts/source_summary.py
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "out")
 DATA = os.path.join(ROOT, "data", "jobs.json")
@@ -196,24 +198,6 @@ def active_counts(jobs):
     c = dataset_counts(live)
     c["hidden"] = len(jobs) - len(live)
     return c
-
-
-def build_source_summary(jobs):
-    """The canonical sourceSummary wording, generated from the jobs array so
-    the shipped counts can never drift from the data (validate.py owns the
-    wording pattern; this generator reproduces it exactly)."""
-    c = dataset_counts(jobs)
-    by_source = {}
-    for j in jobs:
-        by_source[j.get("sourceName", "")] = by_source.get(j.get("sourceName", ""), 0) + 1
-    sources = "Ashby (%d), Greenhouse (%d)" % (by_source.get("Ashby", 0), by_source.get("Greenhouse", 0))
-    if by_source.get("Hugging Face"):
-        sources += ", and Hugging Face / Workable (%d)" % by_source["Hugging Face"]
-    verified = max(j["verifiedAt"] for j in jobs)
-    return (
-        "%d verified AI agent engineering roles across %d companies, sourced live via %s and verified on %s"
-        % (c["roles"], c["companies"], sources, verified)
-    )
 
 
 def paint_counts(jobs):

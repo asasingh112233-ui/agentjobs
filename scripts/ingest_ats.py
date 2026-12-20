@@ -4,6 +4,8 @@ Every listing comes back live from the ATS = the opening exists right now.
 Phase 1: bounded batch per run. Writes data/jobs.json, keeps the hand-curated 49."""
 import json, re, sys, time, datetime, urllib.request, concurrent.futures as cf
 
+from source_summary import build_source_summary, hand_verified_count
+
 UA = {"User-Agent": "Mozilla/5.0 (compatible; AgentJobs-ingest/1.0)"}
 TODAY = datetime.date.today().isoformat()
 NOW = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -161,7 +163,7 @@ def main(limit_per_board=400):
     data["jobs"] = merged
     data["updatedAt"] = TODAY
     data["lastVerifiedAt"] = NOW
-    data["sourceSummary"] = f"{len(old)} hand-verified AI agent engineering roles across 49 companies plus {len(merged)-old.__len__()} open roles ingested live from company ATS boards ({'; '.join(parts)}) and verified {TODAY}"
+    data["sourceSummary"] = build_source_summary(merged, hand_verified=hand_verified_count(old), rechecked_on=TODAY)
     json.dump(data, open("data/jobs.json", "w"), indent=1)
     print("counts per provider (boards, roles):", counts)
     print("dupes skipped:", dupes)
