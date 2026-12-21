@@ -9,9 +9,11 @@ export default function Analytics() {
   if (posthog) {
     parts.push(
       'window.__ajApplyTracked=true;'
-      + 'if(window.posthog&&typeof window.posthog.init==="function"){'
+      + 'function __ajPhInit(){if(window.posthog&&typeof window.posthog.init==="function"){'
       + 'window.posthog.init(' + JSON.stringify(posthog) + ',{api_host:"https://us.i.posthog.com",autocapture:false,capture_pageview:true});'
-      + '}'
+      + '}}'
+      + 'if(window.posthog&&typeof window.posthog.init==="function"){__ajPhInit();}'
+      + 'else{document.addEventListener("DOMContentLoaded",__ajPhInit);}'
       + 'document.addEventListener("click",function(e){'
       + 'var a=e.target&&e.target.closest?e.target.closest("[data-apply-slug]"):null;'
       + 'if(!a||!window.posthog||typeof window.posthog.capture!=="function")return;'
