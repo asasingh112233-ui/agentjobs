@@ -17,6 +17,9 @@ import sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from source_summary import ATS_SOURCES, SEED_LAST_VERIFIED, hand_verified_count
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "out")
 DATA = os.path.join(ROOT, "data", "jobs.json")
@@ -280,14 +283,28 @@ def main():
     # --- counts: every shipped number is generated from the jobs array ---
     shipped = json.load(open(os.path.join(OUT, "data", "jobs.json"), encoding="utf-8"))
     src = shipped.get("sourceSummary", "")
-    m_src = re.search(r"(\d+) verified AI agent engineering roles across (\d+) companies", src)
+    m_src = re.search(r"(\d+) verified open roles across (\d+) companies: (\d+) hand-verified "
+                      r"AI agent engineering roles plus open roles ingested live from company ATS boards "
+                      r"\(Greenhouse (\d+), Ashby (\d+), Lever (\d+), SmartRecruiters (\d+)\) "
+                      r"and re-checked (\d{4}-\d{2}-\d{2})", src)
     if not m_src:
         fail("shipped sourceSummary lost the canonical wording")
     else:
-        if int(m_src.group(1)) != len(shipped["jobs"]):
-            fail("shipped sourceSummary role count %s != %d jobs" % (m_src.group(1), len(shipped["jobs"])))
-        if int(m_src.group(2)) != len({j["company"] for j in shipped["jobs"]}):
+        s_jobs = shipped["jobs"]
+        s_hand = hand_verified_count(s_jobs)
+        s_ats = {name: sum(1 for j in s_jobs if j["sourceName"] == name and j["verifiedAt"][:10] > SEED_LAST_VERIFIED)
+                 for name in ATS_SOURCES}
+        if int(m_src.group(1)) != len(s_jobs):
+            fail("shipped sourceSummary role count %s != %d jobs" % (m_src.group(1), len(s_jobs)))
+        if int(m_src.group(2)) != len({j["company"] for j in s_jobs}):
             fail("shipped sourceSummary company count drifts from the array")
+        if int(m_src.group(3)) != s_hand:
+            fail("shipped sourceSummary hand-verified count %s != %d" % (m_src.group(3), s_hand))
+        for label, got in zip(ATS_SOURCES, m_src.groups()[3:7]):
+            if int(got) != s_ats[label]:
+                fail("shipped sourceSummary %s ingested count %s != %d" % (label, got, s_ats[label]))
+        if m_src.group(8) != max(j["verifiedAt"] for j in s_jobs)[:10]:
+            fail("shipped sourceSummary re-checked date drifts from the array")
     today = time.strftime("%Y-%m-%d")
 
     def _expired(job):
