@@ -6,15 +6,22 @@
 // (Pages serves the extensionless form directly), legal pages use /privacy and
 // /terms, and /404.html is never listed.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { topRegions } from '../lib/regions.mjs';
 
 const SITE = 'https://agent-jobs.pages.dev';
 const today = new Date().toISOString().slice(0, 10);
 const data = JSON.parse(readFileSync('data/jobs.json', 'utf8'));
 const jobs = (data.jobs || []).filter((j) => j.status !== 'closed');
+const REGIONS = topRegions(jobs);
 
 // Keep in sync with TOPIC_PAGES in lib/topic-pages.mjs.
 const TOPIC_SLUGS = ['evals', 'infrastructure', 'developer-tools', 'agent-systems', 'models', 'voice', 'applied-ai', 'mcp-engineer'];
 const CITIES = ['san-francisco', 'new-york', 'london'];
+// Company slugs derive from the dataset the same way /companies/ pages do:
+// lowercase, & -> " and ", non-alphanumerics collapsed to single dashes.
+const COMPANIES = [...new Set(jobs.map((j) => String(j.company || '').trim()).filter(Boolean))]
+  .map((name) => name.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''))
+  .sort((a, b) => a.localeCompare(b));
 
 const urls = [
   { loc: SITE + '/', lastmod: today },
@@ -22,9 +29,14 @@ const urls = [
   { loc: SITE + '/jobs/remote/', lastmod: today },
   ...TOPIC_SLUGS.map((s) => ({ loc: SITE + '/jobs/' + s + '/', lastmod: today })),
   { loc: SITE + '/jobs/200k/', lastmod: today },
+  { loc: SITE + '/companies/', lastmod: today },
+  ...COMPANIES.map((c) => ({ loc: SITE + '/companies/' + c + '/', lastmod: today })),
+  { loc: SITE + '/regions/', lastmod: today },
+  ...REGIONS.map((r) => ({ loc: SITE + '/regions/' + r.slug + '/', lastmod: today })),
+  { loc: SITE + '/how-we-verify/', lastmod: today },
   { loc: SITE + '/new', lastmod: today },
   ...CITIES.map((s) => ({ loc: SITE + '/jobs/' + s + '/', lastmod: today })),
-  ...['mcp', 'resume-checker', 'job-alerts', 'salaries', 'about', 'contact'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
+  ...['saved', 'mcp', 'resume-checker', 'job-alerts', 'salaries', 'about', 'contact'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
   { loc: SITE + '/privacy', lastmod: today },
   { loc: SITE + '/terms', lastmod: today },
   ...jobs.map((j) => ({ loc: SITE + '/jobs/' + j.id, lastmod: String(j.verifiedAt || '').slice(0, 10) || today })),

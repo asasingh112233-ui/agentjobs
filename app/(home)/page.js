@@ -84,6 +84,7 @@ export default function Home() {
     </a>
     <nav className="top-nav" aria-label="Primary navigation">
       <a className="navlink" href="#/">Browse Jobs</a>
+      <a className="navlink" href="/saved">Saved</a>
       <a className="navlink" href="#about">About</a>
       <button type="button" className="theme-toggle" data-theme-toggle aria-label="Switch color theme"></button>
       <a className="navlink nav-cta" href="#/post">Post a Role</a>
@@ -276,7 +277,7 @@ export default function Home() {
                   <span className={'salary-text' + (job.salary ? '' : ' muted')}>{job.salary || 'Salary unlisted'}</span>
                   <div className="action-row">
                     <a className="btn-details" href={'/jobs/' + job.id}>Details</a>
-                    <a className="btn-apply" href={job.applyUrl || job.sourceUrl} target="_blank" rel="noopener noreferrer"><span>Apply</span></a>
+                    <a className="btn-apply" href={job.applyUrl || job.sourceUrl} data-apply-slug={job.id} data-apply-company={job.company} target="_blank" rel="noopener noreferrer"><span>Apply</span></a>
                   </div>
                 </div>
               </article>
@@ -481,8 +482,8 @@ export default function Home() {
     <div className="footer-meta">
       <span dangerouslySetInnerHTML={{ __html: SSR_TOPIC_BROWSE_HTML }} />
       <span dangerouslySetInnerHTML={{ __html: SSR_PLACE_BROWSE_HTML }} />
-      <span ><span translate="no">AgentJobs</span> · Verified AI & engineering roles · <a href="./data/jobs.json">Open JSON Dataset</a></span>
-      <span ><a href="#/">Browse Jobs</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All {roleCount} Roles</a> · <a href="./salaries">Salaries</a> · <a href="./about">About</a> · <a href="./mcp">Use with AI</a> · <a href="./privacy">Privacy</a> · <a href="./terms">Terms</a></span>
+      <span ><span translate="no">AgentJobs</span> · Verified AI & engineering roles · <a href="./data/jobs.json">Open JSON Dataset</a> · <a href="/jobs/rss.xml">RSS Feed</a></span>
+      <span ><a href="#/">Browse Jobs</a> · <a href="/saved">Saved</a> · <a href="/regions/">Regions</a> · <a href="/companies/">Companies</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All {roleCount} Roles</a> · <a href="./salaries">Salaries</a> · <a href="./about">About</a> · <a href="./mcp">Use with AI</a> · <a href="./privacy">Privacy</a> · <a href="./terms">Terms</a></span>
     </div>
   </div>
 </footer>

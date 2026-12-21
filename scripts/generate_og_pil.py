@@ -94,7 +94,10 @@ def main():
         png = os.path.join(OUT, job["id"] + ".png")
         if os.path.isfile(png):
             continue
-        draw_job(job, checked).save(png, "PNG")
+        img = draw_job(job, checked)
+        # Palette PNG: flat dark card + text, so 256 colors is visually
+        # identical and ~3x smaller than a truecolor PNG.
+        img.quantize(colors=256, method=2).convert("P").save(png, "PNG", optimize=True)
         made += 1
         print("rendered", job["id"])
     print(f"OG PIL fallback: {made} rendered")

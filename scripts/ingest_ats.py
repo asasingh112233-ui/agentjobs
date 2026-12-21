@@ -32,7 +32,11 @@ def seniority(title):
     if re.search(r"\bintern", t): return "Internship"
     return ""
 
+# Brand-exact display names: title-casing a slug mangles brands like n8n.
+PRETTY = {"n8n": "n8n", "openai": "OpenAI", "mui": "MUI", "e2b": "e2b", "huggingface": "Hugging Face"}
+
 def pretty(slug):
+    if slug in PRETTY: return PRETTY[slug]
     return re.sub(r"[-_]+", " ", slug).title().strip()
 
 def work_mode(title, loc, remote_flag=False):
@@ -88,8 +92,8 @@ def ashby_jobs(slug):
     for j in d.get("jobs", []):
         loc = j.get("location", "")
         comp = j.get("compensation") or {}
-        sal = ""
-        if comp.get("compensationPeriodSummary"): sal = str(comp["compensationPeriodSummary"])
+        sal = str(comp.get("scrapeableCompensationSalarySummary") or "").strip()
+        if not sal and comp.get("compensationPeriodSummary"): sal = str(comp["compensationPeriodSummary"]).strip()
         et = {"FullTime": "Full-time", "PartTime": "Part-time", "Contract": "Contract", "Internship": "Internship"}.get(j.get("employmentType", ""), "Full-time")
         out.append({
             "id": f"{slug.lower()}-{j.get('id')}", "title": j.get("title", ""), "company": pretty(slug),
@@ -164,7 +168,8 @@ def main(limit_per_board=400):
     data["updatedAt"] = TODAY
     data["lastVerifiedAt"] = NOW
     data["sourceSummary"] = build_source_summary(merged, hand_verified=hand_verified_count(old), rechecked_on=TODAY)
-    json.dump(data, open("data/jobs.json", "w"), indent=1)
+    # Minified JSON: same data, every field, ~25% fewer bytes for builders and agents.
+    json.dump(data, open("data/jobs.json", "w"), separators=(",", ":"))
     print("counts per provider (boards, roles):", counts)
     print("dupes skipped:", dupes)
     print("TOTAL merged:", len(merged))

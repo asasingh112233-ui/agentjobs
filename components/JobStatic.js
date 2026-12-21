@@ -4,6 +4,7 @@ import { JOBS, SITE } from '../lib/data';
 import { esc, escAttr, atsLabel } from '../lib/htmlutil';
 import { cityForLocation } from '../lib/cities';
 import { jobTopics, topicsFor } from '../lib/job-topics.mjs';
+import { buildJobPostingLd } from '../lib/job-ld.mjs';
 
 export async function generateJobMetadata({ params }) {
   const { slug } = await params;
@@ -39,7 +40,9 @@ export default function JobStatic({ slug }) {
   const prevId = i > 0 ? jobs[i - 1].id : null;
   const nextId = i < total - 1 ? jobs[i + 1].id : null;
 
+  const companySlug = String(job.company || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   let nav = '<p class="nav"><a href="' + SITE + '/jobs/">All ' + total + ' roles</a>';
+  if (companySlug) nav += ' \u00b7 <a href="/companies/' + escAttr(companySlug) + '/">More roles at ' + esc(job.company) + '</a>';
   if (prevId) nav += ' \u00b7 <a href="./' + prevId + '">Previous role</a>';
   if (nextId) nav += ' \u00b7 <a href="./' + nextId + '">Next role</a>';
   nav += '</p>';
@@ -73,26 +76,15 @@ export default function JobStatic({ slug }) {
     + '<p class="summary">' + esc(job.summary) + '</p>\n'
     + (city ? '<p class="nav city-more"><a href="' + SITE + '/jobs/' + city.slug + '/">More AI agent engineering jobs in ' + esc(city.name) + '</a></p>\n' : '')
     + '<p class="nav">More by topic: ' + topicLinks + '</p>\n'
-    + '<a class="btn" href="' + escAttr(job.applyUrl) + '" rel="noopener noreferrer">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</a>\n'
+    + '<a class="btn" href="' + escAttr(job.applyUrl) + '" data-apply-slug="' + escAttr(job.id) + '" data-apply-company="' + escAttr(job.company) + '" rel="noopener noreferrer">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</a>\n'
     + '<p class="verified">Verified ' + esc(job.verifiedAt.slice(0, 10)) + ' \u00b7 <a href="' + escAttr(job.sourceUrl) + '" rel="noopener noreferrer">Original posting</a></p>\n'
     + '<hr />\n' + nav;
 
-  const ld = {
-    '@context': 'https://schema.org',
-    '@type': 'JobPosting',
-    title: job.title,
-    description: job.salary ? job.summary + ' Compensation: ' + job.salary + '.' : job.summary,
-    datePosted: job.verifiedAt.slice(0, 10),
-    employmentType: job.employmentType,
-    hiringOrganization: { '@type': 'Organization', name: job.company },
-    url: SITE + '/jobs/' + job.id,
-    directApply: true,
-  };
-  if (job.workMode.toLowerCase().indexOf('remote') !== -1) ld.jobLocationType = 'TELECOMMUTE';
+  const ld = buildJobPostingLd(job, SITE);
 
   return (
     <main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <div dangerouslySetInnerHTML={{ __html: body }} />
     </main>
   );

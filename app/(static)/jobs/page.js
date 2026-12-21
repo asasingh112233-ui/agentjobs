@@ -46,9 +46,9 @@ const BODY =
   + '<h1>All ' + n + ' verified AI agent engineering roles</h1>\n'
   + '<p class="meta">Every role is verified against its original posting before it goes up. Snapshot: ' + stamp + '.</p>\n'
   + '<p class="nav">Browse by place: <a href="/jobs/remote/">Remote (' + remoteN + ')</a> \u00b7 ' + cityLine
-  + ' \u00b7 <a href="/jobs/200k/">$200K+ salary bands (' + highPayN + ')</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
+  + ' \u00b7 <a href="/regions/">Regions</a> \u00b7 <a href="/companies/">Companies</a> \u00b7 <a href="/jobs/200k/">$200K+ salary bands (' + highPayN + ')</a> \u00b7 <a href="/jobs/rss.xml">RSS</a></p>\n'
   + '<p class="nav">Browse by topic: ' + topicLine + '</p>\n'
-  + '<p class="nav"><a href="/mcp">MCP</a> \u00b7 <a href="/resume-checker">Resume checker</a> \u00b7 <a href="/job-alerts">Job alerts</a> \u00b7 <a href="/salaries">Salaries</a></p>\n'
+  + '<p class="nav"><a href="/saved">Saved</a> \u00b7 <a href="/mcp">MCP</a> \u00b7 <a href="/resume-checker">Resume checker</a> \u00b7 <a href="/job-alerts">Job alerts</a> \u00b7 <a href="/salaries">Salaries</a></p>\n'
   + '<p class="meta">Showing the 100 newest of ' + n + ' roles. Full dataset: <a href="/data/jobs.json">open JSON</a>.</p>\n'
   + '<ul>\n' + list + '\n</ul>\n'
   + '<hr />\n'
