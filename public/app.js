@@ -675,7 +675,7 @@ function featuredCard(j) {
         ${shareLinksHtml(j)}
         ${saveBtnHtml(j)}
         <a class="btn-details" href="${jobHref}">Details</a>
-        <a class="btn-apply" href="${esc(applyHref)}" target="_blank" rel="noopener noreferrer">
+        <a class="btn-apply" href="${esc(applyHref)}" data-apply-slug="${esc(j.id)}" data-apply-company="${esc(j.company)}" target="_blank" rel="noopener noreferrer">
           <span>Apply</span>
           ${svgIcon('arrow-up-right', 16)}
         </a>
@@ -719,7 +719,7 @@ function ledgerRow(j) {
       <span class="salary-text${j.salary ? '' : ' muted'}">${esc(j.salary || 'Salary unlisted')}</span>
       <div class="action-row">
         <a class="btn-details" href="${jobHref}">Details</a>
-        <a class="btn-apply" href="${esc(applyHref)}" target="_blank" rel="noopener noreferrer">
+        <a class="btn-apply" href="${esc(applyHref)}" data-apply-slug="${esc(j.id)}" data-apply-company="${esc(j.company)}" target="_blank" rel="noopener noreferrer">
           <span>Apply</span>
           ${svgIcon('arrow-up-right', 16)}
         </a>
@@ -883,7 +883,7 @@ function sheet(j, { skipAnim = false } = {}) {
     <p class="summary">${esc(j.summary || '')}</p>
     <div class="sheet-tags">${(j.tags || []).map((t) => `<span class="sheet-tag" translate="no">${esc(t)}</span>`).join('')}</div>
     <div class="apply-row">
-      <a class="btn-primary btn-lg" href="${esc(applyHref)}" target="_blank" rel="noopener noreferrer">
+      <a class="btn-primary btn-lg" href="${esc(applyHref)}" data-apply-slug="${esc(j.id)}" data-apply-company="${esc(j.company)}" target="_blank" rel="noopener noreferrer">
         <span>Apply on <span translate="no">${esc(j.sourceName || 'Company Site')}</span></span>
         ${svgIcon('arrow-up-right', 16)}
       </a>
@@ -1052,6 +1052,14 @@ document.addEventListener('click', async (e) => {
         return;
       }
     }
+  }
+
+  const applyBtn = e.target.closest('[data-apply-slug]');
+  if (applyBtn && !window.__ajApplyTracked && document.querySelector('meta[name="aj-posthog"]') && window.posthog && typeof window.posthog.capture === 'function') {
+    window.posthog.capture('job_apply_clicked', {
+      job_slug: applyBtn.getAttribute('data-apply-slug') || '',
+      company: applyBtn.getAttribute('data-apply-company') || ''
+    });
   }
 
   const saveBtn = e.target.closest('[data-save-id]');

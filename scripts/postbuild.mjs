@@ -8,9 +8,11 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 
-if (existsSync('out/jobs.html')) {
-  mkdirSync('out/jobs', { recursive: true });
-  copyFileSync('out/jobs.html', 'out/jobs/index.html');
+for (const dirIndex of ['jobs', 'companies', 'regions', 'how-we-verify']) {
+  if (existsSync(`out/${dirIndex}.html`)) {
+    mkdirSync(`out/${dirIndex}`, { recursive: true });
+    copyFileSync(`out/${dirIndex}.html`, `out/${dirIndex}/index.html`);
+  }
 }
 
 // Which page gets which real script once the framework is gone.
@@ -20,6 +22,7 @@ const PAGE_SCRIPTS = {
   'telegram.html': ['https://telegram.org/js/telegram-web-app.js', '/telegram-app.js'],
   'job-alerts.html': ['/job-alerts.js'],
   'resume-checker.html': ['/resume-checker.js'],
+  'saved.html': ['/saved.js'],
 };
 
 const walk = (dir, acc = []) => {
@@ -99,25 +102,29 @@ for (const page of QUESTION_PAGES) {
 }
 console.log('question-page directory indexes: ' + QUESTION_PAGES.length + ' forms ensured');
 
-// Company pages: every /companies/<slug>/ gets a directory index next to its
-// .html export, and the .html form 308s to the canonical extensionless URL.
-if (existsSync('out/companies')) {
-  const COMPANY_FILES = readdirSync('out/companies').filter((f) => f.endsWith('.html'));
-  for (const f of COMPANY_FILES) {
-    const page = 'companies/' + f.slice(0, -5);
-    mkdirSync('out/' + page, { recursive: true });
-    copyFileSync('out/' + page + '.html', 'out/' + page + '/index.html');
+// Company and region pages: every /companies/<slug>/ and /regions/<slug>/ gets a
+// directory index next to its .html export, and the .html form 308s to the canonical URL.
+for (const group of ['companies', 'regions']) {
+  if (existsSync('out/' + group)) {
+    const files = readdirSync('out/' + group).filter((f) => f.endsWith('.html'));
+    for (const f of files) {
+      const page = group + '/' + f.slice(0, -5);
+      mkdirSync('out/' + page, { recursive: true });
+      copyFileSync('out/' + page + '.html', 'out/' + page + '/index.html');
+    }
+    console.log(group + '-page directory indexes: ' + files.length + ' forms ensured');
   }
-  console.log('company-page directory indexes: ' + COMPANY_FILES.length + ' forms ensured');
 }
 
 // _redirects: the extensionless job URLs are canonical; each .html form 308s to it.
 const JOB_FILES = readdirSync('out/jobs').filter((f) => f.endsWith('.html'));
 const redirectLines = JOB_FILES.map((f) => '/jobs/' + f + ' /jobs/' + f.slice(0, -5) + '  308');
 redirectLines.push('/privacy.html /privacy  308', '/terms.html /terms  308');
-if (existsSync('out/companies')) {
-  for (const f of readdirSync('out/companies').filter((f) => f.endsWith('.html'))) {
-    redirectLines.push('/companies/' + f + ' /companies/' + f.slice(0, -5) + '  308');
+for (const group of ['companies', 'regions']) {
+  if (existsSync('out/' + group)) {
+    for (const f of readdirSync('out/' + group).filter((f) => f.endsWith('.html'))) {
+      redirectLines.push('/' + group + '/' + f + ' /' + group + '/' + f.slice(0, -5) + '  308');
+    }
   }
 }
 writeFileSync('out/_redirects', redirectLines.join('\n') + '\n');

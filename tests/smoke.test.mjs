@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
+import { topRegions } from '../lib/regions.mjs';
 
 const data = JSON.parse(readFileSync('out/data/jobs.json', 'utf-8'));
 const sitemap = readFileSync('out/sitemap.xml', 'utf-8');
@@ -11,10 +12,14 @@ describe('build smoke: everything the site promises exists on disk', () => {
     // static set: 13 question pages + /jobs/ family (3) + /mcp, /privacy, /companies index, 85 company slugs, /how-we-verify/ + rest of static pages.
     // Assert the real contract instead of a magic number: every live job, every company slug, and the static pages we ship.
     const companies = [...new Set(live.map((j) => j.company.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')))];
+    const regions = topRegions(live);
     for (const c of companies) expect(urls, c).toContain(`https://agent-jobs.pages.dev/companies/${c}/`);
+    for (const r of regions) expect(urls, r.slug).toContain(`https://agent-jobs.pages.dev/regions/${r.slug}/`);
     expect(urls, 'companies index').toContain('https://agent-jobs.pages.dev/companies/');
+    expect(urls, 'regions index').toContain('https://agent-jobs.pages.dev/regions/');
+    expect(urls, 'saved').toContain('https://agent-jobs.pages.dev/saved');
     expect(urls, 'how-we-verify').toContain('https://agent-jobs.pages.dev/how-we-verify/');
-    expect(urls.length).toBe(live.length + 24 + companies.length + 2);
+    expect(urls.length).toBe(live.length + 24 + companies.length + 2 + 2 + regions.length);
     for (const job of live) {
       expect(urls, job.id).toContain(`https://agent-jobs.pages.dev/jobs/${job.id}`);
     }
