@@ -14,37 +14,8 @@ function replaceOnce(source, before, after) {
   return source.slice(0, at) + after + source.slice(at + before.length);
 }
 
-function installDiscoveryControls() {
-  // The Next.js template renders this checkbox as controlled. The legacy
-  // filter controller owns its checked state once the page is interactive.
-  const checkbox = document.getElementById('finclunsal');
-  checkbox.replaceWith(checkbox.cloneNode(true));
-
-  const nav = document.querySelector('.top-nav');
-  const remote = document.createElement('a');
-  remote.className = 'navlink';
-  remote.href = '/jobs/remote/';
-  remote.textContent = 'Remote Jobs';
-  nav.firstElementChild.after(remote);
-
-  const group = document.createElement('div');
-  group.className = 'field-group';
-  const label = document.createElement('label');
-  label.className = 'field-label';
-  label.htmlFor = 'fcategory';
-  label.textContent = 'Category';
-  const select = document.createElement('select');
-  select.id = 'fcategory';
-  select.name = 'category';
-  select.className = 'field';
-  select.add(new Option('All categories', ''));
-  for (const [id, name] of discoveryTopics) select.add(new Option(name, id));
-  group.append(label, select);
-  document.querySelector('.controls .select-row').before(group);
-}
-
 function patchHomepage(source) {
-  if (source.includes('function installDiscoveryControls()')) return source;
+  if (source.startsWith('const discoveryTopics = ')) return source;
   const share = source.match(/function jobShareUrl\(j\) \{[\s\S]*?\n\}/)?.[0];
   if (!share) throw new Error('The job sharing function is missing from the export.');
 
@@ -88,14 +59,12 @@ function patchHomepage(source) {
     ["    if (salTier) {", "    if (salTier || !$('#finclunsal').checked) {"],
     ["  $('#fcompany').value = '';", "  $('#fcompany').value = '';\n  $('#fcategory').value = '';"],
     ["['fcompany', 'floc', 'sort', 'fsalary']", "['fcompany', 'floc', 'sort', 'fsalary', 'fcategory']"],
-    ["$('#q').addEventListener('input', () => render(true));",
-      "installDiscoveryControls();\n\n$('#q').addEventListener('input', () => render(true));"],
     ["Could not copy link automatically — copy the URL from your browser address bar",
       "Could not copy the role link. X and LinkedIn shares still open the role page."],
   ];
 
   for (const [before, after] of edits) source = replaceOnce(source, before, after);
-  return `const discoveryTopics = ${JSON.stringify(jobTopics)};\n${topicsFor}\n${installDiscoveryControls}\n` + source;
+  return `const discoveryTopics = ${JSON.stringify(jobTopics)};\n${topicsFor}\n` + source;
 }
 
 async function inlineCatalogueStyles(html) {
