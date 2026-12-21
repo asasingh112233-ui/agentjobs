@@ -1,0 +1,7 @@
+/* Keep the existing reset and theme. Prefix utilities to avoid collisions with the board's class names. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(aj);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./(home)";
+@source "../components";
+@source "../public/app.js";

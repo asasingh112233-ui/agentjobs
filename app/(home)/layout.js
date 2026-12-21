@@ -1,3 +1,4 @@
+import '../tailwind.css';
 import '../home.css';
 import '../v2.css';
 import '../fonts.css';
