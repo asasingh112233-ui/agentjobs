@@ -125,6 +125,736 @@ function applyLinkStatus(map) {
   if (JOBS.length > 0) render(false);
 }
 
+/* Search quality engine: normalization, bounded Levenshtein, bidirectional synonyms,
+   field-weighted ranking, and zero-result "did you mean" suggestions. Zero dependencies. */
+const SYNONYM_GROUPS = [
+  ['agent', 'agents', 'agentic'],
+  ['llm', 'llms', 'language model', 'language models', 'large language model', 'large language models'],
+  ['rag', 'retrieval', 'retrieval augmented', 'retrieval augmented generation'],
+  ['eval', 'evals', 'evaluation', 'evaluations'],
+  ['mcp', 'model context protocol'],
+  ['ml', 'machine learning'],
+  ['k8s', 'kubernetes']
+];
+const FIELD_WEIGHTS = {
+  title: 1000,
+  company: 600,
+  tags: 350,
+  summary: 150,
+  meta: 70
+};
+const MATCH_MULT_EXACT = 1.0;
+const MATCH_MULT_PREFIX = 0.82;
+const MATCH_MULT_SYNONYM = 0.65;
+const MATCH_MULT_TYPO_1 = 0.42;
+const MATCH_MULT_TYPO_2 = 0.30;
+const SECONDARY_FIELD_BONUS = 0.05;
+const PHRASE_BONUS_RATIO = 0.12;
+
+const SYNONYM_MAP = new Map();
+let MAX_SYNONYM_WORDS = 1;
+for (const group of SYNONYM_GROUPS) {
+  const normGroup = [...new Set(group.map((g) => normalizeSearchText(g)).filter(Boolean))];
+  for (const term of normGroup) {
+    const wc = term.split(' ').length;
+    if (wc > MAX_SYNONYM_WORDS) MAX_SYNONYM_WORDS = wc;
+    const prev = SYNONYM_MAP.get(term) || [];
+    const merged = new Set(prev);
+    for (const other of normGroup) {
+      if (other !== term) merged.add(other);
+    }
+    SYNONYM_MAP.set(term, [...merged]);
+  }
+}
+
+let SEARCH_INDEX = new WeakMap();
+let SEARCH_VOCAB = [];
+let SEARCH_VOCAB_BY_LEN = [];
+let SEARCH_EXACT_TOKENS = new Set();
+let SEARCH_SUGGEST_VOCAB = new Map();
+let SEARCH_SUGGEST_ENTRIES = [];
+let SEARCH_POSTINGS = new Map();
+let levPrevRow = new Int32Array(128);
+let levCurrRow = new Int32Array(128);
+
+function alphaMask(str) {
+  let mask = 0;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    if (c >= 97 && c <= 122) mask |= (1 << (c - 97));
+  }
+  return mask;
+}
+
+function popcount32(x) {
+  x -= (x >>> 1) & 0x55555555;
+  x = (x & 0x33333333) + ((x >>> 2) & 0x33333333);
+  x = (x + (x >>> 4)) & 0x0f0f0f0f;
+  return ((x * 0x01010101) >>> 24);
+}
+
+function normalizeSearchText(text) {
+  return String(text ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function tokenizeSearchText(text) {
+  const norm = normalizeSearchText(text);
+  return norm ? norm.split(' ') : [];
+}
+
+function ensureLevBuffers(len) {
+  if (levPrevRow.length < len) {
+    const size = Math.max(len, levPrevRow.length * 2);
+    levPrevRow = new Int32Array(size);
+    levCurrRow = new Int32Array(size);
+  }
+}
+
+function levenshtein(a, b, maxDist) {
+  const s1 = String(a ?? '');
+  const s2 = String(b ?? '');
+  if (s1 === s2) return 0;
+  let len1 = s1.length;
+  let len2 = s2.length;
+  const bounded = typeof maxDist === 'number' && Number.isFinite(maxDist);
+  const limit = bounded ? Math.max(0, Math.floor(maxDist)) : Math.max(len1, len2);
+  if (len1 === 0) return len2 <= limit ? len2 : limit + 1;
+  if (len2 === 0) return len1 <= limit ? len1 : limit + 1;
+  if (Math.abs(len1 - len2) > limit) return limit + 1;
+
+  // Keep the shorter string in outer/column swap so row buffer stays small.
+  let strA = s1;
+  let strB = s2;
+  if (len1 > len2) {
+    strA = s2;
+    strB = s1;
+    const tmp = len1;
+    len1 = len2;
+    len2 = tmp;
+  }
+
+  ensureLevBuffers(len2 + 1);
+  let prev = levPrevRow;
+  let curr = levCurrRow;
+  const initMax = Math.min(len2, limit + 1);
+  for (let j = 0; j <= initMax; j++) prev[j] = j;
+  for (let j = initMax + 1; j <= len2; j++) prev[j] = limit + 1;
+
+  for (let i = 1; i <= len1; i++) {
+    const start = Math.max(1, i - limit);
+    const end = Math.min(len2, i + limit);
+    curr[0] = i;
+    if (start > 1) curr[start - 1] = limit + 1;
+    let rowMin = limit + 1;
+    const chA = strA.charCodeAt(i - 1);
+    for (let j = start; j <= end; j++) {
+      const cost = chA === strB.charCodeAt(j - 1) ? 0 : 1;
+      const del = prev[j] + 1;
+      const ins = curr[j - 1] + 1;
+      const sub = prev[j - 1] + cost;
+      let val = del < ins ? del : ins;
+      if (sub < val) val = sub;
+      curr[j] = val;
+      if (val < rowMin) rowMin = val;
+    }
+    if (end < len2) curr[end + 1] = limit + 1;
+    if (bounded && rowMin > limit) return limit + 1;
+    const swap = prev;
+    prev = curr;
+    curr = swap;
+  }
+
+  const res = prev[len2];
+  return bounded && res > limit ? limit + 1 : res;
+}
+
+function maxTypoDistance(token) {
+  const len = token.length;
+  // Short tokens (<= 3 chars, e.g. n8n, rag, llm, mcp, ml, k8s) and short mixed-digit tokens
+  // stay exact-only so unrelated words never fuzzy-match them.
+  if (len <= 3) return 0;
+  if (len === 4) return /\d/.test(token) ? 0 : 1;
+  return 2;
+}
+
+function expandSynonyms(input) {
+  const norm = normalizeSearchText(input);
+  if (!norm) return [];
+  const syns = SYNONYM_MAP.get(norm);
+  return syns ? [norm, ...syns] : [norm];
+}
+
+function makeFieldIndex(text) {
+  const norm = normalizeSearchText(text);
+  const tokens = norm ? norm.split(' ') : [];
+  const tokenSet = new Set(tokens);
+  const uniqueTokens = tokenSet.size ? [...tokenSet] : [];
+  return {
+    norm,
+    padded: norm ? ' ' + norm + ' ' : ' ',
+    tokens: uniqueTokens,
+    tokenSet
+  };
+}
+
+function buildSearchEntry(j) {
+  const title = makeFieldIndex(j && j.title);
+  const company = makeFieldIndex(j && j.company);
+  const tags = makeFieldIndex(j && Array.isArray(j.tags) ? j.tags.join(' ') : '');
+  const summary = makeFieldIndex(j && j.summary);
+  const meta = makeFieldIndex([j && j.location, j && j.workMode, j && j.sourceName].filter(Boolean).join(' '));
+  return {
+    title,
+    company,
+    tags,
+    summary,
+    meta,
+    fields: [
+      { idx: title, weight: FIELD_WEIGHTS.title },
+      { idx: company, weight: FIELD_WEIGHTS.company },
+      { idx: tags, weight: FIELD_WEIGHTS.tags },
+      { idx: summary, weight: FIELD_WEIGHTS.summary },
+      { idx: meta, weight: FIELD_WEIGHTS.meta }
+    ]
+  };
+}
+
+function clearSearchIndex() {
+  SEARCH_INDEX = new WeakMap();
+  SEARCH_VOCAB = [];
+  SEARCH_VOCAB_BY_LEN = [];
+  SEARCH_EXACT_TOKENS = new Set();
+  SEARCH_SUGGEST_VOCAB = new Map();
+  SEARCH_SUGGEST_ENTRIES = [];
+  SEARCH_POSTINGS = new Map();
+}
+
+function buildSearchIndex(jobs) {
+  const index = new WeakMap();
+  const exactTokens = new Set();
+  const suggestVocab = new Map();
+  const fuzzyVocabSet = new Set();
+  const postings = new Map();
+
+  for (let i = 0; i < jobs.length; i++) {
+    const j = jobs[i];
+    const entry = buildSearchEntry(j);
+    index.set(j, entry);
+    const jobToks = new Set();
+
+    for (let f = 0; f < entry.fields.length; f++) {
+      const toks = entry.fields[f].idx.tokens;
+      for (let t = 0; t < toks.length; t++) {
+        const tok = toks[t];
+        exactTokens.add(tok);
+        jobToks.add(tok);
+        if (tok.length >= 4) fuzzyVocabSet.add(tok);
+      }
+    }
+
+    for (const tok of jobToks) {
+      let list = postings.get(tok);
+      if (!list) {
+        list = [];
+        postings.set(tok, list);
+      }
+      list.push(j);
+    }
+
+    // Build "did you mean" vocabulary from title, company, and tags only.
+    const tToks = entry.title.tokens;
+    for (let t = 0; t < tToks.length; t++) {
+      const tok = tToks[t];
+      if (tok.length >= 3) suggestVocab.set(tok, (suggestVocab.get(tok) || 0) + 3);
+    }
+    const cToks = entry.company.tokens;
+    for (let t = 0; t < cToks.length; t++) {
+      const tok = cToks[t];
+      if (tok.length >= 3) suggestVocab.set(tok, (suggestVocab.get(tok) || 0) + 3);
+    }
+    const gToks = entry.tags.tokens;
+    for (let t = 0; t < gToks.length; t++) {
+      const tok = gToks[t];
+      if (tok.length >= 3) suggestVocab.set(tok, (suggestVocab.get(tok) || 0) + 2);
+    }
+  }
+
+  const vocabList = [...fuzzyVocabSet];
+  const byLen = [];
+  for (let i = 0; i < vocabList.length; i++) {
+    const word = vocabList[i];
+    const len = word.length;
+    if (!byLen[len]) byLen[len] = [];
+    byLen[len].push({ word, mask: alphaMask(word) });
+  }
+
+  const suggestEntries = [];
+  for (const [word, freq] of suggestVocab.entries()) {
+    suggestEntries.push({ word, freq, len: word.length, mask: alphaMask(word) });
+  }
+
+  SEARCH_INDEX = index;
+  SEARCH_EXACT_TOKENS = exactTokens;
+  SEARCH_VOCAB = vocabList;
+  SEARCH_VOCAB_BY_LEN = byLen;
+  SEARCH_SUGGEST_VOCAB = suggestVocab;
+  SEARCH_SUGGEST_ENTRIES = suggestEntries;
+  SEARCH_POSTINGS = postings;
+}
+
+function parseQueryClauses(normQuery) {
+  const words = normQuery ? normQuery.split(' ') : [];
+  const clauses = [];
+  let i = 0;
+  while (i < words.length) {
+    let matchedLen = 0;
+    const maxLen = Math.min(MAX_SYNONYM_WORDS, words.length - i);
+    for (let len = maxLen; len >= 1; len--) {
+      const phrase = len === 1 ? words[i] : words.slice(i, i + len).join(' ');
+      if (SYNONYM_MAP.has(phrase)) {
+        clauses.push({
+          term: phrase,
+          tokens: len === 1 ? [phrase] : phrase.split(' '),
+          isPhrase: len > 1,
+          padded: ' ' + phrase + ' ',
+          synonyms: SYNONYM_MAP.get(phrase).map((s) => ({
+            term: s,
+            tokens: s.indexOf(' ') >= 0 ? s.split(' ') : [s],
+            isPhrase: s.indexOf(' ') >= 0,
+            padded: ' ' + s + ' '
+          }))
+        });
+        matchedLen = len;
+        break;
+      }
+    }
+    if (!matchedLen) {
+      const w = words[i];
+      clauses.push({
+        term: w,
+        tokens: [w],
+        isPhrase: false,
+        padded: ' ' + w + ' ',
+        synonyms: []
+      });
+      i += 1;
+    } else {
+      i += matchedLen;
+    }
+  }
+  return clauses;
+}
+
+function hasExactPhraseInCorpus(exactTokens, phrase) {
+  if (phrase.indexOf(' ') < 0) return exactTokens.has(phrase);
+  return false;
+}
+
+function compileSearchQuery(rawOrNormQuery, exactTokens, vocabByLen, postings) {
+  const norm = normalizeSearchText(rawOrNormQuery);
+  if (!norm) return null;
+  const clauses = parseQueryClauses(norm);
+  const compiledClauses = [];
+  const useByLen = Array.isArray(vocabByLen) && vocabByLen.length > 0 && Array.isArray(vocabByLen[4] || vocabByLen.find(Boolean));
+  const usePostings = postings && postings.size > 0;
+  let candidateSet = null;
+
+  for (let i = 0; i < clauses.length; i++) {
+    const c = clauses[i];
+    const maxDist = c.isPhrase ? 0 : maxTypoDistance(c.term);
+    let allowFuzzy = maxDist > 0;
+    if (allowFuzzy && exactTokens) {
+      if (hasExactPhraseInCorpus(exactTokens, c.term)) {
+        allowFuzzy = false;
+      } else {
+        for (let s = 0; s < c.synonyms.length; s++) {
+          if (hasExactPhraseInCorpus(exactTokens, c.synonyms[s].term)) {
+            allowFuzzy = false;
+            break;
+          }
+        }
+      }
+    }
+
+    let prefixTerms = null;
+    if (!c.isPhrase && c.term.length >= 4 && useByLen) {
+      prefixTerms = [];
+      const qLen = c.term.length;
+      for (let len = qLen + 1; len < vocabByLen.length; len++) {
+        const bucket = vocabByLen[len];
+        if (!bucket) continue;
+        for (let v = 0; v < bucket.length; v++) {
+          const w = bucket[v].word;
+          if (w.startsWith(c.term)) prefixTerms.push(w);
+        }
+      }
+    }
+
+    let fuzzyTerms = null;
+    if (allowFuzzy && useByLen) {
+      fuzzyTerms = [];
+      const qLen = c.term.length;
+      const qMask = alphaMask(c.term);
+      const minLen = Math.max(4, qLen - maxDist);
+      const maxLen = Math.min(vocabByLen.length - 1, qLen + maxDist);
+      for (let len = minLen; len <= maxLen; len++) {
+        const bucket = vocabByLen[len];
+        if (!bucket) continue;
+        for (let v = 0; v < bucket.length; v++) {
+          const item = bucket[v];
+          if (popcount32(qMask & ~item.mask) > maxDist || popcount32(item.mask & ~qMask) > maxDist) continue;
+          const d = levenshtein(c.term, item.word, maxDist);
+          if (d > 0 && d <= maxDist) fuzzyTerms.push({ word: item.word, dist: d });
+        }
+      }
+      if (fuzzyTerms.length > 1) fuzzyTerms.sort((a, b) => a.dist - b.dist);
+    }
+
+    if (usePostings) {
+      const clauseJobs = new Set();
+      const addToken = (tok) => {
+        const list = postings.get(tok);
+        if (!list) return;
+        for (let k = 0; k < list.length; k++) clauseJobs.add(list[k]);
+      };
+      const addPhrase = (toks) => {
+        // Pick the smallest posting list among the phrase's tokens as a sound superset.
+        let smallest = null;
+        for (let k = 0; k < toks.length; k++) {
+          const list = postings.get(toks[k]);
+          if (!list) { smallest = null; break; }
+          if (!smallest || list.length < smallest.length) smallest = list;
+        }
+        if (!smallest) return;
+        for (let k = 0; k < smallest.length; k++) clauseJobs.add(smallest[k]);
+      };
+
+      if (c.isPhrase) addPhrase(c.tokens);
+      else addToken(c.term);
+
+      for (let s = 0; s < c.synonyms.length; s++) {
+        const syn = c.synonyms[s];
+        if (syn.isPhrase) addPhrase(syn.tokens);
+        else addToken(syn.term);
+      }
+      if (prefixTerms) {
+        for (let p = 0; p < prefixTerms.length; p++) addToken(prefixTerms[p]);
+      }
+      if (fuzzyTerms) {
+        for (let z = 0; z < fuzzyTerms.length; z++) addToken(fuzzyTerms[z].word);
+      }
+
+      if (candidateSet === null) {
+        candidateSet = clauseJobs;
+      } else {
+        const next = new Set();
+        const smaller = candidateSet.size <= clauseJobs.size ? candidateSet : clauseJobs;
+        const larger = candidateSet.size <= clauseJobs.size ? clauseJobs : candidateSet;
+        for (const j of smaller) {
+          if (larger.has(j)) next.add(j);
+        }
+        candidateSet = next;
+      }
+    }
+
+    compiledClauses.push({
+      term: c.term,
+      isPhrase: c.isPhrase,
+      padded: c.padded,
+      synonyms: c.synonyms,
+      maxDist,
+      allowFuzzy,
+      prefixTerms,
+      fuzzyTerms
+    });
+  }
+
+  return {
+    norm,
+    padded: ' ' + norm + ' ',
+    isMultiWord: norm.indexOf(' ') >= 0,
+    clauses: compiledClauses,
+    candidateSet
+  };
+}
+
+function scoreClauseInField(field, clause) {
+  // 1. Exact token or exact phrase match
+  if (clause.isPhrase) {
+    if (field.padded.indexOf(clause.padded) >= 0) return MATCH_MULT_EXACT;
+  } else if (field.tokenSet.has(clause.term)) {
+    return MATCH_MULT_EXACT;
+  }
+
+  // 2. Bidirectional synonym exact token/phrase match (checked before prefix so
+  //    e.g. "eval" -> "evaluation" ranks as synonym rather than prefix)
+  const syns = clause.synonyms;
+  for (let s = 0; s < syns.length; s++) {
+    const syn = syns[s];
+    if (syn.isPhrase) {
+      if (field.padded.indexOf(syn.padded) >= 0) return MATCH_MULT_SYNONYM;
+    } else if (field.tokenSet.has(syn.term)) {
+      return MATCH_MULT_SYNONYM;
+    }
+  }
+
+  // 3. Prefix match for tokens of length >= 4 (no arbitrary infix matches like eval in retrieval)
+  if (!clause.isPhrase && clause.term.length >= 4) {
+    if (clause.prefixTerms) {
+      const pList = clause.prefixTerms;
+      const tSet = field.tokenSet;
+      for (let p = 0; p < pList.length; p++) {
+        if (tSet.has(pList[p])) return MATCH_MULT_PREFIX;
+      }
+    } else {
+      const toks = field.tokens;
+      for (let t = 0; t < toks.length; t++) {
+        if (toks[t].startsWith(clause.term)) return MATCH_MULT_PREFIX;
+      }
+    }
+  }
+
+  // 4. Bounded Levenshtein typo match
+  if (clause.allowFuzzy && clause.maxDist > 0) {
+    if (clause.fuzzyTerms) {
+      const fList = clause.fuzzyTerms;
+      const tSet = field.tokenSet;
+      for (let z = 0; z < fList.length; z++) {
+        if (tSet.has(fList[z].word)) {
+          return fList[z].dist === 1 ? MATCH_MULT_TYPO_1 : MATCH_MULT_TYPO_2;
+        }
+      }
+    } else {
+      const toks = field.tokens;
+      let bestDist = clause.maxDist + 1;
+      const qLen = clause.term.length;
+      const qMask = alphaMask(clause.term);
+      for (let t = 0; t < toks.length; t++) {
+        const cand = toks[t];
+        if (cand.length < 4 || Math.abs(cand.length - qLen) > clause.maxDist) continue;
+        const cMask = alphaMask(cand);
+        if (popcount32(qMask & ~cMask) > clause.maxDist || popcount32(cMask & ~qMask) > clause.maxDist) continue;
+        const d = levenshtein(clause.term, cand, clause.maxDist);
+        if (d > 0 && d < bestDist) {
+          bestDist = d;
+          if (bestDist === 1) break;
+        }
+      }
+      if (bestDist === 1) return MATCH_MULT_TYPO_1;
+      if (bestDist === 2) return MATCH_MULT_TYPO_2;
+    }
+  }
+
+  return 0;
+}
+
+function scoreCompiledQuery(entry, compiled) {
+  if (!compiled || !compiled.clauses.length) return 0;
+  let total = 0;
+  const clauses = compiled.clauses;
+  const fields = entry.fields;
+
+  for (let c = 0; c < clauses.length; c++) {
+    const clause = clauses[c];
+    let bestFieldScore = 0;
+    let secondaryScore = 0;
+    for (let f = 0; f < fields.length; f++) {
+      const mult = scoreClauseInField(fields[f].idx, clause);
+      if (mult > 0) {
+        const s = fields[f].weight * mult;
+        if (s > bestFieldScore) {
+          secondaryScore += bestFieldScore;
+          bestFieldScore = s;
+        } else {
+          secondaryScore += s;
+        }
+      }
+    }
+    if (bestFieldScore === 0) return 0;
+    total += bestFieldScore + secondaryScore * SECONDARY_FIELD_BONUS;
+  }
+
+  if (compiled.isMultiWord) {
+    for (let f = 0; f < fields.length; f++) {
+      if (fields[f].idx.padded.indexOf(compiled.padded) >= 0) {
+        total += fields[f].weight * PHRASE_BONUS_RATIO;
+        break;
+      }
+    }
+  }
+
+  return total;
+}
+
+function scoreJobMatch(jobOrEntry, query, options) {
+  const compiled = (query && typeof query === 'object' && Array.isArray(query.clauses))
+    ? query
+    : compileSearchQuery(
+      query,
+      options && options.exactTokens ? options.exactTokens : null,
+      options && options.vocabByLen ? options.vocabByLen : null,
+      options && options.postings ? options.postings : null
+    );
+  if (!compiled) return 0;
+  const entry = (jobOrEntry && Array.isArray(jobOrEntry.fields))
+    ? jobOrEntry
+    : (SEARCH_INDEX.get(jobOrEntry) || buildSearchEntry(jobOrEntry));
+  return scoreCompiledQuery(entry, compiled);
+}
+
+function buildSuggestEntries(jobs) {
+  const vocab = new Map();
+  for (let i = 0; i < jobs.length; i++) {
+    const j = jobs[i];
+    const entry = SEARCH_INDEX.get(j) || buildSearchEntry(j);
+    const tToks = entry.title.tokens;
+    for (let t = 0; t < tToks.length; t++) {
+      if (tToks[t].length >= 3) vocab.set(tToks[t], (vocab.get(tToks[t]) || 0) + 3);
+    }
+    const cToks = entry.company.tokens;
+    for (let t = 0; t < cToks.length; t++) {
+      if (cToks[t].length >= 3) vocab.set(cToks[t], (vocab.get(cToks[t]) || 0) + 3);
+    }
+    const gToks = entry.tags.tokens;
+    for (let t = 0; t < gToks.length; t++) {
+      if (gToks[t].length >= 3) vocab.set(gToks[t], (vocab.get(gToks[t]) || 0) + 2);
+    }
+  }
+  const entries = [];
+  for (const [word, freq] of vocab.entries()) {
+    entries.push({ word, freq, len: word.length, mask: alphaMask(word) });
+  }
+  return entries;
+}
+
+function maxSuggestDistance(token) {
+  const len = token.length;
+  if (len <= 2) return 0;
+  if (len === 3) return 1;
+  if (len === 4) return 2;
+  if (len <= 7) return 3;
+  return Math.min(4, Math.floor(len * 0.45));
+}
+
+function hasAnyMatch(jobs, query, exactTokens, vocabByLen, postings) {
+  const compiled = compileSearchQuery(query, exactTokens, vocabByLen, postings);
+  if (!compiled) return false;
+  const candSet = compiled.candidateSet;
+  if (candSet && candSet.size === 0) return false;
+  for (let i = 0; i < jobs.length; i++) {
+    const j = jobs[i];
+    if (candSet && !candSet.has(j)) continue;
+    const entry = SEARCH_INDEX.get(j) || buildSearchEntry(j);
+    if (scoreCompiledQuery(entry, compiled) > 0) return true;
+  }
+  return false;
+}
+
+function suggestQuery(rawQuery, jobs, options) {
+  const norm = normalizeSearchText(rawQuery);
+  if (!norm) return '';
+  const list = Array.isArray(jobs) ? jobs : JOBS;
+  if (!list.length) return '';
+
+  const hasOtherFilters = Boolean(options && options.hasOtherFilters);
+  const useGlobalIndex = Boolean(options && options.useGlobalIndex) || (SEARCH_SUGGEST_ENTRIES.length > 0 && list === JOBS);
+  const useGlobalVocab = SEARCH_SUGGEST_ENTRIES.length > 0 && ((!hasOtherFilters && useGlobalIndex) || list === JOBS);
+  const vocabEntries = useGlobalVocab ? SEARCH_SUGGEST_ENTRIES : buildSuggestEntries(list);
+  if (!vocabEntries.length) return '';
+
+  const exactTokens = (useGlobalIndex && SEARCH_EXACT_TOKENS.size > 0) ? SEARCH_EXACT_TOKENS : null;
+  const vocabByLen = (useGlobalIndex && SEARCH_VOCAB_BY_LEN.length > 0) ? SEARCH_VOCAB_BY_LEN : null;
+  const postings = (useGlobalIndex && SEARCH_POSTINGS.size > 0) ? SEARCH_POSTINGS : null;
+
+  const tokens = norm.split(' ');
+  const perTokenCands = [];
+  let hasAnyChange = false;
+
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    const maxDist = maxSuggestDistance(tok);
+    if (maxDist === 0) {
+      perTokenCands.push([]);
+      continue;
+    }
+    // Avoid suggesting misleading replacements for valid domain terms when restrictive filters caused 0 hits.
+    if (hasOtherFilters && exactTokens && exactTokens.has(tok)) {
+      perTokenCands.push([]);
+      continue;
+    }
+
+    const tokMatchesAlready = hasAnyMatch(list, tok, exactTokens, vocabByLen, postings);
+    if (tokMatchesAlready && tokens.length > 1) {
+      perTokenCands.push([]);
+      continue;
+    }
+
+    const tokLen = tok.length;
+    const tokMask = alphaMask(tok);
+    const tokFirst = tok.charCodeAt(0);
+    const cands = [];
+    for (let e = 0; e < vocabEntries.length; e++) {
+      const item = vocabEntries[e];
+      if (item.word === tok) continue;
+      if (Math.abs(item.len - tokLen) > maxDist) continue;
+      if (popcount32(tokMask & ~item.mask) > maxDist || popcount32(item.mask & ~tokMask) > maxDist) continue;
+      const d = levenshtein(tok, item.word, maxDist);
+      if (d > 0 && d <= maxDist) {
+        const sameFirst = item.word.charCodeAt(0) === tokFirst ? 1 : 0;
+        cands.push({ word: item.word, dist: d, sameFirst, freq: item.freq });
+      }
+    }
+    cands.sort((a, b) => (a.dist - b.dist) || (b.sameFirst - a.sameFirst) || (b.freq - a.freq) || a.word.localeCompare(b.word));
+    const top = cands.slice(0, 6);
+    if (top.length) hasAnyChange = true;
+    perTokenCands.push(top);
+  }
+
+  if (!hasAnyChange) return '';
+
+  // Try replacing one token at a time first, preferring smallest edit distance overall.
+  const trials = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const cands = perTokenCands[i];
+    for (let k = 0; k < cands.length; k++) {
+      const next = tokens.slice();
+      next[i] = cands[k].word;
+      trials.push({ q: next.join(' '), dist: cands[k].dist, sameFirst: cands[k].sameFirst, freq: cands[k].freq });
+    }
+  }
+  trials.sort((a, b) => (a.dist - b.dist) || (b.sameFirst - a.sameFirst) || (b.freq - a.freq));
+
+  for (let i = 0; i < trials.length; i++) {
+    if (trials[i].q !== norm && hasAnyMatch(list, trials[i].q, exactTokens, vocabByLen, postings)) {
+      return trials[i].q;
+    }
+  }
+
+  // Fallback for multi-word queries where two tokens both have typos.
+  const failedIndices = [];
+  for (let i = 0; i < tokens.length; i++) {
+    if (perTokenCands[i].length > 0) failedIndices.push(i);
+  }
+  if (failedIndices.length >= 2) {
+    const next = tokens.slice();
+    for (let i = 0; i < failedIndices.length; i++) {
+      const idx = failedIndices[i];
+      next[idx] = perTokenCands[idx][0].word;
+    }
+    const candidate = next.join(' ');
+    if (candidate !== norm && hasAnyMatch(list, candidate, exactTokens, vocabByLen, postings)) {
+      return candidate;
+    }
+  }
+
+  return '';
+}
+
 function formatBrandNbsp(name) {
   return String(name || '')
     .replace(/\b(Scale|Mistral|Together|Arize|Fireworks|Relevance|Acme)\s+AI\b/g, '$1\u00A0AI')
@@ -493,6 +1223,20 @@ function renderEmptyState(isError) {
   const detail = activeParts.length
     ? `Active filters (${activeParts.join(' · ')}) returned zero verified roles`
     : 'No verified roles match those filters right now';
+  const didYouMean = qVal
+    ? (() => {
+      const catEl = $('#fcategory');
+      const hasOtherFilters = Boolean(
+        savedOnly || activeMode || activeSen || $('#fcompany').value || $('#floc').value ||
+        $('#fsalary').value || !$('#finclunsal').checked || (catEl && catEl.value)
+      );
+      const pool = visible({ skipQuery: true });
+      return suggestQuery(qVal, pool, { hasOtherFilters, useGlobalIndex: true });
+    })()
+    : '';
+  const didYouMeanHtml = didYouMean
+    ? `\n      <p class="empty-did-you-mean">Did you mean <button type="button" class="did-you-mean-btn" id="did-you-mean-btn" data-suggest-query="${esc(didYouMean)}">${esc(didYouMean)}</button>?</p>`
+    : '';
   const suggest = JOBS.filter((j) => j.status !== 'closed')
     .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured))
       || String(b.verifiedAt || '').localeCompare(String(a.verifiedAt || '')))
@@ -506,7 +1250,7 @@ function renderEmptyState(isError) {
     <div class="empty-state" role="status">
       <div>${svgIcon('search', 20)}</div>
       <h3 class="empty-title">No Matching Roles Found</h3>
-      <p class="empty-desc">${detail}</p>${suggestHtml}
+      <p class="empty-desc">${detail}</p>${didYouMeanHtml}${suggestHtml}
       <div class="empty-actions">
         <button type="button" class="btn-primary" id="empty-reset">Reset All Filters</button>
       </div>
@@ -516,6 +1260,7 @@ function renderEmptyState(isError) {
 function applyData(d) {
     JOBS = (d.jobs || []).map((j) => ({ ...j, seniority: j.seniority || getSeniority(j.title) }));
     META = d;
+    buildSearchIndex(JOBS);
 
   setControlsDisabled(false);
 
@@ -658,6 +1403,7 @@ async function boot() {
   } catch (e) {
     JOBS = [];
     META = {};
+    clearSearchIndex();
     $('#stat-roles').textContent = '—';
     $('#stat-companies').textContent = '—';
     $('#stat-remote').textContent = '—';
@@ -689,17 +1435,19 @@ async function boot() {
   applyData(fresh);
 }
 
-function visible() {
-  const q = $('#q').value.trim().toLowerCase();
+function visible(opts) {
+  const q = $('#q').value.trim();
   const company = $('#fcompany').value;
   const loc = $('#floc').value;
   const showAllExpired = new URLSearchParams(location.search).has('show-all');
+  const saved = savedOnly ? savedSet() : null;
+  const skipQuery = Boolean(opts && opts.skipQuery);
 
   let out = JOBS.filter((j) => {
     // Reuse the expired-role gate pattern: expired roles are hidden unless ?show-all,
     // while dead links from link_status.json are kept visible and flagged instead of dropped.
     if (!showAllExpired && isExpired(j)) return false;
-    if (savedOnly && !savedSet().has(j.id)) return false;
+    if (saved && !saved.has(j.id)) return false;
     if (activeMode && j.workMode !== activeMode) return false;
     if (activeSen && j.seniority !== activeSen) return false;
     if (company && j.company !== company) return false;
@@ -710,14 +1458,43 @@ function visible() {
       if (mn === null) { if (!$('#finclunsal').checked) return false; }
       else if (mn < salTier) return false;
     }
-    if (q) {
-      const hay = `${j.title} ${j.company} ${(j.tags || []).join(' ')} ${j.location} ${j.workMode} ${j.sourceName} ${j.summary || ''}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
     return true;
   });
 
+  if (skipQuery) return out;
+
   const sort = +$('#sort').value;
+  const normQ = normalizeSearchText(q);
+  if (normQ) {
+    const compiled = compileSearchQuery(normQ, SEARCH_EXACT_TOKENS, SEARCH_VOCAB_BY_LEN, SEARCH_POSTINGS);
+    const candSet = compiled ? compiled.candidateSet : null;
+    if (candSet && candSet.size === 0) return [];
+    const scored = [];
+    for (let i = 0; i < out.length; i++) {
+      const j = out[i];
+      if (candSet && !candSet.has(j)) continue;
+      const entry = SEARCH_INDEX.get(j) || buildSearchEntry(j);
+      const score = scoreCompiledQuery(entry, compiled);
+      if (score > 0) {
+        scored.push({
+          job: j,
+          score,
+          dead: Number(j.status === 'closed' || isDeadLink(j)),
+          feat: Number(Boolean(j.featured))
+        });
+      }
+    }
+    scored.sort((a, b) => {
+      if (a.dead !== b.dead) return a.dead - b.dead;
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.feat !== a.feat) return b.feat - a.feat;
+      if (sort === 1) return (money(b.job.salary) || 0) - (money(a.job.salary) || 0);
+      if (sort === 2) return a.job.company.localeCompare(b.job.company);
+      return 0;
+    });
+    return scored.map((x) => x.job);
+  }
+
   out = [...out];
   if (sort === 1) out.sort((a, b) => (money(b.salary) || 0) - (money(a.salary) || 0));
   if (sort === 2) out.sort((a, b) => a.company.localeCompare(b.company));
@@ -852,6 +1629,14 @@ function render(syncUrl = true) {
     $('#list').innerHTML = renderEmptyState(false);
     const emptyBtn = $('#empty-reset');
     if (emptyBtn) emptyBtn.addEventListener('click', () => resetFilters(true));
+    const dymBtn = $('#did-you-mean-btn');
+    if (dymBtn) {
+      dymBtn.addEventListener('click', () => {
+        $('#q').value = dymBtn.dataset.suggestQuery || '';
+        render(true);
+        $('#q').focus();
+      });
+    }
   } else {
     $('#list').innerHTML = standard.map(ledgerRow).join('');
   }
