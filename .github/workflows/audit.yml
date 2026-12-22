@@ -29,7 +29,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: validate
-    timeout-minutes: 10
     steps:
       - name: Live site serves the promised artifacts
         run: |
