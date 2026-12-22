@@ -81,7 +81,7 @@ describe('JobPosting JSON-LD enrichment', () => {
     expect(parsed.baseSalary['@type']).toBe('MonetaryAmount');
     expect(parsed.baseSalary.value.minValue).toBeGreaterThan(0);
     expect(parsed.baseSalary.value.maxValue).toBeGreaterThanOrEqual(parsed.baseSalary.value.minValue);
-    expect(parsed.datePosted).toBe(salariedJob.verifiedAt.slice(0, 10));
+    expect(parsed.datePosted).toBe(String(salariedJob.publishedAt || salariedJob.firstSeenAt || salariedJob.verifiedAt).slice(0, 10));
     expect(parsed.hiringOrganization.name).toBe(salariedJob.company);
 
     const remoteJob = live.find((j) => j.workMode === 'Remote');
