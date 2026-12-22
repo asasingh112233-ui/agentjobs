@@ -17,8 +17,23 @@ export default function SavedJobs() {
       <p className="nav">
         <a href="/">AgentJobs home</a> · <a href="/jobs/">All roles</a> · <a href="/regions/">Regions</a> · <a href="/companies/">Companies</a> · <a href="/jobs/rss.xml">RSS</a>
       </p>
-      <button type="button" id="saved-clear" hidden>Clear all saved</button>
-      <ul id="saved-list" hidden></ul>
+      <div className="saved-actions">
+        <button type="button" id="saved-share" className="btn-inline btn-inline-primary" disabled>Create share link</button>
+        <button type="button" id="saved-clear" className="btn-inline" hidden>Clear all saved</button>
+      </div>
+      <section id="saved-share-panel" className="share-panel" aria-labelledby="saved-share-label" hidden>
+        <label id="saved-share-label" htmlFor="saved-share-url" className="share-label">
+          Public share link (snapshot stored in the URL — no account or server storage)
+        </label>
+        <div className="share-url-row">
+          <input type="text" id="saved-share-url" className="share-url-input" readOnly aria-label="Shareable shortlist URL" />
+          <button type="button" id="saved-share-copy" className="btn-inline">Copy link</button>
+          <a id="saved-share-open" className="btn-inline share-open-link" href="/s">Open shared view</a>
+        </div>
+        <p id="saved-share-warning" className="share-warning" role="alert" hidden></p>
+      </section>
+      <p id="saved-share-status" className="meta share-status" aria-live="polite" hidden></p>
+      <ul id="saved-list" className="saved-list" hidden></ul>
       <section id="saved-empty">
         <p>No saved jobs yet. Click the star button on any role on the <a href="/">job board</a> to keep a shortlist here in your browser.</p>
         <p className="nav"><a href="/">Browse open roles</a> · <a href="/jobs/remote/">Remote jobs</a></p>
@@ -26,6 +41,7 @@ export default function SavedJobs() {
       <noscript>
         <p>Enable JavaScript to view roles saved in your browser.</p>
       </noscript>
+      <Script src="/shortlist-share.js" strategy="afterInteractive" />
       <Script src="/saved.js" strategy="afterInteractive" />
     </main>
   );

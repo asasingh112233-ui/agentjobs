@@ -4,7 +4,15 @@
   var listEl = document.getElementById('saved-list');
   var emptyEl = document.getElementById('saved-empty');
   var clearBtn = document.getElementById('saved-clear');
+  var shareBtn = document.getElementById('saved-share');
+  var sharePanel = document.getElementById('saved-share-panel');
+  var shareUrlInput = document.getElementById('saved-share-url');
+  var shareCopyBtn = document.getElementById('saved-share-copy');
+  var shareOpenLink = document.getElementById('saved-share-open');
+  var shareWarningEl = document.getElementById('saved-share-warning');
+  var shareStatusEl = document.getElementById('saved-share-status');
   var jobsById = new Map();
+  var matchedJobs = [];
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -36,6 +44,25 @@
     } catch (e) {}
   }
 
+  function hideSharePanel() {
+    if (sharePanel) sharePanel.hidden = true;
+    if (shareUrlInput) shareUrlInput.value = '';
+    if (shareWarningEl) {
+      shareWarningEl.textContent = '';
+      shareWarningEl.hidden = true;
+    }
+    if (shareStatusEl) {
+      shareStatusEl.textContent = '';
+      shareStatusEl.hidden = true;
+    }
+  }
+
+  function setShareStatus(text) {
+    if (!shareStatusEl) return;
+    shareStatusEl.textContent = text;
+    shareStatusEl.hidden = !text;
+  }
+
   function render() {
     var ids = readSavedIds();
     var matched = [];
@@ -43,6 +70,7 @@
       var job = jobsById.get(ids[i]);
       if (job) matched.push(job);
     }
+    matchedJobs = matched;
 
     if (countEl) {
       countEl.textContent = matched.length === 1
@@ -50,6 +78,8 @@
         : matched.length + ' saved roles';
     }
     if (clearBtn) clearBtn.hidden = matched.length === 0;
+    if (shareBtn) shareBtn.disabled = matched.length === 0;
+    hideSharePanel();
 
     if (!matched.length) {
       if (listEl) {
@@ -93,6 +123,69 @@
     clearBtn.addEventListener('click', function () {
       writeSavedIds([]);
       render();
+    });
+  }
+
+  if (shareBtn) {
+    shareBtn.addEventListener('click', function () {
+      if (!matchedJobs.length) {
+        hideSharePanel();
+        setShareStatus('Save at least one role to create a share link.');
+        return;
+      }
+      var share = window.AgentJobsShortlistShare;
+      if (!share || typeof share.encodeShortlist !== 'function') {
+        setShareStatus('Share link encoder is unavailable. Please refresh the page.');
+        return;
+      }
+      shareBtn.disabled = true;
+      share.encodeShortlist(matchedJobs, { origin: window.location.origin })
+        .then(function (result) {
+          shareBtn.disabled = matchedJobs.length === 0;
+          if (shareUrlInput) shareUrlInput.value = result.url;
+          if (shareOpenLink) shareOpenLink.href = '/s#' + result.payload;
+          if (sharePanel) sharePanel.hidden = false;
+          if (shareWarningEl) {
+            if (result.warnings && result.warnings.length) {
+              shareWarningEl.textContent = result.warnings.join(' ');
+              shareWarningEl.hidden = false;
+            } else {
+              shareWarningEl.textContent = '';
+              shareWarningEl.hidden = true;
+            }
+          }
+          setShareStatus(
+            'Share link ready for ' + result.roleCount + (result.roleCount === 1 ? ' role.' : ' roles.')
+          );
+        })
+        .catch(function () {
+          shareBtn.disabled = matchedJobs.length === 0;
+          setShareStatus('Unable to create a share link right now.');
+        });
+    });
+  }
+
+  if (shareCopyBtn && shareUrlInput) {
+    shareCopyBtn.addEventListener('click', function () {
+      var text = shareUrlInput.value;
+      if (!text) return;
+      function fallbackCopy() {
+        try {
+          shareUrlInput.focus();
+          shareUrlInput.select();
+          var ok = document.execCommand && document.execCommand('copy');
+          setShareStatus(ok ? 'Copied share link to clipboard.' : 'Select and copy the link above.');
+        } catch (e) {
+          setShareStatus('Select and copy the link above.');
+        }
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text)
+          .then(function () { setShareStatus('Copied share link to clipboard.'); })
+          .catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
     });
   }
 
