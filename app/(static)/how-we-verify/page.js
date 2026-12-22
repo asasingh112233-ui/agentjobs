@@ -1,4 +1,28 @@
 import { SITE } from '../../../lib/data';
+import { buildFaqPageLd } from '../../../lib/faq-ld.mjs';
+
+const FAQ_LD = buildFaqPageLd([
+  {
+    question: 'Where listings come from',
+    answer:
+      'Two sources only. First, hand-verified roles added one by one while the board was built \u2014 each checked on the company\u2019s own careers page at the moment it was added. Second, roles read live from companies\u2019 own applicant-tracking APIs (Greenhouse, Lever, Ashby, SmartRecruiters). An ATS listing comes back from the company\u2019s own job-board infrastructure at the moment of the read, so the opening exists right then. We never read other job boards, repost scrapers, or third-party aggregators.',
+  },
+  {
+    question: 'How a check works',
+    answer:
+      'Each provider read pulls the board\u2019s current openings straight from the ATS endpoint, then merges them into the dataset: the title, location, work mode and apply link all come from the company\u2019s own record, and the apply link is the company\u2019s own application URL, not an interstitial we control.',
+  },
+  {
+    question: 'How often, and what \u201cverified\u201d means',
+    answer:
+      'The full board is re-checked nightly, and every job in the public dataset carries a verifiedAt date: the last time that specific listing was seen live on its company\u2019s board. A role whose posting disappears from the ATS stops counting as open on the board, but keeps its history instead of vanishing, so an application you already started still has a record.',
+  },
+  {
+    question: 'What we do not claim',
+    answer:
+      'We show salary bands exactly as employers post them, in the currency and format of the posting \u2014 never converted, never guessed. Where a posting lists no pay, the listing says so rather than estimating one. "Open" always means: seen live on the company\u2019s own board on the date shown.',
+  },
+]);
 
 export const metadata = {
   title: 'How we verify every AgentJobs listing',
@@ -10,6 +34,7 @@ export const metadata = {
 export default function HowWeVerify() {
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_LD).replace(/</g, '\\u003c') }} />
       <div dangerouslySetInnerHTML={{
         __html:
           '<p class="eyebrow">AgentJobs \u00b7 Method</p>\n'

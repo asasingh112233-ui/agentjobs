@@ -1,5 +1,14 @@
 import { SITE } from '../../../lib/data';
+import { buildFaqPageLd } from '../../../lib/faq-ld.mjs';
 import styles from '../../../components/JobTools.module.css';
+
+const FAQ_LD = buildFaqPageLd([
+  {
+    question: 'What you can ask',
+    answer:
+      'search_roles finds roles by keyword, work mode, seniority and published minimum USD pay. get_role returns the original posting, application link and verification date for a role ID. get_stats shows open roles, companies, work modes and pay coverage. Try \u201cFind remote evals jobs with a published starting salary of at least $150,000.\u201d',
+  },
+]);
 
 export const metadata = {
   title: 'AgentJobs MCP server | AgentJobs',
@@ -12,6 +21,7 @@ const endpoint = SITE + '/mcp';
 export default function McpGuide() {
   return (
     <main className={styles.tools}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_LD).replace(/</g, '\\u003c') }} />
       <p className="nav"><a href="/">AgentJobs</a> · <a href="/jobs/">All roles</a></p>
       <h1>Find AI agent jobs from your assistant</h1>
       <p>Connect AgentJobs to search verified openings, look up a specific role, or see what’s hiring. The server reads the public catalogue and requires no AgentJobs account.</p>

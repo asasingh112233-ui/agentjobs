@@ -1,9 +1,28 @@
 import { SITE } from '../../../../lib/data';
+import { buildFaqPageLd } from '../../../../lib/faq-ld.mjs';
 import styles from '../guides.module.css';
 
 const SLUG = 'portfolio-that-gets-replies';
 const TITLE = 'The portfolio that gets replies';
 const DESC = 'How to build an AI agent engineering portfolio that hiring engineers actually read: narrow scope, typed tool contracts, reproducible evals, failure traces, and an honest README.';
+
+const FAQ_LD = buildFaqPageLd([
+  {
+    question: 'Why most agent portfolios get skipped',
+    answer:
+      'Reviewers have limited time between meetings and pull requests. When they open a repo and find a single prompt wrapping an SDK, hardcoded keys or fragile setup steps, and no tests, they close the tab. They are not looking for a flashy UI \u2014 they are looking for signs you can handle bad inputs, failing tools, regressions, and bounded latency or cost.',
+  },
+  {
+    question: 'What one strong project contains',
+    answer:
+      'You only need one deeply built project if it demonstrates the engineering decisions a real team makes every week: A narrow, testable problem: pick something with clear pass/fail criteria \u2014 PR check triage, structured invoice extraction with schema checks, SQL query validation against a sample database, or support-ticket routing with escalation rules. Avoid vague \u201cautonomous personal assistant\u201d demos. Typed tool contracts and guardrails: validate every tool argument against a strict schema, return informative error messages to the model when a call fails, cap step counts and retries, and gate destructive side effects behind explicit confirmation or dry-run mode. An eval suite checked into the repo: include realistic and adversarial fixture cases plus one command to run them. Mix deterministic checks (schema validity, exact tool choice, policy rules) with carefully documented rubrics if you use a model grader. Never cite accuracy figures you cannot reproduce from the repo. Recorded traces of wins and failures: commit sanitized sample traces showing a clean run, a run that broke, what the trace revealed, and the code or prompt change that resolved it. Frictionless inspection: provide a fixture/mock mode so reviewers can run tests without supplying paid API keys, alongside a short recorded walkthrough showing the system working end to end.',
+  },
+  {
+    question: 'What to leave out',
+    answer:
+      'Multi-agent roleplay demos where personas just pass text back and forth with no measurable task. Template forks where the only meaningful diff is a system prompt or CSS theme. Cherry-picked video clips with no repository, no tests, and no failure cases. Unverified metrics or vague claims about \u201cproduction-ready\u201d scale without load tests or constraints explaining what that means.',
+  },
+]);
 
 export const metadata = {
   title: `${TITLE} | AgentJobs`,
@@ -20,6 +39,7 @@ export const metadata = {
 export default function PortfolioThatGetsRepliesGuide() {
   return (
     <main className={styles.guide}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_LD).replace(/</g, '\\u003c') }} />
       <p className="eyebrow">AgentJobs · Guides</p>
       <nav aria-label="Breadcrumb" className="crumbs">
         <a href="/">AgentJobs</a>
