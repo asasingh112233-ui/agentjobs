@@ -17,7 +17,7 @@ for (const dirIndex of ['jobs', 'companies', 'regions', 'how-we-verify', 'guides
 
 if (existsSync('data/link_status.json')) {
   mkdirSync('out/data', { recursive: true });
-  copyFileSync('data/link_status.json', 'out/data/link_status.json');
+  writeFileSync('out/data/link_status.json', JSON.stringify(JSON.parse(readFileSync('data/link_status.json', 'utf8'))));
 }
 
 // Which page gets which real script once the framework is gone.
@@ -41,6 +41,7 @@ const walk = (dir, acc = []) => {
   return acc;
 };
 
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const htmlFiles = walk('out').filter((f) => f.endsWith('.html'));
 
 for (const file of htmlFiles) {
@@ -59,10 +60,15 @@ for (const file of htmlFiles) {
 
   const scripts = PAGE_SCRIPTS[rel];
   if (scripts && scripts.length) {
-    const tags = scripts
-      .map((s) => (s.startsWith('http') ? `<script src="${s}"></script>` : `<script defer src="${s}"></script>`))
-      .join('\n  ');
-    html = html.replace('</body>', `  ${tags}\n</body>`);
+    const missing = scripts.filter(
+      (s) => !new RegExp(`<script[^>]*\\bsrc="${escapeRe(s)}"`).test(html),
+    );
+    if (missing.length) {
+      const tags = missing
+        .map((s) => (s.startsWith('http') ? `<script src="${s}"></script>` : `<script defer src="${s}"></script>`))
+        .join('\n  ');
+      html = html.replace('</body>', `  ${tags}\n</body>`);
+    }
   }
 
   writeFileSync(file, html);
