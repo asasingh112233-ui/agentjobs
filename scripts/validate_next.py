@@ -292,7 +292,7 @@ def main():
     else:
         s_jobs = shipped["jobs"]
         s_hand = hand_verified_count(s_jobs)
-        s_ats = {name: sum(1 for j in s_jobs if j["sourceName"] == name and j["verifiedAt"][:10] > SEED_LAST_VERIFIED)
+        s_ats = {name: sum(1 for j in s_jobs if j["sourceName"] == name and (j.get("firstSeenAt") or j["verifiedAt"])[:10] > SEED_LAST_VERIFIED)
                  for name in ATS_SOURCES}
         if int(m_src.group(1)) != len(s_jobs):
             fail("shipped sourceSummary role count %s != %d jobs" % (m_src.group(1), len(s_jobs)))

@@ -29,7 +29,7 @@ REQUIRED_JOB_FIELDS = {
     "seniority": str, "sourceName": str, "sourceUrl": str, "summary": str,
     "tags": list, "title": str, "verifiedAt": str, "workMode": str,
 }
-OPTIONAL_JOB_FIELDS = {"status", "publishedAt", "expiresAt", "closedAt"}  # status only "closed", set by nightly link verification; the three dates are only ever set from real data, never invented
+OPTIONAL_JOB_FIELDS = {"status", "publishedAt", "expiresAt", "closedAt", "firstSeenAt"}  # status only "closed", set by nightly link verification; the three dates are only ever set from real data, never invented
 SENIORITY_LEVELS = {"Mid / Core", "Senior", "Staff & Lead"}
 WORK_MODES = {"Remote", "Hybrid", "On-site"}
 EMPLOYMENT_TYPES = {"Full-time"}
@@ -108,7 +108,7 @@ def main():
     else:
         n_roles, n_companies, n_hand, n_gh, n_ashby, n_lever, n_sr, rechecked = m.groups()
         hand = hand_verified_count(jobs)
-        ats = {name: sum(1 for j in jobs if j["sourceName"] == name and j["verifiedAt"][:10] > SEED_LAST_VERIFIED)
+        ats = {name: sum(1 for j in jobs if j["sourceName"] == name and (j.get("firstSeenAt") or j["verifiedAt"])[:10] > SEED_LAST_VERIFIED)
                for name in ATS_SOURCES}
         check(int(n_roles) == len(jobs), "sourceSummary role count %s != %d jobs" % (n_roles, len(jobs)))
         check(int(n_companies) == len({j["company"] for j in jobs}), "sourceSummary company count %s != %d unique companies" % (n_companies, len({j["company"] for j in jobs})))

@@ -27,7 +27,7 @@ ATS_SOURCES = ("Greenhouse", "Ashby", "Lever", "SmartRecruiters")
 
 def hand_verified_count(jobs):
     """Roles verified on or before the seed cutoff (the hand-verified set)."""
-    return sum(1 for j in jobs if j.get("verifiedAt", "")[:10] <= SEED_LAST_VERIFIED)
+    return sum(1 for j in jobs if (j.get("firstSeenAt") or j.get("verifiedAt", ""))[:10] <= SEED_LAST_VERIFIED)
 
 
 def ingested_by_source(jobs):
@@ -36,7 +36,7 @@ def ingested_by_source(jobs):
     return {
         name: sum(1 for j in jobs
                   if j.get("sourceName") == name
-                  and j.get("verifiedAt", "")[:10] > SEED_LAST_VERIFIED)
+                  and (j.get("firstSeenAt") or j.get("verifiedAt", ""))[:10] > SEED_LAST_VERIFIED)
         for name in ATS_SOURCES
     }
 

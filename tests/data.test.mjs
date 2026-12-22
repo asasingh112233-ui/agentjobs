@@ -35,7 +35,7 @@ describe('dataset integrity (what ships)', () => {
     const ats = (name) => jobs.filter((j) => j.sourceName === name && j.verifiedAt.slice(0, 10) > seedLast).length;
     expect(Number(m[1])).toBe(jobs.length);
     expect(Number(m[2])).toBe(new Set(jobs.map((j) => j.company)).size);
-    expect(Number(m[3]), 'hand-verified count').toBe(jobs.filter((j) => j.verifiedAt.slice(0, 10) <= seedLast).length);
+    expect(Number(m[3]), 'hand-verified count').toBe(jobs.filter((j) => (j.firstSeenAt || j.verifiedAt).slice(0, 10) <= seedLast).length);
     expect(Number(m[4]), 'Greenhouse ingested').toBe(ats('Greenhouse'));
     expect(Number(m[5]), 'Ashby ingested').toBe(ats('Ashby'));
     expect(Number(m[6]), 'Lever ingested').toBe(ats('Lever'));
