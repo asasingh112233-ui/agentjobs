@@ -18,6 +18,7 @@ describe('build smoke: everything the site promises exists on disk', () => {
     expect(urls, 'companies index').toContain('https://agent-jobs.pages.dev/companies/');
     expect(urls, 'regions index').toContain('https://agent-jobs.pages.dev/regions/');
     expect(urls, 'saved').toContain('https://agent-jobs.pages.dev/saved');
+    expect(urls, 'api').toContain('https://agent-jobs.pages.dev/api');
     expect(urls, 'how-we-verify').toContain('https://agent-jobs.pages.dev/how-we-verify/');
     expect(urls, 'guides index').toContain('https://agent-jobs.pages.dev/guides/');
     for (const slug of [
@@ -27,11 +28,11 @@ describe('build smoke: everything the site promises exists on disk', () => {
     ]) {
       expect(urls, slug).toContain(`https://agent-jobs.pages.dev/guides/${slug}/`);
     }
-    expect(urls.length).toBe(live.length + 24 + companies.length + 2 + 2 + regions.length + 4);
+    expect(urls.length).toBe(live.length + 25 + companies.length + 2 + 2 + regions.length + 4);
     for (const job of live) {
       expect(urls, job.id).toContain(`https://agent-jobs.pages.dev/jobs/${job.id}`);
     }
-    for (const page of ['/jobs/', '/jobs/remote/', '/jobs/evals/', '/jobs/200k/', '/jobs/san-francisco/', '/mcp', '/privacy']) {
+    for (const page of ['/jobs/', '/jobs/remote/', '/jobs/evals/', '/jobs/200k/', '/jobs/san-francisco/', '/api', '/mcp', '/privacy']) {
       expect(urls, page).toContain(`https://agent-jobs.pages.dev${page}`);
     }
     expect(urls.some((u) => u.endsWith('/404.html'))).toBe(false);

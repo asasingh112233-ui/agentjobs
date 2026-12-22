@@ -256,3 +256,22 @@ a,button,input,select,textarea {touch-action:manipulation}
   background: #ff826e;
   box-shadow: none;
 }
+
+/* Static /api documentation page */
+.api-docs h2 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; letter-spacing: -0.025em; margin: 2.25rem 0 0.75rem; }
+.api-docs h3 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 650; margin: 1.5rem 0 0.5rem; }
+.api-docs p { margin: 0 0 0.9rem; color: var(--text-2); }
+.api-docs ul { margin: 0.5rem 0 1rem; padding-left: 1.25rem; color: var(--text-2); }
+.api-docs li { margin-bottom: 0.35rem; }
+.api-docs code { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace); font-size: 0.875em; background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 4px; color: var(--text); }
+.api-docs pre { overflow-x: auto; padding: 1rem; margin: 0.75rem 0 1.25rem; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-sm); line-height: 1.5; }
+.api-docs pre code { background: none; padding: 0; font-size: 0.82rem; color: var(--text); }
+.api-table-wrap { overflow-x: auto; margin: 0.75rem 0 1.25rem; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-1); }
+.api-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.45; }
+.api-table th, .api-table td { text-align: left; vertical-align: top; padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--border); }
+.api-table tr:last-child td { border-bottom: 0; }
+.api-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--surface-2); white-space: nowrap; }
+.api-table td { color: var(--text-2); }
+.api-table td:first-child { white-space: nowrap; color: var(--text); }
+.api-note { padding: 0.85rem 1rem; margin: 0.9rem 0 1.25rem; border: 1px solid var(--live-bd); border-radius: var(--r-sm); background: var(--live-soft); font-size: 0.92rem; color: var(--text); }
+
