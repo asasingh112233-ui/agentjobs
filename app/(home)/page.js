@@ -1,3 +1,5 @@
+import { jobTopics } from '@/lib/job-topics.mjs';
+import { Spotlight } from '@/components/ui/Spotlight';
 import { JOBS } from '../../lib/data';
 import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../lib/topic-pages';
 import { CITIES, jobsForCity } from '../../lib/cities';
@@ -16,6 +18,9 @@ function bandTop(salary) {
   return toNum(m[3], m[4]);
 }
 const SSR_HIGH_N = SSR_JOBS.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
+const SSR_UPDATED = JOBS.updatedAt ? new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+}).format(new Date(JOBS.updatedAt)) : 'verified';
 const SSR_LAST_VERIFIED = SSR_JOBS.map((j) => String(j.verifiedAt || '')).sort().pop() || '';
 const SSR_LEDGER = SSR_JOBS.slice(0, 100);
 const hueBucket = (s) => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.codePointAt(0)) % 997; return h % 12; };
@@ -84,6 +89,7 @@ export default function Home() {
     </a>
     <nav className="top-nav" aria-label="Primary navigation">
       <a className="navlink" href="#/">Browse Jobs</a>
+      <a className="navlink" href="/jobs/remote/">Remote Jobs</a>
       <a className="navlink" href="/saved">Saved</a>
       <a className="navlink" href="#about">About</a>
       <button type="button" className="theme-toggle" data-theme-toggle aria-label="Switch color theme"></button>
@@ -111,12 +117,13 @@ export default function Home() {
       </aside>
 
       <div className="editorial-main">
-        <div className="hero" id="overview">
+        <div className="hero aj:relative aj:isolate aj:overflow-hidden" id="overview">
+          <Spotlight />
           <p className="masthead-kicker">Direct <span translate="no">ATS</span> index · AI agents, evals, and tool-use</p>
-          <h1 >AI & Engineering Jobs, Verified at the Source</h1>
+          <h1>AI &amp; Engineering Jobs, <span>Verified at the Source</span></h1>
           <p className="hero-pitch">Direct <span translate="no">ATS</span> roles building agents, evals, and tool-use infrastructure — free to browse, free to post, every apply link checked by hand</p>
           <div className="hero-actions">
-            <a className="btn-primary btn-lg" href="#jobs-board" id="hero-browse-btn">Browse Open Roles</a>
+            <a className="btn-primary btn-lg" href="#jobs-board" id="hero-browse-btn">Browse {roleCount.toLocaleString('en-US')}&nbsp;Open Roles</a>
             <a className="btn-secondary" href="#/post">
               <span >Post a Role Free</span>
               <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
@@ -125,11 +132,16 @@ export default function Home() {
 
           <div className="dispatch-bar" id="dispatch-bar" role="region" aria-label="Verification status">
             <div className="dispatch-summary" id="dispatch-summary">
-              <span className="dispatch-chip"><strong id="stat-roles" suppressHydrationWarning>{roleCount}</strong> open roles</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip"><strong id="stat-companies" suppressHydrationWarning>{companyCount}</strong> companies</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip"><strong id="stat-remote" suppressHydrationWarning>{remoteCount}</strong> remote</span><span className="sep" aria-hidden="true">·</span><span className="dispatch-chip">Dataset <span className="mono" id="hero-updated" suppressHydrationWarning>{JOBS.updatedAt}</span></span>
+              <span className="dispatch-chip"><strong id="stat-roles" suppressHydrationWarning>{roleCount}</strong> open roles</span>
+              <span className="dispatch-chip"><strong id="stat-companies" suppressHydrationWarning>{companyCount}</strong> companies</span>
+              <span className="dispatch-chip"><strong id="stat-remote" suppressHydrationWarning>{remoteCount}</strong> remote</span>
             </div>
-            <div className="dispatch-ticker" id="last-verified-ticker">
-              <span className="live-dot" aria-hidden="true"></span>
-              <span id="last-verified-text" suppressHydrationWarning>Last verification check · {SSR_LAST_VERIFIED.slice(0, 10)}</span>
+            <div className="dispatch-dates">
+              <div>Dataset <span id="hero-updated" suppressHydrationWarning>{SSR_UPDATED}</span></div>
+              <div className="dispatch-ticker" id="last-verified-ticker">
+                <span className="live-dot" aria-hidden="true"></span>
+                <span id="last-verified-text" suppressHydrationWarning>Last verification check · {SSR_LAST_VERIFIED.slice(0, 10)}</span>
+              </div>
             </div>
           </div>
         </div>
@@ -161,7 +173,7 @@ export default function Home() {
                 <label className="field-label" htmlFor="q">Search Roles</label>
                 <div className="search-box" id="q-box">
                   <svg className="icon-search" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-                  <input id="q" name="q" className="field" type="search" placeholder="Search roles, companies, stack…" autocomplete="off" />
+                  <input id="q" name="q" className="field" type="search" placeholder="Search roles, companies, stack…" autoComplete="off" />
                   <kbd className="search-kbd" id="q-kbd" aria-hidden="true">/</kbd>
                   <button type="button" className="search-clear" id="q-clear" aria-label="Clear search">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
@@ -186,25 +198,35 @@ export default function Home() {
                 <div className="pill-bar" id="mode-pills" role="group" aria-labelledby="mode-filter-label">
                   <span className="filter-label" id="mode-filter-label">Work Mode</span>
                   <div className="seg-control">
-                    <button type="button" className="pill active" data-mode="" aria-pressed="true">All</button>
-                    <button type="button" className="pill" data-mode="Remote" aria-pressed="false">Remote</button>
-                    <button type="button" className="pill" data-mode="Hybrid" aria-pressed="false">Hybrid</button>
-                    <button type="button" className="pill" data-mode="On-site" aria-pressed="false">On-site</button>
+                    <button type="button" className="pill active" data-mode="" aria-pressed="true">All <span className="pcnt tnum" aria-hidden="true" /></button>
+                    <button type="button" className="pill" data-mode="Remote" aria-pressed="false">Remote <span className="pcnt tnum" aria-hidden="true" /></button>
+                    <button type="button" className="pill" data-mode="Hybrid" aria-pressed="false">Hybrid <span className="pcnt tnum" aria-hidden="true" /></button>
+                    <button type="button" className="pill" data-mode="On-site" aria-pressed="false">On-site <span className="pcnt tnum" aria-hidden="true" /></button>
                   </div>
                 </div>
 
                 <div className="pill-bar" id="sen-pills" role="group" aria-labelledby="sen-filter-label">
                   <span className="filter-label" id="sen-filter-label">Seniority</span>
                   <div className="seg-control">
-                    <button type="button" className="pill active" data-sen="" aria-pressed="true">All Levels</button>
-                    <button type="button" className="pill" data-sen="Mid / Core" aria-pressed="false">Mid / Core</button>
-                    <button type="button" className="pill" data-sen="Senior" aria-pressed="false">Senior</button>
-                    <button type="button" className="pill" data-sen="Staff & Lead" aria-pressed="false">Staff &amp; Lead</button>
+                    <button type="button" className="pill active" data-sen="" aria-pressed="true">All Levels <span className="pcnt tnum" aria-hidden="true" /></button>
+                    <button type="button" className="pill" data-sen="Mid / Core" aria-pressed="false">Mid / Core <span className="pcnt tnum" aria-hidden="true" /></button>
+                    <button type="button" className="pill" data-sen="Senior" aria-pressed="false">Senior <span className="pcnt tnum" aria-hidden="true" /></button>
+                    <button type="button" className="pill" data-sen="Staff & Lead" aria-pressed="false">Staff &amp; Lead <span className="pcnt tnum" aria-hidden="true" /></button>
                   </div>
                 </div>
               </div>
 
               <div className="select-row">
+                <div className="field-group">
+                  <label className="field-label" htmlFor="fcategory">Category</label>
+                  <div className="select-wrap">
+                    <select id="fcategory" aria-label="Filter by category" name="category" className="field">
+                      <option value="">All categories</option>
+                      {jobTopics.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                    </select>
+                    <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                  </div>
+                </div>
                 <div className="field-group">
                   <label className="field-label" htmlFor="fcompany">Company</label>
                   <div className="select-wrap">
@@ -234,8 +256,10 @@ export default function Home() {
                     </select>
                     <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                   </div>
-                  <label htmlFor="finclunsal" style={{ display: 'flex', gap: '6px', alignItems: 'center', marginTop: '6px', fontSize: '11px', color: 'var(--t2)' }}><input type="checkbox" id="finclunsal" defaultChecked /> include roles without a listed salary</label>
                 </div>
+              </div>
+              <div className="filter-footer">
+                <label htmlFor="finclunsal"><input type="checkbox" id="finclunsal" defaultChecked /> Include roles without a listed salary</label>
                 <button type="button" id="clear" className="btn-reset">Reset Filters</button>
               </div>
             </div>
@@ -243,7 +267,7 @@ export default function Home() {
 
           <div className="meta-row">
             <span className="result-count tnum" id="count" aria-live="polite">Showing <strong className="tnum">{SSR_JOBS.length}</strong> verified roles</span>
-            <span className="mono-meta tnum" id="updated"></span>
+            <span className="mono-meta tnum" id="updated" suppressHydrationWarning>Dataset verified {SSR_UPDATED}</span>
           </div>
 
           <div id="featured-section" className="featured-section" hidden>
@@ -254,14 +278,15 @@ export default function Home() {
             <div className="featured-grid" id="featured-list"></div>
           </div>
 
-<div className="jobs-ledger" id="list">
+          <div className="jobs-ledger" id="list">
             {SSR_LEDGER.map((job) => (
-              <article className="ledger-row" key={job.id} aria-label={`${job.title} at ${job.company}`}>
+              <article className={job.featured ? 'ledger-row featured-card' : 'ledger-row'} key={job.id} aria-label={`${job.title} at ${job.company}`}>
+                {job.featured && <span className="border-trail aj:pointer-events-none aj:absolute aj:rounded-[inherit]" aria-hidden="true" />}
                 <div className="ledger-main">
                   <span className={'co-tile ct' + hueBucket(job.company)} aria-hidden="true">{initialsOf(job.company)}</span>
                   <div className="ledger-company-line">
                     <span className="co-name" translate="no">{job.company}</span>
-                    <span className="ledger-source"><span translate="no">{job.sourceName || 'ATS'}</span> \u00b7 {String(job.verifiedAt || '').slice(0, 10)}</span>
+                    <span className="ledger-source"><span translate="no">{job.sourceName || 'ATS'}</span> · {String(job.verifiedAt || '').slice(0, 10)}</span>
                     <span className="verified-inline">Verified</span>
                   </div>
                   <h3 className="ledger-title"><a className="job-link" href={'/jobs/' + job.id}>{job.title}</a></h3>

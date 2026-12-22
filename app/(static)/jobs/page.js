@@ -1,3 +1,4 @@
+import styles from '@/components/JobDiscovery.module.css';
 import { SITE } from '../../../lib/data';
 import { openJobs, jobPath } from '../../../lib/job-discovery';
 import { CITIES, jobsForCity } from '../../../lib/cities';
@@ -29,9 +30,10 @@ export const metadata = {
 
 const shown = openJobs.slice(0, 100);
 const list = shown.map((job) => {
-  const bits = ['<a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a>', esc(job.company), esc(job.location)];
+  const title = '<a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a>';
+  const bits = [esc(job.company), esc(job.location)];
   if (job.salary) bits.push(esc(job.salary));
-  return '<li>' + bits.join(' \u00b7 ') + '</li>';
+  return '<li>' + title + bits.join(' \u00b7 ') + '</li>';
 }).join('\n');
 
 const cityLine = cities.map((c) =>
@@ -50,7 +52,7 @@ const BODY =
   + '<p class="nav">Browse by topic: ' + topicLine + '</p>\n'
   + '<p class="nav"><a href="/saved">Saved</a> \u00b7 <a href="/mcp">MCP</a> \u00b7 <a href="/resume-checker">Resume checker</a> \u00b7 <a href="/job-alerts">Job alerts</a> \u00b7 <a href="/salaries">Salaries</a></p>\n'
   + '<p class="meta">Showing the 100 newest of ' + n + ' roles. Full dataset: <a href="/data/jobs.json">open JSON</a>.</p>\n'
-  + '<ul>\n' + list + '\n</ul>\n'
+  + '<ul class="' + styles.list + '">\n' + list + '\n</ul>\n'
   + '<hr />\n'
   + '<p class="nav"><a href="' + SITE + '/">AgentJobs home</a> \u00b7 <a href="' + SITE + '/#/post">Post a Role</a> \u00b7 '
   + '<a href="https://x.com/AIAgentUseCase" rel="noopener noreferrer">@AIAgentUseCase</a></p>\n';

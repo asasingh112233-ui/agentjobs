@@ -1,0 +1,44 @@
+/* https://ui.aceternity.com/registry/spotlight-new.json */
+.spotlight {
+  --light: var(--live);
+  --falloff: color-mix(in srgb, var(--light) 8%, transparent);
+  --travel: clamp(24px, 7vw, 100px);
+  mask-image: linear-gradient(to bottom, black, transparent 93%);
+}
+
+.beams {
+  opacity: .38;
+}
+.beams:last-child {
+  scale: -1 1;
+  opacity: 1;
+}
+.wash, .beam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1380px;
+}
+.wash {
+  width: 560px;
+  transform: translateY(-350px) rotate(-45deg);
+  background: radial-gradient(68.54% 68.72% at 55.02% 31.46%,
+    color-mix(in srgb, var(--light) 25%, transparent), var(--falloff) 50%, transparent 80%);
+}
+.beam {
+  width: 240px;
+  transform-origin: top left;
+  transform: rotate(-45deg) translate(5%, -50%);
+  background: radial-gradient(50% 50% at 50% 50%,
+    color-mix(in srgb, var(--primary-bg) 23%, transparent), var(--falloff) 80%, transparent);
+}
+.beam:last-child {
+  transform: rotate(-45deg) translate(-180%, -70%);
+  opacity: .62;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spotlight { animation: appear 1.5s ease-out; }
+  .beams { animation: drift 7s ease-in-out infinite; }
+}
+@keyframes appear { from { opacity: 0; } }
+@keyframes drift { 50% { transform: translateX(var(--travel)); } }

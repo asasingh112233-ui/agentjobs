@@ -1,6 +1,7 @@
 import '../fonts.css';
 import '../job.css';
 import '../v2.css';
+import '../theme-toggle.css';
 import Analytics from '../../components/Analytics';
 
 

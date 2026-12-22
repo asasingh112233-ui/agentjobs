@@ -1269,6 +1269,36 @@ function renderEmptyState(isError) {
     </div>`;
 }
 
+// React Bits CountUp, integer roll mode. Keep real text for assistive technology
+// and sizing. Only the decorative columns move, even when the count has commas.
+function countUp(el, value) {
+  const label = numFmt.format(value);
+  el.textContent = label;
+  if (!value || !window.matchMedia || prefersReducedMotion()) return;
+
+  const roll = document.createElement('span');
+  roll.className = 'count-roll';
+  roll.setAttribute('aria-hidden', 'true');
+  let place = String(value).length;
+  for (const char of label) {
+    const column = document.createElement('span');
+    let digits = char;
+    if (/\d/.test(char)) {
+      place--;
+      const turns = Math.min(Math.floor(value / 10 ** (place + 1)), Math.max(0, 3 - place));
+      const delta = Number(char) + turns * 10;
+      digits = Array.from({ length: delta + 1 }, (_, i) => i % 10).join('\n');
+      column.style.setProperty('--travel', -delta + 'lh');
+      column.style.animationDelay = place * 70 + 'ms';
+    }
+    column.dataset.digits = digits;
+    roll.append(column);
+  }
+  el.append(roll);
+  // The most significant digit has the longest delay.
+  roll.firstElementChild.addEventListener('animationend', () => roll.remove(), { once: true });
+}
+
 function applyData(d) {
     JOBS = (d.jobs || []).map((j) => ({ ...j, seniority: j.seniority || getSeniority(j.title) }));
     META = d;
@@ -1281,9 +1311,9 @@ function applyData(d) {
   const hybridCount = JOBS.filter((j) => j.workMode === 'Hybrid').length;
   const onsiteCount = JOBS.filter((j) => j.workMode === 'On-site').length;
 
-  $('#stat-roles').textContent = numFmt.format(JOBS.length);
-  $('#stat-companies').textContent = numFmt.format(companies.length);
-  $('#stat-remote').textContent = numFmt.format(remoteCount);
+  countUp($('#stat-roles'), JOBS.length);
+  countUp($('#stat-companies'), companies.length);
+  countUp($('#stat-remote'), remoteCount);
   $('#hero-updated').textContent = META.updatedAt ? formatDateLabel(META.updatedAt) : 'verified';
   $('#hero-browse-btn').textContent = `Browse ${numFmt.format(JOBS.length)}\u00A0Open Roles`;
 
@@ -1404,6 +1434,8 @@ async function boot() {
   const cached = readJobsCache();
   if (cached) {
     applyData(cached);
+  } else {
+    $('#list').setAttribute('aria-busy', 'true');
   }
   const linkStatusPromise = loadLinkStatus();
   let fresh = null;
@@ -1532,6 +1564,7 @@ function featuredCard(j) {
   const linkBadge = linkStatusBadgeHtml(j);
   return `
   <article class="featured-card${dead ? ' is-dead-link' : ''}" data-featured="true"${dead ? ' data-link-dead="true"' : ''} aria-label="${esc(j.title)} at ${esc(j.company)}${j.featured ? ' (Featured)' : ''}">
+    <span class="border-trail aj:pointer-events-none aj:absolute aj:rounded-[inherit]" aria-hidden="true"></span>
     <div class="ledger-company-line">
       <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" aria-label="Filter by ${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
       <span class="featured-badge">${svgIcon('star', 16)}<span>Featured</span></span>
@@ -1580,7 +1613,6 @@ function ledgerRow(j) {
     <div class="ledger-main">
       ${coTile(j)}
       <div class="ledger-company-line">
-        <span class="co-name" translate="no">${esc(formatBrandNbsp(j.company))}</span>
         <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" aria-label="Filter by ${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
         <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
         ${dead ? linkBadge : `<span class="verified-inline" title="Apply link checked ${esc(dateLabel)}">${svgIcon('check', 16)}<span>Verified</span></span>${linkBadge}`}

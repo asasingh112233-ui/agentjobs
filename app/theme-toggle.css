@@ -1,0 +1,12 @@
+/* Theme toggle */
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text-2);
+  cursor: pointer; font-size: 15px; line-height: 1; transition: border-color var(--dur-base, .2s) var(--ease-out, ease-out), color var(--dur-base, .2s) var(--ease-out, ease-out); }
+.theme-toggle::before { content: "\2600\FE0E"; }
+[data-theme="light"] .theme-toggle::before { content: "\263E\FE0E"; }
+@media (hover: hover) and (pointer: fine) { .theme-toggle:hover { border-color: var(--live-bd); color: var(--live); } }
+.aj-static .theme-toggle-float {
+  float: right;
+  margin: 0 0 8px 12px;
+  background: var(--surface-1);
+}
