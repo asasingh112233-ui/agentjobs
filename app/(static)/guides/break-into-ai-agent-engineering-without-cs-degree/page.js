@@ -1,10 +1,19 @@
 import { SITE } from '../../../../lib/data';
+import { buildFaqPageLd } from '../../../../lib/faq-ld.mjs';
 import styles from '../guides.module.css';
 
 const SLUG = 'break-into-ai-agent-engineering-without-cs-degree';
 const TITLE = 'How to break into AI agent engineering without a CS degree';
 const DESC = 'A practical path into AI agent engineering without a CS degree: real skills hiring teams screen for, gaps worth closing first, entry lanes, and how to position prior work.';
 const CARD = `${SITE}/og/cards/guide-${SLUG}.png`;
+
+const FAQ_LD = buildFaqPageLd([
+  {
+    question: 'What hiring teams actually screen for',
+    answer:
+      "Degree requirements still show up on research scientist postings and at a few large employers. On product, integration, evals, tooling, and forward-deployed teams, interviews usually come down to one question: can you build software that calls an unreliable model, connects it to real systems, and stays debuggable when it breaks? That means hiring managers look for concrete evidence in software engineering, tool boundaries, evaluation, and failure analysis \u2014 not credentials or buzzwords. Every role on AgentJobs links directly to the employer's own ATS posting so you can read the actual requirements instead of aggregator summaries.",
+  },
+]);
 
 export const metadata = {
   title: `${TITLE} | AgentJobs`,
@@ -30,6 +39,7 @@ export const metadata = {
 export default function BreakIntoAiAgentEngineeringGuide() {
   return (
     <main className={styles.guide}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_LD).replace(/</g, '\\u003c') }} />
       <p className="eyebrow">AgentJobs · Guides</p>
       <nav aria-label="Breadcrumb" className="crumbs">
         <a href="/">AgentJobs</a>

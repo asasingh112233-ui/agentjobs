@@ -1,5 +1,14 @@
 import { SITE } from '../../../lib/data';
+import { buildFaqPageLd } from '../../../lib/faq-ld.mjs';
 import data from '../../../data/jobs.json';
+
+const FAQ_LD = buildFaqPageLd([
+  {
+    question: 'Why verified',
+    answer:
+      'Job boards rot. Postings stay up after they close, salary figures get paraphrased, and aggregator re-posts hide the source. We publish the verification date on every role so you can judge freshness yourself, and we would rather show 59 roles we have checked than 50,000 we have not.',
+  },
+]);
 
 export const metadata = {
   title: 'About AgentJobs',
@@ -13,6 +22,7 @@ const companies = new Set(openJobs.map((j) => j.company)).size;
 export default function About() {
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_LD).replace(/</g, '\\u003c') }} />
       <p className="nav"><a href="/">AgentJobs</a> · <a href="/jobs/">All roles</a> · <a href="/salaries">Salaries</a></p>
       <h1>About AgentJobs</h1>
       <p>

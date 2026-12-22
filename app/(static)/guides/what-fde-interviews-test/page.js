@@ -1,10 +1,24 @@
 import { SITE } from '../../../../lib/data';
+import { buildFaqPageLd } from '../../../../lib/faq-ld.mjs';
 import styles from '../guides.module.css';
 
 const SLUG = 'what-fde-interviews-test';
 const TITLE = 'What FDE interviews actually test';
 const DESC = 'A practical breakdown of Forward Deployed Engineer (FDE) interviews on AI agent teams: what FDEs own, the five skills interviewers probe, common formats, and pitfalls to avoid.';
 const CARD = `${SITE}/og/cards/guide-${SLUG}.png`;
+
+const FAQ_LD = buildFaqPageLd([
+  {
+    question: 'What an FDE actually owns on an AI agent team',
+    answer:
+      "On paper, titles vary \u2014 Forward Deployed Engineer, Deployment Engineer, Applied AI Engineer, or Solutions Architect who ships production code. The job is consistent: take a company's platform or agent runtime into a customer's environment, wire it into real APIs and permissions, make it trustworthy on real data, and turn recurring deployment pain into feedback or PRs for the core product team. Because deployments happen under real customer constraints, FDE loops rarely behave like pure whiteboard algorithm screenings.",
+  },
+  {
+    question: 'How to prepare using live AgentJobs data',
+    answer:
+      "Read open postings on Companies and All roles closely \u2014 some FDE roles lean heavily toward applied AI & product, others toward agent systems, evals, or platform & infrastructure. Review Salary data to see employer-published annual USD bands by seniority before entering compensation discussions. Check how we verify to confirm how listings are pulled straight from each company's own ATS board, and subscribe on job alerts if you want updates on new verified roles.",
+  },
+]);
 
 export const metadata = {
   title: `${TITLE} | AgentJobs`,
@@ -30,6 +44,7 @@ export const metadata = {
 export default function WhatFdeInterviewsTestGuide() {
   return (
     <main className={styles.guide}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_LD).replace(/</g, '\\u003c') }} />
       <p className="eyebrow">AgentJobs · Guides</p>
       <nav aria-label="Breadcrumb" className="crumbs">
         <a href="/">AgentJobs</a>
