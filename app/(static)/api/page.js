@@ -95,11 +95,11 @@ const MCP_STATS_RESPONSE = {
     content: [
       {
         type: 'text',
-        text: '{"open_roles":2922,"companies":85,"roles_with_salary":386,"by_work_mode":{"Remote":626,"Hybrid":178,"On-site":12,"Onsite":2106},"catalogue_updated_at":"2026-12-20"}',
+        text: '{"open_roles":2866,"companies":85,"roles_with_salary":383,"by_work_mode":{"Remote":612,"Hybrid":166,"On-site":12,"Onsite":2076},"catalogue_updated_at":"2026-12-22"}',
       },
     ],
     structuredContent: {
-      open_roles: 2922,
+      open_roles: 2866,
       companies: 85,
       roles_with_salary: 386,
       by_work_mode: {
@@ -210,7 +210,7 @@ export default function ApiDocs() {
               <td><a href="/data/jobs.json"><code>/data/jobs.json</code></a></td>
               <td><code>GET</code></td>
               <td><code>application/json</code></td>
-              <td>Full open catalogue (2,922 roles, ~1.9 MB, CORS <code>*</code>, ETag).</td>
+              <td>Full open catalogue (2,866 roles, ~1.9 MB, CORS <code>*</code>, ETag).</td>
             </tr>
             <tr>
               <td><a href="/mcp"><code>/mcp</code></a></td>
@@ -282,14 +282,14 @@ export default function ApiDocs() {
             <tr>
               <td><code>jobs</code></td>
               <td><code>array</code></td>
-              <td>Array of job objects (live: 2,922 items across 85 companies).</td>
+              <td>Array of job objects (live: 2,866 items across 85 companies).</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <h3>Job record fields</h3>
-      <p>All 16 fields below are present on 2,922 / 2,922 live records.</p>
+      <p>All 16 fields below are present on 2,866 / 2,866 live records.</p>
       <div className="api-table-wrap">
         <table className="api-table">
           <thead>
@@ -323,12 +323,12 @@ export default function ApiDocs() {
             <tr>
               <td><code>companyUrl</code></td>
               <td><code>string</code></td>
-              <td>Employer URL or <code>&quot;&quot;</code> (empty on 2,874 / 2,922 live records).</td>
+              <td>Employer URL or <code>&quot;&quot;</code> (empty on 2,818 / 2,866 live records).</td>
             </tr>
             <tr>
               <td><code>workMode</code></td>
               <td><code>string</code></td>
-              <td><code>&quot;Onsite&quot;</code> (2,106), <code>&quot;Remote&quot;</code> (626), <code>&quot;Hybrid&quot;</code> (178), <code>&quot;On-site&quot;</code> (12). Treat <code>Onsite</code> and <code>On-site</code> as equivalent.</td>
+              <td><code>&quot;Onsite&quot;</code> (2,076), <code>&quot;Remote&quot;</code> (612), <code>&quot;Hybrid&quot;</code> (166), <code>&quot;On-site&quot;</code> (12). Treat <code>Onsite</code> and <code>On-site</code> as equivalent.</td>
             </tr>
             <tr>
               <td><code>location</code></td>
@@ -338,22 +338,22 @@ export default function ApiDocs() {
             <tr>
               <td><code>employmentType</code></td>
               <td><code>string</code></td>
-              <td><code>&quot;Full-time&quot;</code> (2,880) or <code>&quot;Internship&quot;</code> (42).</td>
+              <td><code>&quot;Full-time&quot;</code> (2,824) or <code>&quot;Internship&quot;</code> (42).</td>
             </tr>
             <tr>
               <td><code>salary</code></td>
               <td><code>string</code></td>
-              <td>Verbatim employer range in original currency (e.g. <code>&quot;$170K - $235K&quot;</code>, <code>&quot;€127.5K - €201.6K&quot;</code>, <code>&quot;£100K - £130K&quot;</code>), or <code>&quot;&quot;</code> (386 non-empty, 2,536 empty).</td>
+              <td>Verbatim employer range in original currency (e.g. <code>&quot;$170K - $235K&quot;</code>, <code>&quot;€127.5K - €201.6K&quot;</code>, <code>&quot;£100K - £130K&quot;</code>), or <code>&quot;&quot;</code> (383 non-empty, 2,483 empty).</td>
             </tr>
             <tr>
               <td><code>tags</code></td>
               <td><code>string[]</code></td>
-              <td>Topic/stack tags (empty <code>[]</code> on 2,874 / 2,922 ATS-ingested records; populated on the 48 hand-verified roles).</td>
+              <td>Topic/stack tags (empty <code>[]</code> on 2,818 / 2,866 ATS-ingested records; populated on the 48 hand-verified roles).</td>
             </tr>
             <tr>
               <td><code>summary</code></td>
               <td><code>string</code></td>
-              <td>Short summary or <code>&quot;&quot;</code> (620 empty; 1,991 live entries contain entity-encoded HTML fragments such as <code>&amp;lt;div ...&amp;gt;</code>).</td>
+              <td>Short summary or <code>&quot;&quot;</code> (616 empty; ATS HTML is stripped and unescaped on ingest, so summaries read as plain text).</td>
             </tr>
             <tr>
               <td><code>applyUrl</code></td>
@@ -368,17 +368,17 @@ export default function ApiDocs() {
             <tr>
               <td><code>sourceName</code></td>
               <td><code>string</code></td>
-              <td><code>&quot;Greenhouse&quot;</code> (2,001), <code>&quot;Ashby&quot;</code> (495), <code>&quot;Lever&quot;</code> (263), <code>&quot;SmartRecruiters&quot;</code> (162), <code>&quot;Hugging Face&quot;</code> (1).</td>
+              <td><code>&quot;Greenhouse&quot;</code> (1,949), <code>&quot;Ashby&quot;</code> (491), <code>&quot;Lever&quot;</code> (263), <code>&quot;SmartRecruiters&quot;</code> (162), <code>&quot;Hugging Face&quot;</code> (1).</td>
             </tr>
             <tr>
               <td><code>verifiedAt</code></td>
               <td><code>string</code></td>
-              <td><code>YYYY-MM-DD</code> date last checked live (range: <code>2026-12-06</code> to <code>2026-12-20</code>).</td>
+              <td><code>YYYY-MM-DD</code> date last checked live (range: <code>2026-12-06</code> to <code>2026-12-22</code>).</td>
             </tr>
             <tr>
               <td><code>featured</code></td>
               <td><code>boolean</code></td>
-              <td>Pinned placement flag (<code>false</code> on all 2,922 live records).</td>
+              <td>Pinned placement flag (<code>false</code> on all 2,866 live records).</td>
             </tr>
           </tbody>
         </table>
@@ -388,7 +388,7 @@ export default function ApiDocs() {
         <strong>Optional fields (<code>status</code>, <code>expiresAt</code>):</strong> site code checks{' '}
         <code>job.status !== &quot;closed&quot;</code> and optional expiry dates defensively, but neither{' '}
         <code>status</code> nor <code>expiresAt</code> is present on any record in the current live{' '}
-        <code>data/jobs.json</code> (0 / 2,922).
+        <code>data/jobs.json</code> (0 / 2,866).
       </p>
 
       <h3>JSON Schema (Draft 2020-12)</h3>

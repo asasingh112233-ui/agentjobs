@@ -2,7 +2,7 @@
 """Ingest open roles straight from companies' own ATS job-board APIs (free, public).
 Every listing comes back live from the ATS = the opening exists right now.
 Phase 1: bounded batch per run. Writes data/jobs.json, keeps the hand-curated 49."""
-import json, re, sys, time, datetime, urllib.request, concurrent.futures as cf
+import json, re, sys, time, datetime, html, urllib.request, concurrent.futures as cf
 
 from source_summary import build_source_summary, hand_verified_count
 
@@ -16,7 +16,13 @@ def get(url, timeout=25):
         return json.loads(r.read().decode("utf-8", "ignore"))
 
 def clean(s, n=220):
+    """ATS feeds double-encode HTML (the body arrives as &lt;h2&gt;...), so unescape
+    BEFORE stripping tags, then unescape once more for any second-layer entities."""
     if not s: return ""
+    s = str(s)
+    s = html.unescape(s)
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = html.unescape(s)
     s = re.sub(r"<[^>]+>", " ", s)
     s = re.sub(r"\s+", " ", s).replace("&amp;", "&").replace("&#39;", "'").replace("&nbsp;", " ").strip()
     return s[:n].rsplit(" ", 1)[0] if len(s) > n else s
@@ -151,13 +157,25 @@ def main(limit_per_board=400):
         new_jobs.extend(got)
     data = json.load(open("data/jobs.json"))
     old = data.get("jobs", [])
-    seen = {j.get("applyUrl") for j in old}
+    def _norm_url(u):
+        u = str(u or "").strip()
+        u = re.sub(r"/application/?$", "", u)  # canonical hand-verified urls carry /application
+        u = re.sub(r"/+$", "", u)
+        return u.lower()
+
+    def _key(j):
+        return (j.get("company", ""), re.sub(r"\s+", " ", j.get("title", "")).strip().lower(),
+                (j.get("location") or "").strip().lower())
+
+    seen = {_norm_url(j.get("applyUrl") or j.get("sourceUrl")) for j in old}
+    seen_keys = {_key(j) for j in old}
     merged = list(old)
     dupes = 0
     for j in new_jobs:
         if not j.get("applyUrl") or not j.get("title"): continue
-        if j["applyUrl"] in seen: dupes += 1; continue
-        seen.add(j["applyUrl"]); merged.append(j)
+        nu, key = _norm_url(j["applyUrl"]), _key(j)
+        if nu in seen or key in seen_keys: dupes += 1; continue
+        seen.add(nu); seen_keys.add(key); merged.append(j)
     totals = {name: c[1] for name, c in counts.items()}
     parts = []
     label = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "smartrecruiters": "SmartRecruiters"}

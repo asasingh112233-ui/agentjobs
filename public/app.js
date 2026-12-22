@@ -26,7 +26,7 @@ function readConfig() {
   let cfg = {
     stripePaymentLinkUrl: '',
     featuredPriceLabel: '$49 · 30 days',
-    lastVerifiedAt: '2026-12-07T16:25:00Z'
+    lastVerifiedAt: '2026-12-22T04:58:14Z'
   };
   try {
     const el = $('#agentjobs-config');
@@ -1488,9 +1488,10 @@ function visible(opts) {
   const skipQuery = Boolean(opts && opts.skipQuery);
 
   let out = JOBS.filter((j) => {
-    // Reuse the expired-role gate pattern: expired roles are hidden unless ?show-all,
-    // while dead links from link_status.json are kept visible and flagged instead of dropped.
-    if (!showAllExpired && isExpired(j)) return false;
+    // Expired roles AND dead apply links are hidden from the default board (a role
+    // you cannot apply to is noise); ?show-all reveals them, still flagged with the
+    // dead-link badge, and the detail overlay keeps the badge for transparency.
+    if (!showAllExpired && (isExpired(j) || isDeadLink(j))) return false;
     if (saved && !saved.has(j.id)) return false;
     if (activeMode && j.workMode !== activeMode) return false;
     if (activeSen && j.seniority !== activeSen) return false;
@@ -2245,7 +2246,9 @@ function formatRelativeAge(tsMs) {
 function updateVerificationTicker() {
   const el = $('#last-verified-text');
   if (!el) return;
-  const raw = CONFIG.lastVerifiedAt || META.updatedAt || '';
+  // Fresh dataset timestamp first: the CONFIG constant is only a pre-load fallback
+  // and used to shadow the live lastVerifiedAt from data/jobs.json.
+  const raw = META.lastVerifiedAt || META.updatedAt || CONFIG.lastVerifiedAt || '';
   const tsMs = Date.parse(raw);
   const rel = formatRelativeAge(tsMs);
   el.textContent = rel ? `Last verification check · ${rel}` : 'Last verification check · verified';

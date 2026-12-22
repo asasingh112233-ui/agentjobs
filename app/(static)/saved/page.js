@@ -1,4 +1,8 @@
 import Script from 'next/script';
+import '../fonts.css';
+import '../job.css';
+import '../v2.css';
+import '../theme-toggle.css';
 import { SITE } from '../../../lib/data';
 
 export const metadata = {

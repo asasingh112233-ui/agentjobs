@@ -381,9 +381,10 @@ describe('did you mean suggestions & URL parameter compatibility', () => {
   });
 });
 
-describe('2,922-row search performance benchmark', () => {
-  it('stays under 50ms per query across all 2,922 rows in data/jobs.json', () => {
-    expect(fullData.jobs.length).toBe(2922);
+describe('full-dataset search performance benchmark', () => {
+  it('stays under 50ms per query across every row in data/jobs.json', () => {
+    // Dataset size drifts with the nightly ingest; pin the floor, not a frozen count.
+    expect(fullData.jobs.length).toBeGreaterThan(2500);
     const start = appJs.indexOf('/* Search quality engine:');
     const end = appJs.indexOf('function formatBrandNbsp');
     expect(start).toBeGreaterThan(-1);
