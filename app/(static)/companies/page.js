@@ -5,11 +5,29 @@ import { esc, escAttr } from '../../../lib/htmlutil';
 const companies = companiesAll();
 const n = companies.length;
 
+const TITLE = 'All ' + n + ' companies hiring AI agent engineers on AgentJobs';
+const DESC = n + ' verified employers with live AI agent engineering roles. Every listing on AgentJobs is re-checked against the company\u2019s own job board before it goes up.';
+const CARD = SITE + '/og/cards/companies.png';
+
 export const metadata = {
-  title: 'All ' + n + ' companies hiring AI agent engineers on AgentJobs',
-  description: n + ' verified employers with live AI agent engineering roles. Every listing on AgentJobs is re-checked against the company\u2019s own job board before it goes up.',
+  title: TITLE,
+  description: DESC,
   alternates: { canonical: SITE + '/companies/' },
-  openGraph: { type: 'website', title: 'All ' + n + ' companies hiring AI agent engineers on AgentJobs', url: SITE + '/companies/' },
+  openGraph: {
+    type: 'website',
+    siteName: 'AgentJobs',
+    title: TITLE,
+    description: DESC,
+    url: SITE + '/companies/',
+    images: [{ url: CARD, width: 1200, height: 630, alt: 'Companies hiring AI agent engineers on AgentJobs' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@AIAgentUseCase',
+    title: TITLE,
+    description: DESC,
+    images: [CARD],
+  },
 };
 
 const rows = companies.map((c) =>

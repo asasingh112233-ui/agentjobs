@@ -19,12 +19,30 @@ function bandTop(salary) {
 }
 const highPayN = openJobs.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
 
+const TITLE = 'All ' + n + ' verified open roles (' + stamp + ') | AgentJobs';
+const DESC = 'Every verified AI agent engineering role on AgentJobs: ' + n + ' roles in ' + stamp
+  + ' with location, salary and direct apply links, re-checked nightly.';
+const CARD = SITE + '/og/cards/jobs.png';
+
 export const metadata = {
-  title: 'All ' + n + ' verified open roles (' + stamp + ') | AgentJobs',
-  description: 'Every verified AI agent engineering role on AgentJobs: ' + n + ' roles in ' + stamp
-    + ' with location, salary and direct apply links, re-checked nightly.',
+  title: TITLE,
+  description: DESC,
   alternates: { canonical: SITE + '/jobs/' },
-  openGraph: { type: 'website', title: 'All ' + n + ' verified open roles (' + stamp + ') | AgentJobs', url: SITE + '/jobs/' },
+  openGraph: {
+    type: 'website',
+    siteName: 'AgentJobs',
+    title: TITLE,
+    description: DESC,
+    url: SITE + '/jobs/',
+    images: [{ url: CARD, width: 1200, height: 630, alt: 'Verified AI agent engineering roles on AgentJobs' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@AIAgentUseCase',
+    title: TITLE,
+    description: DESC,
+    images: [CARD],
+  },
 };
 
 const shown = openJobs.slice(0, 100);
