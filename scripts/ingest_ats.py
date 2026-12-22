@@ -189,6 +189,24 @@ def main(limit_per_board=400):
     for j in merged:
         if j.get("title"): j["title"] = _norm_ws(j["title"])
         if j.get("location"): j["location"] = _norm_ws(j["location"])
+    # Security hardening: ATS/employer-supplied strings are untrusted input that
+    # gets embedded in HTML pages, hrefs, sitemaps and MCP responses. Strip control
+    # characters and angle brackets from free-text fields, cap lengths, and accept
+    # only well-formed https:// URLs for outbound links.
+    _CTRL = re.compile(r"[\x00-\x1f\x7f]")
+    _ANGLE = re.compile(r"[<>]")
+    def _sanitize(v, n=200):
+        v = _ANGLE.sub("", _CTRL.sub(" ", str(v or "")))
+        v = re.sub(r"\s+", " ", v).strip()
+        return v[:n].rsplit(" ", 1)[0] if len(v) > n else v
+    def _safe_url(u):
+        u = str(u or "").strip()
+        return u if re.match(r"^https://[^\s]+$", u) and len(u) <= 2048 else ""
+    for j in merged:
+        for f in ("title", "location", "salary", "seniority", "company", "sourceName"):
+            if j.get(f): j[f] = _sanitize(j[f])
+        for f in ("applyUrl", "sourceUrl", "companyUrl"):
+            if j.get(f) and not _safe_url(j[f]): j[f] = ""
     data["jobs"] = merged
     data["updatedAt"] = TODAY
     data["lastVerifiedAt"] = NOW

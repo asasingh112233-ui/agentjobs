@@ -1,6 +1,6 @@
 # AgentJobs
 
-> A free, hand-verified job board for AI agent engineering roles. Every listing is checked against the company's own ATS (Ashby, Greenhouse, Workable) before it goes live. No accounts, no payments, no middlemen: each job links straight to the company's application page.
+> A free, hand-verified job board for AI agent engineering roles. Every listing is checked against the company's own ATS (Greenhouse, Ashby, Lever, SmartRecruiters, plus a small Workable board) before it goes live. No accounts, no payments, no middlemen: each job links straight to the company's application page.
 
 Every role here is for engineers building AI agents, evals, and tool-use infrastructure. Coverage and verification dates are published in the dataset and through the MCP server.
 
@@ -26,7 +26,7 @@ Every role here is for engineers building AI agents, evals, and tool-use infrast
 
 ## Data
 
-- [The raw job dataset as JSON](https://agent-jobs.pages.dev/data/jobs.json): every field (title, company, work mode, location, salary, apply URL, verification date) is open and machine-readable. Sources are ATS boards (Ashby, Greenhouse, Workable); each job carries its sourceUrl.
+- [The raw job dataset as JSON](https://agent-jobs.pages.dev/data/jobs.json): every field (title, company, work mode, location, salary, apply URL, verification date) is open and machine-readable. Sources are ATS boards (Greenhouse, Ashby, Lever, SmartRecruiters, plus a small Workable board); each job carries its sourceUrl.
 
 ## For job seekers
 

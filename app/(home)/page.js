@@ -3,7 +3,7 @@ import { Spotlight } from '@/components/ui/Spotlight';
 import { JOBS } from '../../lib/data';
 import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../lib/topic-pages';
 import { CITIES, jobsForCity } from '../../lib/cities';
-import { esc } from '../../lib/htmlutil';
+import { esc, safeUrl } from '../../lib/htmlutil';
 
 const SSR_JOBS = JOBS.jobs.filter((j) => j.status !== 'closed');
 const STAMP = monthStamp();
@@ -18,6 +18,8 @@ function bandTop(salary) {
   return toNum(m[3], m[4]);
 }
 const SSR_HIGH_N = SSR_JOBS.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
+const LAST_VERIFIED_AT = JOBS.lastVerifiedAt
+  || ((JOBS.jobs || []).reduce((m, j) => (String(j.verifiedAt || '') > m ? String(j.verifiedAt) : m), '') + 'T00:00:00Z');
 const SSR_UPDATED = JOBS.updatedAt ? new Intl.DateTimeFormat('en-US', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(JOBS.updatedAt)) : 'verified';
@@ -302,7 +304,7 @@ export default function Home() {
                   <span className={'salary-text' + (job.salary ? '' : ' muted')}>{job.salary || 'Salary unlisted'}</span>
                   <div className="action-row">
                     <a className="btn-details" href={'/jobs/' + job.id} aria-label={`Details for ${job.title} at ${job.company}`}>Details</a>
-                    <a className="btn-apply" href={job.applyUrl || job.sourceUrl} data-apply-slug={job.id} data-apply-company={job.company} aria-label={`Apply to ${job.title} at ${job.company} (opens in new tab)`} target="_blank" rel="noopener noreferrer"><span>Apply</span></a>
+                    {safeUrl(job.applyUrl || job.sourceUrl) ? <a className="btn-apply" href={safeUrl(job.applyUrl || job.sourceUrl)} data-apply-slug={job.id} data-apply-company={job.company} aria-label={`Apply to ${job.title} at ${job.company} (opens in new tab)`} target="_blank" rel="noopener noreferrer"><span>Apply</span></a> : <span className="btn-apply" aria-disabled="true"><span>Apply</span></span>}
                   </div>
                 </div>
               </article>
@@ -514,11 +516,7 @@ export default function Home() {
 </footer>
 
 <div id="agentjobs-config" hidden>
-&#123;
-  "stripePaymentLinkUrl": "",
-  "featuredPriceLabel": "$49 · 30 days",
-  "lastVerifiedAt": "2026-12-10T08:34:32Z"
-&#125;
+  {'{ "stripePaymentLinkUrl": "", "featuredPriceLabel": "$49 \u00b7 30 days", "lastVerifiedAt": "' + LAST_VERIFIED_AT + '" }'}
 </div>
     </>
   );

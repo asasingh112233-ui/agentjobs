@@ -1,5 +1,6 @@
 import { SITE } from '../../../lib/data';
 import data from '../../../data/jobs.json';
+import { esc } from '../../../lib/htmlutil';
 
 const TITLE = 'AI agent engineering salary data | AgentJobs';
 const DESC = 'Median posted pay for verified AI agent engineering roles, from the original listings. ' + data.jobs.filter((j) => j.status !== 'closed').length + ' open roles, re-checked nightly.';
@@ -82,7 +83,7 @@ const chartRows = BAND_LABELS.map((label, i) => ({ label, count: bandCounts[i], 
 
 const list = withPay
   .slice(0, 25)
-  .map((r) => '<li><a href="/jobs/' + r.job.id + '/">' + r.job.title + '</a> · ' + r.job.company + ' · ' + r.job.salary + '</li>')
+  .map((r) => '<li><a href="/jobs/' + encodeURIComponent(r.job.id) + '/">' + esc(r.job.title) + '</a> · ' + esc(r.job.company) + ' · ' + esc(r.job.salary) + '</li>')
   .join('\n');
 
 export default function Salaries() {

@@ -23,8 +23,16 @@ function matches(j){
   return true;
 }
 function esc(s){ return (s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function safeUrl(u){
+  u = (u||'').toString().trim();
+  if (!/^https?:\/\//i.test(u)) return '';
+  try { const p = new URL(u, location.origin); return (p.protocol==='https:'||p.protocol==='http:') ? p.href : ''; }
+  catch(e){ return ''; }
+}
 function open(url){
-  if (tg && tg.openLink) tg.openLink(url); else window.open(url,'_blank','noopener');
+  const safe = safeUrl(url);
+  if (!safe) return;
+  if (tg && tg.openLink) tg.openLink(safe); else window.open(safe,'_blank','noopener');
   try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); } catch(e){}
 }
 function render(){

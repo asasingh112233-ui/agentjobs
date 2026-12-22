@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { JOBS, SITE } from '../lib/data';
-import { esc, escAttr, atsLabel } from '../lib/htmlutil';
+import { esc, escAttr, atsLabel, safeUrl, safeId } from '../lib/htmlutil';
 import { cityForLocation } from '../lib/cities';
 import { jobTopics, topicsFor } from '../lib/job-topics.mjs';
 import { buildJobPostingLd } from '../lib/job-ld.mjs';
@@ -37,8 +37,8 @@ export default function JobStatic({ slug }) {
   const i = jobs.findIndex((j) => j.id === slug);
   const job = jobs[i];
   const total = jobs.length;
-  const prevId = i > 0 ? jobs[i - 1].id : null;
-  const nextId = i < total - 1 ? jobs[i + 1].id : null;
+  const prevId = i > 0 ? safeId(jobs[i - 1].id) : null;
+  const nextId = i < total - 1 ? safeId(jobs[i + 1].id) : null;
 
   const companySlug = String(job.company || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   let nav = '<p class="nav"><a href="' + SITE + '/jobs/">All ' + total + ' roles</a>';
@@ -54,9 +54,10 @@ export default function JobStatic({ slug }) {
     + ' <span class="crumb-sep" aria-hidden="true">\u203a</span> ' + esc(job.title) + '</p>\n';
   const placeBits = [job.location];
   if (job.workMode.trim().toLowerCase() !== job.location.trim().toLowerCase()) placeBits.push(job.workMode);
+  const companyUrlSafe = job.companyUrl ? safeUrl(job.companyUrl) : '';
   let companyHost = '';
-  try { companyHost = job.companyUrl ? esc(new URL(job.companyUrl).host) : ''; } catch {}
-  let meta = esc(job.company) + (companyHost ? ' (<a href="' + escAttr(job.companyUrl) + '" rel="noopener noreferrer">' + companyHost + '</a>)' : '') + ' \u00b7 '
+  if (companyUrlSafe) { try { companyHost = esc(new URL(companyUrlSafe).host); } catch {} }
+  let meta = esc(job.company) + (companyHost ? ' (<a href="' + escAttr(companyUrlSafe) + '" rel="noopener noreferrer">' + companyHost + '</a>)' : '') + ' \u00b7 '
     + placeBits.map(esc).join(' \u00b7 ') + ' \u00b7 ' + esc(job.employmentType);
   meta += ' \u00b7 ' + esc(job.seniority);
   if (job.status === 'closed') meta = '<span class="closed-flag">Closed</span> \u00b7 ' + meta;
@@ -67,6 +68,8 @@ export default function JobStatic({ slug }) {
     const entry = jobTopics.find(([tid]) => tid === id);
     return '<a href="' + SITE + '/jobs/' + id + '/">' + esc(entry ? entry[1] : id) + '</a>';
   }).join(' \u00b7 ');
+  const applyHref = safeUrl(job.applyUrl);
+  const sourceHref = safeUrl(job.sourceUrl);
   const body = crumbs
     + '<p class="eyebrow">AgentJobs \u00b7 Verified role</p>\n'
     + (job.status === 'closed' ? '<p class="closed-note">The application link for this role stopped responding on our nightly checks, so it is flagged as closed until the next data refresh confirms it.</p>\n' : '')
@@ -76,8 +79,10 @@ export default function JobStatic({ slug }) {
     + '<p class="summary">' + esc(job.summary) + '</p>\n'
     + (city ? '<p class="nav city-more"><a href="' + SITE + '/jobs/' + city.slug + '/">More AI agent engineering jobs in ' + esc(city.name) + '</a></p>\n' : '')
     + '<p class="nav">More by topic: ' + topicLinks + '</p>\n'
-    + '<a class="btn" href="' + escAttr(job.applyUrl) + '" data-apply-slug="' + escAttr(job.id) + '" data-apply-company="' + escAttr(job.company) + '" rel="noopener noreferrer">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</a>\n'
-    + '<p class="verified">Verified ' + esc(job.verifiedAt.slice(0, 10)) + ' \u00b7 <a href="' + escAttr(job.sourceUrl) + '" rel="noopener noreferrer">Original posting</a></p>\n'
+    + (applyHref
+      ? '<a class="btn" href="' + escAttr(applyHref) + '" data-apply-slug="' + escAttr(safeId(job.id)) + '" data-apply-company="' + escAttr(job.company) + '" rel="noopener noreferrer">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</a>'
+      : '<span class="btn">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</span>') + '\n'
+    + '<p class="verified">Verified ' + esc(job.verifiedAt.slice(0, 10)) + ' \u00b7 ' + (sourceHref ? '<a href="' + escAttr(sourceHref) + '" rel="noopener noreferrer">Original posting</a>' : 'Original posting') + '</p>\n'
     + '<hr />\n' + nav;
 
   const ld = buildJobPostingLd(job, SITE);
