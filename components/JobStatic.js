@@ -5,6 +5,16 @@ import { esc, escAttr, atsLabel, safeUrl, safeId } from '../lib/htmlutil';
 import { cityForLocation } from '../lib/cities';
 import { jobTopics, topicsFor } from '../lib/job-topics.mjs';
 import { buildJobPostingLd } from '../lib/job-ld.mjs';
+import { usdRange, bandMid, fmtK, marketStats } from '../lib/salary-stats.mjs';
+
+// Market context for job pages that carry a posted band: computed once from the
+// same dataset the site renders (open roles only), never invented. A
+// same-seniority pool is preferred when it holds at least 30 posted bands.
+const OPEN_JOBS = JOBS.jobs.filter((j) => j.status !== 'closed');
+const MARKET_ALL = marketStats(OPEN_JOBS);
+const MARKET_LEVELS = Object.fromEntries(
+  ['Mid / Core', 'Senior', 'Staff & Lead'].map((lv) => [lv, marketStats(OPEN_JOBS.filter((j) => j.seniority === lv))]),
+);
 
 export async function generateJobMetadata({ params }) {
   const { slug } = await params;
@@ -62,6 +72,22 @@ export default function JobStatic({ slug }) {
   meta += ' \u00b7 ' + esc(job.seniority);
   if (job.status === 'closed') meta = '<span class="closed-flag">Closed</span> \u00b7 ' + meta;
   if (job.salary) meta += ' \u00b7 ' + esc(job.salary);
+  const band = job.salary ? usdRange(job) : null;
+  let marketLine = '';
+  if (band) {
+    const levelStats = job.seniority && MARKET_LEVELS[job.seniority];
+    const pool = levelStats && levelStats.count >= 30 ? levelStats : MARKET_ALL;
+    if (pool.medianMid != null) {
+      const mid = bandMid(band);
+      const diffK = Math.round((mid - pool.medianMid) / 1000);
+      const relation = diffK === 0 ? 'right at' : Math.abs(diffK) + 'K ' + (diffK > 0 ? 'above' : 'below');
+      marketLine = '<p class="meta salary-context">Posted-band midpoint ' + fmtK(mid) + ' sits ' + relation
+        + ' the median for the ' + pool.count + ' verified open roles'
+        + (pool === MARKET_ALL ? '' : ' at the ' + esc(job.seniority) + ' level')
+        + ' with a posted band (median ' + fmtK(pool.medianMid) + ', from our own '
+        + '<a href="' + SITE + '/salaries">salary ledger</a>; bands are as posted by employers, USD only).</p>\n';
+    }
+  }
   const tags = job.tags.map((t) => '<span class="tag">' + esc(t) + '</span>').join('');
   const myTopics = topicsFor(job, jobTopics);
   const topicLinks = myTopics.map((id) => {
@@ -76,6 +102,7 @@ export default function JobStatic({ slug }) {
     + '<h1>' + esc(job.title) + '</h1>\n'
     + '<p class="meta">' + meta + '</p>\n'
     + '<p>' + tags + '</p>\n'
+    + marketLine
     + '<p class="summary">' + esc(job.summary) + '</p>\n'
     + (city ? '<p class="nav city-more"><a href="' + SITE + '/jobs/' + city.slug + '/">More AI agent engineering jobs in ' + esc(city.name) + '</a></p>\n' : '')
     + '<p class="nav">More by topic: ' + topicLinks + '</p>\n'

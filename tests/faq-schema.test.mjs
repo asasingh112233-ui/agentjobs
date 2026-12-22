@@ -19,7 +19,7 @@ describe('FAQPage JSON-LD structured data', () => {
     const { rows, total, errors } = validateAllFaqPages();
     expect(errors).toEqual([]);
     expect(rows.length).toBe(FAQ_PAGES.length);
-    expect(total).toBe(12);
+    expect(total).toBe(15);
     expect(SKIPPED_AUDITED_PAGES.length).toBeGreaterThan(0);
   });
 });

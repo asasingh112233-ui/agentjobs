@@ -1650,6 +1650,19 @@ function updateCountDisplay(matched, total) {
     : `Showing <strong class="tnum">${numFmt.format(matched)}</strong> of <strong class="tnum">${numFmt.format(total)}</strong>\u00A0roles`;
 }
 
+/* Zero-result search mining: one beacon per unique miss per session. Only the
+   query text is sent, no IP, no identity; feeds the weekly top-miss review. */
+function logSearchMiss() {
+  try {
+    var q = ($('#q') && $('#q').value || '').trim();
+    if (!q || typeof navigator === 'undefined' || !navigator.sendBeacon) return;
+    var key = 'aj-search-miss:' + q.toLowerCase();
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+    navigator.sendBeacon('/api/search-miss', new Blob([JSON.stringify({ query: q })], { type: 'application/json' }));
+  } catch (_) {}
+}
+
 function render(syncUrl = true) {
   const qVal = $('#q').value;
   $('#q-clear').classList.toggle('visible', qVal.length > 0);
@@ -1671,6 +1684,7 @@ function render(syncUrl = true) {
   }
 
   if (out.length === 0) {
+    logSearchMiss();
     $('#list').innerHTML = renderEmptyState(false);
     const emptyBtn = $('#empty-reset');
     if (emptyBtn) emptyBtn.addEventListener('click', () => {
@@ -2575,3 +2589,10 @@ initSheetSwipe();
     }, 60000);
   });
 })();
+
+/* PWA: installable app + offline /saved shell. Harmless where unsupported. */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}

@@ -51,8 +51,12 @@ const list = shown.map((job) => {
   const title = '<a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a>';
   const bits = [esc(job.company), esc(job.location)];
   if (job.salary) bits.push(esc(job.salary));
-  return '<li>' + title + bits.join(' \u00b7 ') + '</li>';
+  return '<li data-v="' + escAttr(job.verifiedAt) + '">' + title + bits.join(' \u00b7 ') + '</li>';
 }).join('\n');
+
+const TODAY = new Date().toISOString().slice(0, 10);
+const daysAgo = (d) => new Date(Date.now() - d * 86400000).toISOString().slice(0, 10);
+const freshCounts = [7, 14, 30].map((d) => shown.filter((j) => j.verifiedAt >= daysAgo(d)).length);
 
 const cityLine = cities.map((c) =>
   '<a href="/jobs/' + c.slug + '/">' + esc(c.name) + ' (' + c.count + ')</a>'
@@ -69,7 +73,12 @@ const BODY =
   + ' \u00b7 <a href="/regions/">Regions</a> \u00b7 <a href="/companies/">Companies</a> \u00b7 <a href="/jobs/200k/">$200K+ salary bands (' + highPayN + ')</a> \u00b7 <a href="/jobs/rss.xml">RSS</a></p>\n'
   + '<p class="nav">Browse by topic: ' + topicLine + '</p>\n'
   + '<p class="nav"><a href="/saved">Saved</a> \u00b7 <a href="/mcp">MCP</a> \u00b7 <a href="/resume-checker">Resume checker</a> \u00b7 <a href="/job-alerts">Job alerts</a> \u00b7 <a href="/salaries">Salaries</a></p>\n'
-  + '<p class="meta">Showing the 100 newest of ' + n + ' roles. Full dataset: <a href="/data/jobs.json">open JSON</a>.</p>\n'
+  + '<p class="nav" id="freshbar" aria-label="Filter listed roles by how recently they were verified">Verified within: '
+  + '<a href="#7d" data-days="7">' + freshCounts[0] + ' in 7 days</a> \u00b7 '
+  + '<a href="#14d" data-days="14">' + freshCounts[1] + ' in 14 days</a> \u00b7 '
+  + '<a href="#30d" data-days="30">' + freshCounts[2] + ' in 30 days</a> \u00b7 '
+  + '<a href="#" data-days="0">All newest</a> <span id="freshcount" class="meta"></span></p>\n'
++ '<p class="meta">Showing the 100 newest of ' + n + ' roles. Full dataset: <a href="/data/jobs.json">open JSON</a>.</p>\n'
   + '<ul class="' + styles.list + '">\n' + list + '\n</ul>\n'
   + '<hr />\n'
   + '<p class="nav"><a href="' + SITE + '/">AgentJobs home</a> \u00b7 <a href="' + SITE + '/#/post">Post a Role</a> \u00b7 '
@@ -79,6 +88,7 @@ export default function JobsIndex() {
   return (
     <main>
       <div dangerouslySetInnerHTML={{ __html: BODY }} />
+      <script src="/freshness.js" defer />
     </main>
   );
 }

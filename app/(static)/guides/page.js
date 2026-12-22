@@ -2,7 +2,7 @@ import { SITE } from '../../../lib/data';
 import styles from './guides.module.css';
 
 const TITLE = 'Guides for AI agent engineers | AgentJobs';
-const DESC = 'Direct, practical guides for breaking into AI agent engineering, shipping portfolios that get engineering replies, and preparing for forward-deployed engineering interviews.';
+const DESC = 'Direct, practical guides for breaking into AI agent engineering, shipping portfolios that get engineering replies, preparing for forward-deployed engineering interviews, and landing remote AI agent roles that hire from India.';
 const CARD = SITE + '/og/cards/guides.png';
 
 export const metadata = {
@@ -38,6 +38,12 @@ const GUIDES = [
     title: 'The portfolio that gets replies',
     summary: 'How to replace chat-wrapper demos with one narrow, testable repository featuring typed tools, evals, failure traces, and a README built for busy engineers.',
     tags: ['Portfolio', 'Evals', 'MCP'],
+  },
+  {
+    slug: 'remote-ai-agent-jobs-that-hire-from-india',
+    title: 'Remote AI agent roles that hire from India',
+    summary: 'How to read remote eligibility honestly, what timezone overlap and contracting setups change for India-based engineers, and which verified roles in the ledger actually hire from India.',
+    tags: ['Remote', 'India', 'Career'],
   },
   {
     slug: 'what-fde-interviews-test',

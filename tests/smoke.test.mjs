@@ -25,10 +25,11 @@ describe('build smoke: everything the site promises exists on disk', () => {
       'break-into-ai-agent-engineering-without-cs-degree',
       'portfolio-that-gets-replies',
       'what-fde-interviews-test',
+      'remote-ai-agent-jobs-that-hire-from-india',
     ]) {
       expect(urls, slug).toContain(`https://agent-jobs.pages.dev/guides/${slug}/`);
     }
-    expect(urls.length).toBe(live.length + 25 + companies.length + 2 + 2 + regions.length + 4);
+    expect(urls.length).toBe(live.length + 25 + companies.length + 2 + 2 + regions.length + 5);
     for (const job of live) {
       expect(urls, job.id).toContain(`https://agent-jobs.pages.dev/jobs/${job.id}`);
     }

@@ -19,6 +19,11 @@ export const FAQ_PAGES = [
     file: 'out/guides/what-fde-interviews-test/index.html',
     mirrors: ['out/guides/what-fde-interviews-test.html'],
   },
+  {
+    route: '/guides/remote-ai-agent-jobs-that-hire-from-india/',
+    file: 'out/guides/remote-ai-agent-jobs-that-hire-from-india/index.html',
+    mirrors: ['out/guides/remote-ai-agent-jobs-that-hire-from-india.html'],
+  },
   { route: '/about', file: 'out/about.html', mirrors: [] },
   { route: '/mcp', file: 'out/mcp.html', mirrors: [] },
 ];

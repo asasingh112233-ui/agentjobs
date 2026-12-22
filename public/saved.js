@@ -352,3 +352,10 @@
       if (countEl) countEl.textContent = 'Unable to load saved jobs right now.';
     });
 })();
+
+/* PWA: register the offline shell here as well so /saved works offline. */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}

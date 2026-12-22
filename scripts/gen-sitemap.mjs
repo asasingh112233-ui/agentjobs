@@ -21,6 +21,7 @@ const GUIDE_SLUGS = [
   'break-into-ai-agent-engineering-without-cs-degree',
   'portfolio-that-gets-replies',
   'what-fde-interviews-test',
+  'remote-ai-agent-jobs-that-hire-from-india',
 ];
 // Company slugs derive from the dataset the same way /companies/ pages do:
 // lowercase, & -> " and ", non-alphanumerics collapsed to single dashes.
