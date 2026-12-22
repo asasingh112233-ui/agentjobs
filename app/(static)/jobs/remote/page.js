@@ -19,7 +19,7 @@ export const metadata = {
 };
 
 const list = jobs.map((job) =>
-  '<li><a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a> \u2014 '
+  '<li><a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a>'
   + esc(job.company) + ' \u00b7 ' + (String(job.location).toLowerCase() === 'remote' ? 'Remote, see employer for eligible locations' : esc(job.location))
   + (job.salary ? ' \u00b7 ' + esc(job.salary) : '')
   + '</li>'

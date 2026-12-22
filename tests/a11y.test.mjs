@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const appJs = readFileSync('public/app.js', 'utf-8');
-const builtAppJs = readFileSync('out/app.js', 'utf-8');
 const v2Css = readFileSync('app/v2.css', 'utf-8');
 const data = JSON.parse(readFileSync('out/data/jobs.json', 'utf-8'));
 const domData = {
@@ -99,7 +98,7 @@ describe('accessibility: markup, ARIA, keyboard & live regions', () => {
     expect(doc.querySelector('#toast-stack')?.getAttribute('aria-live')).toBe('polite');
     expect(doc.querySelector('#count')?.getAttribute('aria-live')).toBe('polite');
     expect(doc.querySelector('label[for="finclunsal"]')).toBeTruthy();
-    expect(builtAppJs).toContain("select.setAttribute('aria-label', 'Filter by category')");
+    expect(doc.querySelector("#fcategory")?.getAttribute("aria-label")).toBe("Filter by category");
   });
 
   it('labels SSR job cards and their Details/Apply actions', () => {
