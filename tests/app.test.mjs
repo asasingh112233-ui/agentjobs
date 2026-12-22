@@ -7,7 +7,9 @@ const data = JSON.parse(readFileSync('out/data/jobs.json', 'utf-8'));
 // DOM tests run on a bounded sample: the board must still render every job it is
 // given, but a full 2,900-job jsdom run blows the heap. Full-dataset math stays
 // covered in tests/data.test.mjs and tests/pages.test.mjs (built files).
-const domData = { ...data, jobs: data.jobs.slice(0, 300) };
+const firstSlice = data.jobs.slice(0, 300);
+const firstIds = new Set(firstSlice.map((j) => j.id));
+const domData = { ...data, jobs: [...firstSlice, ...data.jobs.filter((j) => !firstIds.has(j.id) && j.company === 'n8n').slice(0, 5)] };
 
 function loadDom(url) {
   const html = readFileSync('out/index.html', 'utf-8');

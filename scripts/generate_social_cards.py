@@ -13,7 +13,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONTS_DIR = os.path.join(ROOT, "public", "fonts")
+FONTS_DIR = os.path.join(ROOT, "fonts")
 OUT_DIR = os.path.join(ROOT, "public", "og", "cards")
 
 SCALE = 2
@@ -37,8 +37,8 @@ GLOW = (27, 74, 54)          # hero radial highlight: #1b4a36
 HERO_TOP = (20, 42, 33)      # #142a21
 HERO_BOT = (14, 26, 20)      # #0e1a14
 
-SERIF_PATH = os.path.join(FONTS_DIR, "newsreader-500-latin.woff2")
-SANS_PATH = os.path.join(FONTS_DIR, "ibm-plex-sans-600-latin.woff2")
+SERIF_PATH = os.path.join(FONTS_DIR, "newsreader.woff2")
+SANS_PATH = os.path.join(FONTS_DIR, "ibm-plex-sans.woff2")
 
 CARDS = [
     {

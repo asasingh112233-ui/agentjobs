@@ -78,29 +78,36 @@ describe('apply-link status classifier', () => {
     }
   });
 
-  it('renders link-checked badges and flags dead links visibly without dropping them', () => {
+  it('hides dead links by default and flags them visibly under ?show-all=1', () => {
     const w = loadDom();
     w.applyData(domData);
     const liveJob = domData.jobs[0];
     const deadJob = domData.jobs[1];
     const legacyJob = domData.jobs[2];
-    w.applyLinkStatus({
+    const statusMap = {
       [liveJob.applyUrl]: { status: 200, checked_at: '2026-12-22T01:45:00Z' },
       [deadJob.applyUrl]: { status: 404, checked_at: '2026-12-22T01:45:00Z' },
       [legacyJob.applyUrl]: { status: 200, checkedAt: '2026-12-19T03:01:22Z' },
-    });
+    };
+    w.applyLinkStatus(statusMap);
 
-    // Dead links remain in the board list (flagged, not dropped).
-    expect(w.visible().length).toBe(domData.jobs.filter((j) => j.status !== 'closed').length);
-    expect(w.visible().some((j) => j.id === deadJob.id)).toBe(true);
-
-    const deadCard = w.document.querySelector(`[data-link-dead="true"]`);
-    expect(deadCard).toBeTruthy();
-    expect(deadCard.querySelector('.link-status-badge.is-dead')?.textContent).toContain('Dead link (404)');
-    expect(deadCard.querySelector('.verified-inline')).toBeNull();
+    // Dead links are hidden from the default board like expired roles (77218cb).
+    expect(w.visible().length).toBe(domData.jobs.filter((j) => j.status !== 'closed').length - 1);
+    expect(w.visible().some((j) => j.id === deadJob.id)).toBe(false);
 
     const badges = [...w.document.querySelectorAll('.link-status-badge.is-ok')].map((el) => el.textContent);
     expect(badges.some((t) => t.includes('link checked Dec 22, 2026'))).toBe(true);
     expect(badges.some((t) => t.includes('link checked Dec 19, 2026'))).toBe(true);
+
+    // ?show-all=1 reveals dead links with the dead-link flag and suppresses Verified.
+    const wAll = loadDom('https://agent-jobs.pages.dev/?show-all=1');
+    wAll.applyData(domData);
+    wAll.applyLinkStatus(statusMap);
+    expect(wAll.visible().some((j) => j.id === deadJob.id)).toBe(true);
+
+    const deadCard = wAll.document.querySelector(`[data-link-dead="true"]`);
+    expect(deadCard).toBeTruthy();
+    expect(deadCard.querySelector('.link-status-badge.is-dead')?.textContent).toContain('Dead link (404)');
+    expect(deadCard.querySelector('.verified-inline')).toBeNull();
   });
 });

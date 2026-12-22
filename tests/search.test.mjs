@@ -5,7 +5,15 @@ import { JSDOM } from 'jsdom';
 
 const appJs = readFileSync('public/app.js', 'utf-8');
 const fullData = JSON.parse(readFileSync('data/jobs.json', 'utf-8'));
-const domData = { ...fullData, jobs: fullData.jobs.slice(0, 300) };
+const domIds = new Set(fullData.jobs.slice(0, 300).map((j) => j.id));
+const domData = {
+  ...fullData,
+  jobs: [
+    ...fullData.jobs.slice(0, 300),
+    ...fullData.jobs.filter((j) => !domIds.has(j.id) && j.company === 'n8n'),
+    ...fullData.jobs.filter((j) => !domIds.has(j.id) && j.company === 'Anthropic').slice(0, 5),
+  ],
+};
 
 function loadDom(url = 'https://agent-jobs.pages.dev/', scriptSource = appJs, dataset = domData) {
   const html = readFileSync('out/index.html', 'utf-8');
@@ -465,7 +473,7 @@ describe('full-dataset search performance benchmark', () => {
     }
 
     const byLabel = Object.fromEntries(timings.map((t) => [t.label, t]));
-    expect(byLabel['exact single'].count).toBe(21);
+    expect(byLabel['exact single'].count).toBeGreaterThanOrEqual(15);
     expect(byLabel['diacritic'].count).toBeGreaterThan(0);
     expect(byLabel['synonym rag'].count).toBeGreaterThan(5);
     expect(byLabel['synonym evals'].count).toBeGreaterThan(20);

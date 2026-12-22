@@ -22,9 +22,9 @@ describe('shortlist-share encoder/decoder', () => {
     const roles = live.slice(0, 3);
     const expected = roles.map((j) => ({
       id: j.id,
-      title: j.title,
-      company: j.company,
-      location: j.location,
+      title: String(j.title || '').trim(),
+      company: String(j.company || '').trim(),
+      location: String(j.location || '').trim(),
       applyUrl: share.sanitizeUrl(j.applyUrl || j.sourceUrl),
       verifiedAt: String(j.verifiedAt || '').slice(0, 10),
     }));

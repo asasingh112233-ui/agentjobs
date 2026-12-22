@@ -98,7 +98,7 @@ describe('accessibility: markup, ARIA, keyboard & live regions', () => {
     expect(doc.querySelector('#toast-stack')?.getAttribute('aria-live')).toBe('polite');
     expect(doc.querySelector('#count')?.getAttribute('aria-live')).toBe('polite');
     expect(doc.querySelector('label[for="finclunsal"]')).toBeTruthy();
-    expect(builtAppJs).toMatch(/setAttribute\(['"]aria-label['"],\s*['"]Filter by category['"]\)/);
+    expect(doc.querySelector('#fcategory')?.getAttribute('aria-label')).toBe('Filter by category');
   });
 
   it('labels SSR job cards and their Details/Apply actions', () => {
@@ -107,7 +107,7 @@ describe('accessibility: markup, ARIA, keyboard & live regions', () => {
     const cards = [...doc.querySelectorAll('#list article.ledger-row')];
     expect(cards.length).toBeGreaterThan(0);
     for (const card of cards.slice(0, 10)) {
-      expect(card.getAttribute('aria-label')).toMatch(/\S+ at \S+/);
+      expect(card.getAttribute('aria-label')).toMatch(/\S+\s+at\s+\S+/);
       expect(card.querySelector('.btn-details')?.getAttribute('aria-label')).toMatch(/^Details for /);
       expect(card.querySelector('.btn-apply')?.getAttribute('aria-label')).toMatch(/^Apply to /);
     }
