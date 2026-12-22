@@ -54,7 +54,7 @@ describe('apply-link status classifier', () => {
       if (req.url === '/ok') { res.writeHead(200); res.end('ok'); return; }
       if (req.url === '/gone') { res.writeHead(410); res.end('gone'); return; }
       if (req.url === '/err') { res.writeHead(502); res.end('bad gateway'); return; }
-      if (req.url === '/slow') { setTimeout(() => { if (!res.writableEnded) { res.writeHead(200); res.end('late'); } }, 500); return; }
+      if (req.url === '/slow') { setTimeout(() => { if (!res.writableEnded) { res.writeHead(200); res.end('late'); } }, 1500); return; }
       res.writeHead(404); res.end('not found');
     });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -63,7 +63,7 @@ describe('apply-link status classifier', () => {
     try {
       const results = await checkApplyLinks(
         [`${base}/ok`, `${base}/missing`, `${base}/gone`, `${base}/err`, `${base}/slow`],
-        { concurrency: 3, timeoutMs: 120, now: () => '2026-12-22T01:45:00Z' },
+        { concurrency: 3, timeoutMs: 500, now: () => '2026-12-22T01:45:00Z' },
       );
       expect(results[`${base}/ok`]).toEqual({ status: 200, checked_at: '2026-12-22T01:45:00Z' });
       expect(results[`${base}/missing`]).toEqual({ status: 404, checked_at: '2026-12-22T01:45:00Z' });
