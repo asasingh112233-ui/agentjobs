@@ -15,6 +15,11 @@ for (const dirIndex of ['jobs', 'companies', 'regions', 'how-we-verify']) {
   }
 }
 
+if (existsSync('data/link_status.json')) {
+  mkdirSync('out/data', { recursive: true });
+  copyFileSync('data/link_status.json', 'out/data/link_status.json');
+}
+
 // Which page gets which real script once the framework is gone.
 const PAGE_SCRIPTS = {
   'index.html': ['/app.js'],

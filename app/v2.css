@@ -200,3 +200,59 @@ a,button,input,select,textarea {touch-action:manipulation}
     @keyframes aj-reveal {from {opacity:0} to {opacity:1}}
   }
 }
+
+/* Apply-link health badges & dead-link flags */
+.link-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.link-status-badge .icon { width: 12px; height: 12px; flex-shrink: 0; }
+.link-status-badge.is-ok {
+  border-color: var(--live-bd);
+  background: var(--live-soft);
+  color: var(--live);
+}
+.link-status-badge.is-dead {
+  border-color: rgba(255, 130, 110, 0.45);
+  background: rgba(255, 110, 90, 0.14);
+  color: #ffb8a8;
+  font-weight: 600;
+}
+[data-theme="light"] .link-status-badge.is-dead {
+  border-color: #e2a298;
+  background: #fdeceb;
+  color: #9f291c;
+}
+.aj-home .ledger-row.is-dead-link,
+.aj-home .featured-card.is-dead-link {
+  border-color: rgba(255, 130, 110, 0.4);
+}
+.aj-home .ledger-row.is-dead-link::before {
+  background: #ff826e;
+  opacity: 0.75;
+  transform: scaleY(1);
+}
+.aj-home .ledger-row.is-dead-link .btn-apply,
+.aj-home .featured-card.is-dead-link .btn-apply {
+  opacity: 0.75;
+}
+.verified-line.is-dead {
+  color: #ffb8a8;
+}
+[data-theme="light"] .verified-line.is-dead {
+  color: #9f291c;
+}
+.verified-line.is-dead .live-dot {
+  background: #ff826e;
+  box-shadow: none;
+}

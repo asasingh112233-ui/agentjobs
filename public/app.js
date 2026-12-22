@@ -3,6 +3,7 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 
 let JOBS = [];
 let META = {};
+let LINK_STATUS = {};
 let activeMode = '';
 let activeSen = '';
 let selectedTier = 'free';
@@ -58,6 +59,70 @@ function formatDateLabel(raw) {
   }
   const ms = Date.parse(s);
   return Number.isFinite(ms) ? dateFmt.format(new Date(ms)) : s;
+}
+
+// Keep in sync with classifyLinkStatus() in scripts/check_apply_links.mjs.
+function classifyLinkStatus(status) {
+  if (status === null || status === undefined || status === '') return 'unknown';
+  if (typeof status === 'string' && /^timeout\b/i.test(status.trim())) return 'dead';
+  const code = typeof status === 'number' ? status : (/^\d{3}$/.test(String(status).trim()) ? Number(status) : NaN);
+  if (Number.isInteger(code)) {
+    if (code >= 200 && code < 400) return 'ok';
+    if (code === 404 || code === 410 || (code >= 500 && code < 600)) return 'dead';
+    return 'unknown';
+  }
+  return 'unknown';
+}
+
+function isExpired(j, now = new Date()) {
+  return Boolean(j && j.expiresAt && new Date(j.expiresAt) <= now);
+}
+
+function getLinkStatusEntry(j) {
+  if (!j || !LINK_STATUS || typeof LINK_STATUS !== 'object') return null;
+  const entry = LINK_STATUS[j.applyUrl] || LINK_STATUS[j.sourceUrl] || null;
+  return (entry && typeof entry === 'object' && 'status' in entry) ? entry : null;
+}
+
+function isDeadLink(j) {
+  const entry = getLinkStatusEntry(j);
+  return Boolean(entry && classifyLinkStatus(entry.status) === 'dead');
+}
+
+function linkStatusCheckedAt(entry) {
+  return entry ? String(entry.checked_at || entry.checkedAt || '') : '';
+}
+
+function linkStatusBadgeHtml(j) {
+  const entry = getLinkStatusEntry(j);
+  if (!entry) return '';
+  const checkedRaw = linkStatusCheckedAt(entry);
+  const checkedLabel = formatDateLabel(checkedRaw);
+  const kind = classifyLinkStatus(entry.status);
+  const statusLabel = String(entry.status ?? 'unknown');
+  if (kind === 'dead') {
+    const dateSuffix = checkedLabel ? ` · checked ${esc(checkedLabel)}` : '';
+    const title = checkedLabel
+      ? `Apply link returned ${statusLabel} on ${checkedLabel}`
+      : `Apply link returned ${statusLabel}`;
+    return `<span class="link-status-badge is-dead tnum" role="status" title="${esc(title)}">${svgIcon('alert', 12)}<span>Dead link (${esc(statusLabel)})${dateSuffix}</span></span>`;
+  }
+  if (!checkedLabel) return '';
+  if (kind === 'ok') {
+    return `<span class="link-status-badge is-ok tnum" title="Apply link returned HTTP ${esc(statusLabel)} on ${esc(checkedLabel)}">${svgIcon('check', 12)}<span>link checked ${esc(checkedLabel)}</span></span>`;
+  }
+  return `<span class="link-status-badge is-unknown tnum" title="Apply link check returned ${esc(statusLabel)} on ${esc(checkedLabel)}"><span>link checked ${esc(checkedLabel)}</span></span>`;
+}
+
+function applyLinkStatus(map) {
+  const next = {};
+  if (map && typeof map === 'object' && !Array.isArray(map) && !Array.isArray(map.jobs)) {
+    for (const [url, entry] of Object.entries(map)) {
+      if (entry && typeof entry === 'object' && 'status' in entry) next[url] = entry;
+    }
+  }
+  LINK_STATUS = next;
+  if (JOBS.length > 0) render(false);
 }
 
 function formatBrandNbsp(name) {
@@ -564,12 +629,26 @@ function readJobsCache() {
 function writeJobsCache(d) {
   try { localStorage.setItem(JOBS_CACHE_KEY, JSON.stringify(d)); } catch (e) {}
 }
+async function loadLinkStatus() {
+  try {
+    const r = await fetch('./data/link_status.json', { cache: 'no-store' });
+    if (!r || !r.ok || typeof r.json !== 'function') return false;
+    const payload = await r.json();
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload) || Array.isArray(payload.jobs)) return false;
+    applyLinkStatus(payload);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function boot() {
   initSavedUi();
   const cached = readJobsCache();
   if (cached) {
     applyData(cached);
   }
+  const linkStatusPromise = loadLinkStatus();
   let fresh = null;
   try {
     const r = await fetch('./data/jobs.json', { cache: 'no-store' });
@@ -602,7 +681,11 @@ async function boot() {
     }
     return;
   }
-  if (cached && fresh && String(cached.updatedAt) === String(fresh.updatedAt) && (cached.jobs || []).length === (fresh.jobs || []).length) return;
+  const linkStatusLoaded = await linkStatusPromise;
+  if (cached && fresh && String(cached.updatedAt) === String(fresh.updatedAt) && (cached.jobs || []).length === (fresh.jobs || []).length) {
+    if (linkStatusLoaded) render(false);
+    return;
+  }
   applyData(fresh);
 }
 
@@ -613,7 +696,9 @@ function visible() {
   const showAllExpired = new URLSearchParams(location.search).has('show-all');
 
   let out = JOBS.filter((j) => {
-    if (!showAllExpired && j.expiresAt && new Date(j.expiresAt) <= new Date()) return false;
+    // Reuse the expired-role gate pattern: expired roles are hidden unless ?show-all,
+    // while dead links from link_status.json are kept visible and flagged instead of dropped.
+    if (!showAllExpired && isExpired(j)) return false;
     if (savedOnly && !savedSet().has(j.id)) return false;
     if (activeMode && j.workMode !== activeMode) return false;
     if (activeSen && j.seniority !== activeSen) return false;
@@ -637,7 +722,7 @@ function visible() {
   if (sort === 1) out.sort((a, b) => (money(b.salary) || 0) - (money(a.salary) || 0));
   if (sort === 2) out.sort((a, b) => a.company.localeCompare(b.company));
   out.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
-  out.sort((a, b) => Number(a.status === 'closed') - Number(b.status === 'closed'));
+  out.sort((a, b) => Number(a.status === 'closed' || isDeadLink(a)) - Number(b.status === 'closed' || isDeadLink(b)));
   return out;
 }
 
@@ -654,12 +739,15 @@ function featuredCard(j) {
   const jobHref = `#/job/${encodeURIComponent(j.id)}`;
   const senLabel = formatSenLabel(j.seniority);
   const dateLabel = formatDateLabel(j.verifiedAt || '');
+  const dead = isDeadLink(j);
+  const linkBadge = linkStatusBadgeHtml(j);
   return `
-  <article class="featured-card" data-featured="true">
+  <article class="featured-card${dead ? ' is-dead-link' : ''}" data-featured="true"${dead ? ' data-link-dead="true"' : ''}>
     <div class="ledger-company-line">
       <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
       <span class="featured-badge">${svgIcon('star', 16)}<span>Featured</span></span>
       <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
+      ${linkBadge}
     </div>
     <h3 class="ledger-title"><a class="job-link" href="${jobHref}" title="${esc(j.title)}">${esc(j.title)}</a></h3>
     <p class="ledger-summary">${esc(j.summary || '')}</p>
@@ -696,15 +784,17 @@ function ledgerRow(j) {
   const jobHref = `#/job/${encodeURIComponent(j.id)}`;
   const senLabel = formatSenLabel(j.seniority);
   const dateLabel = formatDateLabel(j.verifiedAt || '');
+  const dead = isDeadLink(j);
+  const linkBadge = linkStatusBadgeHtml(j);
   return `
-  <article class="ledger-row">
+  <article class="ledger-row${dead ? ' is-dead-link' : ''}"${dead ? ' data-link-dead="true"' : ''}>
     <div class="ledger-main">
       ${coTile(j)}
       <div class="ledger-company-line">
         <span class="co-name" translate="no">${esc(formatBrandNbsp(j.company))}</span>
         <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
         <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
-        <span class="verified-inline" title="Apply link checked ${esc(dateLabel)}">${svgIcon('check', 16)}<span>Verified</span></span>
+        ${dead ? linkBadge : `<span class="verified-inline" title="Apply link checked ${esc(dateLabel)}">${svgIcon('check', 16)}<span>Verified</span></span>${linkBadge}`}
       </div>
       <h3 class="ledger-title"><a class="job-link" href="${jobHref}" title="${esc(j.title)}">${esc(j.title)}</a></h3>
       <p class="ledger-summary">${esc(j.summary || '')}</p>
@@ -859,6 +949,18 @@ function sheet(j, { skipAnim = false } = {}) {
   const srcHref = safeUrl(j.sourceUrl || j.applyUrl);
   const senLabel = formatSenLabel(j.seniority);
   const dateLabel = formatDateLabel(j.verifiedAt || '');
+  const linkEntry = getLinkStatusEntry(j);
+  const dead = Boolean(linkEntry && classifyLinkStatus(linkEntry.status) === 'dead');
+  const checkedLabel = formatDateLabel(linkStatusCheckedAt(linkEntry));
+  const verifiedLineHtml = dead
+    ? `<div class="verified-line is-dead tnum" role="status">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span>Apply link returned ${esc(String(linkEntry.status))}${checkedLabel ? ` on ${esc(checkedLabel)}` : ''} — this role may be closed</span>
+    </div>`
+    : `<div class="verified-line tnum">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span>Apply link ${checkedLabel ? `checked ${esc(checkedLabel)}` : `verified ${esc(dateLabel)}`} · sourced directly from <span translate="no">${esc(j.sourceName || 'company ATS')}</span></span>
+    </div>`;
   $('#sheet-body').innerHTML = `
     <div style="display:flex;align-items:center;gap:var(--sp-2)">
       <span class="sheet-logo" aria-hidden="true" translate="no">${esc(initials(j.company))}</span>
@@ -893,10 +995,7 @@ function sheet(j, { skipAnim = false } = {}) {
       <span style="font-size:var(--text-xs);color:var(--muted)">Share This Role</span>
       ${shareLinksHtml(j)}
     </div>
-    <div class="verified-line tnum">
-      <span class="live-dot" aria-hidden="true"></span>
-      <span>Apply link verified ${esc(dateLabel)} · sourced directly from <span translate="no">${esc(j.sourceName || 'company ATS')}</span></span>
-    </div>`;
+    ${verifiedLineHtml}`;
 
   setBackgroundInert(true);
   document.body.style.overflow = 'hidden';
