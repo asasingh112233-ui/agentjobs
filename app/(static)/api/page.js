@@ -1,4 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { SITE } from '../../../lib/data';
+
+const SITEMAP_URL_COUNT = (
+  readFileSync(join(process.cwd(), 'public', 'sitemap.xml'), 'utf8').match(/<loc>/g) || []
+).length.toLocaleString('en-US');
 
 export const metadata = {
   title: 'AgentJobs API & Data Docs | AgentJobs',
@@ -228,7 +234,7 @@ export default function ApiDocs() {
               <td><a href="/sitemap.xml"><code>/sitemap.xml</code></a></td>
               <td><code>GET</code></td>
               <td><code>application/xml</code></td>
-              <td>XML sitemap of 3,051 URLs (CORS <code>*</code>).</td>
+              <td>XML sitemap of {SITEMAP_URL_COUNT} URLs (CORS <code>*</code>).</td>
             </tr>
             <tr>
               <td><a href="/llms.txt"><code>/llms.txt</code></a></td>
@@ -516,7 +522,7 @@ export default function ApiDocs() {
 
       <h3>Sitemap: <code>GET /sitemap.xml</code></h3>
       <p>
-        Returns HTTP <code>200</code> (<code>Content-Type: application/xml</code>) listing 3,051 URLs live:
+        Returns HTTP <code>200</code> (<code>Content-Type: application/xml</code>) listing {SITEMAP_URL_COUNT} URLs live:
         the homepage, <code>/jobs/</code>, topic/city/region/company indexes, static utility pages, and every live{' '}
         <code>/jobs/&lt;id&gt;</code> permalink (with <code>&lt;lastmod&gt;</code> set from each role&apos;s{' '}
         <code>verifiedAt</code> date). Regenerated on build by <code>scripts/gen-sitemap.mjs</code>.
