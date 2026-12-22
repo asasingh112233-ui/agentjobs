@@ -1,10 +1,29 @@
 import { SITE } from '../../../lib/data';
 import styles from '../../../components/JobTools.module.css';
 
+const TITLE = 'AgentJobs MCP server | AgentJobs';
+const DESC = 'Search verified AI agent jobs from Claude, ChatGPT, or Cursor with the AgentJobs MCP server.';
+const CARD = SITE + '/og/cards/mcp.png';
+
 export const metadata = {
-  title: 'AgentJobs MCP server | AgentJobs',
-  description: 'Search verified AI agent jobs from Claude, ChatGPT, or Cursor with the AgentJobs MCP server.',
+  title: TITLE,
+  description: DESC,
   alternates: { canonical: SITE + '/mcp' },
+  openGraph: {
+    type: 'website',
+    siteName: 'AgentJobs',
+    title: TITLE,
+    description: DESC,
+    url: SITE + '/mcp',
+    images: [{ url: CARD, width: 1200, height: 630, alt: TITLE }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@AIAgentUseCase',
+    title: TITLE,
+    description: DESC,
+    images: [CARD],
+  },
 };
 
 const endpoint = SITE + '/mcp';

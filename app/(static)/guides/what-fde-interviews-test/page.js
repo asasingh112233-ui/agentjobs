@@ -4,6 +4,7 @@ import styles from '../guides.module.css';
 const SLUG = 'what-fde-interviews-test';
 const TITLE = 'What FDE interviews actually test';
 const DESC = 'A practical breakdown of Forward Deployed Engineer (FDE) interviews on AI agent teams: what FDEs own, the five skills interviewers probe, common formats, and pitfalls to avoid.';
+const CARD = `${SITE}/og/cards/guide-${SLUG}.png`;
 
 export const metadata = {
   title: `${TITLE} | AgentJobs`,
@@ -11,9 +12,18 @@ export const metadata = {
   alternates: { canonical: `${SITE}/guides/${SLUG}/` },
   openGraph: {
     type: 'website',
+    siteName: 'AgentJobs',
     title: TITLE,
     description: DESC,
     url: `${SITE}/guides/${SLUG}/`,
+    images: [{ url: CARD, width: 1200, height: 630, alt: `${TITLE} | AgentJobs` }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@AIAgentUseCase',
+    title: TITLE,
+    description: DESC,
+    images: [CARD],
   },
 };
 

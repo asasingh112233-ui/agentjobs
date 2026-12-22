@@ -1,10 +1,29 @@
 import { SITE } from '../../../lib/data';
 import styles from '../../../components/JobTools.module.css';
 
+const TITLE = 'AI agent engineering resume checker | AgentJobs';
+const DESC = 'Check your resume for MCP, evals, tool calling, RAG and agent framework experience. All checks run in your browser.';
+const CARD = SITE + '/og/cards/resume-checker.png';
+
 export const metadata = {
-  title: 'AI agent engineering resume checker | AgentJobs',
-  description: 'Check your resume for MCP, evals, tool calling, RAG and agent framework experience. All checks run in your browser.',
+  title: TITLE,
+  description: DESC,
   alternates: { canonical: SITE + '/resume-checker' },
+  openGraph: {
+    type: 'website',
+    siteName: 'AgentJobs',
+    title: TITLE,
+    description: DESC,
+    url: SITE + '/resume-checker',
+    images: [{ url: CARD, width: 1200, height: 630, alt: TITLE }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@AIAgentUseCase',
+    title: TITLE,
+    description: DESC,
+    images: [CARD],
+  },
 };
 
 export default function ResumeChecker() {

@@ -4,6 +4,7 @@ import styles from '../guides.module.css';
 const SLUG = 'break-into-ai-agent-engineering-without-cs-degree';
 const TITLE = 'How to break into AI agent engineering without a CS degree';
 const DESC = 'A practical path into AI agent engineering without a CS degree: real skills hiring teams screen for, gaps worth closing first, entry lanes, and how to position prior work.';
+const CARD = `${SITE}/og/cards/guide-${SLUG}.png`;
 
 export const metadata = {
   title: `${TITLE} | AgentJobs`,
@@ -11,9 +12,18 @@ export const metadata = {
   alternates: { canonical: `${SITE}/guides/${SLUG}/` },
   openGraph: {
     type: 'website',
+    siteName: 'AgentJobs',
     title: TITLE,
     description: DESC,
     url: `${SITE}/guides/${SLUG}/`,
+    images: [{ url: CARD, width: 1200, height: 630, alt: `${TITLE} | AgentJobs` }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@AIAgentUseCase',
+    title: TITLE,
+    description: DESC,
+    images: [CARD],
   },
 };
 

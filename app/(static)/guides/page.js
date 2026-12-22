@@ -3,6 +3,7 @@ import styles from './guides.module.css';
 
 const TITLE = 'Guides for AI agent engineers | AgentJobs';
 const DESC = 'Direct, practical guides for breaking into AI agent engineering, shipping portfolios that get engineering replies, and preparing for forward-deployed engineering interviews.';
+const CARD = SITE + '/og/cards/guides.png';
 
 export const metadata = {
   title: TITLE,
@@ -10,9 +11,18 @@ export const metadata = {
   alternates: { canonical: SITE + '/guides/' },
   openGraph: {
     type: 'website',
+    siteName: 'AgentJobs',
     title: TITLE,
     description: DESC,
     url: SITE + '/guides/',
+    images: [{ url: CARD, width: 1200, height: 630, alt: 'Practical guides for AI agent engineers | AgentJobs' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@AIAgentUseCase',
+    title: TITLE,
+    description: DESC,
+    images: [CARD],
   },
 };
 

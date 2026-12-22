@@ -4,6 +4,7 @@ import styles from '../guides.module.css';
 const SLUG = 'portfolio-that-gets-replies';
 const TITLE = 'The portfolio that gets replies';
 const DESC = 'How to build an AI agent engineering portfolio that hiring engineers actually read: narrow scope, typed tool contracts, reproducible evals, failure traces, and an honest README.';
+const CARD = `${SITE}/og/cards/guide-${SLUG}.png`;
 
 export const metadata = {
   title: `${TITLE} | AgentJobs`,
@@ -11,9 +12,18 @@ export const metadata = {
   alternates: { canonical: `${SITE}/guides/${SLUG}/` },
   openGraph: {
     type: 'website',
+    siteName: 'AgentJobs',
     title: TITLE,
     description: DESC,
     url: `${SITE}/guides/${SLUG}/`,
+    images: [{ url: CARD, width: 1200, height: 630, alt: `${TITLE} | AgentJobs` }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@AIAgentUseCase',
+    title: TITLE,
+    description: DESC,
+    images: [CARD],
   },
 };
 

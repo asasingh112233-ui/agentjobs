@@ -6,15 +6,28 @@ const SITEMAP_URL_COUNT = (
   readFileSync(join(process.cwd(), 'public', 'sitemap.xml'), 'utf8').match(/<loc>/g) || []
 ).length.toLocaleString('en-US');
 
+const API_OG_TITLE = 'AgentJobs API & Data Docs';
+const API_OG_DESC = 'Verified endpoints, JSON Schema, and copy-paste curl examples for integrating AI agents with AgentJobs.';
+const API_CARD = SITE + '/og/cards/api.png';
+
 export const metadata = {
   title: 'AgentJobs API & Data Docs | AgentJobs',
   description: 'Public read-only API reference for AgentJobs: live data/jobs.json schema, JSON Schema, Streamable HTTP MCP server (JSON-RPC 2.0), RSS feed, sitemap, llms.txt, and update cadence.',
   alternates: { canonical: SITE + '/api' },
   openGraph: {
     type: 'website',
-    title: 'AgentJobs API & Data Docs',
-    description: 'Verified endpoints, JSON Schema, and copy-paste curl examples for integrating AI agents with AgentJobs.',
+    siteName: 'AgentJobs',
+    title: API_OG_TITLE,
+    description: API_OG_DESC,
     url: SITE + '/api',
+    images: [{ url: API_CARD, width: 1200, height: 630, alt: 'AgentJobs API & Data Contract' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@AIAgentUseCase',
+    title: API_OG_TITLE,
+    description: API_OG_DESC,
+    images: [API_CARD],
   },
 };
 

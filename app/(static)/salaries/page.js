@@ -1,10 +1,29 @@
 import { SITE } from '../../../lib/data';
 import data from '../../../data/jobs.json';
 
+const TITLE = 'AI agent engineering salary data | AgentJobs';
+const DESC = 'Median posted pay for verified AI agent engineering roles, from the original listings. ' + data.jobs.filter((j) => j.status !== 'closed').length + ' open roles, re-checked nightly.';
+const CARD = SITE + '/og/cards/salaries.png';
+
 export const metadata = {
-  title: 'AI agent engineering salary data | AgentJobs',
-  description: 'Median posted pay for verified AI agent engineering roles, from the original listings. ' + data.jobs.filter((j) => j.status !== 'closed').length + ' open roles, re-checked nightly.',
+  title: TITLE,
+  description: DESC,
   alternates: { canonical: SITE + '/salaries' },
+  openGraph: {
+    type: 'website',
+    siteName: 'AgentJobs',
+    title: TITLE,
+    description: DESC,
+    url: SITE + '/salaries',
+    images: [{ url: CARD, width: 1200, height: 630, alt: 'What AI agent engineering roles pay | AgentJobs' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@AIAgentUseCase',
+    title: TITLE,
+    description: DESC,
+    images: [CARD],
+  },
 };
 
 const LEVELS = ['Mid / Core', 'Senior', 'Staff & Lead'];
