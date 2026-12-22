@@ -12,6 +12,7 @@ Every role here is for engineers building AI agents, evals, and tool-use infrast
 - [The full verified ledger, all roles](https://agent-jobs.pages.dev/jobs/)
 - [Browse by topic](https://agent-jobs.pages.dev/jobs/evals/): [Evals & observability](https://agent-jobs.pages.dev/jobs/evals/), [Platform & infrastructure](https://agent-jobs.pages.dev/jobs/infrastructure/), [Developer tools](https://agent-jobs.pages.dev/jobs/developer-tools/), [Agent systems](https://agent-jobs.pages.dev/jobs/agent-systems/), [Models & inference](https://agent-jobs.pages.dev/jobs/models/), [Voice & multimodal](https://agent-jobs.pages.dev/jobs/voice/), [Applied AI & product](https://agent-jobs.pages.dev/jobs/applied-ai/), [MCP engineer roles](https://agent-jobs.pages.dev/jobs/mcp-engineer/)
 - [Browse by place](https://agent-jobs.pages.dev/jobs/remote/): [Remote](https://agent-jobs.pages.dev/jobs/remote/), [San Francisco](https://agent-jobs.pages.dev/jobs/san-francisco/), [New York](https://agent-jobs.pages.dev/jobs/new-york/), [London](https://agent-jobs.pages.dev/jobs/london/), [$200K+ salary bands](https://agent-jobs.pages.dev/jobs/200k/)
+- [Guides](https://agent-jobs.pages.dev/guides/): practical guides on breaking into AI agent engineering without a CS degree, building a portfolio that gets replies, and what FDE interviews test
 - [Privacy policy](https://agent-jobs.pages.dev/privacy)
 - [Terms of use](https://agent-jobs.pages.dev/terms)
 

@@ -8,7 +8,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 
-for (const dirIndex of ['jobs', 'companies', 'regions', 'how-we-verify']) {
+for (const dirIndex of ['jobs', 'companies', 'regions', 'how-we-verify', 'guides']) {
   if (existsSync(`out/${dirIndex}.html`)) {
     mkdirSync(`out/${dirIndex}`, { recursive: true });
     copyFileSync(`out/${dirIndex}.html`, `out/${dirIndex}/index.html`);
@@ -107,11 +107,11 @@ for (const page of QUESTION_PAGES) {
 }
 console.log('question-page directory indexes: ' + QUESTION_PAGES.length + ' forms ensured');
 
-// Company and region pages: every /companies/<slug>/ and /regions/<slug>/ gets a
-// directory index next to its .html export, and the .html form 308s to the canonical URL.
-for (const group of ['companies', 'regions']) {
+// Company, region, and guide pages: every /<group>/<slug>/ gets a directory
+// index next to its .html export, and the .html form 308s to the canonical URL.
+for (const group of ['companies', 'regions', 'guides']) {
   if (existsSync('out/' + group)) {
-    const files = readdirSync('out/' + group).filter((f) => f.endsWith('.html'));
+    const files = readdirSync('out/' + group).filter((f) => f.endsWith('.html') && f !== 'index.html');
     for (const f of files) {
       const page = group + '/' + f.slice(0, -5);
       mkdirSync('out/' + page, { recursive: true });
@@ -125,9 +125,9 @@ for (const group of ['companies', 'regions']) {
 const JOB_FILES = readdirSync('out/jobs').filter((f) => f.endsWith('.html'));
 const redirectLines = JOB_FILES.map((f) => '/jobs/' + f + ' /jobs/' + f.slice(0, -5) + '  308');
 redirectLines.push('/privacy.html /privacy  308', '/terms.html /terms  308');
-for (const group of ['companies', 'regions']) {
+for (const group of ['companies', 'regions', 'guides']) {
   if (existsSync('out/' + group)) {
-    for (const f of readdirSync('out/' + group).filter((f) => f.endsWith('.html'))) {
+    for (const f of readdirSync('out/' + group).filter((f) => f.endsWith('.html') && f !== 'index.html')) {
       redirectLines.push('/' + group + '/' + f + ' /' + group + '/' + f.slice(0, -5) + '  308');
     }
   }

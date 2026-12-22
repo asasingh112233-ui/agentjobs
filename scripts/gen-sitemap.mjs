@@ -17,6 +17,11 @@ const REGIONS = topRegions(jobs);
 // Keep in sync with TOPIC_PAGES in lib/topic-pages.mjs.
 const TOPIC_SLUGS = ['evals', 'infrastructure', 'developer-tools', 'agent-systems', 'models', 'voice', 'applied-ai', 'mcp-engineer'];
 const CITIES = ['san-francisco', 'new-york', 'london'];
+const GUIDE_SLUGS = [
+  'break-into-ai-agent-engineering-without-cs-degree',
+  'portfolio-that-gets-replies',
+  'what-fde-interviews-test',
+];
 // Company slugs derive from the dataset the same way /companies/ pages do:
 // lowercase, & -> " and ", non-alphanumerics collapsed to single dashes.
 const COMPANIES = [...new Set(jobs.map((j) => String(j.company || '').trim()).filter(Boolean))]
@@ -34,6 +39,8 @@ const urls = [
   { loc: SITE + '/regions/', lastmod: today },
   ...REGIONS.map((r) => ({ loc: SITE + '/regions/' + r.slug + '/', lastmod: today })),
   { loc: SITE + '/how-we-verify/', lastmod: today },
+  { loc: SITE + '/guides/', lastmod: today },
+  ...GUIDE_SLUGS.map((s) => ({ loc: SITE + '/guides/' + s + '/', lastmod: today })),
   { loc: SITE + '/new', lastmod: today },
   ...CITIES.map((s) => ({ loc: SITE + '/jobs/' + s + '/', lastmod: today })),
   ...['saved', 'mcp', 'resume-checker', 'job-alerts', 'salaries', 'about', 'contact'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
