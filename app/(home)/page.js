@@ -482,7 +482,7 @@ export default function Home() {
     <div className="footer-meta">
       <span dangerouslySetInnerHTML={{ __html: SSR_TOPIC_BROWSE_HTML }} />
       <span dangerouslySetInnerHTML={{ __html: SSR_PLACE_BROWSE_HTML }} />
-      <span ><span translate="no">AgentJobs</span> · Verified AI & engineering roles · <a href="./data/jobs.json">Open JSON Dataset</a> · <a href="/jobs/rss.xml">RSS Feed</a></span>
+      <span ><span translate="no">AgentJobs</span> · Verified AI & engineering roles · <a href="./data/jobs.json">Open JSON Dataset</a> · <a href="/jobs/rss.xml">RSS Feed</a> · <a href="/api">API Docs</a></span>
       <span ><a href="#/">Browse Jobs</a> · <a href="/saved">Saved</a> · <a href="/regions/">Regions</a> · <a href="/companies/">Companies</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All {roleCount} Roles</a> · <a href="./salaries">Salaries</a> · <a href="./about">About</a> · <a href="./mcp">Use with AI</a> · <a href="./privacy">Privacy</a> · <a href="./terms">Terms</a></span>
     </div>
   </div>
