@@ -8,7 +8,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 
-for (const dirIndex of ['jobs', 'companies', 'regions', 'how-we-verify', 'guides']) {
+for (const dirIndex of ['jobs', 'companies', 'regions', 'how-we-verify', 'guides', 's']) {
   if (existsSync(`out/${dirIndex}.html`)) {
     mkdirSync(`out/${dirIndex}`, { recursive: true });
     copyFileSync(`out/${dirIndex}.html`, `out/${dirIndex}/index.html`);
@@ -27,7 +27,9 @@ const PAGE_SCRIPTS = {
   'telegram.html': ['https://telegram.org/js/telegram-web-app.js', '/telegram-app.js'],
   'job-alerts.html': ['/job-alerts.js'],
   'resume-checker.html': ['/resume-checker.js'],
-  'saved.html': ['/saved.js'],
+  'saved.html': ['/shortlist-share.js', '/saved.js'],
+  's.html': ['/shortlist-share.js', '/s.js'],
+  's/index.html': ['/shortlist-share.js', '/s.js'],
 };
 
 const walk = (dir, acc = []) => {
