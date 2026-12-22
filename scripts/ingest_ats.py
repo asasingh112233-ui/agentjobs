@@ -182,6 +182,13 @@ def main(limit_per_board=400):
     for name in ("greenhouse", "lever", "ashby", "smartrecruiters"):
         b, n = counts[name]
         if b: parts.append(f"{label[name]} ({b} boards, {n} roles)")
+    # Store titles/locations with collapsed whitespace so card labels, dedupe keys
+    # and search tokens never carry stray leading/trailing spaces from ATS feeds.
+    def _norm_ws(v):
+        return re.sub(r"\s+", " ", str(v or "")).strip()
+    for j in merged:
+        if j.get("title"): j["title"] = _norm_ws(j["title"])
+        if j.get("location"): j["location"] = _norm_ws(j["location"])
     data["jobs"] = merged
     data["updatedAt"] = TODAY
     data["lastVerifiedAt"] = NOW

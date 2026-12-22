@@ -7,9 +7,14 @@ const data = JSON.parse(readFileSync('out/data/jobs.json', 'utf-8'));
 // DOM tests run on a bounded sample: the board must still render every job it is
 // given, but a full 2,900-job jsdom run blows the heap. Full-dataset math stays
 // covered in tests/data.test.mjs and tests/pages.test.mjs (built files).
-const firstSlice = data.jobs.slice(0, 300);
-const firstIds = new Set(firstSlice.map((j) => j.id));
-const domData = { ...data, jobs: [...firstSlice, ...data.jobs.filter((j) => !firstIds.has(j.id) && j.company === 'n8n').slice(0, 5)] };
+// Bounded sample, plus every row for the companies the search/suggest tests
+// pin (n8n, Anthropic) and a few retrieval-tagged rows: a dedupe pass can shift
+// which rows land in the first 300, so the fixture must not depend on position.
+const fixtureCompanies = ['n8n', 'Anthropic'];
+const fixtureExtras = data.jobs
+  .filter((j) => fixtureCompanies.includes(j.company) || /retrieval/i.test(j.title))
+  .filter((j) => !data.jobs.slice(0, 300).some((k) => k.id === j.id));
+const domData = { ...data, jobs: [...data.jobs.slice(0, 300), ...fixtureExtras] };
 
 function loadDom(url) {
   const html = readFileSync('out/index.html', 'utf-8');
