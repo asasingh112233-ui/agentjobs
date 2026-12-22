@@ -4,7 +4,7 @@ import '../fonts.css';
 import Script from 'next/script';
 import Analytics from '../../components/Analytics';
 
-const THEME_INIT = "(function(){try{var t=localStorage.getItem('aj-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(_){}})();document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-theme-toggle]'):null;if(!b)return;var d=document.documentElement,t=d.dataset.theme==='light'?'dark':'light';d.dataset.theme=t;try{localStorage.setItem('aj-theme',t)}catch(_){}});";
+const THEME_INIT = "(function(){function sync(t){document.querySelectorAll('[data-theme-toggle]').forEach(function(b){var light=t==='light';b.setAttribute('aria-pressed',String(light));b.setAttribute('aria-label',light?'Switch to dark theme':'Switch to light theme')})}try{var t=localStorage.getItem('aj-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(_){}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){sync(document.documentElement.dataset.theme)})}else{sync(document.documentElement.dataset.theme)}document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-theme-toggle]'):null;if(!b)return;var d=document.documentElement,n=d.dataset.theme==='light'?'dark':'light';d.dataset.theme=n;sync(n);try{localStorage.setItem('aj-theme',n)}catch(_){}});})();";
 
 export default function HomeLayout({ children }) {
   return (

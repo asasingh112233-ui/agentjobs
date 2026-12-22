@@ -224,7 +224,7 @@ function shareLinksHtml(j) {
   const xHref = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
   const liHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
   return `
-    <div class="share-group" aria-label="Share job">
+    <div class="share-group" role="group" aria-label="Share job">
       <a class="share-btn" href="${esc(xHref)}" target="_blank" rel="noopener noreferrer" aria-label="Share ${esc(j.title)} on X" title="Share on X">${svgIcon('x-share', 16)}</a>
       <a class="share-btn" href="${esc(liHref)}" target="_blank" rel="noopener noreferrer" aria-label="Share ${esc(j.title)} on LinkedIn" title="Share on LinkedIn">${svgIcon('linkedin', 16)}</a>
       <button type="button" class="share-btn copy-btn" data-copy-url="${esc(url)}" aria-label="Copy link for ${esc(j.title)}" title="Copy job link">${svgIcon('link', 16)}<span>Copy</span></button>
@@ -304,14 +304,19 @@ function writeSaved(set) {
 }
 function saveBtnHtml(j) {
   const on = savedSet().has(j.id);
-  return `<button type="button" class="save-btn${on ? ' is-saved' : ''}" data-save-id="${esc(j.id)}" aria-pressed="${on}" aria-label="${on ? 'Remove from saved' : 'Save job'}" title="${on ? 'Remove from saved' : 'Save job'}">${svgIcon('star', 16)}</button>`;
+  const target = `${j.title} at ${j.company}`;
+  const label = on ? `Remove ${target} from saved` : `Save ${target}`;
+  return `<button type="button" class="save-btn${on ? ' is-saved' : ''}" data-save-id="${esc(j.id)}" data-save-label="${esc(target)}" aria-pressed="${on}" aria-label="${esc(label)}" title="${on ? 'Remove from saved' : 'Save job'}">${svgIcon('star', 16)}</button>`;
 }
 function refreshSavedUi() {
   const set = savedSet();
   $$('[data-save-id]').forEach((b) => {
     const on = set.has(b.dataset.saveId);
+    const target = b.dataset.saveLabel || 'job';
+    const label = on ? `Remove ${target} from saved` : `Save ${target}`;
     b.classList.toggle('is-saved', on);
     b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', label);
     b.title = on ? 'Remove from saved' : 'Save job';
   });
   const n = $('#saved-n');
@@ -332,14 +337,17 @@ function initSavedUi() {
     b.id = 'saved-toggle';
     b.className = 'saved-chip';
     b.title = 'Show only saved jobs';
+    b.setAttribute('aria-pressed', String(savedOnly));
     b.innerHTML = `${svgIcon('star', 14)}<span>Saved\u00A0(<span class="tnum" id="saved-n">0</span>)</span>`;
     countEl.insertAdjacentElement('afterend', b);
     b.addEventListener('click', () => {
       savedOnly = !savedOnly;
       updateSavedChipState();
       render(true);
+      showToast({ message: savedOnly ? 'Showing saved jobs only' : 'Showing all jobs' });
     });
   }
+  updateSavedChipState();
   refreshSavedUi();
 }
 function toggleSaved(id) {
@@ -360,6 +368,7 @@ function toggleSaved(id) {
 
 function captureFilterState() {
   return {
+    savedOnly,
     q: $('#q').value,
     mode: activeMode,
     sen: activeSen,
@@ -373,6 +382,8 @@ function captureFilterState() {
 
 function restoreFilterState(state) {
   if (!state) return;
+  savedOnly = Boolean(state.savedOnly);
+  updateSavedChipState();
   $('#q').value = state.q || '';
   activeMode = state.mode || '';
   activeSen = state.sen || '';
@@ -388,6 +399,7 @@ function restoreFilterState(state) {
 
 function hasActiveFilters() {
   return Boolean(
+    savedOnly ||
     $('#q').value.trim() ||
     activeMode ||
     activeSen ||
@@ -742,9 +754,9 @@ function featuredCard(j) {
   const dead = isDeadLink(j);
   const linkBadge = linkStatusBadgeHtml(j);
   return `
-  <article class="featured-card${dead ? ' is-dead-link' : ''}" data-featured="true"${dead ? ' data-link-dead="true"' : ''}>
+  <article class="featured-card${dead ? ' is-dead-link' : ''}" data-featured="true"${dead ? ' data-link-dead="true"' : ''} aria-label="${esc(j.title)} at ${esc(j.company)}${j.featured ? ' (Featured)' : ''}">
     <div class="ledger-company-line">
-      <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
+      <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" aria-label="Filter by ${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
       <span class="featured-badge">${svgIcon('star', 16)}<span>Featured</span></span>
       <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
       ${linkBadge}
@@ -762,8 +774,8 @@ function featuredCard(j) {
       <div class="action-row">
         ${shareLinksHtml(j)}
         ${saveBtnHtml(j)}
-        <a class="btn-details" href="${jobHref}">Details</a>
-        <a class="btn-apply" href="${esc(applyHref)}" data-apply-slug="${esc(j.id)}" data-apply-company="${esc(j.company)}" target="_blank" rel="noopener noreferrer">
+        <a class="btn-details" href="${jobHref}" aria-label="Details for ${esc(j.title)} at ${esc(j.company)}">Details</a>
+        <a class="btn-apply" href="${esc(applyHref)}" data-apply-slug="${esc(j.id)}" data-apply-company="${esc(j.company)}" aria-label="Apply to ${esc(j.title)} at ${esc(j.company)} (opens in new tab)" target="_blank" rel="noopener noreferrer">
           <span>Apply</span>
           ${svgIcon('arrow-up-right', 16)}
         </a>
@@ -787,12 +799,12 @@ function ledgerRow(j) {
   const dead = isDeadLink(j);
   const linkBadge = linkStatusBadgeHtml(j);
   return `
-  <article class="ledger-row${dead ? ' is-dead-link' : ''}"${dead ? ' data-link-dead="true"' : ''}>
+  <article class="ledger-row${dead ? ' is-dead-link' : ''}"${dead ? ' data-link-dead="true"' : ''} aria-label="${esc(j.title)} at ${esc(j.company)}">
     <div class="ledger-main">
       ${coTile(j)}
       <div class="ledger-company-line">
         <span class="co-name" translate="no">${esc(formatBrandNbsp(j.company))}</span>
-        <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
+        <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" aria-label="Filter by ${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
         <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
         ${dead ? linkBadge : `<span class="verified-inline" title="Apply link checked ${esc(dateLabel)}">${svgIcon('check', 16)}<span>Verified</span></span>${linkBadge}`}
       </div>
@@ -808,8 +820,8 @@ function ledgerRow(j) {
     <div class="ledger-actions">
       <span class="salary-text${j.salary ? '' : ' muted'}">${esc(j.salary || 'Salary unlisted')}</span>
       <div class="action-row">
-        <a class="btn-details" href="${jobHref}">Details</a>
-        <a class="btn-apply" href="${esc(applyHref)}" data-apply-slug="${esc(j.id)}" data-apply-company="${esc(j.company)}" target="_blank" rel="noopener noreferrer">
+        <a class="btn-details" href="${jobHref}" aria-label="Details for ${esc(j.title)} at ${esc(j.company)}">Details</a>
+        <a class="btn-apply" href="${esc(applyHref)}" data-apply-slug="${esc(j.id)}" data-apply-company="${esc(j.company)}" aria-label="Apply to ${esc(j.title)} at ${esc(j.company)} (opens in new tab)" target="_blank" rel="noopener noreferrer">
           <span>Apply</span>
           ${svgIcon('arrow-up-right', 16)}
         </a>
@@ -851,7 +863,11 @@ function render(syncUrl = true) {
   if (out.length === 0) {
     $('#list').innerHTML = renderEmptyState(false);
     const emptyBtn = $('#empty-reset');
-    if (emptyBtn) emptyBtn.addEventListener('click', () => resetFilters(true));
+    if (emptyBtn) emptyBtn.addEventListener('click', () => {
+      resetFilters(true);
+      const qEl = $('#q');
+      if (qEl && !qEl.disabled) qEl.focus();
+    });
   } else {
     $('#list').innerHTML = standard.map(ledgerRow).join('');
   }
@@ -876,10 +892,10 @@ function syncSegGroup(groupSelector, attrName, value) {
 }
 
 function resetFilters(withToast = false) {
-  savedOnly = false;
-  updateSavedChipState();
   const prev = captureFilterState();
   const hadFilters = hasActiveFilters();
+  savedOnly = false;
+  updateSavedChipState();
   $('#q').value = '';
   activeMode = '';
   activeSen = '';
@@ -901,7 +917,7 @@ function resetFilters(withToast = false) {
 }
 
 function setBackgroundInert(isInert) {
-  [$('header.site'), $('main#main'), $('footer.site')].forEach((el) => {
+  [$('header.site'), $('main#main'), $('footer.site'), $('#symbiote-orb')].forEach((el) => {
     if (!el) return;
     el.inert = Boolean(isInert);
   });
@@ -985,11 +1001,11 @@ function sheet(j, { skipAnim = false } = {}) {
     <p class="summary">${esc(j.summary || '')}</p>
     <div class="sheet-tags">${(j.tags || []).map((t) => `<span class="sheet-tag" translate="no">${esc(t)}</span>`).join('')}</div>
     <div class="apply-row">
-      <a class="btn-primary btn-lg" href="${esc(applyHref)}" data-apply-slug="${esc(j.id)}" data-apply-company="${esc(j.company)}" target="_blank" rel="noopener noreferrer">
+      <a class="btn-primary btn-lg" href="${esc(applyHref)}" data-apply-slug="${esc(j.id)}" data-apply-company="${esc(j.company)}" aria-label="Apply to ${esc(j.title)} on ${esc(j.sourceName || 'Company Site')} (opens in new tab)" target="_blank" rel="noopener noreferrer">
         <span>Apply on <span translate="no">${esc(j.sourceName || 'Company Site')}</span></span>
         ${svgIcon('arrow-up-right', 16)}
       </a>
-      <a class="btn-secondary" href="${esc(srcHref)}" target="_blank" rel="noopener noreferrer">Original Posting</a>
+      <a class="btn-secondary" href="${esc(srcHref)}" aria-label="Original posting for ${esc(j.title)} at ${esc(j.company)} (opens in new tab)" target="_blank" rel="noopener noreferrer">Original Posting</a>
     </div>
     <div class="share-row">
       <span style="font-size:var(--text-xs);color:var(--muted)">Share This Role</span>
@@ -1062,10 +1078,9 @@ function route() {
     }
   }
 
-  if (wasOpen && lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
-    lastFocusedBeforeModal.focus();
-    lastFocusedBeforeModal = null;
-  }
+  const restoreFocusTarget = wasOpen ? lastFocusedBeforeModal : null;
+  const restoreFocusHref = restoreFocusTarget && restoreFocusTarget.getAttribute ? restoreFocusTarget.getAttribute('href') : null;
+  if (wasOpen) lastFocusedBeforeModal = null;
 
   const isPost = h.startsWith('#/post');
   lastRouteWasPost = isPost;
@@ -1079,6 +1094,18 @@ function route() {
   if (!isPost && JOBS.length > 0 && (h === '' || h === '#/' || h.startsWith('#/?'))) {
     hydrateFiltersFromUrl();
     render(false);
+  }
+
+  if (restoreFocusTarget) {
+    if (restoreFocusTarget.isConnected && typeof restoreFocusTarget.focus === 'function') {
+      restoreFocusTarget.focus();
+    } else if (restoreFocusHref) {
+      const replacement = $$('#featured-list a[href], #list a[href]').find((a) => a.getAttribute('href') === restoreFocusHref);
+      if (replacement) replacement.focus();
+      else if ($('#q') && !$('#q').disabled) $('#q').focus();
+    } else if ($('#q') && !$('#q').disabled) {
+      $('#q').focus();
+    }
   }
 
   isInitialRoute = false;
@@ -1114,6 +1141,14 @@ function wireSegControl(groupSelector, attrName, onSelect) {
         const prev = pills[(idx - 1 + pills.length) % pills.length];
         prev.focus();
         prev.click();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        pills[0].focus();
+        pills[0].click();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        pills[pills.length - 1].focus();
+        pills[pills.length - 1].click();
       }
     });
   });
@@ -1135,7 +1170,10 @@ $('#q').addEventListener('keydown', (e) => {
 $('#q-clear').addEventListener('click', () => { $('#q').value = ''; $('#q').focus(); render(true); });
 ['fcompany', 'floc', 'sort', 'fsalary'].forEach((id) => $('#' + id).addEventListener('change', () => renderWithViewTransition(true)));
 $('#finclunsal').addEventListener('change', () => renderWithViewTransition(true));
-$('#clear').addEventListener('click', () => resetFilters(true));
+$('#clear').addEventListener('click', () => {
+  resetFilters(true);
+  if ($('#clear').disabled && $('#q') && !$('#q').disabled) $('#q').focus();
+});
 
 wireSegControl('#mode-pills', 'mode', (v) => { activeMode = v; });
 wireSegControl('#sen-pills', 'sen', (v) => { activeSen = v; });
@@ -1184,13 +1222,16 @@ document.addEventListener('click', async (e) => {
   if (copyBtn) {
     const url = copyBtn.dataset.copyUrl;
     const origHtml = copyBtn.innerHTML;
+    const origLabel = copyBtn.getAttribute('aria-label');
     try {
       await navigator.clipboard.writeText(url);
       copyBtn.classList.add('copied');
       copyBtn.innerHTML = `${svgIcon('check', 16)}<span>Copied</span>`;
+      if (origLabel) copyBtn.setAttribute('aria-label', origLabel.replace(/^Copy /, 'Copied '));
       showToast({ message: 'Job link copied' });
       setTimeout(() => {
         copyBtn.innerHTML = origHtml;
+        if (origLabel) copyBtn.setAttribute('aria-label', origLabel);
         copyBtn.classList.remove('copied');
       }, 1600);
     } catch {
@@ -1232,11 +1273,15 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key === 'Tab') {
+    const sheetEl = $('#overlay .sheet');
     const focusables = $$('#overlay .sheet a[href], #overlay .sheet button:not([disabled]), #overlay .sheet [tabindex]:not([tabindex="-1"])');
     if (!focusables.length) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
+    if (sheetEl && !sheetEl.contains(document.activeElement)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    } else if (e.shiftKey && document.activeElement === first) {
       e.preventDefault();
       last.focus();
     } else if (!e.shiftKey && document.activeElement === last) {
@@ -1493,6 +1538,8 @@ function paletteCommands() {
   return cmds;
 }
 
+let lastFocusedBeforePalette = null;
+
 function buildPalette() {
   if (paletteEl) return;
   paletteEl = document.createElement('div');
@@ -1500,8 +1547,8 @@ function buildPalette() {
   paletteEl.hidden = true;
   paletteEl.innerHTML =
     '<div class="cmdk" role="dialog" aria-modal="true" aria-label="Command menu">' +
-      '<input class="cmdk-input" type="text" placeholder="Search or jump to\u2026" autocomplete="off" spellcheck="false" />' +
-      '<div class="cmdk-list" role="listbox" aria-label="Commands"></div>' +
+      '<input class="cmdk-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="cmdk-list" aria-label="Search commands" placeholder="Search or jump to\u2026" autocomplete="off" spellcheck="false" />' +
+      '<div class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Commands"></div>' +
       '<div class="cmdk-foot"><span>\u2191\u2193 navigate</span><span>\u21b5 select</span><span>esc close</span></div>' +
     '</div>';
   document.body.appendChild(paletteEl);
@@ -1513,8 +1560,23 @@ function buildPalette() {
     else if (e.key === 'ArrowUp') { e.preventDefault(); movePalette(-1); }
     else if (e.key === 'Enter') { e.preventDefault(); runPaletteActive(); }
     else if (e.key === 'Escape') { e.preventDefault(); closePalette(); }
+    else if (e.key === 'Tab') { e.preventDefault(); }
   });
   paletteEl.addEventListener('mousedown', (e) => { if (e.target === paletteEl) closePalette(); });
+}
+
+function syncPaletteActive() {
+  Array.prototype.forEach.call(paletteList.children, (n, j) => {
+    const isAct = j === paletteActive;
+    n.classList.toggle('active', isAct);
+    n.setAttribute('aria-selected', String(isAct));
+  });
+  const activeEl = paletteList.children[paletteActive];
+  if (paletteInput) {
+    if (activeEl && activeEl.id) paletteInput.setAttribute('aria-activedescendant', activeEl.id);
+    else paletteInput.removeAttribute('aria-activedescendant');
+  }
+  if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: 'nearest' });
 }
 
 function renderPaletteList() {
@@ -1522,12 +1584,13 @@ function renderPaletteList() {
   paletteFiltered = paletteCommands().filter((c) => !q || c.label.toLowerCase().includes(q));
   if (!paletteFiltered.length) {
     paletteList.innerHTML = '<div class="cmdk-empty">No matching commands</div>';
+    if (paletteInput) paletteInput.removeAttribute('aria-activedescendant');
     return;
   }
   if (paletteActive >= paletteFiltered.length) paletteActive = paletteFiltered.length - 1;
   if (paletteActive < 0) paletteActive = 0;
   paletteList.innerHTML = paletteFiltered.map((c, i) =>
-    '<div class="cmdk-item' + (i === paletteActive ? ' active' : '') + '" role="option" aria-selected="' + (i === paletteActive) + '" data-idx="' + i + '">' +
+    '<div id="cmdk-opt-' + i + '" class="cmdk-item' + (i === paletteActive ? ' active' : '') + '" role="option" aria-selected="' + (i === paletteActive) + '" data-idx="' + i + '">' +
       '<span>' + esc(c.label) + '</span><span class="cmdk-hint">' + esc(c.hint) + '</span></div>'
   ).join('');
   Array.prototype.forEach.call(paletteList.querySelectorAll('.cmdk-item'), (el) => {
@@ -1536,31 +1599,29 @@ function renderPaletteList() {
       const i = Number(el.dataset.idx);
       if (i !== paletteActive) {
         paletteActive = i;
-        Array.prototype.forEach.call(paletteList.children, (n, j) => n.classList.toggle('active', j === paletteActive));
+        syncPaletteActive();
       }
     });
   });
-  const activeEl = paletteList.children[paletteActive];
-  if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: 'nearest' });
+  syncPaletteActive();
 }
 
 function movePalette(dir) {
   if (!paletteFiltered.length) return;
   paletteActive = (paletteActive + dir + paletteFiltered.length) % paletteFiltered.length;
-  Array.prototype.forEach.call(paletteList.children, (n, j) => n.classList.toggle('active', j === paletteActive));
-  const activeEl = paletteList.children[paletteActive];
-  if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: 'nearest' });
+  syncPaletteActive();
 }
 
 function runPaletteActive() {
   const cmd = paletteFiltered[paletteActive];
   if (!cmd) return;
-  closePalette();
+  closePalette(false);
   cmd.run();
 }
 
 function openPalette() {
   buildPalette();
+  lastFocusedBeforePalette = document.activeElement;
   paletteIsOpen = true;
   paletteEl.hidden = false;
   paletteInput.value = '';
@@ -1569,9 +1630,14 @@ function openPalette() {
   paletteInput.focus();
 }
 
-function closePalette() {
+function closePalette(restoreFocus = true) {
   paletteIsOpen = false;
   if (paletteEl) paletteEl.hidden = true;
+  const target = lastFocusedBeforePalette;
+  lastFocusedBeforePalette = null;
+  if (restoreFocus && target && target.isConnected && typeof target.focus === 'function') {
+    target.focus();
+  }
 }
 
 function togglePalette() {

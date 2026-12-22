@@ -135,7 +135,7 @@ export default function Home() {
         </div>
 
 
-        <div className="fresh-strip" id="fresh-strip" aria-label="Newest verified roles">
+        <div className="fresh-strip" id="fresh-strip" role="region" aria-label="Newest verified roles">
           <span className="fresh-label mono" translate="no">Fresh drops</span>
           <ul className="fresh-list">
             {SSR_FRESH.map((job) => (
@@ -171,7 +171,7 @@ export default function Home() {
               <div className="field-group">
                 <label className="field-label" htmlFor="sort">Sort By</label>
                 <div className="select-wrap">
-                  <select id="sort" name="sort" className="field">
+                  <select id="sort" name="sort" className="field" aria-label="Sort by">
                     <option value="0">Verified Order</option>
                     <option value="1">Salary High to Low</option>
                     <option value="2">Company A–Z</option>
@@ -208,7 +208,7 @@ export default function Home() {
                 <div className="field-group">
                   <label className="field-label" htmlFor="fcompany">Company</label>
                   <div className="select-wrap">
-                    <select id="fcompany" name="company" className="field">
+                    <select id="fcompany" name="company" className="field" aria-label="Filter by company">
                       <option value="">All Companies</option>
                     </select>
                     <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -217,7 +217,7 @@ export default function Home() {
                 <div className="field-group">
                   <label className="field-label" htmlFor="floc">Location</label>
                   <div className="select-wrap">
-                    <select id="floc" name="location" className="field">
+                    <select id="floc" name="location" className="field" aria-label="Filter by location">
                       <option value="">All Locations</option>
                     </select>
                     <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -226,7 +226,7 @@ export default function Home() {
                 <div className="field-group">
                   <label className="field-label" htmlFor="fsalary">Salary</label>
                   <div className="select-wrap">
-                    <select id="fsalary" name="salary" className="field">
+                    <select id="fsalary" name="salary" className="field" aria-label="Filter by minimum salary">
                       <option value="">Any salary</option>
                       <option value="100">$100k+</option>
                       <option value="150">$150k+</option>
@@ -234,7 +234,7 @@ export default function Home() {
                     </select>
                     <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                   </div>
-                  <label style={{ display: 'flex', gap: '6px', alignItems: 'center', marginTop: '6px', fontSize: '11px', color: 'var(--t2)' }}><input type="checkbox" id="finclunsal" checked /> include roles without a listed salary</label>
+                  <label htmlFor="finclunsal" style={{ display: 'flex', gap: '6px', alignItems: 'center', marginTop: '6px', fontSize: '11px', color: 'var(--t2)' }}><input type="checkbox" id="finclunsal" defaultChecked /> include roles without a listed salary</label>
                 </div>
                 <button type="button" id="clear" className="btn-reset">Reset Filters</button>
               </div>
@@ -256,7 +256,7 @@ export default function Home() {
 
 <div className="jobs-ledger" id="list">
             {SSR_LEDGER.map((job) => (
-              <article className="ledger-row" key={job.id}>
+              <article className="ledger-row" key={job.id} aria-label={`${job.title} at ${job.company}`}>
                 <div className="ledger-main">
                   <span className={'co-tile ct' + hueBucket(job.company)} aria-hidden="true">{initialsOf(job.company)}</span>
                   <div className="ledger-company-line">
@@ -276,8 +276,8 @@ export default function Home() {
                 <div className="ledger-actions">
                   <span className={'salary-text' + (job.salary ? '' : ' muted')}>{job.salary || 'Salary unlisted'}</span>
                   <div className="action-row">
-                    <a className="btn-details" href={'/jobs/' + job.id}>Details</a>
-                    <a className="btn-apply" href={job.applyUrl || job.sourceUrl} data-apply-slug={job.id} data-apply-company={job.company} target="_blank" rel="noopener noreferrer"><span>Apply</span></a>
+                    <a className="btn-details" href={'/jobs/' + job.id} aria-label={`Details for ${job.title} at ${job.company}`}>Details</a>
+                    <a className="btn-apply" href={job.applyUrl || job.sourceUrl} data-apply-slug={job.id} data-apply-company={job.company} aria-label={`Apply to ${job.title} at ${job.company} (opens in new tab)`} target="_blank" rel="noopener noreferrer"><span>Apply</span></a>
                   </div>
                 </div>
               </article>
@@ -296,7 +296,7 @@ export default function Home() {
               <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
             </a>
           </div>
-          <div className="about-grid" aria-label="How it works">
+          <div className="about-grid" role="region" aria-label="How it works">
             <div className="about-item">
               <span className="about-num">01</span>
               <h3 >Free to Browse and Post</h3>
@@ -326,7 +326,7 @@ export default function Home() {
       <p className="hero-pitch">Submit a free standard listing or choose Featured placement for pinned visibility above the main ledger</p>
     </div>
 
-    <div className="pricing-panel" aria-label="Listing tiers">
+    <div className="pricing-panel" role="region" aria-label="Listing tiers">
       <h2 className="section-heading">Choose a Listing Tier</h2>
       <div className="pricing-grid">
         <section className="tier-card selected" id="tier-card-free" aria-labelledby="tier-free-title">
