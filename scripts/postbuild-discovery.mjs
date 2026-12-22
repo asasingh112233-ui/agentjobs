@@ -38,6 +38,7 @@ function installDiscoveryControls() {
   select.id = 'fcategory';
   select.name = 'category';
   select.className = 'field';
+  select.setAttribute('aria-label', 'Filter by category');
   select.add(new Option('All categories', ''));
   for (const [id, name] of discoveryTopics) select.add(new Option(name, id));
   group.append(label, select);
