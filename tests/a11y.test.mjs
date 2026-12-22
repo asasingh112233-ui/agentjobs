@@ -99,7 +99,7 @@ describe('accessibility: markup, ARIA, keyboard & live regions', () => {
     expect(doc.querySelector('#toast-stack')?.getAttribute('aria-live')).toBe('polite');
     expect(doc.querySelector('#count')?.getAttribute('aria-live')).toBe('polite');
     expect(doc.querySelector('label[for="finclunsal"]')).toBeTruthy();
-    expect(builtAppJs).toContain("select.setAttribute('aria-label', 'Filter by category')");
+    expect(builtAppJs).toMatch(/setAttribute\(['"]aria-label['"],\s*['"]Filter by category['"]\)/);
   });
 
   it('labels SSR job cards and their Details/Apply actions', () => {

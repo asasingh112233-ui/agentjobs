@@ -6,7 +6,7 @@
     "build": "next build && node scripts/postbuild.mjs && node scripts/add_csp_hashes.mjs",
     "start": "next start",
     "lint": "next lint",
-    "postbuild": "node scripts/postbuild-discovery.mjs && node scripts/gen-sitemap.mjs",
+    "postbuild": "node scripts/postbuild-discovery.mjs && node scripts/gen-sitemap.mjs && node scripts/minify-js.mjs",
     "test": "vitest run",
     "test:ci": "npm run build && npx vitest run"
   },

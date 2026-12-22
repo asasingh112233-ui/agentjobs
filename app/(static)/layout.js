@@ -1,4 +1,3 @@
-import '../fonts.css';
 import '../job.css';
 import '../v2.css';
 import Analytics from '../../components/Analytics';
@@ -12,8 +11,6 @@ export default function StaticLayout({ children }) {
       <body className="aj-static">
         <button type="button" className="theme-toggle theme-toggle-float" data-theme-toggle aria-label="Switch color theme"></button>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
-        <link rel="preload" href="/fonts/newsreader-400-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/ibm-plex-sans-400-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         {children}
         <Analytics />

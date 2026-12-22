@@ -1,6 +1,5 @@
 import '../home.css';
 import '../v2.css';
-import '../fonts.css';
 import Script from 'next/script';
 import Analytics from '../../components/Analytics';
 
