@@ -266,7 +266,10 @@ export default function Home() {
           </div>
 
           <div className="meta-row">
-            <span className="result-count tnum" id="count" aria-live="polite">Showing <strong className="tnum">{SSR_JOBS.length}</strong> verified roles</span>
+            <div className="results-line">
+              <span className="result-count tnum" id="count" aria-live="polite"><strong className="tnum">{SSR_JOBS.length}</strong> roles match</span>
+              <div className="filter-chips" id="active-filters" aria-label="Active filters"></div>
+            </div>
             <span className="mono-meta tnum" id="updated" suppressHydrationWarning>Dataset verified {SSR_UPDATED}</span>
           </div>
 

@@ -1643,12 +1643,54 @@ function ledgerRow(j) {
   </article>`;
 }
 
+function activeFilterChips() {
+  const chips = [];
+  const qVal = $('#q').value.trim();
+  if (qVal) chips.push({ key: 'q', label: `“${qVal}”` });
+  if (savedOnly) chips.push({ key: 'saved', label: 'Saved roles' });
+  if (activeMode) chips.push({ key: 'mode', label: activeMode.toLowerCase() });
+  if (activeSen) chips.push({ key: 'sen', label: formatSenLabel(activeSen) });
+  const catEl = $('#fcategory');
+  if (catEl && catEl.value) chips.push({ key: 'category', label: catEl.selectedOptions[0] ? catEl.selectedOptions[0].textContent : catEl.value });
+  const company = $('#fcompany').value;
+  if (company) chips.push({ key: 'company', label: formatBrandNbsp(company) });
+  const loc = $('#floc').value;
+  if (loc) chips.push({ key: 'loc', label: loc });
+  const salEl = $('#fsalary');
+  if (salEl.value) chips.push({ key: 'salary', label: salEl.selectedOptions[0] ? salEl.selectedOptions[0].textContent : `$${salEl.value}k+` });
+  if (!$('#finclunsal').checked) chips.push({ key: 'listed', label: 'Salary listed' });
+  return chips;
+}
+
+function renderActiveFilterChips(chips) {
+  const el = $('#active-filters');
+  if (!el) return;
+  el.innerHTML = chips.map((chip) => (
+    `<button type="button" class="filter-chip" data-remove-filter="${esc(chip.key)}" aria-label="Remove filter: ${esc(chip.label)}" title="Remove ${esc(chip.label)}">`
+    + `<span>${esc(chip.label)}</span><span class="filter-chip-x" aria-hidden="true">×</span></button>`
+  )).join('');
+}
+
+function removeFilter(key) {
+  if (key === 'q') $('#q').value = '';
+  else if (key === 'saved') { savedOnly = false; updateSavedChipState(); }
+  else if (key === 'mode') { activeMode = ''; syncSegGroup('#mode-pills', 'mode', ''); }
+  else if (key === 'sen') { activeSen = ''; syncSegGroup('#sen-pills', 'sen', ''); }
+  else if (key === 'category') $('#fcategory').value = '';
+  else if (key === 'company') $('#fcompany').value = '';
+  else if (key === 'loc') $('#floc').value = '';
+  else if (key === 'salary') $('#fsalary').value = '';
+  else if (key === 'listed') $('#finclunsal').checked = true;
+  renderWithViewTransition(true);
+}
+
 function updateCountDisplay(matched, total) {
   const el = $('#count');
-  if (!el) return;
-  el.innerHTML = matched === total
-    ? `Showing <strong class="tnum">${numFmt.format(total)}</strong>\u00A0verified roles`
-    : `Showing <strong class="tnum">${numFmt.format(matched)}</strong> of <strong class="tnum">${numFmt.format(total)}</strong>\u00A0roles`;
+  const chips = activeFilterChips();
+  if (el) {
+    el.innerHTML = `<strong class="tnum">${numFmt.format(matched)}</strong> roles match${chips.length ? ':' : ''}`;
+  }
+  renderActiveFilterChips(chips);
 }
 
 function render(syncUrl = true) {
@@ -2021,6 +2063,12 @@ document.addEventListener('click', async (e) => {
   const saveBtn = e.target.closest('[data-save-id]');
   if (saveBtn) {
     toggleSaved(saveBtn.dataset.saveId);
+    return;
+  }
+
+  const chipBtn = e.target.closest('[data-remove-filter]');
+  if (chipBtn) {
+    removeFilter(chipBtn.dataset.removeFilter);
     return;
   }
 
