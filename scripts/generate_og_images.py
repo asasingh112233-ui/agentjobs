@@ -6,9 +6,11 @@ because its page points og:image at /og/<id>.png. Images are plain local
 renders: a tiny HTML poster written to a temp file and screenshotted by the
 Chrome already installed on the machine. No paid API, no network.
 
-    python3 scripts/generate_og_images.py            # only stale/missing images
-    python3 scripts/generate_og_images.py --force    # re-render every image
+    python3 scripts/generate_og_images.py                    # only stale/missing images
+    python3 scripts/generate_og_images.py --force            # re-render every image
+    python3 scripts/generate_og_images.py --limit 250        # render at most 250 per batch
 """
+import argparse
 import html
 import json
 import os
@@ -91,8 +93,23 @@ def checked_label(iso):
         return ""
 
 
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Render 1200x630 share images for AgentJobs roles.")
+    parser.add_argument("--force", action="store_true", help="re-render every image, even if it is up to date")
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=0,
+        metavar="N",
+        help="render at most N pending images in this run (0 = no limit); run repeatedly to fill a backlog in batches",
+    )
+    return parser.parse_args(argv)
+
+
 def main():
-    force = "--force" in sys.argv
+    args = parse_args(sys.argv[1:])
+    force = args.force
+    limit = max(0, args.limit)
     data = json.load(open(DATA, encoding="utf-8"))
     jobs = data["jobs"]
     checked = checked_label(data.get("lastVerifiedAt", ""))
@@ -101,12 +118,16 @@ def main():
         sys.exit("No Chrome/Chromium found — cannot render OG images on this machine")
     os.makedirs(OUT, exist_ok=True)
     data_mtime = os.path.getmtime(DATA)
-    made = skipped = failed = 0
+    pending = []
     for job in jobs:
         png = os.path.join(OUT, job["id"] + ".png")
-        if not force and os.path.isfile(png) and os.path.getmtime(png) >= data_mtime:
-            skipped += 1
-            continue
+        if force or not os.path.isfile(png) or os.path.getmtime(png) < data_mtime:
+            pending.append(job)
+    skipped = len(jobs) - len(pending)
+    batch = pending[:limit] if limit else pending
+    made = failed = 0
+    for job in batch:
+        png = os.path.join(OUT, job["id"] + ".png")
         page = POSTER.format(
             unlisted="" if job.get("salary") else " unlisted",
             salary=esc(job.get("salary") or "Salary not listed"),
@@ -142,7 +163,10 @@ def main():
             print("FAILED %s: %s" % (job["id"], exc))
         finally:
             os.unlink(tmp)
-    print("OG images: %d rendered, %d up to date, %d failed → %s" % (made, skipped, failed, OUT))
+    remaining = len(pending) - len(batch)
+    suffix = (" (%d still pending — run again to continue)" % remaining) if remaining else ""
+    print("OG images: %d rendered, %d up to date, %d failed, %d of %d jobs covered → %s%s" % (
+        made, skipped, failed, len(jobs) - remaining if not failed else len(jobs) - remaining - failed, len(jobs), OUT, suffix))
     if failed:
         sys.exit(1)
 
