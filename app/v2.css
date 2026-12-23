@@ -185,10 +185,14 @@ a,button,input,select,textarea {touch-action:manipulation}
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; animation-timing-function: ease-out; }
 
 /* Saved shortlist (star + chip) */
-.save-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;padding:0;transition:color .15s,border-color .15s;flex:0 0 auto}
+.save-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;padding:0;transition:color .15s,border-color .15s,transform .12s ease;flex:0 0 auto}
 .save-btn:hover{color:var(--text);border-color:var(--border-strong)}
+.save-btn:active{transform:scale(.94)}
+.save-btn svg{transition:fill .18s ease}
 .save-btn.is-saved{color:var(--saved-fg);border-color:var(--saved-bd)}
 .save-btn.is-saved svg{fill:currentColor}
+.save-btn.did-save svg{animation:save-pop .28s cubic-bezier(.33,1,.68,1)}
+@keyframes save-pop{0%{transform:scale(.8)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
 .saved-chip{display:inline-flex;align-items:center;gap:6px;margin-left:10px;min-height:44px;padding:4px 12px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;vertical-align:middle}
 .saved-chip:hover{border-color:var(--border-strong);color:var(--text)}
 .saved-chip.is-active{border-color:var(--saved-bd);color:var(--saved-fg);background:var(--saved-soft)}

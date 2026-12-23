@@ -1091,6 +1091,8 @@ function toggleSaved(id) {
   } else {
     set.add(id);
     writeSaved(set);
+    const b = document.querySelector('[data-save-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (b) { b.classList.add('did-save'); setTimeout(() => b.classList.remove('did-save'), 320); }
     showToast({ message: 'Saved to your shortlist' });
   }
   refreshSavedUi();
