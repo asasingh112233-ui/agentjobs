@@ -43,6 +43,7 @@ const SSR_PLACE_BROWSE_HTML = 'Browse by place: '
   + ' \u00b7 <a href="/jobs/200k/">$200K+ (' + SSR_HIGH_N + ')</a>';
 
 export const metadata = {
+  other: { 'google-site-verification': '1zgCzaoLnUTBL6O1p8673LRA1VyzY96VgKxpx9Hm4G4' },
   title: HOME_TITLE,
   description: HOME_DESC,
   alternates: { canonical: 'https://agent-jobs.pages.dev/' },
