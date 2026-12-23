@@ -5,6 +5,8 @@ import { esc, escAttr, atsLabel } from '../lib/htmlutil';
 import { cityForLocation } from '../lib/cities';
 import { jobTopics, topicsFor } from '../lib/job-topics.mjs';
 import { buildJobPostingLd, buildBreadcrumbListLd } from '../lib/job-ld.mjs';
+import { jobPath, moreAtCompany, moreWithSeniority, seniorityOf } from '../lib/job-discovery';
+import { companySlug } from '../lib/companies';
 
 export async function generateJobMetadata({ params }) {
   const { slug } = await params;
@@ -40,9 +42,9 @@ export default function JobStatic({ slug }) {
   const prevId = i > 0 ? jobs[i - 1].id : null;
   const nextId = i < total - 1 ? jobs[i + 1].id : null;
 
-  const companySlug = String(job.company || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const companySlugValue = companySlug(job.company);
   let nav = '<p class="nav"><a href="' + SITE + '/jobs/">All ' + total + ' roles</a>';
-  if (companySlug) nav += ' \u00b7 <a href="/companies/' + escAttr(companySlug) + '/">More roles at ' + esc(job.company) + '</a>';
+  if (companySlugValue) nav += ' \u00b7 <a href="/companies/' + escAttr(companySlugValue) + '/">More roles at ' + esc(job.company) + '</a>';
   if (prevId) nav += ' \u00b7 <a href="./' + prevId + '">Previous role</a>';
   if (nextId) nav += ' \u00b7 <a href="./' + nextId + '">Next role</a>';
   nav += '</p>';
@@ -67,6 +69,27 @@ export default function JobStatic({ slug }) {
     const entry = jobTopics.find(([tid]) => tid === id);
     return '<a href="' + SITE + '/jobs/' + id + '/">' + esc(entry ? entry[1] : id) + '</a>';
   }).join(' \u00b7 ');
+  const seniority = seniorityOf(job);
+  const companyRoles = moreAtCompany(job, 4);
+  const seniorityRoles = moreWithSeniority(job, 4);
+  const roleItemHtml = (role) => {
+    const bits = [role.company, role.location];
+    if (role.salary) bits.push(role.salary);
+    return '<li><a href="' + escAttr(jobPath(role)) + '">' + esc(role.title) + '</a>'
+      + '<p class="related-meta">' + bits.map(esc).join(' \u00b7 ') + '</p></li>';
+  };
+  const companyFallback = '<p class="related-meta"><a href="/companies/' + escAttr(companySlug(job.company)) + '/">See all verified roles at ' + esc(job.company) + '</a></p>';
+  const seniorityFallback = '<p class="related-meta"><a href="/jobs/">Browse all verified roles</a></p>';
+  const relatedHtml =
+    '<section class="related-roles" aria-labelledby="more-company-roles">\n'
+    + '<h2 id="more-company-roles">More roles at ' + esc(job.company) + '</h2>\n'
+    + (companyRoles.length ? '<ul class="related-list">\n' + companyRoles.map(roleItemHtml).join('\n') + '\n</ul>\n' : companyFallback + '\n')
+    + '</section>\n'
+    + '<section class="related-roles" aria-labelledby="more-seniority-roles">\n'
+    + '<h2 id="more-seniority-roles">More ' + esc(seniority) + ' roles</h2>\n'
+    + (seniorityRoles.length ? '<ul class="related-list">\n' + seniorityRoles.map(roleItemHtml).join('\n') + '\n</ul>\n' : seniorityFallback + '\n')
+    + '</section>\n';
+
   const body = crumbs
     + '<p class="eyebrow">AgentJobs \u00b7 Verified role</p>\n'
     + (job.status === 'closed' ? '<p class="closed-note">The application link for this role stopped responding on our nightly checks, so it is flagged as closed until the next data refresh confirms it.</p>\n' : '')
@@ -78,7 +101,7 @@ export default function JobStatic({ slug }) {
     + '<p class="nav">More by topic: ' + topicLinks + '</p>\n'
     + '<a class="btn" href="' + escAttr(job.applyUrl) + '" data-apply-slug="' + escAttr(job.id) + '" data-apply-company="' + escAttr(job.company) + '" rel="noopener noreferrer">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</a>\n'
     + '<p class="verified">Verified ' + esc(job.verifiedAt.slice(0, 10)) + ' \u00b7 <a href="' + escAttr(job.sourceUrl) + '" rel="noopener noreferrer">Original posting</a></p>\n'
-    + '<hr />\n' + nav;
+    + '<hr />\n' + nav + '\n' + relatedHtml;
 
   const ld = buildJobPostingLd(job, SITE);
   const crumbItems = [
