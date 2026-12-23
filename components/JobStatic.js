@@ -70,6 +70,10 @@ export default function JobStatic({ slug }) {
     return '<a href="' + SITE + '/jobs/' + id + '/">' + esc(entry ? entry[1] : id) + '</a>';
   }).join(' \u00b7 ');
   const seniority = seniorityOf(job);
+  const shareUrl = SITE + jobPath(job);
+  const shareTitle = String(job.title || '').trim() + ' at ' + job.company;
+  const shareText = 'Verified AI agent role on AgentJobs: ' + shareTitle + ' (' + job.workMode + ' \u00b7 ' + job.location + ')';
+  const shareIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
   const companyRoles = moreAtCompany(job, 4);
   const seniorityRoles = moreWithSeniority(job, 4);
   const roleItemHtml = (role) => {
@@ -99,7 +103,11 @@ export default function JobStatic({ slug }) {
     + '<p class="summary">' + esc(job.summary) + '</p>\n'
     + (city ? '<p class="nav city-more"><a href="' + SITE + '/jobs/' + city.slug + '/">More AI agent engineering jobs in ' + esc(city.name) + '</a></p>\n' : '')
     + '<p class="nav">More by topic: ' + topicLinks + '</p>\n'
+    + '<div class="job-actions">\n'
     + '<a class="btn" href="' + escAttr(job.applyUrl) + '" data-apply-slug="' + escAttr(job.id) + '" data-apply-company="' + escAttr(job.company) + '" rel="noopener noreferrer">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</a>\n'
+    + '<button type="button" class="btn-share" data-share-job data-share-url="' + escAttr(shareUrl) + '" data-share-title="' + escAttr(shareTitle) + '" data-share-text="' + escAttr(shareText) + '" data-job-slug="' + escAttr(job.id) + '" data-job-company="' + escAttr(job.company) + '">' + shareIcon + '<span data-share-label>Share role</span></button>\n'
+    + '<span class="share-status" id="share-status" role="status" aria-live="polite" aria-atomic="true"></span>\n'
+    + '</div>\n'
     + '<p class="verified">Verified ' + esc(job.verifiedAt.slice(0, 10)) + ' \u00b7 <a href="' + escAttr(job.sourceUrl) + '" rel="noopener noreferrer">Original posting</a></p>\n'
     + '<hr />\n' + nav + '\n' + relatedHtml;
 
@@ -117,6 +125,7 @@ export default function JobStatic({ slug }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c') }} />
       <div dangerouslySetInnerHTML={{ __html: body }} />
+      <script src="/job-share.js" defer />
     </main>
   );
 }
