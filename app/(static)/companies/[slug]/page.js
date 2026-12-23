@@ -2,6 +2,7 @@ import { SITE } from '../../../../lib/data';
 import { companyBySlug, companyJobs, companiesAll } from '../../../../lib/companies';
 import { jobPath } from '../../../../lib/job-discovery';
 import { esc, escAttr } from '../../../../lib/htmlutil';
+import { buildOrganizationLd } from '../../../../lib/job-ld.mjs';
 
 export function generateStaticParams() {
   return companiesAll().map((c) => ({ slug: c.slug }));
@@ -37,8 +38,16 @@ export default function CompanyPage({ params }) {
       + esc(job.location) + salary + '</li>';
   }).join('\n');
   const remote = jobs.filter((j) => /remote/i.test(String(j.location || '')) || j.workMode === 'Remote').length;
+  const pageUrl = SITE + '/companies/' + c.slug + '/';
+  const organizationLd = buildOrganizationLd({
+    name: c.name,
+    website: c.website,
+    pageUrl,
+    description: c.open + ' open AI agent engineering roles at ' + c.name + ' on AgentJobs, re-checked against the company\u2019s own job board.',
+  });
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd).replace(/</g, '\\u003c') }} />
       <div dangerouslySetInnerHTML={{
         __html:
           '<p class="eyebrow">AgentJobs \u00b7 Company</p>\n'

@@ -4,7 +4,7 @@ import { JOBS, SITE } from '../lib/data';
 import { esc, escAttr, atsLabel } from '../lib/htmlutil';
 import { cityForLocation } from '../lib/cities';
 import { jobTopics, topicsFor } from '../lib/job-topics.mjs';
-import { buildJobPostingLd } from '../lib/job-ld.mjs';
+import { buildJobPostingLd, buildBreadcrumbListLd } from '../lib/job-ld.mjs';
 
 export async function generateJobMetadata({ params }) {
   const { slug } = await params;
@@ -81,10 +81,18 @@ export default function JobStatic({ slug }) {
     + '<hr />\n' + nav;
 
   const ld = buildJobPostingLd(job, SITE);
+  const crumbItems = [
+    { name: 'AgentJobs', item: SITE + '/' },
+    { name: 'All roles', item: SITE + '/jobs/' },
+  ];
+  if (city) crumbItems.push({ name: city.name, item: SITE + '/jobs/' + city.slug + '/' });
+  crumbItems.push({ name: job.title, item: SITE + '/jobs/' + job.id });
+  const breadcrumbLd = buildBreadcrumbListLd(crumbItems);
 
   return (
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c') }} />
       <div dangerouslySetInnerHTML={{ __html: body }} />
     </main>
   );
