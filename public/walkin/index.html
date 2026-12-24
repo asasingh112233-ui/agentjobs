@@ -326,8 +326,8 @@ if (renderer) {
       ctx.fillStyle = ink;
       const parts = bay.name.split(' · ');
       let size = 104; ctx.font = '600 ' + size + 'px "Newsreader", Georgia, serif';
-      let lines = wrap(ctx, parts[0], 900, 2);
-      while (lines.some(l => ctx.measureText(l).width > 900) && size > 40) {
+      let lines = wrap(ctx, parts[0], 880, 2);
+      while (lines.some(l => ctx.measureText(l).width > 880) && size > 40) {
         size -= 8; ctx.font = '600 ' + size + 'px "Newsreader", Georgia, serif';
         lines = wrap(ctx, parts[0], 900, 2);
       }
@@ -369,8 +369,8 @@ if (renderer) {
       ctx.fillStyle = ink;
       let tsize = 58, lh = 74;
       ctx.font = '500 ' + tsize + 'px "Newsreader", Georgia, serif';
-      let lines = wrap(ctx, role.title, 920, 3);
-      while (lines.some(l => ctx.measureText(l).width > 920) && tsize > 34) {
+      let lines = wrap(ctx, role.title, 880, 3);
+      while (lines.some(l => ctx.measureText(l).width > 880) && tsize > 34) {
         tsize -= 4; lh = Math.round(tsize * 1.28);
         ctx.font = '500 ' + tsize + 'px "Newsreader", Georgia, serif';
         lines = wrap(ctx, role.title, 920, 3);
@@ -431,7 +431,7 @@ if (renderer) {
       let bs = 210;
       const bl = [DATA.stats.roles + ' roles.', 'No login. No fees.'];
       ctx.font = '600 ' + bs + 'px "Newsreader", Georgia, serif';
-      while (bl.some(l => ctx.measureText(l).width > 1720) && bs > 90) {
+      while (bl.some(l => ctx.measureText(l).width > 1560) && bs > 110) {
         bs -= 12; ctx.font = '600 ' + bs + 'px "Newsreader", Georgia, serif';
       }
       const y1 = 500, y2 = y1 + Math.round(bs * 1.14);
