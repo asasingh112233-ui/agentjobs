@@ -97,7 +97,7 @@ else (async function scene3d() {
   const panels = [];
   const mirrorMats = [];
   function glowStrip(w, x, y, z, sx, sy, sz) {
-    const col = new THREE.Color(w.color).multiplyScalar(0.5);
+    const col = new THREE.Color(w.color).multiplyScalar(0.92);
     const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8 }));
     m.position.set(x, y, z); scene.add(m);
     const mm = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.12 }));
@@ -111,9 +111,11 @@ else (async function scene3d() {
     const wl = new THREE.Mesh(wallGeo, wallMat); wl.position.set(-9.5, 4.5, z); scene.add(wl);
     const wr = new THREE.Mesh(wallGeo, wallMat); wr.position.set(9.5, 4.5, z); scene.add(wr);
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(20.2, 1.2, 20), wallMat); lintel.position.set(0, 9.6, z); scene.add(lintel);
-    glowStrip(w, -8.75, 5, z, 0.18, 7.4, 18);
-    glowStrip(w, 8.75, 5, z, 0.18, 7.4, 18);
-    glowStrip(w, 0, 9.2, z, 18, 0.16, 18);
+    glowStrip(w, -9.0, 5.3, z, 0.06, 0.26, 18);
+    glowStrip(w, 9.0, 5.3, z, 0.06, 0.26, 18);
+    glowStrip(w, -9.0, 0.55, z, 0.05, 0.18, 18);
+    glowStrip(w, 9.0, 0.55, z, 0.05, 0.18, 18);
+    glowStrip(w, 0, 9.35, z, 18, 0.12, 18);
     [-3.4, 3.4].forEach((px, k) => {
       const tx = panelTexture(w, w.roles);
       const p = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4), new THREE.MeshBasicMaterial({ map: tx, transparent: true }));
