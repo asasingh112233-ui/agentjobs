@@ -141,7 +141,8 @@ const FIELD_WEIGHTS = {
   company: 600,
   tags: 350,
   summary: 150,
-  meta: 70
+  meta: 70,
+  description: 45
 };
 const MATCH_MULT_EXACT = 1.0;
 const MATCH_MULT_PREFIX = 0.82;
@@ -300,6 +301,59 @@ function makeFieldIndex(text) {
     tokens: uniqueTokens,
     tokenSet
   };
+}
+
+// Full descriptions are lazy-loaded only after an explicit opt-in.
+let fullDescriptionSearch = false;
+let descriptionCache = null;
+let descriptionRequest = null;
+let descriptionGeneration = 0;
+
+function descriptionFor(job) {
+  if (!job) return '';
+  const record = descriptionCache && descriptionCache.get(job.id);
+  return record && record.sourceUrl === job.sourceUrl && record.title === job.title ? record.padded : '';
+}
+
+async function setDescriptionSearch(enabled, rerender = true) {
+  const checkbox = $('#search-descriptions');
+  const status = $('#description-search-status');
+  if (!checkbox || !status) return;
+  const generation = ++descriptionGeneration;
+  checkbox.checked = Boolean(enabled);
+  if (!enabled) {
+    fullDescriptionSearch = false;
+    status.textContent = '';
+    if (rerender) render(true);
+    return;
+  }
+  if (!descriptionCache) {
+    status.textContent = 'Loading available full descriptions…';
+    try {
+      if (!descriptionRequest) descriptionRequest = fetch('/data/job-descriptions.json', { cache: 'no-cache' }).then(async (r) => {
+        if (!r.ok) throw new Error('description dataset unavailable');
+        const data = await r.json();
+        if (!data.descriptions || typeof data.descriptions !== 'object') throw new Error('invalid description dataset');
+        return new Map(Object.entries(data.descriptions)
+          .filter(([, v]) => v && typeof v.sourceUrl === 'string' && typeof v.title === 'string' && typeof v.text === 'string')
+          .map(([id, v]) => [id, { sourceUrl: v.sourceUrl, title: v.title, padded: ' ' + normalizeSearchText(v.text) + ' ' }]));
+      });
+      descriptionCache = await descriptionRequest;
+    } catch (_) {
+      descriptionRequest = null;
+      if (generation !== descriptionGeneration) return;
+      checkbox.checked = false;
+      fullDescriptionSearch = false;
+      status.textContent = 'Full descriptions unavailable; standard search is still active.';
+      if (rerender) render(true);
+      return;
+    }
+  }
+  if (generation !== descriptionGeneration || !checkbox.checked) return;
+  fullDescriptionSearch = true;
+  const available = JOBS.filter((job) => descriptionFor(job)).length;
+  status.textContent = `${numFmt.format(available)} of ${numFmt.format(JOBS.length)} roles have full descriptions. Others use standard search.`;
+  if (rerender) render(true);
 }
 
 function buildSearchEntry(j) {
@@ -689,6 +743,31 @@ function scoreCompiledQuery(entry, compiled) {
   }
 
   return total;
+}
+
+// Opt-in description matching scans normalized text without constructing a
+// second, very large fuzzy index on mobile. A query can span metadata and
+// description fields, and exact/prefix/synonym matches remain ranked lower.
+function scoreDescriptionQuery(entry, compiled, description) {
+  if (!description || !compiled || !compiled.clauses.length) return 0;
+  let usedDescription = false;
+  let total = 0;
+  for (const clause of compiled.clauses) {
+    let best = 0;
+    for (const field of entry.fields) {
+      best = Math.max(best, field.weight * scoreClauseInField(field.idx, clause));
+    }
+    if (best > 0) { total += best; continue; }
+    if (description.includes(clause.padded) ||
+        clause.synonyms.some((syn) => description.includes(syn.padded))) {
+      total += FIELD_WEIGHTS.description;
+    } else if (!clause.isPhrase && clause.term.length >= 4 &&
+               description.includes(' ' + clause.term)) {
+      total += FIELD_WEIGHTS.description * MATCH_MULT_PREFIX;
+    } else return 0;
+    usedDescription = true;
+  }
+  return usedDescription ? total : 0;
 }
 
 function scoreJobMatch(jobOrEntry, query, options) {
@@ -1101,6 +1180,7 @@ function toggleSaved(id) {
 function captureFilterState() {
   return {
     savedOnly,
+    fullDescriptionSearch: Boolean($('#search-descriptions')?.checked),
     q: $('#q').value,
     mode: activeMode,
     sen: activeSen,
@@ -1126,12 +1206,13 @@ function restoreFilterState(state) {
   $('#sort').value = state.sort || '0';
   syncSegGroup('#mode-pills', 'mode', activeMode);
   syncSegGroup('#sen-pills', 'sen', activeSen);
-  render(true);
+  setDescriptionSearch(Boolean(state.fullDescriptionSearch));
 }
 
 function hasActiveFilters() {
   return Boolean(
     savedOnly ||
+    $('#search-descriptions')?.checked ||
     $('#q').value.trim() ||
     activeMode ||
     activeSen ||
@@ -1210,6 +1291,7 @@ function setControlsDisabled(disabled) {
     btn.disabled = disabled;
   });
   if ($('#finclunsal')) $('#finclunsal').disabled = disabled;
+  if ($('#search-descriptions')) $('#search-descriptions').disabled = disabled;
   if (disabled && $('#clear')) $('#clear').disabled = true;
 }
 
@@ -1514,13 +1596,15 @@ function visible(opts) {
   if (normQ) {
     const compiled = compileSearchQuery(normQ, SEARCH_EXACT_TOKENS, SEARCH_VOCAB_BY_LEN, SEARCH_POSTINGS);
     const candSet = compiled ? compiled.candidateSet : null;
-    if (candSet && candSet.size === 0) return [];
+    if (candSet && candSet.size === 0 && !fullDescriptionSearch) return [];
     const scored = [];
     for (let i = 0; i < out.length; i++) {
       const j = out[i];
-      if (candSet && !candSet.has(j)) continue;
+      const standardCandidate = !candSet || candSet.has(j);
+      if (!standardCandidate && !fullDescriptionSearch) continue;
       const entry = SEARCH_INDEX.get(j) || buildSearchEntry(j);
-      const score = scoreCompiledQuery(entry, compiled);
+      let score = standardCandidate ? scoreCompiledQuery(entry, compiled) : 0;
+      if (!score && fullDescriptionSearch) score = scoreDescriptionQuery(entry, compiled, descriptionFor(j));
       if (score > 0) {
         scored.push({
           job: j,
@@ -1648,6 +1732,7 @@ function activeFilterChips() {
   const qVal = $('#q').value.trim();
   if (qVal) chips.push({ key: 'q', label: `“${qVal}”` });
   if (savedOnly) chips.push({ key: 'saved', label: 'Saved roles' });
+  if ($('#search-descriptions')?.checked) chips.push({ key: 'descriptions', label: 'Full descriptions' });
   if (activeMode) chips.push({ key: 'mode', label: activeMode.toLowerCase() });
   if (activeSen) chips.push({ key: 'sen', label: formatSenLabel(activeSen) });
   const catEl = $('#fcategory');
@@ -1683,6 +1768,7 @@ function renderActiveFilterChips(chips) {
 
 function removeFilter(key) {
   if (key === 'q') $('#q').value = '';
+  else if (key === 'descriptions') setDescriptionSearch(false, false);
   else if (key === 'saved') { savedOnly = false; updateSavedChipState(); }
   else if (key === 'mode') { activeMode = ''; syncSegGroup('#mode-pills', 'mode', ''); }
   else if (key === 'sen') { activeSen = ''; syncSegGroup('#sen-pills', 'sen', ''); }
@@ -1774,6 +1860,7 @@ function syncSegGroup(groupSelector, attrName, value) {
 function resetFilters(withToast = false) {
   const prev = captureFilterState();
   const hadFilters = hasActiveFilters();
+  setDescriptionSearch(false, false);
   savedOnly = false;
   updateSavedChipState();
   $('#q').value = '';
@@ -2034,6 +2121,7 @@ function wireSegControl(groupSelector, attrName, onSelect) {
   });
 }
 
+$('#search-descriptions')?.addEventListener('change', (e) => setDescriptionSearch(e.target.checked));
 $('#q').addEventListener('input', () => render(true));
 $('#q').addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;

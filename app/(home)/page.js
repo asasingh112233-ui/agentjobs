@@ -180,6 +180,11 @@ export default function Home() {
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
                   </button>
                 </div>
+                <label className="description-search-toggle" htmlFor="search-descriptions">
+                  <input id="search-descriptions" type="checkbox" aria-describedby="description-search-status" />
+                  Search full job descriptions (where available)
+                </label>
+                <span id="description-search-status" className="description-search-status" role="status" aria-live="polite" aria-atomic="true"></span>
               </div>
               <div className="field-group">
                 <label className="field-label" htmlFor="sort">Sort By</label>

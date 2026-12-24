@@ -319,3 +319,11 @@ select:focus-visible, textarea:focus-visible, summary:focus-visible,
     box-shadow: none;
   }
 }
+
+.description-search-toggle {
+  display: flex; align-items: center; gap: 8px; margin-top: 8px;
+  font-size: 13px; color: var(--text-2); cursor: pointer;
+}
+.description-search-toggle input { accent-color: var(--live); flex: none; }
+.description-search-status { display: block; color: var(--muted); font-size: 12px; }
+.description-search-status:empty { display: none; }
