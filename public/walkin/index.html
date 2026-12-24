@@ -31,11 +31,11 @@
   --bg:#05070d; --ink:#edece8; --dim:rgba(238,241,247,.92); --faint:rgba(235,239,247,.88);
   --serif:'Newsreader',Georgia,'Times New Roman',serif; --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
   --green:#59c94d; --green-2:#9fe870;
-  --w-agents:#ff9e4f; --w-agents-2:#ff7a3d;
-  --w-mcp:#b48cff; --w-mcp-2:#5ce1ff;
-  --w-evals:#4de3b2; --w-evals-2:#39c0ff;
-  --w-infra:#6ea8ff; --w-infra-2:#8f7bff;
-  --w-remote:#ffa07a; --w-remote-2:#ffd08a;
+  --w-agents:#59c94d; --w-agents-2:#9fe870;
+  --w-mcp:#59c94d; --w-mcp-2:#9fe870;
+  --w-evals:#59c94d; --w-evals-2:#9fe870;
+  --w-infra:#59c94d; --w-infra-2:#9fe870;
+  --w-remote:#59c94d; --w-remote-2:#9fe870;
   --mx:0; --my:0;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -106,11 +106,11 @@ body.rm .inner.jsr{opacity:1;transform:none;transition:none}
 .world{min-height:100svh;display:grid;align-items:center;padding:110px 24px 90px}
 .world .scene{position:absolute;inset:0;z-index:-1;transition:opacity .65s cubic-bezier(.22,1,.36,1)}
 .world .glow{position:absolute;inset:0}
-#w-agents .glow{background:radial-gradient(56% 44% at 50% 36%, rgba(255,158,79,.10), transparent 72%)}
-#w-mcp .glow{background:radial-gradient(56% 44% at 50% 40%, rgba(150,110,255,.15), transparent 72%)}
+#w-agents .glow{background:radial-gradient(56% 44% at 50% 36%, rgba(159,212,255,.10), transparent 72%)}
+#w-mcp .glow{background:radial-gradient(56% 44% at 50% 40%, rgba(159,212,255,.12), transparent 72%)}
 #w-evals .glow{background:radial-gradient(56% 44% at 30% 30%, rgba(70,220,190,.13), transparent 72%)}
 #w-infra .glow{background:radial-gradient(60% 46% at 50% 40%, rgba(90,140,255,.14), transparent 72%)}
-#w-remote .glow{background:radial-gradient(70% 50% at 50% 62%, rgba(255,160,122,.09), transparent 75%)}
+#w-remote .glow{background:radial-gradient(70% 50% at 50% 62%, rgba(159,212,255,.09), transparent 75%)}
 .art{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
 .world .scene{animation:kb 20s cubic-bezier(.22,1,.36,1) infinite alternate;transform-origin:var(--kbo,50% 45%)}
 #w-agents{--kbo:32% 42%}#w-mcp{--kbo:68% 46%}#w-evals{--kbo:50% 32%}#w-infra{--kbo:34% 56%}#w-remote{--kbo:64% 36%}
@@ -126,7 +126,7 @@ body.rm .world .scene .glow,body.rm #gateway .gateway-scene .glow{transform:none
 .inner{max-width:1120px;margin:0 auto;width:100%}
 .kicker{font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--faint);margin-bottom:20px}
 .kicker b{color:var(--green-2);font-weight:600;margin-right:14px}
-.world h2 em,.h2s em{font-style:italic;color:#bcd6ff}
+.world h2 em,.h2s em{font-style:italic;color:var(--green-2)}
 .world h2{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5vw,58px);line-height:1.08;max-width:14em}
 .lede{margin-top:16px;color:var(--dim);font-size:17.5px;max-width:34em}
 .wlinks{margin-top:18px}
@@ -145,7 +145,7 @@ article.jobcard{display:flex;flex-direction:column}
 .jobcard:hover .jc-go{color:var(--green-2)}
 #floor{min-height:100svh;display:grid;align-content:center;padding:110px 24px 80px}
 #floor .scene{position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 52% at 50% 18%, rgba(159,212,255,.10), transparent 72%), radial-gradient(90% 60% at 50% 110%, rgba(159,212,255,.05), transparent 70%), repeating-linear-gradient(90deg, rgba(237,236,232,.035) 0 1px, transparent 1px 130px), repeating-linear-gradient(0deg, rgba(237,236,232,.028) 0 1px, transparent 1px 120px)}
-#floor .hallcol{position:absolute;top:0;bottom:0;width:110px;border-left:1px solid rgba(217,192,138,.14);border-right:1px solid rgba(217,192,138,.14);background:linear-gradient(180deg, rgba(217,192,138,.05), transparent 55%)}
+#floor .hallcol{position:absolute;top:0;bottom:0;width:110px;border-left:1px solid rgba(159,212,255,.14);border-right:1px solid rgba(159,212,255,.14);background:linear-gradient(180deg, rgba(159,212,255,.05), transparent 55%)}
 #floor .hallcol.a{left:7%}#floor .hallcol.b{left:30%}#floor .hallcol.c{right:30%}#floor .hallcol.d{right:7%}
 .wall{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .plaque{position:relative;display:flex;flex-direction:column;gap:5px;padding:18px;text-decoration:none;transition:border-color .45s cubic-bezier(.22,1,.36,1), translate .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1)}
@@ -686,6 +686,6 @@ body.docking .cue{opacity:0}
   <a href="https://agent-jobs.pages.dev/jobs/200k/">High pay ($200K+)</a>
 </nav>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Walk the AI agent career hub","url":"https://agent-jobs.pages.dev/walkin/","description":"Five worlds of verified AI-agent engineering roles on AgentJobs.","isPartOf":{"@type":"WebSite","name":"AgentJobs","url":"https://agent-jobs.pages.dev/"},"mainEntity":{"@type":"ItemList","numberOfItems":15,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://agent-jobs.pages.dev/jobs/anthropic-staff-research-engineer-multi-agent-scaling","name":"Staff Research Engineer, Multi-Agent Scaling — Anthropic"},{"@type":"ListItem","position":2,"url":"https://agent-jobs.pages.dev/jobs/openai-software-engineer-cloud-agents","name":"Software Engineer, Cloud Agents — OpenAI"},{"@type":"ListItem","position":3,"url":"https://agent-jobs.pages.dev/jobs/harvey-staff-software-engineer-agents","name":"Staff Software Engineer, Agents — Harvey"},{"@type":"ListItem","position":4,"url":"https://agent-jobs.pages.dev/jobs/notion-staff-software-engineer-ai-agents","name":"Staff Software Engineer, AI Agents — Notion"},{"@type":"ListItem","position":5,"url":"https://agent-jobs.pages.dev/jobs/replit-staff-software-engineer-agent-platform","name":"Staff Software Engineer, Agent Platform — Replit"},{"@type":"ListItem","position":6,"url":"https://agent-jobs.pages.dev/jobs/n8n-staff-platform-engineer-agentic-engineering","name":"Staff Platform Engineer, Agentic Engineering — n8n"},{"@type":"ListItem","position":7,"url":"https://agent-jobs.pages.dev/jobs/cartesia-researcher-evals-sf","name":"Researcher, Evals — Cartesia"},{"@type":"ListItem","position":8,"url":"https://agent-jobs.pages.dev/jobs/perplexity-mts-answer-quality-evals","name":"Member of Technical Staff (Answer Quality & Evals) — Perplexity"},{"@type":"ListItem","position":9,"url":"https://agent-jobs.pages.dev/jobs/firecrawl-research-engineer-evals","name":"Research Engineer - Evals — Firecrawl"},{"@type":"ListItem","position":10,"url":"https://agent-jobs.pages.dev/jobs/openai-f763c6b3-5167-4a67-b691-4c3fa2c44156","name":"Software Engineer, Data Infrastructure — OpenAI"},{"@type":"ListItem","position":11,"url":"https://agent-jobs.pages.dev/jobs/openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d","name":"Principal Security Engineer, Infrastructure Security — OpenAI"},{"@type":"ListItem","position":12,"url":"https://agent-jobs.pages.dev/jobs/dropbox-8469714","name":"Staff Infrastructure Software Engineer, Tigris Agent Cloud — Dropbox"},{"@type":"ListItem","position":13,"url":"https://agent-jobs.pages.dev/jobs/linear-12f8f208-0b9c-4569-bb3d-41c8a197029e","name":"Senior / Staff Product Engineer — Linear"},{"@type":"ListItem","position":14,"url":"https://agent-jobs.pages.dev/jobs/deepgram-research-staff-llms-remote","name":"Research Staff, LLMs — Deepgram"},{"@type":"ListItem","position":15,"url":"https://agent-jobs.pages.dev/jobs/livekit-software-engineer-agents","name":"Software Engineer, Agents — LiveKit"}]}}</script>
-<script type="module" src="assets/walk-scene.js?v=504"></script>
+<script type="module" src="assets/walk-scene.js?v=505"></script>
 </body>
 </html>
