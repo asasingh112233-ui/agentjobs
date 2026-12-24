@@ -582,8 +582,8 @@ if (FAILP !== 'js') (async function micro2() {
       if (s.roles) $('c-roles').textContent = fmtN(s.roles);
       if (s.companies) $('c-companies').textContent = fmtN(s.companies);
       if (s.hand) $('c-hand').textContent = fmtN(s.hand);
-      const asof = fmt(s.asOf || BOARD.recheckedOn || '');
-      if (asof) { $('asof').textContent = asof; const f = $('f-asof'); if (f) f.textContent = asof; }
+      const asof = fmt(BOARD.updatedAt || BOARD.recheckedOn || '');
+      if (asof) { const f = $('f-asof'); if (f) f.textContent = asof; }
       (BOARD.worlds || []).forEach(w => {
         document.querySelectorAll('[data-world="' + w.id + '"]').forEach(mb => {
           const med = w.median, lo = w.rangeLow, hi = w.rangeHigh;
@@ -672,7 +672,7 @@ if (FAILP !== 'js') (async function micro2() {
         });
         if (floor) { const j = jmapOf('floor'); if (j) j.classList.toggle('hint', matches > 0); }
         cnt.hidden = false;
-        cnt.textContent = matches ? matches + ' of ' + cards.length + ' floor roles match — press Enter to open the full board' : 'No floor role matches — press Enter to search all 2,866+ roles on the board';
+        const totalRoles = (BOARD && BOARD.stats && BOARD.stats.roles) ? Number(BOARD.stats.roles).toLocaleString('en-US') : '2,866'; cnt.textContent = matches ? matches + ' of ' + cards.length + ' floor roles match — press Enter to open the full board' : 'No floor role matches — press Enter to search all ' + totalRoles + '+ roles on the board';
       };
       let debounce = 0;
       dock.addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(filter, 160); });

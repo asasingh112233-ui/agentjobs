@@ -67,7 +67,7 @@ section{position:relative;overflow:hidden}
 @supports (backdrop-filter: blur(4px)){ .glass{backdrop-filter:blur(14px) saturate(140%)} }
 #gateway{min-height:185svh;display:block}
 .gateway-hold{position:sticky;top:0;min-height:100svh;display:grid;place-items:center;padding:112px 24px 70px}
-#gateway .campus{position:absolute;inset:-3% -2%;width:104%;height:106%;object-fit:cover;opacity:.9;z-index:0}
+#gateway .campus{position:absolute;inset:-3% -2%;width:104%;height:106%;object-fit:cover;opacity:.9;z-index:0;filter:saturate(.32) brightness(.72) contrast(1.05)}
 @supports (animation-timeline: scroll()){body:not(.rm) #gateway .campus{animation:campusApp 1s linear both;animation-timeline:scroll(root);animation-range:0vh 175vh}}
 @keyframes campusApp{from{transform:scale(1.16) translateY(2.4%)}to{transform:scale(1) translateY(0)}}
 .gateway-scene{position:absolute;inset:0;z-index:-1}
@@ -91,7 +91,7 @@ section{position:relative;overflow:hidden}
 body.rm .inner.jsr{opacity:1;transform:none;transition:none}
 .hero .over{font-size:11.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--faint);margin-bottom:26px}
 .hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(44px,7.4vw,86px);line-height:1.04;letter-spacing:-.015em}
-.hero h1 em{font-style:italic;color:#bcd6ff}
+.hero h1 em{font-style:italic;color:var(--green-2)}
 .hero .stats{margin-top:26px;color:var(--dim);font-size:15px}
 .hero .stats b{color:var(--ink);font-weight:600}
 .hero .ctas{margin-top:36px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
@@ -99,18 +99,18 @@ body.rm .inner.jsr{opacity:1;transform:none;transition:none}
 .btn.primary{background:linear-gradient(180deg,#9fe870,#59c94d);color:#07130a;font-weight:600;box-shadow:0 6px 30px rgba(120,220,110,.25)}
 .btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 38px rgba(120,220,110,.4)}
 .btn[hidden]{display:none!important}
-.btn.ghost{border:1px solid rgba(237,236,232,.42);color:var(--ink)}
-.btn.ghost:hover{border-color:rgba(237,236,232,.7);transform:translateY(-2px)}
+.btn.ghost{background:rgba(9,13,22,.82);border:1px solid rgba(237,236,232,.42);color:var(--ink)}
+.btn.ghost:hover{background:rgba(17,23,36,.9);border-color:rgba(237,236,232,.7);transform:translateY(-2px)}
 .cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:var(--faint);font-size:11px;letter-spacing:.3em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px}
 .cue::after{content:'';width:1px;height:34px;background:linear-gradient(180deg,rgba(237,236,232,.5),transparent)}
 .world{min-height:100svh;display:grid;align-items:center;padding:110px 24px 90px}
 .world .scene{position:absolute;inset:0;z-index:-1;transition:opacity 1s ease}
 .world .glow{position:absolute;inset:0}
-#w-agents .glow{background:radial-gradient(56% 44% at 50% 36%, rgba(255,158,79,.15), transparent 72%)}
+#w-agents .glow{background:radial-gradient(56% 44% at 50% 36%, rgba(255,158,79,.10), transparent 72%)}
 #w-mcp .glow{background:radial-gradient(56% 44% at 50% 40%, rgba(150,110,255,.15), transparent 72%)}
 #w-evals .glow{background:radial-gradient(56% 44% at 30% 30%, rgba(70,220,190,.13), transparent 72%)}
 #w-infra .glow{background:radial-gradient(60% 46% at 50% 40%, rgba(90,140,255,.14), transparent 72%)}
-#w-remote .glow{background:radial-gradient(70% 50% at 50% 62%, rgba(255,160,122,.13), transparent 75%)}
+#w-remote .glow{background:radial-gradient(70% 50% at 50% 62%, rgba(255,160,122,.09), transparent 75%)}
 .art{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
 .world .scene{animation:kb 20s cubic-bezier(.45,.05,.55,.95) infinite alternate;transform-origin:var(--kbo,50% 45%)}
 #w-agents{--kbo:32% 42%}#w-mcp{--kbo:68% 46%}#w-evals{--kbo:50% 32%}#w-infra{--kbo:34% 56%}#w-remote{--kbo:64% 36%}
@@ -138,10 +138,12 @@ body.rm .world .scene .glow,body.rm #gateway .gateway-scene .glow{transform:none
 .jc-title{font-family:var(--serif);font-size:19px;line-height:1.28;font-weight:500}
 .jc-meta{font-size:13px;color:rgba(235,239,246,.86);line-height:1.5}
 .jc-sal{font-size:13px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
-.jc-go{margin-top:auto;padding-top:10px;font-size:12.5px;color:var(--dim);transition:color .4s cubic-bezier(.22,1,.36,1)}
+.jc-go{margin-top:auto;padding-top:10px;font-size:12.5px;color:var(--dim);text-decoration:none;transition:color .4s cubic-bezier(.22,1,.36,1)}
+a.jc-link{color:inherit;text-decoration:none}
+article.jobcard{display:flex;flex-direction:column}
 .jobcard:hover .jc-go{color:var(--green-2)}
 #floor{min-height:100svh;display:grid;align-content:center;padding:110px 24px 80px}
-#floor .scene{position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 52% at 50% 18%, rgba(255,205,140,.12), transparent 72%), radial-gradient(90% 60% at 50% 110%, rgba(255,205,140,.07), transparent 70%), repeating-linear-gradient(90deg, rgba(237,236,232,.035) 0 1px, transparent 1px 130px), repeating-linear-gradient(0deg, rgba(237,236,232,.028) 0 1px, transparent 1px 120px)}
+#floor .scene{position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 52% at 50% 18%, rgba(159,212,255,.10), transparent 72%), radial-gradient(90% 60% at 50% 110%, rgba(159,212,255,.05), transparent 70%), repeating-linear-gradient(90deg, rgba(237,236,232,.035) 0 1px, transparent 1px 130px), repeating-linear-gradient(0deg, rgba(237,236,232,.028) 0 1px, transparent 1px 120px)}
 #floor .hallcol{position:absolute;top:0;bottom:0;width:110px;border-left:1px solid rgba(217,192,138,.14);border-right:1px solid rgba(217,192,138,.14);background:linear-gradient(180deg, rgba(217,192,138,.05), transparent 55%)}
 #floor .hallcol.a{left:7%}#floor .hallcol.b{left:30%}#floor .hallcol.c{right:30%}#floor .hallcol.d{right:7%}
 .wall{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
@@ -209,7 +211,7 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
 .dock-box input::placeholder{color:var(--faint)}
 .dock-box kbd{flex:none;font-family:var(--sans);font-size:11px;color:var(--faint);border:1px solid rgba(237,236,232,.3);border-radius:6px;padding:2px 7px}
 .dock-count{font-size:12.5px;color:var(--dim);min-height:1.2em}
-.is-off{opacity:.18;filter:saturate(.3)}
+.is-off{display:none}
 body.docking .cue{opacity:0}
 .medbar{margin-top:14px;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--dim);max-width:560px}
 .medbar .mb-track{position:relative;flex:1;height:3px;border-radius:2px;background:rgba(237,236,232,.16);max-width:190px}
@@ -278,7 +280,7 @@ body.docking .cue{opacity:0}
     <div class="hero">
       <p class="over">AgentJobs · walk-in</p>
       <h1>Walk the floor where<br><em>agents</em> get built.</h1>
-      <p class="stats"><b id="c-roles">2,866</b> verified open roles · <b id="c-companies">85</b> companies · <b id="c-hand">48</b> hand-verified agent roles · re-checked <span id="asof">24 Dec 2026</span> · free, no signup</p>
+      <p class="stats"><b id="c-roles">2,866</b> verified open roles · <b id="c-companies">85</b> companies · <b id="c-hand">48</b> hand-verified agent roles · free, no signup</p>
       <div class="ctas">
         <a class="btn ghost" href="https://agent-jobs.pages.dev/jobs/">Browse all roles</a>
         <a class="btn primary" href="#w-agents">Walk the floor</a>
@@ -328,33 +330,33 @@ body.docking .cue{opacity:0}
       <div class="doorframe"><i class="df-edge"></i><div class="door dl"></div><div class="door dr"></div></div>
     </div>
     <div class="inner">
-      <p class="kicker"><b>WORLD 01</b>Agent systems · 138 verified roles</p>
+      <p class="kicker"><b>WORLD 01</b>Agent systems · 2,388 verified roles</p>
       <h2>Where <em>agent</em> systems get built</h2>
       <p class="lede">Orchestration, harnesses, multi-agent scale. The roles that decide how agents actually run.</p>
       <p class="wlinks"><a href="https://agent-jobs.pages.dev/jobs/agent-systems/">Enter agent systems <span aria-hidden="true">→</span></a></p>
-      <div class="medbar" data-world="w-agents"><span><b>$310K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:28%"></i></span><span>where posted (308 bands) · $100K–$850K</span></div>
+      <div class="medbar" data-world="w-agents"><span><b>$312K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:25"></i></span><span>US$ posted (286 bands) · $132K–$850K</span></div>
       <div class="cards">
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/anthropic-staff-research-engineer-multi-agent-scaling" data-job="anthropic-staff-research-engineer-multi-agent-scaling" data-firstseen="2026-12-06" data-verified="2026-12-06">
+      <article class="jobcard glass float" data-job="anthropic-staff-research-engineer-multi-agent-scaling" data-firstseen="2026-12-06" data-verified="2026-12-06">
         <span class="jc-co">Anthropic</span>
-        <span class="jc-title">Staff Research Engineer, Multi-Agent Scaling</span>
-        <span class="jc-meta">San Francisco · CA · New York City · NY · Seattle · WA · Hybrid · Staff & Lead</span>
-        <span class="jc-sal">$500,000 – $850,000</span><span class="jc-trust">Hand-checked Dec 6 · <a href="https://job-boards.greenhouse.io/anthropic/jobs/5442680008">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/openai-software-engineer-cloud-agents" data-job="openai-software-engineer-cloud-agents" data-firstseen="2026-12-06" data-verified="2026-12-24">
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/anthropic-staff-research-engineer-multi-agent-scaling">Staff Research Engineer, Multi-Agent Scaling</a></span>
+        <span class="jc-meta">San Francisco, CA | New York City, NY | Seattle, WA · Hybrid · Staff & Lead</span>
+        <span class="jc-sal">$500,000 - $850,000</span><span class="jc-trust">Hand-checked Dec 6 · <a class="jc-src" href="https://job-boards.greenhouse.io/anthropic/jobs/5442680008" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/anthropic-staff-research-engineer-multi-agent-scaling">View role <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="jobcard glass float" data-job="openai-software-engineer-cloud-agents" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">OpenAI</span>
-        <span class="jc-title">Software Engineer, Cloud Agents</span>
-        <span class="jc-meta">San Francisco · CA · Hybrid · Mid / Core</span>
-        <span class="jc-sal">$347K – $445K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/openai/f6278b60-dd42-4aa8-a3cd-c105f75ae8ae">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/harvey-staff-software-engineer-agents" data-job="harvey-staff-software-engineer-agents" data-firstseen="2026-12-06" data-verified="2026-12-24">
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/openai-software-engineer-cloud-agents">Software Engineer, Cloud Agents</a></span>
+        <span class="jc-meta">San Francisco, CA · Hybrid · Mid / Core</span>
+        <span class="jc-sal">$347K - $445K</span><span class="jc-trust">Hand-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/openai/f6278b60-dd42-4aa8-a3cd-c105f75ae8ae" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/openai-software-engineer-cloud-agents">View role <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="jobcard glass float" data-job="harvey-staff-software-engineer-agents" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">Harvey</span>
-        <span class="jc-title">Staff Software Engineer, Agents</span>
-        <span class="jc-meta">San Francisco · CA · Hybrid · Staff & Lead</span>
-        <span class="jc-sal">$231K – $340K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/harvey/fc038666-be6f-4365-be8d-fb46e520473d">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/harvey-staff-software-engineer-agents">Staff Software Engineer, Agents</a></span>
+        <span class="jc-meta">San Francisco, CA · Hybrid · Staff & Lead</span>
+        <span class="jc-sal">$231K - $340K</span><span class="jc-trust">Hand-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/harvey/fc038666-be6f-4365-be8d-fb46e520473d" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/harvey-staff-software-engineer-agents">View role <span aria-hidden="true">→</span></a>
+      </article>
       </div>
     </div>
   </section>
@@ -386,31 +388,31 @@ body.docking .cue{opacity:0}
     <div class="inner">
       <p class="kicker"><b>WORLD 02</b>MCP · protocol floor · 9 verified roles</p>
       <h2>The <em>protocol</em> floor</h2>
-      <p class="lede">Model Context Protocol, the socket every tool speaks. Nine openings, all signal.</p>
+      <p class="lede">Model Context Protocol, the socket every tool speaks.</p>
       <p class="wlinks"><a href="https://agent-jobs.pages.dev/jobs/mcp-engineer/">Enter mcp <span aria-hidden="true">→</span></a></p>
-      <div class="medbar" data-world="w-mcp"><span><b>$250K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:38%"></i></span><span>where posted (5 bands) · $180K–$365K</span></div>
+      <div class="medbar" data-world="w-mcp"><span><b>$250K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:38"></i></span><span>US$ posted (5 bands) · $180K–$365K</span></div>
       <div class="cards">
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/notion-staff-software-engineer-ai-agents" data-job="notion-staff-software-engineer-ai-agents" data-firstseen="2026-12-07" data-verified="2026-12-24">
+      <article class="jobcard glass float" data-job="notion-staff-software-engineer-ai-agents" data-firstseen="2026-12-07" data-verified="2026-12-24">
         <span class="jc-co">Notion</span>
-        <span class="jc-title">Staff Software Engineer, AI Agents</span>
-        <span class="jc-meta">San Francisco · CA / New York · NY · Hybrid · Staff & Lead</span>
-        <span class="jc-sal">$299,000 – $352,000</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/notion/c777ed1e-e23f-4b76-bc21-039aaf06c1de">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/replit-staff-software-engineer-agent-platform" data-job="replit-staff-software-engineer-agent-platform" data-firstseen="2026-12-06" data-verified="2026-12-24">
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/notion-staff-software-engineer-ai-agents">Staff Software Engineer, AI Agents</a></span>
+        <span class="jc-meta">San Francisco, CA / New York, NY · Hybrid · Staff & Lead</span>
+        <span class="jc-sal">$299,000 - $352,000</span><span class="jc-trust">Hand-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/notion/c777ed1e-e23f-4b76-bc21-039aaf06c1de" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/notion-staff-software-engineer-ai-agents">View role <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="jobcard glass float" data-job="replit-staff-software-engineer-agent-platform" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">Replit</span>
-        <span class="jc-title">Staff Software Engineer, Agent Platform</span>
-        <span class="jc-meta">Foster City · CA · Hybrid · Staff & Lead</span>
-        <span class="jc-sal">$250K – $365K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/replit/43bd4e63-22c3-4b80-abd2-67eaf2c89790">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/n8n-staff-platform-engineer-agentic-engineering" data-job="n8n-staff-platform-engineer-agentic-engineering" data-firstseen="2026-12-06" data-verified="2026-12-24">
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/replit-staff-software-engineer-agent-platform">Staff Software Engineer, Agent Platform</a></span>
+        <span class="jc-meta">Foster City, CA · Hybrid · Staff & Lead</span>
+        <span class="jc-sal">$250K - $365K</span><span class="jc-trust">Hand-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/replit/43bd4e63-22c3-4b80-abd2-67eaf2c89790" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/replit-staff-software-engineer-agent-platform">View role <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="jobcard glass float" data-job="n8n-staff-platform-engineer-agentic-engineering" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">n8n</span>
-        <span class="jc-title">Staff Platform Engineer, Agentic Engineering</span>
-        <span class="jc-meta">Germany (Remote) · Remote · Staff & Lead</span>
-        <span class="jc-sal">€127.5K – €201.6K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/n8n/24ad7d68-fac9-476c-b9fa-3410d73a6d7d">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/n8n-staff-platform-engineer-agentic-engineering">Staff Platform Engineer, Agentic Engineering</a></span>
+        <span class="jc-meta">Germany (Remote) · Staff & Lead</span>
+        <span class="jc-sal">€127.5K - €201.6K</span><span class="jc-trust">Hand-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/n8n/24ad7d68-fac9-476c-b9fa-3410d73a6d7d" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/n8n-staff-platform-engineer-agentic-engineering">View role <span aria-hidden="true">→</span></a>
+      </article>
       </div>
     </div>
   </section>
@@ -441,33 +443,33 @@ body.docking .cue{opacity:0}
       <div class="doorframe"><i class="df-edge"></i><div class="door dl"></div><div class="door dr"></div></div>
     </div>
     <div class="inner">
-      <p class="kicker"><b>WORLD 03</b>Evals & observability · 65 verified roles</p>
+      <p class="kicker"><b>WORLD 03</b>Evals & observability · 61 verified roles</p>
       <h2>Prove it <em>works</em></h2>
       <p class="lede">Evals and observability, the discipline that separates a demo from a product.</p>
       <p class="wlinks"><a href="https://agent-jobs.pages.dev/jobs/evals/">Enter evals & observability <span aria-hidden="true">→</span></a></p>
-      <div class="medbar" data-world="w-evals"><span><b>$240K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:19%"></i></span><span>where posted (25 bands) · $100K–$850K</span></div>
+      <div class="medbar" data-world="w-evals"><span><b>$240K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:19"></i></span><span>US$ posted (22 bands) · $100K–$850K</span></div>
       <div class="cards">
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/cartesia-researcher-evals-sf" data-job="cartesia-researcher-evals-sf" data-firstseen="2026-12-06" data-verified="2026-12-24">
+      <article class="jobcard glass float" data-job="cartesia-researcher-evals-sf" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">Cartesia</span>
-        <span class="jc-title">Researcher, Evals</span>
-        <span class="jc-meta">San Francisco · CA · On-site · Mid / Core</span>
-        <span class="jc-sal">$220K – $350K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/cartesia/53fb0b93-d49d-47c7-a679-35ee76b007c5">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/firecrawl-research-engineer-evals" data-job="firecrawl-research-engineer-evals" data-firstseen="2026-12-06" data-verified="2026-12-24">
-        <span class="jc-co">Firecrawl</span>
-        <span class="jc-title">Research Engineer - Evals</span>
-        <span class="jc-meta">San Francisco · CA / Toronto · ON · Hybrid · Mid / Core</span>
-        <span class="jc-sal">$250K – $283K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/firecrawl/25092c0e-9a32-4191-af79-050738213704">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/perplexity-mts-answer-quality-evals" data-job="perplexity-mts-answer-quality-evals" data-firstseen="2026-12-07" data-verified="2026-12-24">
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/cartesia-researcher-evals-sf">Researcher, Evals</a></span>
+        <span class="jc-meta">San Francisco, CA · On-site · Mid / Core</span>
+        <span class="jc-sal">$220K - $350K</span><span class="jc-trust">Hand-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/cartesia/53fb0b93-d49d-47c7-a679-35ee76b007c5" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/cartesia-researcher-evals-sf">View role <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="jobcard glass float" data-job="perplexity-mts-answer-quality-evals" data-firstseen="2026-12-07" data-verified="2026-12-24">
         <span class="jc-co">Perplexity</span>
-        <span class="jc-title">Member of Technical Staff (Answer Quality & Evals)</span>
-        <span class="jc-meta">San Francisco · CA · Hybrid · Mid / Core</span>
-        <span class="jc-sal">$200K – $350K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/Perplexity/7755eb0a-0f51-4286-b75e-591e44c741bc">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/perplexity-mts-answer-quality-evals">Member of Technical Staff (Answer Quality & Evals)</a></span>
+        <span class="jc-meta">San Francisco, CA · Hybrid · Mid / Core</span>
+        <span class="jc-sal">$200K - $350K</span><span class="jc-trust">Hand-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/Perplexity/7755eb0a-0f51-4286-b75e-591e44c741bc" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/perplexity-mts-answer-quality-evals">View role <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="jobcard glass float" data-job="firecrawl-research-engineer-evals" data-firstseen="2026-12-06" data-verified="2026-12-24">
+        <span class="jc-co">Firecrawl</span>
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/firecrawl-research-engineer-evals">Research Engineer - Evals</a></span>
+        <span class="jc-meta">San Francisco, CA / Toronto, ON · Hybrid · Mid / Core</span>
+        <span class="jc-sal">$250K - $283K</span><span class="jc-trust">Hand-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/firecrawl/25092c0e-9a32-4191-af79-050738213704" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/firecrawl-research-engineer-evals">View role <span aria-hidden="true">→</span></a>
+      </article>
       </div>
     </div>
   </section>
@@ -495,33 +497,33 @@ body.docking .cue{opacity:0}
       <div class="doorframe"><i class="df-edge"></i><div class="door dl"></div><div class="door dr"></div></div>
     </div>
     <div class="inner">
-      <p class="kicker"><b>WORLD 04</b>Platform & infrastructure · 426 verified roles</p>
+      <p class="kicker"><b>WORLD 04</b>Platform & infrastructure · 408 verified roles</p>
       <h2>The <em>machinery</em> underneath</h2>
-      <p class="lede">Sandboxes, schedulers, fleets. Four hundred twenty-six roles keeping the agents alive.</p>
+      <p class="lede">Sandboxes, schedulers, fleets. The roles keeping the agents alive.</p>
       <p class="wlinks"><a href="https://agent-jobs.pages.dev/jobs/infrastructure/">Enter platform & infrastructure <span aria-hidden="true">→</span></a></p>
-      <div class="medbar" data-world="w-infra"><span><b>$312K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:23%"></i></span><span>where posted (63 bands) · $149K–$850K</span></div>
+      <div class="medbar" data-world="w-infra"><span><b>$320K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:47"></i></span><span>US$ posted (52 bands) · $149K–$510K</span></div>
       <div class="cards">
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/openai-f763c6b3-5167-4a67-b691-4c3fa2c44156" data-job="openai-f763c6b3-5167-4a67-b691-4c3fa2c44156" data-firstseen="2026-12-20" data-verified="2026-12-24" data-new="1">
+      <article class="jobcard glass float" data-job="openai-f763c6b3-5167-4a67-b691-4c3fa2c44156" data-firstseen="2026-12-20" data-verified="2026-12-24" data-new="1">
         <span class="jc-co">OpenAI</span>
-        <span class="jc-title">Software Engineer, Data Infrastructure</span>
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/openai-f763c6b3-5167-4a67-b691-4c3fa2c44156">Software Engineer, Data Infrastructure</a></span>
         <span class="jc-meta">San Francisco · Onsite</span>
-        <span class="jc-sal">$266K – $445K</span><span class="jc-new">New this week</span><span class="jc-trust">Link re-checked Dec 24 · <a href="https://jobs.ashbyhq.com/openai/f763c6b3-5167-4a67-b691-4c3fa2c44156">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d" data-job="openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d" data-firstseen="2026-12-20" data-verified="2026-12-24" data-new="1">
+        <span class="jc-sal">$266K - $445K</span><span class="jc-trust">Link re-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/openai/f763c6b3-5167-4a67-b691-4c3fa2c44156" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/openai-f763c6b3-5167-4a67-b691-4c3fa2c44156">View role <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="jobcard glass float" data-job="openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d" data-firstseen="2026-12-20" data-verified="2026-12-24" data-new="1">
         <span class="jc-co">OpenAI</span>
-        <span class="jc-title">Principal Security Engineer, Infrastructure Security</span>
-        <span class="jc-meta">US - Remote · Remote · Staff & Lead</span>
-        <span class="jc-sal">$401K – $510K</span><span class="jc-new">New this week</span><span class="jc-trust">Link re-checked Dec 24 · <a href="https://jobs.ashbyhq.com/openai/8f1b8c6b-b414-4026-a434-6ca32c3b3e0d">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/dropbox-8469714" data-job="dropbox-8469714" data-firstseen="2026-12-20" data-verified="2026-12-24" data-new="1">
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d">Principal Security Engineer, Infrastructure Security</a></span>
+        <span class="jc-meta">US - Remote · Staff & Lead</span>
+        <span class="jc-sal">$401K - $510K</span><span class="jc-trust">Link re-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/openai/8f1b8c6b-b414-4026-a434-6ca32c3b3e0d" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d">View role <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="jobcard glass float" data-job="dropbox-8469714" data-firstseen="2026-12-20" data-verified="2026-12-24" data-new="1">
         <span class="jc-co">Dropbox</span>
-        <span class="jc-title">Staff Infrastructure Software Engineer, Tigris Agent Cloud</span>
-        <span class="jc-meta">Remote - US: All locations · Remote · Staff & Lead</span>
-        
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/dropbox-8469714">Staff Infrastructure Software Engineer, Tigris Agent Cloud</a></span>
+        <span class="jc-meta">Remote - US: All locations · Staff & Lead</span>
+        <span class="jc-sal">Salary not disclosed</span><span class="jc-trust">Link re-checked Dec 24 · <a class="jc-src" href="https://jobs.dropbox.com/listing/8469714?gh_jid=8469714" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/dropbox-8469714">View role <span aria-hidden="true">→</span></a>
+      </article>
       </div>
     </div>
   </section>
@@ -549,31 +551,31 @@ body.docking .cue{opacity:0}
     <div class="inner">
       <p class="kicker"><b>WORLD 05</b>Remote · 612 verified roles</p>
       <h2>Anywhere with a <em>terminal</em></h2>
-      <p class="lede">612 remote roles across the whole board. Work from where you are.</p>
+      <p class="lede">Every remote role on the board. Work from where you are.</p>
       <p class="wlinks"><a href="https://agent-jobs.pages.dev/jobs/remote/">Enter remote <span aria-hidden="true">→</span></a></p>
-      <div class="medbar" data-world="w-remote"><span><b>$308K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:46%"></i></span><span>where posted (165 bands) · $100K–$550K</span></div>
+      <div class="medbar" data-world="w-remote"><span><b>$308K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:46"></i></span><span>US$ posted (165 bands) · $100K–$550K</span></div>
       <div class="cards">
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/linear-12f8f208-0b9c-4569-bb3d-41c8a197029e" data-job="linear-12f8f208-0b9c-4569-bb3d-41c8a197029e" data-firstseen="2026-12-20" data-verified="2026-12-24" data-new="1">
+      <article class="jobcard glass float" data-job="linear-12f8f208-0b9c-4569-bb3d-41c8a197029e" data-firstseen="2026-12-20" data-verified="2026-12-24" data-new="1">
         <span class="jc-co">Linear</span>
-        <span class="jc-title">Senior / Staff Product Engineer</span>
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/linear-12f8f208-0b9c-4569-bb3d-41c8a197029e">Senior / Staff Product Engineer</a></span>
         <span class="jc-meta">North America · Remote · Staff & Lead</span>
-        <span class="jc-sal">$240K – $320K</span><span class="jc-new">New this week</span><span class="jc-trust">Link re-checked Dec 24 · <a href="https://jobs.ashbyhq.com/linear/12f8f208-0b9c-4569-bb3d-41c8a197029e">original posting</a></span><span class="jc-new">New this week</span><span class="jc-trust">Link re-checked Dec 24 · <a href="https://jobs.dropbox.com/listing/8469714?gh_jid=8469714">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/deepgram-research-staff-llms-remote" data-job="deepgram-research-staff-llms-remote" data-firstseen="2026-12-06" data-verified="2026-12-24">
+        <span class="jc-sal">$240K - $320K</span><span class="jc-trust">Link re-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/linear/12f8f208-0b9c-4569-bb3d-41c8a197029e" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/linear-12f8f208-0b9c-4569-bb3d-41c8a197029e">View role <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="jobcard glass float" data-job="deepgram-research-staff-llms-remote" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">Deepgram</span>
-        <span class="jc-title">Research Staff, LLMs</span>
-        <span class="jc-meta">USA - Remote · Remote · Staff & Lead</span>
-        <span class="jc-sal">$149K – $338K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/Deepgram/39c2b79b-0269-4711-9354-be5ccf747a98">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/livekit-software-engineer-agents" data-job="livekit-software-engineer-agents" data-firstseen="2026-12-06" data-verified="2026-12-24">
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/deepgram-research-staff-llms-remote">Research Staff, LLMs</a></span>
+        <span class="jc-meta">USA - Remote · Staff & Lead</span>
+        <span class="jc-sal">$149K - $338K</span><span class="jc-trust">Hand-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/Deepgram/39c2b79b-0269-4711-9354-be5ccf747a98" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/deepgram-research-staff-llms-remote">View role <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="jobcard glass float" data-job="livekit-software-engineer-agents" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">LiveKit</span>
-        <span class="jc-title">Software Engineer, Agents</span>
-        <span class="jc-meta">North America (Remote) · Remote · Mid / Core</span>
-        <span class="jc-sal">$135K – $300K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/livekit/1757f49e-7e19-4c45-85f7-e4637dff66fb">original posting</a></span>
-        <span class="jc-go">View role <span aria-hidden="true">→</span></span>
-      </a>
+        <span class="jc-title"><a class="jc-link" href="https://agent-jobs.pages.dev/jobs/livekit-software-engineer-agents">Software Engineer, Agents</a></span>
+        <span class="jc-meta">North America (Remote) · Mid / Core</span>
+        <span class="jc-sal">$135K - $300K</span><span class="jc-trust">Hand-checked Dec 24 · <a class="jc-src" href="https://jobs.ashbyhq.com/livekit/1757f49e-7e19-4c45-85f7-e4637dff66fb" rel="noopener">original posting</a></span>
+        <a class="jc-go" href="https://agent-jobs.pages.dev/jobs/livekit-software-engineer-agents">View role <span aria-hidden="true">→</span></a>
+      </article>
       </div>
     </div>
   </section>
@@ -674,6 +676,6 @@ body.docking .cue{opacity:0}
   <a href="https://agent-jobs.pages.dev/jobs/200k/">High pay ($200K+)</a>
 </nav>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Walk the AI agent career hub","url":"https://agent-jobs.pages.dev/walkin/","description":"Five worlds of verified AI-agent engineering roles on AgentJobs.","isPartOf":{"@type":"WebSite","name":"AgentJobs","url":"https://agent-jobs.pages.dev/"},"mainEntity":{"@type":"ItemList","numberOfItems":15,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://agent-jobs.pages.dev/jobs/anthropic-staff-research-engineer-multi-agent-scaling","name":"Staff Research Engineer, Multi-Agent Scaling — Anthropic"},{"@type":"ListItem","position":2,"url":"https://agent-jobs.pages.dev/jobs/openai-software-engineer-cloud-agents","name":"Software Engineer, Cloud Agents — OpenAI"},{"@type":"ListItem","position":3,"url":"https://agent-jobs.pages.dev/jobs/harvey-staff-software-engineer-agents","name":"Staff Software Engineer, Agents — Harvey"},{"@type":"ListItem","position":4,"url":"https://agent-jobs.pages.dev/jobs/notion-staff-software-engineer-ai-agents","name":"Staff Software Engineer, AI Agents — Notion"},{"@type":"ListItem","position":5,"url":"https://agent-jobs.pages.dev/jobs/replit-staff-software-engineer-agent-platform","name":"Staff Software Engineer, Agent Platform — Replit"},{"@type":"ListItem","position":6,"url":"https://agent-jobs.pages.dev/jobs/n8n-staff-platform-engineer-agentic-engineering","name":"Staff Platform Engineer, Agentic Engineering — n8n"},{"@type":"ListItem","position":7,"url":"https://agent-jobs.pages.dev/jobs/cartesia-researcher-evals-sf","name":"Researcher, Evals — Cartesia"},{"@type":"ListItem","position":8,"url":"https://agent-jobs.pages.dev/jobs/perplexity-mts-answer-quality-evals","name":"Member of Technical Staff (Answer Quality & Evals) — Perplexity"},{"@type":"ListItem","position":9,"url":"https://agent-jobs.pages.dev/jobs/firecrawl-research-engineer-evals","name":"Research Engineer - Evals — Firecrawl"},{"@type":"ListItem","position":10,"url":"https://agent-jobs.pages.dev/jobs/openai-f763c6b3-5167-4a67-b691-4c3fa2c44156","name":"Software Engineer, Data Infrastructure — OpenAI"},{"@type":"ListItem","position":11,"url":"https://agent-jobs.pages.dev/jobs/openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d","name":"Principal Security Engineer, Infrastructure Security — OpenAI"},{"@type":"ListItem","position":12,"url":"https://agent-jobs.pages.dev/jobs/dropbox-8469714","name":"Staff Infrastructure Software Engineer, Tigris Agent Cloud — Dropbox"},{"@type":"ListItem","position":13,"url":"https://agent-jobs.pages.dev/jobs/linear-12f8f208-0b9c-4569-bb3d-41c8a197029e","name":"Senior / Staff Product Engineer — Linear"},{"@type":"ListItem","position":14,"url":"https://agent-jobs.pages.dev/jobs/deepgram-research-staff-llms-remote","name":"Research Staff, LLMs — Deepgram"},{"@type":"ListItem","position":15,"url":"https://agent-jobs.pages.dev/jobs/livekit-software-engineer-agents","name":"Software Engineer, Agents — LiveKit"}]}}</script>
-<script type="module" src="assets/walk-scene.js?v=501"></script>
+<script type="module" src="assets/walk-scene.js?v=502"></script>
 </body>
 </html>
