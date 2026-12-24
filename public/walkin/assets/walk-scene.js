@@ -494,8 +494,15 @@ else (async function scene3d() {
       scene.fog.color.copy(fogBase).lerp(cB, 0.16);
       chambers.forEach(ch => { ch.light.intensity = 42 * Math.max(0.1, 1 - Math.abs(ch.z - z) / 34); });
       panels.forEach(pn => {
+        /* near-field fade: a panel swinging past the camera must never sit on
+           top of the readable HTML layer. Visible band 6..10, transparent < 3. */
         const d = Math.abs(pn.userData.cz - z);
-        pn.material.opacity = Math.max(0, Math.min(1, d < 7 ? 1 : 1 - (d - 7) / 6));
+        let op;
+        if (d < 3) op = 0;
+        else if (d < 6) op = (d - 3) / 3;
+        else if (d < 10) op = 1;
+        else op = Math.max(0, 1 - (d - 10) / 6);
+        pn.material.opacity = op;
         pn.position.y = pn.userData.by + Math.sin(t * 1.3 + pn.userData.ph) * 0.09;
       });
       /* exterior life, tied to scroll */
