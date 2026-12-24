@@ -1,5 +1,10 @@
 {
   "version": 1,
-  "include": ["/mcp", "/mcp/", "/api/job-alerts"],
+  "include": [
+    "/mcp",
+    "/mcp/",
+    "/api/job-alerts",
+    "/api/dodo-webhook"
+  ],
   "exclude": []
 }

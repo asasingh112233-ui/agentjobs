@@ -24,7 +24,7 @@ const prefersReducedMotion = () =>
 
 function readConfig() {
   let cfg = {
-    stripePaymentLinkUrl: '',
+    dodoPaymentLinkUrl: '',
     featuredPriceLabel: '$49 · 30 days',
     lastVerifiedAt: '2026-12-22T04:58:14Z'
   };
@@ -38,6 +38,14 @@ function readConfig() {
   return cfg;
 }
 const CONFIG = readConfig();
+
+/* Dodo Payments return params: after a successful Featured checkout the buyer
+   lands back on the site with payment_id / payment_status in the query. */
+const URL_PARAMS = new URLSearchParams(location.search);
+const PAID_REF = String(URL_PARAMS.get('payment_id') || '');
+const PAID_STATUS = String(URL_PARAMS.get('payment_status') || URL_PARAMS.get('status') || '');
+const PAID_OK = PAID_STATUS === 'succeeded' || PAID_STATUS === 'paid';
+let paidToastShown = false;
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -2074,6 +2082,21 @@ function route() {
     ? 'Post a Role — AgentJobs'
     : 'AgentJobs — Verified AI Agent Engineering Jobs';
 
+  if (PAID_OK && !paidToastShown && $('#toast-stack')) {
+    paidToastShown = true;
+    URL_PARAMS.delete('payment_id');
+    URL_PARAMS.delete('payment_status');
+    URL_PARAMS.delete('status');
+    URL_PARAMS.delete('signature');
+    const rest = URL_PARAMS.toString();
+    history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    showToast({
+      message: 'Payment received' + (PAID_REF ? ' (ref ' + PAID_REF + ')' : '')
+        + ' — fill in the role details below and the Featured listing goes live within 24 hours',
+      duration: 10000
+    });
+  }
+
   if (!isPost && JOBS.length > 0 && (h === '' || h === '#/' || h.startsWith('#/?'))) {
     hydrateFiltersFromUrl();
     render(false);
@@ -2311,14 +2334,15 @@ function syncTierUI(tier) {
   const priceText = CONFIG.featuredPriceLabel || '$49 · 30 days';
   $('#featured-price-display').innerHTML = renderTierPrice(priceText);
 
-  const payHref = safeUrl(CONFIG.stripePaymentLinkUrl);
+  const payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
   const hasPayLink = payHref !== '#';
-  const payBtn = $('#stripe-pay-btn');
-  const payStatus = $('#stripe-link-status');
+  const payBtn = $('#dodo-pay-btn');
+  const payStatus = $('#dodo-link-status');
+  if (!payBtn || !payStatus) return;
   if (hasPayLink) {
     payBtn.href = payHref;
     payBtn.hidden = false;
-    payStatus.textContent = 'Direct checkout link ready';
+    payStatus.textContent = 'Secure checkout by Dodo Payments — card, UPI and more';
   } else {
     payBtn.hidden = true;
     payBtn.href = '#/post';
@@ -2330,6 +2354,22 @@ $('#choose-free-btn').addEventListener('click', () => syncTierUI('free'));
 $('#choose-featured-btn').addEventListener('click', () => syncTierUI('featured'));
 $('#p-tier').addEventListener('change', (e) => syncTierUI(e.target.value));
 syncTierUI('free');
+if (PAID_OK) syncTierUI('featured');
+
+/* Open the Dodo payment link with the listing details attached as metadata so
+   the payment record carries what the employer paid for. */
+$('#dodo-pay-btn')?.addEventListener('click', (e) => {
+  const payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
+  if (payHref === '#') return;
+  e.preventDefault();
+  const params = new URLSearchParams();
+  params.set('redirect_url', location.origin + '/');
+  const val = (id) => ($('#' + id) ? $('#' + id).value.trim() : '');
+  if (val('p-title')) params.set('metadata_title', val('p-title'));
+  if (val('p-company')) params.set('metadata_company', val('p-company'));
+  if (val('p-url')) params.set('metadata_apply_url', val('p-url'));
+  window.location.assign(payHref + (payHref.includes('?') ? '&' : '?') + params.toString());
+});
 
 function setFieldError(id, msg) {
   const input = $('#' + id);
@@ -2380,9 +2420,9 @@ $('#pjform').addEventListener('submit', (e) => {
   const tierLabel = selectedTier === 'featured'
     ? `Featured (${(CONFIG.featuredPriceLabel || '$49 · 30 days').replace(/(\d+)\s+days\b/gi, '$1\u00A0days')})`
     : 'Free ($0)';
-  const payHref = safeUrl(CONFIG.stripePaymentLinkUrl);
+  const payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
   const payLine = selectedTier === 'featured'
-    ? `\nPayment link: ${payHref !== '#' ? payHref : 'Requested via email'}`
+    ? `\nPayment link: ${payHref !== '#' ? payHref : 'Requested via email'}${PAID_REF ? `\nPayment ref: ${PAID_REF} (${PAID_STATUS || 'unknown status'})` : ''}`
     : '';
   const body = `Listing tier: ${tierLabel}${payLine}\nRole title: ${v('p-title')}\nCompany: ${v('p-company')}\nWork mode: ${v('p-mode')}\nLocation: ${v('p-loc')}\nCompensation: ${v('p-sal')}\nTags: ${v('p-tags')}\nApply URL: ${v('p-url')}\n\nSummary:\n${v('p-sum')}\n\n— submitted via agent-jobs.pages.dev`;
 

@@ -434,11 +434,11 @@ export default function Home() {
           </ul>
           <div className="tier-actions">
             <button type="button" className="btn-secondary tier-btn" id="choose-featured-btn">Choose Featured Listing</button>
-            <a className="btn-secondary tier-btn" id="stripe-pay-btn" href="#/post" hidden target="_blank" rel="noopener noreferrer">
-              <span >Pay via Payment Link</span>
+            <a className="btn-secondary tier-btn" id="dodo-pay-btn" href="#/post" hidden target="_blank" rel="noopener noreferrer">
+              <span >Pay $49 · secure checkout</span>
               <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
             </a>
-            <div className="pay-link-box" id="stripe-link-status" aria-live="polite">Direct checkout link is not active yet — submit the form below to request Featured placement by email</div>
+            <div className="pay-link-box" id="dodo-link-status" aria-live="polite">Direct checkout link is not active yet — submit the form below to request Featured placement by email</div>
           </div>
         </section>
       </div>
@@ -544,7 +544,7 @@ export default function Home() {
 </footer>
 
 <div id="agentjobs-config" hidden>
-  {'{ "stripePaymentLinkUrl": "", "featuredPriceLabel": "$49 \u00b7 30 days", "lastVerifiedAt": "' + LAST_VERIFIED_AT + '" }'}
+  {'{ "dodoPaymentLinkUrl": "", "featuredPriceLabel": "$49 \u00b7 30 days", "lastVerifiedAt": "' + LAST_VERIFIED_AT + '" }'}
 </div>
     </>
   );
