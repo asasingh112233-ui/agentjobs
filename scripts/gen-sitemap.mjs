@@ -43,6 +43,7 @@ const urls = [
   { loc: SITE + '/guides/', lastmod: today },
   ...GUIDE_SLUGS.map((s) => ({ loc: SITE + '/guides/' + s + '/', lastmod: today })),
   { loc: SITE + '/new', lastmod: today },
+  { loc: SITE + '/walkin/', lastmod: today },
   ...CITIES.map((s) => ({ loc: SITE + '/jobs/' + s + '/', lastmod: today })),
   ...['saved', 'weekly', 'api', 'mcp', 'resume-checker', 'job-alerts', 'salaries', 'about', 'contact'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
   { loc: SITE + '/privacy', lastmod: today },
