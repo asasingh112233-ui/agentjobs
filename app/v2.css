@@ -119,6 +119,10 @@ a,button,input,select,textarea {touch-action:manipulation}
 .aj-static .tag {background:var(--surface-2);border-color:var(--border);border-radius:7px;font-size:13px;color:var(--text-2)}
 .aj-static a.btn,.aj-error a.btn {display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:var(--primary-bg);color:var(--primary-ink);border-radius:10px;font-weight:750}
 .aj-static .verified {border:1px solid var(--live-bd);background:var(--live-soft);border-radius:12px;padding:14px;color:var(--live);overflow-wrap:anywhere}
+.aj-static .verified-trail {color:var(--text-2);font-size:.88em;line-height:1.7}
+.aj-static .verified-trail-label {font-size:.8em;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.aj-static .verified-trail .trail-sep {color:var(--muted);margin:0 1px}
+.aj-static .verified-trail time {font-variant-numeric:tabular-nums;white-space:nowrap}
 .aj-static>ul {list-style:none;padding:0;display:grid;gap:12px}
 .aj-static>ul>li {padding:20px;border:1px solid var(--border);background:var(--surface-1);border-radius:16px;margin:0;color:var(--text-2);overflow-wrap:anywhere}
 .aj-static>ul>li>a {display:block;font-size:1.15rem;font-weight:700;text-decoration:none;color:var(--text);margin-bottom:6px}

@@ -1,0 +1,89 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+
+const data = JSON.parse(readFileSync('out/data/jobs.json', 'utf-8'));
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function shortDay(iso) {
+  const [, m, d] = iso.split('-').map(Number);
+  return MONTHS[m - 1] + ' ' + d;
+}
+
+describe('verification history trail', () => {
+  it('ships a real, newest-first history of at most five checks on every role', () => {
+    expect(data.jobs.length).toBeGreaterThan(0);
+    for (const job of data.jobs) {
+      const history = job.verificationHistory;
+      expect(Array.isArray(history), `${job.id} history array`).toBe(true);
+      expect(history.length, `${job.id} history length`).toBeGreaterThanOrEqual(1);
+      expect(history.length, `${job.id} history cap`).toBeLessThanOrEqual(5);
+      expect(history[0], `${job.id} starts at verifiedAt`).toBe(job.verifiedAt.slice(0, 10));
+      expect(new Set(history).size, `${job.id} distinct dates`).toBe(history.length);
+      for (let i = 0; i < history.length; i++) {
+        expect(DATE_RE.test(history[i]), `${job.id} ${history[i]}`).toBe(true);
+        if (i > 0) expect(history[i - 1] > history[i], `${job.id} newest first`).toBe(true);
+      }
+    }
+  });
+
+  it('keeps the dates backfilled from actual dataset commits', () => {
+    const byId = new Map(data.jobs.map((j) => [j.id, j]));
+    expect(byId.get('stripe-8332467').verificationHistory).toEqual([
+      '2026-12-24', '2026-12-23', '2026-12-22', '2026-12-20',
+    ]);
+    expect(byId.get('robinhood-8477674').verificationHistory).toEqual([
+      '2026-12-24', '2026-12-22', '2026-12-20',
+    ]);
+    expect(byId.get('coinbase-8175471').verificationHistory).toEqual(['2026-12-20']);
+  });
+
+  it('renders the quiet trail inside the verified line, with real <time> dates', () => {
+    const job = data.jobs.find((j) => j.id === 'stripe-8332467');
+    const html = readFileSync(`out/jobs/${job.id}.html`, 'utf-8');
+    const block = html.match(/<p class="verified">([\s\S]*?)<\/p>/)?.[1] || '';
+    expect(block).toContain('Verified ' + job.verifiedAt.slice(0, 10));
+    expect(block).toContain('class="verified-trail"');
+    expect(block).toContain('recent checks');
+    for (const day of job.verificationHistory) {
+      expect(block).toContain(`<time datetime="${day}">${shortDay(day)}</time>`);
+    }
+    expect(block).toContain('Original posting');
+  });
+
+  it('omits the trail when only one check exists', () => {
+    const job = data.jobs.find((j) => j.id === 'coinbase-8175471');
+    const html = readFileSync(`out/jobs/${job.id}.html`, 'utf-8');
+    const block = html.match(/<p class="verified">([\s\S]*?)<\/p>/)?.[1] || '';
+    expect(block).toContain('Verified 2026-12-20');
+    expect(block).not.toContain('verified-trail');
+    expect(block).not.toContain('<time');
+  });
+
+  it('refresh helper prepends today, dedupes same-day runs, drops invalid dates and keeps five newest', () => {
+    const py = `
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location('refresh_verified', 'scripts/refresh_verified.py')
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+job = {
+  'verifiedAt': '2026-12-24',
+  'verificationHistory': ['2026-12-24', '2026-12-23', '2026-12-22', '2026-12-20', '2026-12-10', 'not-a-date'],
+}
+changed = m.record_verification(job, '2026-12-25')
+assert changed is True
+assert job['verificationHistory'] == ['2026-12-25', '2026-12-24', '2026-12-23', '2026-12-22', '2026-12-20'], job
+assert m.record_verification(job, '2026-12-25') is False
+assert job['verificationHistory'] == ['2026-12-25', '2026-12-24', '2026-12-23', '2026-12-22', '2026-12-20'], job
+legacy = {'verifiedAt': '2026-12-20'}
+m.record_verification(legacy, '2026-12-24')
+assert legacy['verificationHistory'] == ['2026-12-24', '2026-12-20'], legacy
+print(json.dumps(job['verificationHistory']))
+`;
+    const out = execFileSync('python3', ['-c', py], { encoding: 'utf-8' }).trim();
+    expect(JSON.parse(out)).toEqual([
+      '2026-12-25', '2026-12-24', '2026-12-23', '2026-12-22', '2026-12-20',
+    ]);
+  });
+});

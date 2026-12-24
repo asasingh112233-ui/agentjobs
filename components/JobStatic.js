@@ -15,6 +15,24 @@ const MARKET_ALL = marketStats(OPEN_JOBS);
 const MARKET_LEVELS = Object.fromEntries(
   ['Mid / Core', 'Senior', 'Staff & Lead'].map((lv) => [lv, marketStats(OPEN_JOBS.filter((j) => j.seniority === lv))]),
 );
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// Verification dates are stored as real YYYY-MM-DD checks. Older jobs without
+// history fall back to the current verifiedAt so nothing is invented.
+function verificationHistory(job) {
+  const dates = new Set();
+  for (const value of [...(Array.isArray(job.verificationHistory) ? job.verificationHistory : []), job.verifiedAt]) {
+    const day = String(value || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) dates.add(day);
+  }
+  return [...dates].sort().reverse().slice(0, 5);
+}
+
+function formatTrailDay(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d || m < 1 || m > 12) return iso;
+  return SHORT_MONTHS[m - 1] + ' ' + d;
+}
 
 export async function generateJobMetadata({ params }) {
   const { slug } = await params;
@@ -96,6 +114,18 @@ export default function JobStatic({ slug }) {
   }).join(' \u00b7 ');
   const applyHref = safeUrl(job.applyUrl);
   const sourceHref = safeUrl(job.sourceUrl);
+  const history = verificationHistory(job);
+  const verifiedDay = String(job.verifiedAt || '').slice(0, 10);
+  const historyTrail = history.length > 1
+    ? ' <span class="verified-trail"><span class="verified-trail-label">recent checks</span> '
+      + history.map((day) => {
+        const label = formatTrailDay(day);
+        return esc(label) === day
+          ? esc(day)
+          : '<time datetime="' + escAttr(day) + '">' + esc(label) + '</time>';
+      }).join('<span class="trail-sep" aria-hidden="true"> · </span>')
+      + '</span>'
+    : '';
   const body = crumbs
     + '<p class="eyebrow">AgentJobs \u00b7 Verified role</p>\n'
     + (job.status === 'closed' ? '<p class="closed-note">The application link for this role stopped responding on our nightly checks, so it is flagged as closed until the next data refresh confirms it.</p>\n' : '')
@@ -109,7 +139,7 @@ export default function JobStatic({ slug }) {
     + (applyHref
       ? '<a class="btn" href="' + escAttr(applyHref) + '" data-apply-slug="' + escAttr(safeId(job.id)) + '" data-apply-company="' + escAttr(job.company) + '" rel="noopener noreferrer">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</a>'
       : '<span class="btn">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</span>') + '\n'
-    + '<p class="verified">Verified ' + esc(job.verifiedAt.slice(0, 10)) + ' \u00b7 ' + (sourceHref ? '<a href="' + escAttr(sourceHref) + '" rel="noopener noreferrer">Original posting</a>' : 'Original posting') + '</p>\n'
+    + '<p class="verified">Verified ' + esc(verifiedDay) + (historyTrail ? ' \u00b7' + historyTrail : '') + ' \u00b7 ' + (sourceHref ? '<a href="' + escAttr(sourceHref) + '" rel="noopener noreferrer">Original posting</a>' : 'Original posting') + '</p>\n'
     + '<hr />\n' + nav;
 
   const ld = buildJobPostingLd(job, SITE);
