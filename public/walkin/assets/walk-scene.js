@@ -1,6 +1,6 @@
 import * as THREE from './three.module.min.js';
 
-const DATA = {"stats": {"roles": "2,866", "companies": "85", "asOf": "24 Dec 2026"}, "bays": [{"name": "Agent systems", "count": 138, "href": "/jobs/agent-systems/"}, {"name": "MCP · Model Context Protocol", "count": 9, "href": "/jobs/mcp-engineer/"}, {"name": "Evals & observability", "count": 65, "href": "/jobs/evals/"}, {"name": "Platform & infrastructure", "count": 426, "href": "/jobs/infrastructure/"}, {"name": "Remote", "count": 612, "href": "/jobs/remote/"}], "roles": [{"id": "dropbox-8469714", "title": "Staff Infrastructure Software Engineer, Tigris Agent Cloud", "company": "Dropbox", "place": "Remote - US: All locations"}, {"id": "perplexity-f3814af2-55a3-49a5-b0cb-67199a2a45fb", "title": "Member of Technical Staff (Software Engineer, Enterprise Agent Evals & Efficiency)", "company": "Perplexity", "place": "San Francisco"}, {"id": "mistral-research-engineer-code-agents-infra", "title": "Research Engineer, Code Agents Infra", "company": "Mistral AI", "place": "Palo Alto, CA"}, {"id": "ramp-research-engineer-agentic-systems", "title": "Research Engineer, Agentic Systems", "company": "Ramp", "place": "Remote (US)"}, {"id": "firecrawl-research-engineer-evals", "title": "Research Engineer - Evals", "company": "Firecrawl", "place": "San Francisco, CA / Toronto, ON"}, {"id": "anthropic-staff-research-engineer-multi-agent-scaling", "title": "Staff Research Engineer, Multi-Agent Scaling", "company": "Anthropic", "place": "San Francisco, CA / New York City, NY / Seattle, WA"}]};
+const DATA = {"stats": {"roles": "2,866", "companies": "85", "asOf": "24 Dec 2026"}, "bays": [{"name": "Agent systems", "count": 138, "href": "https://agent-jobs.pages.dev/jobs/agent-systems/"}, {"name": "MCP · Model Context Protocol", "count": 9, "href": "https://agent-jobs.pages.dev/jobs/mcp-engineer/"}, {"name": "Evals & observability", "count": 65, "href": "https://agent-jobs.pages.dev/jobs/evals/"}, {"name": "Platform & infrastructure", "count": 426, "href": "https://agent-jobs.pages.dev/jobs/infrastructure/"}, {"name": "Remote", "count": 612, "href": "https://agent-jobs.pages.dev/jobs/remote/"}], "roles": [{"id": "dropbox-8469714", "title": "Staff Infrastructure Software Engineer, Tigris Agent Cloud", "company": "Dropbox", "place": "Remote - US: All locations"}, {"id": "perplexity-f3814af2-55a3-49a5-b0cb-67199a2a45fb", "title": "Member of Technical Staff (Software Engineer, Enterprise Agent Evals & Efficiency)", "company": "Perplexity", "place": "San Francisco"}, {"id": "mistral-research-engineer-code-agents-infra", "title": "Research Engineer, Code Agents Infra", "company": "Mistral AI", "place": "Palo Alto, CA"}, {"id": "ramp-research-engineer-agentic-systems", "title": "Research Engineer, Agentic Systems", "company": "Ramp", "place": "Remote (US)"}, {"id": "firecrawl-research-engineer-evals", "title": "Research Engineer - Evals", "company": "Firecrawl", "place": "San Francisco, CA / Toronto, ON"}, {"id": "anthropic-staff-research-engineer-multi-agent-scaling", "title": "Staff Research Engineer, Multi-Agent Scaling", "company": "Anthropic", "place": "San Francisco, CA / New York City, NY / Seattle, WA"}]};
 const FAILP = new URLSearchParams(location.search).get('fail');
 
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,14 +20,14 @@ const BAY_T = BAY_TH.map(tOf);
 const CARD_T = CARD_TH.map(tOf);
 
 const STOPS = [
-  {t0:0,    t1:0.056, kicker:'AGENTJOBS · WALK-IN PREVIEW', title:'The AI agent career hub', sub: DATA.stats.roles+' verified open roles · '+DATA.stats.companies+' companies · free, no signup', links:[['Browse all roles','/jobs/','primary']]},
+  {t0:0,    t1:0.056, kicker:'AGENTJOBS · WALK-IN PREVIEW', title:'The AI agent career hub', sub: DATA.stats.roles+' verified open roles · '+DATA.stats.companies+' companies · free, no signup', links:[['Browse all roles','https://agent-jobs.pages.dev/jobs/','primary']]},
   {t0:0.056,t1:0.185, kicker:'PATH 01 · THE OUTER WALL', title:DATA.bays[0].name, sub:DATA.bays[0].count+' verified roles', links:[['See '+DATA.bays[0].count+' roles',DATA.bays[0].href,'primary']]},
   {t0:0.185,t1:0.315, kicker:'PATH 02 · THE OUTER WALL', title:DATA.bays[1].name, sub:DATA.bays[1].count+' verified roles', links:[['See '+DATA.bays[1].count+' roles',DATA.bays[1].href,'primary']]},
   {t0:0.315,t1:0.445, kicker:'PATH 03 · THE OUTER WALL', title:DATA.bays[2].name, sub:DATA.bays[2].count+' verified roles', links:[['See '+DATA.bays[2].count+' roles',DATA.bays[2].href,'primary']]},
   {t0:0.445,t1:0.615, kicker:'PATH 04 · THE OUTER WALL', title:DATA.bays[3].name, sub:DATA.bays[3].count+' verified roles', links:[['See '+DATA.bays[3].count+' roles',DATA.bays[3].href,'primary']]},
   {t0:0.615,t1:0.745, kicker:'PATH 05 · THE OUTER WALL', title:DATA.bays[4].name, sub:DATA.bays[4].count+' verified roles', links:[['See '+DATA.bays[4].count+' roles',DATA.bays[4].href,'primary']]},
-  {t0:0.745,t1:0.845, kicker:'THE JOB FLOOR', title:'This week, verified', sub:'Real roles from the live boards. Every placard opens the original listing.', links:[['All '+DATA.stats.roles+' roles','/jobs/','primary']]},
-  {t0:0.845,t1:1.02,  kicker:'READY TO BUILD AGENTS?', title:'No login. No fees.', sub:'Free forever, re-verified daily against the original postings.', links:[['Browse all roles','/jobs/','primary'],['Remote only','/jobs/remote/','ghost']]}
+  {t0:0.745,t1:0.845, kicker:'THE JOB FLOOR', title:'This week, verified', sub:'Real roles from the live boards. Every placard opens the original listing.', links:[['All '+DATA.stats.roles+' roles','https://agent-jobs.pages.dev/jobs/','primary']]},
+  {t0:0.845,t1:1.02,  kicker:'READY TO BUILD AGENTS?', title:'No login. No fees.', sub:'Free forever, re-verified daily against the original postings.', links:[['Browse all roles','https://agent-jobs.pages.dev/jobs/','primary'],['Remote only','https://agent-jobs.pages.dev/jobs/remote/','ghost']]}
 ];
 
 /* ---------- renderer / scene ---------- */
@@ -202,7 +202,7 @@ if (renderer) {
     draw();
     const tex = texFrom(cv); redraws.push(() => { draw(); tex.needsUpdate = true; });
     const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.25), new THREE.MeshBasicMaterial({map:tex}));
-    panel.position.z = 0.06; panel.userData = {href: '/jobs/' + role.id, kind: 'card'};
+    panel.position.z = 0.06; panel.userData = {href: 'https://agent-jobs.pages.dev/jobs/' + role.id, kind: 'card'};
     group.add(panel); pickables.push(panel);
     scene.add(group);
   });
@@ -399,8 +399,9 @@ resize();
 onScroll();
 
 /* Positive verification: sample the just-rendered drawing buffer. The 3D walk
-   activates ONLY after the frame provably contains rendered content. If it
-   never does, we stop and leave the default CSS/HTML page untouched. */
+   activates ONLY after the frame provably contains rendered content. A
+   sampling error counts as NOT verified. If it never verifies, we stop and
+   leave the default CSS/HTML page untouched. */
 let framesDone = 0, verified = false;
 function frameVerified() {
   try {
@@ -413,27 +414,33 @@ function frameVerified() {
       seen.add(px[0]+','+px[1]+','+px[2]+','+px[3]);
     }
     return seen.size > 1;
-  } catch (e) { return true; }
+  } catch (e) { return false; }
 }
 
 function frame(t) {
   requestAnimationFrame(frame);
   if (!renderer) return;
-  p = RM.matches ? target : p + (target - p)*0.09;
-  pose(p, 1);
-  renderer.render(scene, camera);
-  if (!verified) {
-    framesDone++;
-    if (frameVerified()) {
-      verified = true;
-      document.body.classList.add('scene-ok');
-      window.__wvOk = true;
-      p = target = Math.min(1, Math.max(0, window.scrollY / maxScroll()));
-    } else if (framesDone > 90) {
-      renderer = null; /* stay on the default page */
-      return;
+  try {
+    p = RM.matches ? target : p + (target - p)*0.09;
+    pose(p, 1);
+    renderer.render(scene, camera);
+    if (!verified) {
+      framesDone++;
+      if (frameVerified()) {
+        verified = true;
+        document.body.classList.add('scene-ok');
+        window.__wvOk = true;
+        p = target = Math.min(1, Math.max(0, window.scrollY / maxScroll()));
+      } else if (framesDone > 90) {
+        renderer = null; /* stay on the default page */
+        return;
+      }
     }
+    updateOverlays(p);
+  } catch (e) {
+    /* any render/overlay failure falls back to the default CSS/HTML page */
+    renderer = null;
+    goFlat();
   }
-  updateOverlays(p);
 }
 requestAnimationFrame(frame);
