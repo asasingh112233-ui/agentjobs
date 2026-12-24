@@ -514,7 +514,7 @@ else (async function scene3d() {
       const i0 = Math.floor(ft), fr = ft - i0;
       cB.copy(worldCols[Math.min(4, i0)]).lerp(worldCols[Math.min(4, i0 + 1)], fr);
       scene.fog.color.copy(fogBase).lerp(cB, 0.16);
-      chambers.forEach(ch => { ch.light.intensity = 42 * Math.max(0.1, 1 - Math.abs(ch.z - z) / 34); });
+      chambers.forEach(ch => { ch.light.intensity = 42 * Math.max(0.1, 1 - Math.abs(ch.z - z) / 26); });
       panels.forEach(pn => {
         /* near-field fade: a panel swinging past the camera must never sit on
            top of the readable HTML layer. Visible band 6..10, transparent < 3. */
