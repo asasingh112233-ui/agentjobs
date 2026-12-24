@@ -13,6 +13,11 @@ let modalOpenRaf = 0;
 let isInitialRoute = true;
 let lastRouteWasPost = false;
 let formSubmitInFlight = false;
+let jdSearchEnabled = false;
+let JD_INDEX = null;
+let jdLoadPromise = null;
+let jdLoadError = '';
+let JD_LAST_MATCH_IDS = new Set();
 
 const numFmt = new Intl.NumberFormat('en-US');
 const dateFmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -151,6 +156,7 @@ const FIELD_WEIGHTS = {
   summary: 150,
   meta: 70
 };
+const JD_FIELD_WEIGHT = 42;
 const MATCH_MULT_EXACT = 1.0;
 const MATCH_MULT_PREFIX = 0.82;
 const MATCH_MULT_SYNONYM = 0.65;
@@ -340,6 +346,66 @@ function clearSearchIndex() {
   SEARCH_SUGGEST_VOCAB = new Map();
   SEARCH_SUGGEST_ENTRIES = [];
   SEARCH_POSTINGS = new Map();
+}
+
+/* Full-text description index: compact bag-of-words docs loaded only after the
+   visitor switches the description toggle on. Each doc becomes a searchable
+   field plus token -> job-id postings for fast candidate filtering. */
+function buildJdRuntimeIndex(payload) {
+  const empty = { docs: new Map(), exactTokens: new Set(), vocabByLen: [], postings: new Map(), count: 0 };
+  if (!payload || typeof payload !== 'object' || !Array.isArray(payload.ids) || !Array.isArray(payload.docs)) return empty;
+  const vocab = typeof payload.vocab === 'string'
+    ? payload.vocab.split(' ')
+    : (Array.isArray(payload.vocab) ? payload.vocab : []);
+  if (!vocab.length) return empty;
+
+  const docs = new Map();
+  const postings = new Map();
+  const exactTokens = new Set(vocab);
+  const ids = payload.ids;
+  const rawDocs = payload.docs;
+
+  for (let i = 0; i < ids.length && i < rawDocs.length; i++) {
+    const id = ids[i];
+    const encoded = rawDocs[i];
+    if (typeof id !== 'string' || !id || typeof encoded !== 'string' || !encoded) continue;
+    const parts = encoded.split(',');
+    const tokens = [];
+    let prev = 0;
+    for (let p = 0; p < parts.length; p++) {
+      prev += parseInt(parts[p], 36) || 0;
+      const tok = vocab[prev];
+      if (!tok) continue;
+      tokens.push(tok);
+      let list = postings.get(tok);
+      if (!list) {
+        list = [];
+        postings.set(tok, list);
+      }
+      list.push(id);
+    }
+    if (!tokens.length) continue;
+    const norm = tokens.join(' ');
+    docs.set(id, {
+      field: {
+        norm,
+        padded: ' ' + norm + ' ',
+        tokens,
+        tokenSet: new Set(tokens),
+        bagOfWords: true
+      }
+    });
+  }
+
+  const byLen = [];
+  for (let i = 0; i < vocab.length; i++) {
+    const word = vocab[i];
+    if (!word || word.length < 4) continue;
+    if (!byLen[word.length]) byLen[word.length] = [];
+    byLen[word.length].push({ word, mask: alphaMask(word) });
+  }
+
+  return { docs, exactTokens, vocabByLen: byLen, postings, count: docs.size };
 }
 
 function buildSearchIndex(jobs) {
@@ -591,10 +657,23 @@ function compileSearchQuery(rawOrNormQuery, exactTokens, vocabByLen, postings) {
   };
 }
 
+function fieldHasPhrase(field, clause) {
+  if (!clause.isPhrase) return false;
+  if (field.bagOfWords) {
+    const toks = clause.tokens || [];
+    if (!toks.length) return false;
+    for (let i = 0; i < toks.length; i++) {
+      if (!field.tokenSet.has(toks[i])) return false;
+    }
+    return true;
+  }
+  return field.padded.indexOf(clause.padded) >= 0;
+}
+
 function scoreClauseInField(field, clause) {
   // 1. Exact token or exact phrase match
   if (clause.isPhrase) {
-    if (field.padded.indexOf(clause.padded) >= 0) return MATCH_MULT_EXACT;
+    if (fieldHasPhrase(field, clause)) return MATCH_MULT_EXACT;
   } else if (field.tokenSet.has(clause.term)) {
     return MATCH_MULT_EXACT;
   }
@@ -605,7 +684,7 @@ function scoreClauseInField(field, clause) {
   for (let s = 0; s < syns.length; s++) {
     const syn = syns[s];
     if (syn.isPhrase) {
-      if (field.padded.indexOf(syn.padded) >= 0) return MATCH_MULT_SYNONYM;
+      if (fieldHasPhrase(field, syn)) return MATCH_MULT_SYNONYM;
     } else if (field.tokenSet.has(syn.term)) {
       return MATCH_MULT_SYNONYM;
     }
@@ -1258,7 +1337,8 @@ function captureFilterState() {
     loc: $('#floc').value,
     salary: $('#fsalary').value,
     unsal: $('#finclunsal').checked,
-    sort: $('#sort').value
+    sort: $('#sort').value,
+    jd: jdSearchEnabled
   };
 }
 
@@ -1274,6 +1354,11 @@ function restoreFilterState(state) {
   $('#fsalary').value = state.salary || '';
   $('#finclunsal').checked = state.unsal !== false;
   $('#sort').value = state.sort || '0';
+  jdSearchEnabled = Boolean(state.jd);
+  jdLoadError = '';
+  if ($('#fjd')) $('#fjd').checked = jdSearchEnabled;
+  updateJdStatus();
+  if (jdSearchEnabled && !JD_INDEX) requestJdIndex();
   syncSegGroup('#mode-pills', 'mode', activeMode);
   syncSegGroup('#sen-pills', 'sen', activeSen);
   render(true);
@@ -1289,7 +1374,8 @@ function hasActiveFilters() {
     $('#floc').value ||
     $('#fsalary').value ||
     !$('#finclunsal').checked ||
-    $('#sort').value !== '0'
+    $('#sort').value !== '0' ||
+    jdSearchEnabled
   );
 }
 
@@ -1363,6 +1449,7 @@ function setControlsDisabled(disabled) {
     btn.disabled = disabled;
   });
   if ($('#finclunsal')) $('#finclunsal').disabled = disabled;
+  if ($('#fjd')) $('#fjd').disabled = disabled;
   if (disabled && $('#clear')) $('#clear').disabled = true;
 }
 
@@ -1584,6 +1671,86 @@ async function loadLinkStatus() {
   }
 }
 
+function updateJdStatus() {
+  const el = $('#jd-status');
+  const toggle = $('#fjd');
+  if (toggle) toggle.checked = jdSearchEnabled;
+  if (!el) return;
+  if (jdLoadError) el.textContent = jdLoadError;
+  else if (!jdSearchEnabled) el.textContent = 'Off by default — searches titles, summaries, tags and companies only';
+  else if (JD_INDEX) el.textContent = `On — searching ${numFmt.format(JD_INDEX.count)} full job descriptions`;
+  else el.textContent = 'Loading full job descriptions…';
+}
+
+function loadJdIndex() {
+  if (JD_INDEX) return Promise.resolve(JD_INDEX);
+  if (jdLoadPromise) return jdLoadPromise;
+  jdLoadPromise = fetch('./data/jd-index.json', { cache: 'force-cache' })
+    .then((r) => {
+      if (!r || !r.ok || typeof r.json !== 'function') throw new Error('HTTP ' + (r && r.status));
+      return r.json();
+    })
+    .then(async (manifest) => {
+      if (!manifest || typeof manifest !== 'object') throw new Error('Invalid JD manifest');
+      let payload = manifest;
+      if (Array.isArray(manifest.shards) && manifest.shards.length) {
+        const shardPayloads = await Promise.all(manifest.shards.map(async (shard) => {
+          const file = typeof shard === 'string' ? shard : (shard && shard.file);
+          if (!file) throw new Error('Invalid JD shard');
+          const r = await fetch('./data/' + file, { cache: 'force-cache' });
+          if (!r || !r.ok || typeof r.json !== 'function') throw new Error('HTTP ' + (r && r.status));
+          return r.json();
+        }));
+        const ids = [];
+        const docs = [];
+        for (let i = 0; i < shardPayloads.length; i++) {
+          const part = shardPayloads[i];
+          if (!part || !Array.isArray(part.ids) || !Array.isArray(part.docs) || part.ids.length !== part.docs.length) {
+            throw new Error('Invalid JD shard payload');
+          }
+          for (let k = 0; k < part.ids.length; k++) {
+            ids.push(part.ids[k]);
+            docs.push(part.docs[k]);
+          }
+        }
+        payload = { v: manifest.v, vocab: manifest.vocab, ids, docs };
+      }
+      const built = buildJdRuntimeIndex(payload);
+      if (!built.count) throw new Error('Empty JD index');
+      JD_INDEX = built;
+      return built;
+    })
+    .catch((err) => {
+      jdLoadPromise = null;
+      JD_INDEX = null;
+      throw err;
+    });
+  return jdLoadPromise;
+}
+
+function requestJdIndex() {
+  return loadJdIndex().then(() => {
+    if (!jdSearchEnabled) return;
+    jdLoadError = '';
+    updateJdStatus();
+    renderWithViewTransition(true);
+  }).catch(() => {
+    if (!jdSearchEnabled) return;
+    jdSearchEnabled = false;
+    jdLoadError = 'Couldn’t load full descriptions. Check your connection, then try again.';
+    updateJdStatus();
+    render(true);
+  });
+}
+
+function setJdSearchEnabled(on) {
+  jdSearchEnabled = Boolean(on);
+  jdLoadError = '';
+  updateJdStatus();
+  if (jdSearchEnabled && !JD_INDEX) requestJdIndex();
+  render(true);
+}
+
 async function boot() {
   initSavedUi();
   const cached = readJobsCache();
@@ -1615,6 +1782,9 @@ async function boot() {
     $('#list').setAttribute('aria-busy', 'false');
     $('#list').innerHTML = renderEmptyState(true);
     $('#count').textContent = 'Dataset unavailable';
+    jdSearchEnabled = false;
+    jdLoadError = '';
+    updateJdStatus();
     const retryBtn = $('#empty-retry');
     if (retryBtn) {
       retryBtn.addEventListener('click', () => {
@@ -1661,24 +1831,46 @@ function visible(opts) {
     return true;
   });
 
+  JD_LAST_MATCH_IDS = new Set();
   if (skipQuery) return out;
 
   const sort = +$('#sort').value;
   const normQ = normalizeSearchText(q);
   if (normQ) {
+    const jdActive = Boolean(jdSearchEnabled && JD_INDEX && JD_INDEX.docs && JD_INDEX.docs.size);
     const compiled = compileSearchQuery(normQ, SEARCH_EXACT_TOKENS, SEARCH_VOCAB_BY_LEN, SEARCH_POSTINGS);
     const candSet = compiled ? compiled.candidateSet : null;
-    if (candSet && candSet.size === 0) return [];
+    const jdCompiled = jdActive
+      ? compileSearchQuery(normQ, JD_INDEX.exactTokens, JD_INDEX.vocabByLen, JD_INDEX.postings)
+      : null;
+    const jdCandSet = jdCompiled ? jdCompiled.candidateSet : null;
+    const stdHasNoCandidates = Boolean(candSet && candSet.size === 0);
+    const jdHasNoCandidates = Boolean(jdCandSet && jdCandSet.size === 0);
+    if ((!jdActive || !jdCompiled || jdHasNoCandidates) && stdHasNoCandidates) return [];
     const scored = [];
     for (let i = 0; i < out.length; i++) {
       const j = out[i];
-      if (candSet && !candSet.has(j)) continue;
-      const entry = SEARCH_INDEX.get(j) || buildSearchEntry(j);
-      const score = scoreCompiledQuery(entry, compiled);
+      const stdPossible = !candSet || candSet.has(j);
+      let stdScore = 0;
+      if (stdPossible && !stdHasNoCandidates) {
+        const entry = SEARCH_INDEX.get(j) || buildSearchEntry(j);
+        stdScore = scoreCompiledQuery(entry, compiled);
+      }
+      let jdScore = 0;
+      if (jdActive && jdCompiled && !jdHasNoCandidates && (!jdCandSet || jdCandSet.has(j.id))) {
+        const doc = JD_INDEX.docs.get(j.id);
+        if (doc) {
+          jdScore = scoreCompiledQuery({ fields: [{ idx: doc.field, weight: JD_FIELD_WEIGHT }] }, jdCompiled);
+        }
+      }
+      const score = stdScore + jdScore;
       if (score > 0) {
+        const jdOnly = jdScore > 0 && stdScore === 0;
+        if (jdOnly) JD_LAST_MATCH_IDS.add(j.id);
         scored.push({
           job: j,
           score,
+          jdOnly: Number(jdOnly),
           dead: Number(j.status === 'closed' || isDeadLink(j)),
           feat: Number(Boolean(j.featured))
         });
@@ -1687,6 +1879,7 @@ function visible(opts) {
     scored.sort((a, b) => {
       if (a.dead !== b.dead) return a.dead - b.dead;
       if (b.score !== a.score) return b.score - a.score;
+      if (a.jdOnly !== b.jdOnly) return a.jdOnly - b.jdOnly;
       if (b.feat !== a.feat) return b.feat - a.feat;
       if (sort === 1) return (money(b.job.salary) || 0) - (money(a.job.salary) || 0);
       if (sort === 2) return a.job.company.localeCompare(b.job.company);
@@ -1718,13 +1911,15 @@ function featuredCard(j) {
   const dateLabel = formatDateLabel(j.verifiedAt || '');
   const dead = isDeadLink(j);
   const linkBadge = linkStatusBadgeHtml(j);
+  const jdOnly = JD_LAST_MATCH_IDS.has(j.id);
   return `
-  <article class="featured-card${dead ? ' is-dead-link' : ''}" data-featured="true"${dead ? ' data-link-dead="true"' : ''} aria-label="${esc(j.title)} at ${esc(j.company)}${j.featured ? ' (Featured)' : ''}">
+  <article class="featured-card${dead ? ' is-dead-link' : ''}" data-featured="true"${dead ? ' data-link-dead="true"' : ''} aria-label="${esc(j.title)} at ${esc(j.company)}${j.featured ? ' (Featured)' : ''}${jdOnly ? ' (matched in job description)' : ''}">
     <span class="border-trail aj:pointer-events-none aj:absolute aj:rounded-[inherit]" aria-hidden="true"></span>
     <div class="ledger-company-line">
       <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" aria-label="Filter by ${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
       <span class="featured-badge">${svgIcon('star', 16)}<span>Featured</span></span>
       <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
+      ${jdOnly ? '<span class="jd-match-badge" title="Matched in the full job description">Description match</span>' : ''}
       ${linkBadge}
     </div>
     <h3 class="ledger-title"><a class="job-link" href="${jobHref}" title="${esc(j.title)}">${esc(j.title)}</a></h3>
@@ -1764,13 +1959,15 @@ function ledgerRow(j) {
   const dateLabel = formatDateLabel(j.verifiedAt || '');
   const dead = isDeadLink(j);
   const linkBadge = linkStatusBadgeHtml(j);
+  const jdOnly = JD_LAST_MATCH_IDS.has(j.id);
   return `
-  <article class="ledger-row${dead ? ' is-dead-link' : ''}"${dead ? ' data-link-dead="true"' : ''} aria-label="${esc(j.title)} at ${esc(j.company)}">
+  <article class="ledger-row${dead ? ' is-dead-link' : ''}"${dead ? ' data-link-dead="true"' : ''} aria-label="${esc(j.title)} at ${esc(j.company)}${jdOnly ? ' (matched in job description)' : ''}">
     <div class="ledger-main">
       ${coTile(j)}
       <div class="ledger-company-line">
         <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" aria-label="Filter by ${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
         <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
+        ${jdOnly ? '<span class="jd-match-badge" title="Matched in the full job description">Description match</span>' : ''}
         ${dead ? linkBadge : `<span class="verified-inline" title="Apply link checked ${esc(dateLabel)}">${svgIcon('check', 16)}<span>Verified</span></span>${linkBadge}`}
       </div>
       <h3 class="ledger-title"><a class="job-link" href="${jobHref}" title="${esc(j.title)}">${esc(j.title)}</a></h3>
@@ -1895,6 +2092,9 @@ function resetFilters(withToast = false) {
   $('#fsalary').value = '';
   $('#finclunsal').checked = true;
   $('#sort').value = '0';
+  jdSearchEnabled = false;
+  jdLoadError = '';
+  updateJdStatus();
   syncSegGroup('#mode-pills', 'mode', '');
   syncSegGroup('#sen-pills', 'sen', '');
   render(true);
@@ -2176,6 +2376,7 @@ $('#q').addEventListener('keydown', (e) => {
 $('#q-clear').addEventListener('click', () => { $('#q').value = ''; $('#q').focus(); render(true); });
 ['fcompany', 'floc', 'sort', 'fsalary'].forEach((id) => $('#' + id).addEventListener('change', () => renderWithViewTransition(true)));
 $('#finclunsal').addEventListener('change', () => renderWithViewTransition(true));
+$('#fjd').addEventListener('change', (e) => setJdSearchEnabled(e.target.checked));
 $('#clear').addEventListener('click', () => {
   resetFilters(true);
   if ($('#clear').disabled && $('#q') && !$('#q').disabled) $('#q').focus();
@@ -2513,6 +2714,7 @@ setInterval(updateVerificationTicker, 30000);
 initSectionRail();
 updateScrollProgress();
 initSavedSearchUi();
+updateJdStatus();
 
 boot().then(route);
 

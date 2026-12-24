@@ -100,6 +100,9 @@ describe('accessibility: markup, ARIA, keyboard & live regions', () => {
     expect(doc.querySelector('#count')?.getAttribute('role')).toBe('status');
     expect(doc.querySelector('#count')?.getAttribute('aria-atomic')).toBe('true');
     expect(doc.querySelector('label[for="finclunsal"]')).toBeTruthy();
+    expect(doc.querySelector('label[for="fjd"]')?.textContent).toMatch(/Search full job descriptions/);
+    expect(doc.querySelector('#fjd')?.getAttribute('aria-describedby')).toBe('jd-status');
+    expect(doc.querySelector('#jd-status')?.getAttribute('aria-live')).toBe('polite');
     expect(doc.querySelector('#fcategory')?.getAttribute('aria-label')).toBe('Filter by category');
   });
 
@@ -142,7 +145,7 @@ describe('accessibility: markup, ARIA, keyboard & live regions', () => {
     expect(first.getAttribute('href')).toBe('#main');
     expect(doc.querySelector('#main').getAttribute('tabindex')).toBe('-1');
 
-    const orderIds = ['q', 'q-clear', 'sort', 'mode-pills', 'sen-pills', 'fcategory', 'fcompany', 'floc', 'fsalary', 'finclunsal', 'save-search-btn', 'clear'];
+    const orderIds = ['q', 'q-clear', 'sort', 'mode-pills', 'sen-pills', 'fcategory', 'fcompany', 'floc', 'fsalary', 'finclunsal', 'fjd', 'save-search-btn', 'clear'];
     const nodes = orderIds.map((id) => doc.getElementById(id));
     for (const n of nodes) expect(n, 'missing control').toBeTruthy();
     for (let i = 0; i < nodes.length - 1; i++) {

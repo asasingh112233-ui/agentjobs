@@ -12,7 +12,8 @@
     "backfill-history": "node scripts/backfill-verification-history.mjs",
     "weekly": "node scripts/build_weekly.mjs",
     "weekly:check": "node scripts/build_weekly.mjs --check",
-    "indexnow": "node scripts/ping-indexnow.mjs"
+    "indexnow": "node scripts/ping-indexnow.mjs",
+    "jd-index": "node scripts/build-jd-index.mjs"
   },
   "dependencies": {
     "next": "15.5.31",

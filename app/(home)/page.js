@@ -266,7 +266,15 @@ export default function Home() {
                 </div>
               </div>
               <div className="filter-footer">
-                <label htmlFor="finclunsal"><input type="checkbox" id="finclunsal" defaultChecked /> Include roles without a listed salary</label>
+                <div className="filter-toggles">
+                  <label htmlFor="finclunsal"><input type="checkbox" id="finclunsal" defaultChecked /> Include roles without a listed salary</label>
+                  <div className="jd-toggle-wrap">
+                    <label className="jd-toggle" htmlFor="fjd">
+                      <input type="checkbox" id="fjd" name="jd" aria-describedby="jd-status" /> Search full job descriptions
+                    </label>
+                    <span className="jd-toggle-status" id="jd-status" role="status" aria-live="polite">Off by default — searches titles, summaries, tags and companies only</span>
+                  </div>
+                </div>
                 <div className="filter-footer-actions">
                   <button type="button" id="save-search-btn" className="btn-reset" aria-controls="save-search-panel" aria-expanded="false" disabled>Save this search</button>
                   <button type="button" id="clear" className="btn-reset">Reset Filters</button>

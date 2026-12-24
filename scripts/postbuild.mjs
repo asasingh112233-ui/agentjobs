@@ -19,6 +19,14 @@ if (existsSync('data/link_status.json')) {
   mkdirSync('out/data', { recursive: true });
   writeFileSync('out/data/link_status.json', JSON.stringify(JSON.parse(readFileSync('data/link_status.json', 'utf8'))));
 }
+if (existsSync('data/jd-index.json')) {
+  mkdirSync('out/data', { recursive: true });
+  copyFileSync('data/jd-index.json', 'out/data/jd-index.json');
+  const jdManifest = JSON.parse(readFileSync('data/jd-index.json', 'utf8'));
+  for (const shard of jdManifest.shards || []) {
+    if (shard && shard.file) copyFileSync('data/' + shard.file, 'out/data/' + shard.file);
+  }
+}
 
 // Which page gets which real script once the framework is gone.
 const PAGE_SCRIPTS = {
