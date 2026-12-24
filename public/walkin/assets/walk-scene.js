@@ -153,6 +153,7 @@ else (async function scene3d() {
     ndc.x = (e.clientX / innerWidth) * 2 - 1; ndc.y = -(e.clientY / innerHeight) * 2 + 1;
     ray.setFromCamera(ndc, cam);
     const hit = ray.intersectObjects(panels, false)[0];
+    if (hit && hit.object.material.opacity < 0.3) return;
     if (hit && hit.object !== hovered) { hovered = hit.object; document.body.classList.add('panel-hover'); }
     else if (!hit && hovered) { hovered = null; document.body.classList.remove('panel-hover'); }
   }, { passive: true });
@@ -207,6 +208,7 @@ else (async function scene3d() {
       cB.setHex(w0.color).lerp(new THREE.Color(w1.color), fr);
       scene.fog.color.copy(fogBase).lerp(cB, 0.13);
       chambers.forEach((ch, i) => { ch.light.intensity = 34 * Math.max(0.10, 1 - Math.abs(ch.z - cam.position.z) / 34); });
+      panels.forEach(pn => { pn.material.opacity = Math.min(1, Math.max(0, (-13 - camZ) / 7)); });
       motes.rotation.y = p * 0.6;
       if (!verified) {
         framesDone++;
