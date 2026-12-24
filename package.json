@@ -9,7 +9,9 @@
     "postbuild": "node scripts/postbuild-discovery.mjs && node scripts/gen-sitemap.mjs && node scripts/minify-js.mjs",
     "test": "vitest run",
     "test:ci": "npm run build && npx vitest run",
-    "backfill-history": "node scripts/backfill-verification-history.mjs"
+    "backfill-history": "node scripts/backfill-verification-history.mjs",
+    "weekly": "node scripts/build_weekly.mjs",
+    "weekly:check": "node scripts/build_weekly.mjs --check"
   },
   "dependencies": {
     "next": "15.5.31",

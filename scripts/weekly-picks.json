@@ -1,0 +1,45 @@
+{
+  "edition": "2026-12-25",
+  "picks": [
+    {
+      "id": "openai-577e6673-0a4a-491b-9a0d-facbdd3bdf3c",
+      "note": "Core coding-agent engineering at OpenAI, with a posted $230K–$385K band and an in-office San Francisco base."
+    },
+    {
+      "id": "anthropic-5483945008",
+      "note": "Applied AI engineering for commercial customers at Anthropic, based in San Francisco."
+    },
+    {
+      "id": "perplexity-a095d600-f2a8-456b-bfc5-a6767be0a90b",
+      "note": "Agent Engine engineering on Perplexity's technical staff, posted at $250K–$405K in San Francisco."
+    },
+    {
+      "id": "langchain-f07c1416-f126-4925-8606-5dd7c5a90f6f",
+      "note": "Backend engineering for LangChain's AI observability and evals platform, with a posted $180K–$240K band."
+    },
+    {
+      "id": "stripe-8144196",
+      "note": "AI engineering at Stripe, based in Chicago."
+    },
+    {
+      "id": "robinhood-8488643",
+      "note": "Senior agentic-trading engineering across Robinhood's Menlo Park and New York offices."
+    },
+    {
+      "id": "figma-5551730004",
+      "note": "AI product engineering at Figma across its San Francisco and New York offices and U.S. locations."
+    },
+    {
+      "id": "databricks-8876613002",
+      "note": "Forward-deployed engineering at Databricks, remote from India."
+    },
+    {
+      "id": "dropbox-8443107",
+      "note": "Staff backend engineering on Dropbox's Tigris Agent Cloud team, open remotely across the U.S."
+    },
+    {
+      "id": "elastic-8495047",
+      "note": "Senior engineering on Elastic's Agent Framework, based in the United Kingdom."
+    }
+  ]
+}

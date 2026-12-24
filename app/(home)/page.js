@@ -127,6 +127,10 @@ export default function Home() {
           <p className="hero-pitch">Direct <span translate="no">ATS</span> roles building agents, evals, and tool-use infrastructure — free to browse, free to post, every apply link checked by hand</p>
           <div className="hero-actions">
             <a className="btn-primary btn-lg" href="#jobs-board" id="hero-browse-btn">Browse {roleCount.toLocaleString('en-US')}&nbsp;Open Roles</a>
+            <a className="btn-secondary" href="/weekly">
+              <span >This Week’s Top 10</span>
+              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+            </a>
             <a className="btn-secondary" href="#/post">
               <span >Post a Role Free</span>
               <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
@@ -511,7 +515,7 @@ export default function Home() {
       <span dangerouslySetInnerHTML={{ __html: SSR_TOPIC_BROWSE_HTML }} />
       <span dangerouslySetInnerHTML={{ __html: SSR_PLACE_BROWSE_HTML }} />
       <span ><span translate="no">AgentJobs</span> · Verified AI & engineering roles · <a href="./data/jobs.json">Open JSON Dataset</a> · <a href="/jobs/rss.xml">RSS Feed</a> · <a href="/api">API Docs</a></span>
-      <span ><a href="#/">Browse Jobs</a> · <a href="/saved">Saved</a> · <a href="/guides/">Guides</a> · <a href="/regions/">Regions</a> · <a href="/companies/">Companies</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All {roleCount} Roles</a> · <a href="./salaries">Salaries</a> · <a href="./about">About</a> · <a href="./mcp">Use with AI</a> · <a href="./privacy">Privacy</a> · <a href="./terms">Terms</a></span>
+      <span ><a href="#/">Browse Jobs</a> · <a href="/weekly">Weekly Top 10</a> · <a href="/saved">Saved</a> · <a href="/guides/">Guides</a> · <a href="/regions/">Regions</a> · <a href="/companies/">Companies</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All {roleCount} Roles</a> · <a href="./salaries">Salaries</a> · <a href="./about">About</a> · <a href="./mcp">Use with AI</a> · <a href="./privacy">Privacy</a> · <a href="./terms">Terms</a></span>
     </div>
   </div>
 </footer>

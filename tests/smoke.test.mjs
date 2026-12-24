@@ -18,6 +18,7 @@ describe('build smoke: everything the site promises exists on disk', () => {
     expect(urls, 'companies index').toContain('https://agent-jobs.pages.dev/companies/');
     expect(urls, 'regions index').toContain('https://agent-jobs.pages.dev/regions/');
     expect(urls, 'saved').toContain('https://agent-jobs.pages.dev/saved');
+    expect(urls, 'weekly').toContain('https://agent-jobs.pages.dev/weekly');
     expect(urls, 'api').toContain('https://agent-jobs.pages.dev/api');
     expect(urls, 'how-we-verify').toContain('https://agent-jobs.pages.dev/how-we-verify/');
     expect(urls, 'guides index').toContain('https://agent-jobs.pages.dev/guides/');
@@ -29,7 +30,7 @@ describe('build smoke: everything the site promises exists on disk', () => {
     ]) {
       expect(urls, slug).toContain(`https://agent-jobs.pages.dev/guides/${slug}/`);
     }
-    expect(urls.length).toBe(live.length + 25 + companies.length + 2 + 2 + regions.length + 5);
+    expect(urls.length).toBe(live.length + 25 + companies.length + 2 + 2 + regions.length + 6);
     for (const job of live) {
       expect(urls, job.id).toContain(`https://agent-jobs.pages.dev/jobs/${job.id}`);
     }

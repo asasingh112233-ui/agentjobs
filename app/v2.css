@@ -146,6 +146,52 @@ a,button,input,select,textarea {touch-action:manipulation}
  .company-trust-date {flex:1 1 100%}
  .company-trust-extra {flex:1 1 auto}
 }
+/* Weekly top-10 edition: criteria box + ranked role cards, sourced from data/weekly.json. */
+.aj-static .weekly-meta {margin:0 0 14px}
+.weekly-meta strong {color:var(--text);font-weight:700}
+.weekly-meta time {color:var(--text);font-variant-numeric:tabular-nums}
+.weekly-criteria {margin:22px 0 28px;padding:18px;border:1px solid var(--live-bd);border-radius:16px;background:var(--live-soft)}
+.weekly-criteria h2 {margin:0 0 8px;font-family:var(--font-display);font-size:1.12rem;letter-spacing:-.02em;color:var(--text)}
+.weekly-window {margin:0;color:var(--text-2);font-size:.9rem;line-height:1.6;overflow-wrap:anywhere}
+.weekly-window time {color:var(--text);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.weekly-criteria-list {margin:10px 0 0;padding-left:1.15rem;display:grid;gap:8px}
+.weekly-criteria-list li {color:var(--text-2);font-size:.94rem;line-height:1.55;overflow-wrap:anywhere}
+.weekly-section-head {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin:0 0 14px}
+.weekly-section-head h2 {margin:0;font-family:var(--font-display);font-size:1.4rem;line-height:1.25;letter-spacing:-.025em;color:var(--text)}
+.weekly-section-note {color:var(--muted);font-size:.86rem;line-height:1.45}
+.weekly-picks {list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.weekly-pick {min-width:0;padding:20px;border:1px solid var(--border);border-radius:16px;background:var(--surface-1);overflow-wrap:anywhere}
+.weekly-pick-head {display:flex;align-items:flex-start;gap:14px}
+.weekly-rank {flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;border:1px solid var(--live-bd);background:var(--live-soft);color:var(--live);font:700 1rem/1 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);font-variant-numeric:tabular-nums}
+.weekly-pick-title {min-width:0}
+.weekly-company {margin:0 0 2px;font-size:.8rem;font-weight:700;letter-spacing:.045em;text-transform:uppercase;color:var(--text-2)}
+.weekly-company a {color:var(--text-2);text-decoration:none}
+.weekly-company a:hover {color:var(--live);text-decoration:underline}
+.weekly-pick h3 {margin:0;font-family:var(--font-display);font-size:1.12rem;line-height:1.3;font-weight:700;letter-spacing:-.02em}
+.weekly-pick h3 a {color:var(--text);text-decoration:none}
+.weekly-pick h3 a:hover {color:var(--live);text-decoration:underline}
+.weekly-note {margin:12px 0 0;color:var(--text-2);font-size:.96rem;line-height:1.6}
+.weekly-facts,.weekly-dates {display:flex;flex-wrap:wrap;gap:4px 8px;margin:12px 0 0;font-size:.9rem;line-height:1.5;color:var(--text-2)}
+.weekly-facts span+span::before,.weekly-dates span+span::before {content:"\00b7";margin-right:8px;color:var(--muted)}
+.weekly-facts .weekly-salary {color:var(--live);font-weight:700}
+.weekly-dates {margin-top:8px;font-size:.84rem;color:var(--muted)}
+.weekly-dates time {color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.weekly-links {display:flex;flex-wrap:wrap;gap:8px 10px;margin:14px 0 0}
+.aj-static .weekly-links a {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--border-strong);border-radius:9px;color:var(--text);font-size:.9rem;font-weight:650;text-decoration:none}
+.aj-static .weekly-links a:hover {border-color:var(--live);color:var(--live)}
+.aj-static .weekly-links a.weekly-role-link {border-color:var(--live-bd);background:var(--live-soft);color:var(--live)}
+.weekly-source {color:var(--text-2);font-weight:500}
+.weekly-footnote {color:var(--text-2);font-size:.94rem;line-height:1.65;overflow-wrap:anywhere}
+.weekly-footnote a {color:var(--live)}
+@media(min-width:760px){
+ .weekly-picks {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+ .weekly-pick {padding:16px}
+ .weekly-pick-head {gap:10px}
+ .weekly-rank {width:34px;height:34px;border-radius:9px;font-size:.92rem}
+ .aj-static .weekly-links a {flex:1 1 auto}
+}
 /* Legal and recovery views retain the exact existing text and links. */
 .aj-legal {padding:32px 16px;line-height:1.75}
 .aj-legal main {max-width:780px;margin:auto;background:var(--surface-1);border:1px solid var(--border);border-radius:22px;padding:24px;overflow-wrap:anywhere}

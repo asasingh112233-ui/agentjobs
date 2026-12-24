@@ -44,7 +44,7 @@ const urls = [
   ...GUIDE_SLUGS.map((s) => ({ loc: SITE + '/guides/' + s + '/', lastmod: today })),
   { loc: SITE + '/new', lastmod: today },
   ...CITIES.map((s) => ({ loc: SITE + '/jobs/' + s + '/', lastmod: today })),
-  ...['saved', 'api', 'mcp', 'resume-checker', 'job-alerts', 'salaries', 'about', 'contact'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
+  ...['saved', 'weekly', 'api', 'mcp', 'resume-checker', 'job-alerts', 'salaries', 'about', 'contact'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
   { loc: SITE + '/privacy', lastmod: today },
   { loc: SITE + '/terms', lastmod: today },
   ...jobs.map((j) => ({ loc: SITE + '/jobs/' + j.id, lastmod: String(j.verifiedAt || '').slice(0, 10) || today })),
