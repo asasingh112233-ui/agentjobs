@@ -97,23 +97,23 @@ else (async function scene3d() {
   const panels = [];
   const mirrorMats = [];
   function glowStrip(w, x, y, z, sx, sy, sz) {
-    const col = new THREE.Color(w.color);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), new THREE.MeshBasicMaterial({ color: col }));
+    const col = new THREE.Color(w.color).multiplyScalar(0.5);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8 }));
     m.position.set(x, y, z); scene.add(m);
-    const mm = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.14 }));
+    const mm = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.12 }));
     mm.position.set(x, -y, z); mm.scale.y = -1; scene.add(mm); mirrorMats.push(mm.material);
     return m;
   }
   DATA.worlds.forEach((w, i) => {
     const z = CH0 - i * SEP;
-    const light = new THREE.PointLight(w.color, 60, 42, 1.8); light.position.set(0, 5.2, z); scene.add(light);
+    const light = new THREE.PointLight(w.color, 34, 40, 1.8); light.position.set(0, 5.2, z); scene.add(light);
     const wallGeo = new THREE.BoxGeometry(1.2, 9, 20);
     const wl = new THREE.Mesh(wallGeo, wallMat); wl.position.set(-9.5, 4.5, z); scene.add(wl);
     const wr = new THREE.Mesh(wallGeo, wallMat); wr.position.set(9.5, 4.5, z); scene.add(wr);
     const lintel = new THREE.Mesh(new THREE.BoxGeometry(20.2, 1.2, 20), wallMat); lintel.position.set(0, 9.6, z); scene.add(lintel);
-    glowStrip(w, -8.6, 5, z, 0.35, 7.4, 18);
-    glowStrip(w, 8.6, 5, z, 0.35, 7.4, 18);
-    glowStrip(w, 0, 9.2, z, 18, 0.3, 18);
+    glowStrip(w, -8.75, 5, z, 0.18, 7.4, 18);
+    glowStrip(w, 8.75, 5, z, 0.18, 7.4, 18);
+    glowStrip(w, 0, 9.2, z, 18, 0.16, 18);
     [-3.4, 3.4].forEach((px, k) => {
       const tx = panelTexture(w, w.roles);
       const p = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4), new THREE.MeshBasicMaterial({ map: tx, transparent: true }));
@@ -131,8 +131,8 @@ else (async function scene3d() {
   const doorR = doorL.clone();
   doorL.position.set(-2.3, 4.5, GATE_Z); doorR.position.set(2.3, 4.5, GATE_Z);
   scene.add(doorL, doorR);
-  glowStrip({ color: 0x9fd4ff }, -4.6, 5, GATE_Z - 0.2, 0.25, 8.6, 0.25);
-  glowStrip({ color: 0x9fd4ff }, 4.6, 5, GATE_Z - 0.2, 0.25, 8.6, 0.25);
+  glowStrip({ color: 0x9fd4ff }, -4.6, 5, GATE_Z - 0.2, 0.14, 8.6, 0.22);
+  glowStrip({ color: 0x9fd4ff }, 4.6, 5, GATE_Z - 0.2, 0.14, 8.6, 0.22);
 
   /* atmosphere: drifting motes */
   const moteGeo = new THREE.BufferGeometry();
@@ -206,7 +206,7 @@ else (async function scene3d() {
       const w0 = DATA.worlds[Math.min(4, i0)], w1 = DATA.worlds[Math.min(4, i0 + 1)];
       cB.setHex(w0.color).lerp(new THREE.Color(w1.color), fr);
       scene.fog.color.copy(fogBase).lerp(cB, 0.13);
-      chambers.forEach((ch, i) => { ch.light.intensity = 60 * Math.max(0.12, 1 - Math.abs(ch.z - cam.position.z) / 34); });
+      chambers.forEach((ch, i) => { ch.light.intensity = 34 * Math.max(0.10, 1 - Math.abs(ch.z - cam.position.z) / 34); });
       motes.rotation.y = p * 0.6;
       if (!verified) {
         framesDone++;
