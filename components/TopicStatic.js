@@ -10,11 +10,16 @@ export function generateTopicMetadata(topic) {
   const title = n + ' ' + topic.label + ' jobs (' + stamp + ') | AgentJobs';
   const desc = n + ' verified ' + topic.label.toLowerCase() + ' role' + (n === 1 ? '' : 's')
     + ' hiring in ' + stamp + '. Every listing is re-checked against its original posting before it goes up.';
+  const image = SITE + '/og/topics/' + topic.slug + '.png';
   return {
     title,
     description: desc,
     alternates: { canonical: SITE + '/jobs/' + topic.slug + '/' },
-    openGraph: { type: 'website', title, description: desc, url: SITE + '/jobs/' + topic.slug + '/' },
+    openGraph: {
+      type: 'website', title, description: desc, url: SITE + '/jobs/' + topic.slug + '/',
+      images: [{ url: image, width: 1200, height: 630, alt: topic.label + ' jobs on AgentJobs' }],
+    },
+    twitter: { card: 'summary_large_image', title, description: desc, images: [image] },
   };
 }
 

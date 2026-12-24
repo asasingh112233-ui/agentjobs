@@ -6,7 +6,7 @@
     "build": "next build && node scripts/postbuild.mjs && node scripts/add_csp_hashes.mjs",
     "start": "next start",
     "lint": "next lint",
-    "postbuild": "node scripts/postbuild-discovery.mjs && node scripts/gen-sitemap.mjs && node scripts/minify-js.mjs",
+    "postbuild": "node scripts/postbuild-discovery.mjs && node scripts/gen-sitemap.mjs && node scripts/minify-js.mjs && node scripts/generate-topic-og.mjs",
     "test": "vitest run",
     "test:ci": "npm run build && npx vitest run",
     "backfill-history": "node scripts/backfill-verification-history.mjs",
@@ -18,7 +18,8 @@
   "dependencies": {
     "next": "15.5.31",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "sharp": "0.34.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
