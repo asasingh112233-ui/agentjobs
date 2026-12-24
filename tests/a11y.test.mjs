@@ -97,8 +97,70 @@ describe('accessibility: markup, ARIA, keyboard & live regions', () => {
     expect(doc.querySelector('#closex')?.getAttribute('aria-label')).toBeTruthy();
     expect(doc.querySelector('#toast-stack')?.getAttribute('aria-live')).toBe('polite');
     expect(doc.querySelector('#count')?.getAttribute('aria-live')).toBe('polite');
+    expect(doc.querySelector('#count')?.getAttribute('role')).toBe('status');
+    expect(doc.querySelector('#count')?.getAttribute('aria-atomic')).toBe('true');
     expect(doc.querySelector('label[for="finclunsal"]')).toBeTruthy();
     expect(doc.querySelector('#fcategory')?.getAttribute('aria-label')).toBe('Filter by category');
+  });
+
+  it('announces visible result count on search and filter changes via the polite live region', () => {
+    const w = loadDom();
+    w.applyData(domData);
+    const doc = w.document;
+    const count = doc.querySelector('#count');
+    const total = domData.jobs.length;
+    expect(count.getAttribute('aria-live')).toBe('polite');
+    expect(count.textContent.replace(/\s+/g, ' ')).toContain(`Showing ${total} verified roles`);
+
+    const q = doc.querySelector('#q');
+    q.value = 'zzzznotfoundzzz';
+    q.dispatchEvent(new w.Event('input', { bubbles: true }));
+    expect(count.textContent.replace(/\s+/g, ' ')).toContain(`Showing 0 of ${total} roles`);
+
+    q.value = '';
+    q.dispatchEvent(new w.Event('input', { bubbles: true }));
+    expect(count.textContent.replace(/\s+/g, ' ')).toContain(`Showing ${total} verified roles`);
+
+    const remotePill = doc.querySelector('#mode-pills [data-mode="Remote"]');
+    expect(remotePill).toBeTruthy();
+    remotePill.click();
+    const shown = w.visible().length;
+    expect(shown).toBeGreaterThan(0);
+    expect(shown).toBeLessThan(total);
+    expect(count.textContent.replace(/\s+/g, ' ')).toContain(`Showing ${shown} of ${total} roles`);
+  });
+
+  it('keeps a sensible keyboard tab order with no positive tabindex and logical control sequence', () => {
+    const w = loadDom();
+    w.applyData(domData);
+    const doc = w.document;
+    const all = [...doc.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')];
+    expect(all.filter((el) => Number(el.getAttribute('tabindex')) > 0)).toEqual([]);
+
+    const first = all[0];
+    expect(first.className).toContain('skip-link');
+    expect(first.getAttribute('href')).toBe('#main');
+    expect(doc.querySelector('#main').getAttribute('tabindex')).toBe('-1');
+
+    const orderIds = ['q', 'q-clear', 'sort', 'mode-pills', 'sen-pills', 'fcategory', 'fcompany', 'floc', 'fsalary', 'finclunsal', 'save-search-btn', 'clear'];
+    const nodes = orderIds.map((id) => doc.getElementById(id));
+    for (const n of nodes) expect(n, 'missing control').toBeTruthy();
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const rel = nodes[i].compareDocumentPosition(nodes[i + 1]);
+      expect(rel & w.Node.DOCUMENT_POSITION_FOLLOWING, `${orderIds[i]} before ${orderIds[i + 1]}`).toBeTruthy();
+    }
+
+    const row = doc.querySelector('#list article.ledger-row');
+    expect(row).toBeTruthy();
+    const focusables = [...row.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')];
+    expect(focusables.length).toBeGreaterThanOrEqual(6);
+    expect(focusables.every((el) => Number(el.getAttribute('tabindex') || 0) <= 0)).toBe(true);
+    const classes = focusables.map((el) => el.className);
+    expect(classes.findIndex((c) => c.includes('co-filter-btn'))).toBe(0);
+    expect(classes.findIndex((c) => c.includes('job-link'))).toBeGreaterThan(0);
+    expect(classes.findIndex((c) => c.includes('btn-details'))).toBeGreaterThan(0);
+    expect(classes.findIndex((c) => c.includes('btn-apply'))).toBeGreaterThan(0);
+    expect(classes.findIndex((c) => c.includes('save-btn'))).toBe(focusables.length - 1);
   });
 
   it('labels SSR job cards and their Details/Apply actions', () => {
@@ -193,6 +255,41 @@ describe('accessibility: markup, ARIA, keyboard & live regions', () => {
     w.location.hash = '#/';
     w.route();
     expect(w.document.activeElement?.getAttribute('href')).toBe(`#/job/${encodeURIComponent(job.id)}`);
+  });
+});
+
+describe('accessibility: visible focus indicators on every control and role card', () => {
+  const homeCss = readFileSync('app/home.css', 'utf-8');
+  it('v2.css gives links, buttons, inputs, selects, textareas and tabbable controls a visible focus ring', () => {
+    expect(v2Css).toMatch(/a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, \[tabindex\]:focus-visible/);
+    for (const cls of ['btn-primary', 'btn-secondary', 'btn-details', 'btn-apply', 'pill', 'co-filter-btn', 'save-btn', 'share-btn', 'fresh-card', 'job-link']) {
+      expect(v2Css, `${cls} focus`).toContain('.' + cls + ':focus-visible');
+    }
+    expect(v2Css).toMatch(/\.field:focus-visible\s*\{[^}]*outline\s*:\s*2px\s+solid\s+var\(--live\)/);
+    expect(v2Css).toMatch(/\.controls\s+:is\(button, a, input, select, label\):focus-visible\s*\{[^}]*outline\s*:\s*2px\s+solid\s+var\(--live\)/);
+  });
+
+  it('role cards show a visible focus ring when any action inside them is focused', () => {
+    const re = /:is\(\.ledger-row, \.featured-card, \.fresh-card\):focus-within\s*\{[^}]*outline\s*:\s*2px\s+solid\s+var\(--live\)/;
+    expect(v2Css).toMatch(re);
+    expect(homeCss).toMatch(re);
+    const w = loadDom();
+    w.applyData(domData);
+    for (const sel of ['#list article.ledger-row', '#featured-list article.featured-card']) {
+      const card = w.document.querySelector(sel);
+      expect(card, sel).toBeTruthy();
+      const focusables = [...card.querySelectorAll('a[href], button, input, select, [tabindex]')];
+      expect(focusables.length, sel + ' focusable controls').toBeGreaterThan(0);
+    }
+    const fresh = w.document.querySelector('a.fresh-card');
+    expect(fresh).toBeTruthy();
+  });
+
+  it('does not suppress outlines on interactive controls', () => {
+    // .cmdk-input resets outline only to immediately provide a focus-visible ring.
+    const noOutline = [...v2Css.matchAll(/([^{}]*)\{[^}]*outline\s*:\s*(?:none|0)\b[^}]*\}/g)].map((m) => m[1].trim());
+    for (const sel of noOutline) expect(sel).toContain('.cmdk-input');
+    expect(v2Css).toMatch(/\.cmdk-input:focus-visible\s*\{[^}]*outline\s*:/);
   });
 });
 

@@ -296,7 +296,7 @@ export default function Home() {
           </div>
 
           <div className="meta-row">
-            <span className="result-count tnum" id="count" aria-live="polite">Showing <strong className="tnum">{SSR_JOBS.length}</strong> verified roles</span>
+            <span className="result-count tnum" id="count" role="status" aria-live="polite" aria-atomic="true">Showing <strong className="tnum">{SSR_JOBS.length}</strong> verified roles</span>
             <span className="mono-meta tnum" id="updated" suppressHydrationWarning>Dataset verified {SSR_UPDATED}</span>
           </div>
 

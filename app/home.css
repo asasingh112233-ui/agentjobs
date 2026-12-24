@@ -1202,7 +1202,7 @@
   :is(.fresh-card, .ledger-row, .featured-card) {
     transition: transform .22s var(--ease-out), border-color .2s, box-shadow .2s;
   }
-  :is(.ledger-row, .featured-card, .fresh-card):focus-within { border-color: var(--live); }
+  :is(.ledger-row, .featured-card, .fresh-card):focus-within { border-color: var(--live); outline: 2px solid var(--live); outline-offset: 3px; }
   @media (hover: hover) and (pointer: fine) {
     :is(.ledger-row, .fresh-card):hover { border-color: var(--live-bd); }
     .featured-card:hover { border-color: var(--featured); }
@@ -2076,7 +2076,8 @@
   .sheet .apply-note { margin: 6px 0 10px; }
 }
 /* a11y: visible focus + reduced motion */
-:focus-visible { outline: 2px solid #7db4ff; outline-offset: 2px; border-radius: 2px; }
+:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; border-radius: 2px; }
+.controls :is(button, a, input, select):focus-visible { outline: 2px solid var(--live); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

@@ -15,6 +15,8 @@
 body {font-family:var(--font-sans);background:var(--bg);color:var(--text)}
 *,*::before,*::after {box-sizing:border-box}
 :focus-visible {outline:2px solid var(--live);outline-offset:3px}
+:is(.ledger-row, .featured-card, .fresh-card):focus-within { outline: 2px solid var(--live); outline-offset: 3px; border-color: var(--live); }
+.field:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; border-color: var(--live); }
 a,button,input,select,textarea {touch-action:manipulation}
 [hidden] {display:none!important}
 /* Homepage, original interaction hooks and routes retained. */

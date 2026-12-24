@@ -29,6 +29,11 @@
 body {font-family:var(--font-sans);background:var(--bg);color:var(--text)}
 *,*::before,*::after {box-sizing:border-box}
 :focus-visible {outline:2px solid var(--live);outline-offset:3px;border-radius:2px}
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible,
+.btn-primary:focus-visible, .btn-secondary:focus-visible, .btn-details:focus-visible, .btn-apply:focus-visible, .pill:focus-visible, .co-filter-btn:focus-visible, .save-btn:focus-visible, .share-btn:focus-visible, .fresh-card:focus-visible, .job-link:focus-visible { outline: 2px solid var(--live); outline-offset: 3px; }
+.field:focus-visible { outline: 2px solid var(--live); outline-offset: 2px; border-color: var(--live); }
+:is(.ledger-row, .featured-card, .fresh-card):focus-within { outline: 2px solid var(--live); outline-offset: 3px; border-color: var(--live); }
+.controls :is(button, a, input, select, label):focus-visible { outline: 2px solid var(--live); outline-offset: 3px; }
 .search-box:has(#q:focus-visible) {outline:2px solid var(--live);outline-offset:3px}
 .skip-link {position:fixed;left:var(--sp-2,16px);top:var(--sp-2,16px);z-index:200;transform:translateY(-220%);background:var(--primary-bg);color:var(--primary-ink)}
 .skip-link:focus,.skip-link:focus-visible {top:var(--sp-2,16px);transform:translateY(0);outline:2px solid var(--live);outline-offset:3px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
