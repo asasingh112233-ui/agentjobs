@@ -93,6 +93,41 @@ describe('JobPosting JSON-LD enrichment', () => {
     expect(withExpiry.validThrough).toBe('2027-01-15');
     expect(parseBaseSalary('$405K')).toBeNull();
   });
+
+  it('emits PostalAddress jobLocation for on-site/hybrid roles and applicant requirements for remote roles', () => {
+    const onsite = buildJobPostingLd({ ...live[0], location: 'San Francisco, CA', workMode: 'Onsite' }, SITE);
+    expect(onsite.url).toBe(SITE + '/jobs/' + live[0].id);
+    expect(onsite.jobLocationType).toBeUndefined();
+    expect(onsite.jobLocation[0]['@type']).toBe('Place');
+    expect(onsite.jobLocation[0].address).toMatchObject({
+      '@type': 'PostalAddress', addressLocality: 'San Francisco', addressRegion: 'CA', addressCountry: 'US',
+    });
+    const hybrid = buildJobPostingLd({ ...live[0], location: 'Hybrid', workMode: 'Hybrid' }, SITE);
+    expect(hybrid.jobLocation[0].address['@type']).toBe('PostalAddress');
+    const remote = buildJobPostingLd({ ...live[0], location: 'Remote in the US, Canada', workMode: 'Remote' }, SITE);
+    expect(remote.jobLocationType).toBe('TELECOMMUTE');
+    expect(remote.applicantLocationRequirements.map((r) => r.name)).toEqual(['United States', 'Canada']);
+    const htmlDesc = buildJobPostingLd({ ...live[0], summary: 'Build <b>agents</b> <a' }, SITE);
+    expect(htmlDesc.description).not.toContain('<');
+  });
+
+  it('every job produces a complete, self-consistent JobPosting object', () => {
+    const failures = [];
+    for (const job of data.jobs) {
+      const ld = buildJobPostingLd(job, SITE);
+      if (ld['@context'] !== 'https://schema.org' || ld['@type'] !== 'JobPosting') failures.push(`${job.id}: type`);
+      if (!ld.title || !ld.description || !ld.datePosted || !ld.employmentType) failures.push(`${job.id}: core fields`);
+      if (!ld.hiringOrganization || ld.hiringOrganization.name !== job.company) failures.push(`${job.id}: org`);
+      if (ld.url !== `${SITE}/jobs/${job.id}` || ld.mainEntityOfPage?.['@id'] !== ld.url) failures.push(`${job.id}: canonical`);
+      if (ld.jobLocationType === 'TELECOMMUTE') {
+        if (!Array.isArray(ld.applicantLocationRequirements) || !ld.applicantLocationRequirements.length) failures.push(`${job.id}: remote reqs`);
+      } else if (!Array.isArray(ld.jobLocation) || !ld.jobLocation.length || ld.jobLocation.some((p) => p['@type'] !== 'Place' || p.address?.['@type'] !== 'PostalAddress')) {
+        failures.push(`${job.id}: jobLocation`);
+      }
+      if (ld.datePosted !== String(job.publishedAt || job.firstSeenAt || job.verifiedAt).slice(0, 10)) failures.push(`${job.id}: datePosted`);
+    }
+    expect(failures, 'JobPosting defects').toEqual([]);
+  });
 });
 
 describe('PostHog job_apply_clicked gating', () => {

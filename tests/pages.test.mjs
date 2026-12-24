@@ -47,6 +47,20 @@ describe('static pages render with real content', () => {
       let parsed;
       try { parsed = JSON.parse(ld[1]); } catch { failures.push(`${job.id}: JSON-LD unparseable`); continue; }
       if (parsed['@type'] !== 'JobPosting' || parsed.title !== job.title) failures.push(`${job.id}: JSON-LD mismatch`);
+      if (parsed.url !== `${SITE}/jobs/${job.id}`) failures.push(`${job.id}: JSON-LD url`);
+      if (!parsed.description || /<[a-z/]/i.test(parsed.description)) failures.push(`${job.id}: JSON-LD description`);
+      if (!parsed.datePosted || parsed.datePosted !== String(job.publishedAt || job.firstSeenAt || job.verifiedAt).slice(0, 10)) failures.push(`${job.id}: JSON-LD datePosted`);
+      if (!parsed.hiringOrganization || parsed.hiringOrganization['@type'] !== 'Organization' || parsed.hiringOrganization.name !== job.company) failures.push(`${job.id}: JSON-LD hiringOrganization`);
+      if (!parsed.employmentType) failures.push(`${job.id}: JSON-LD employmentType`);
+      const remote = parsed.jobLocationType === 'TELECOMMUTE';
+      if (remote) {
+        if (!Array.isArray(parsed.applicantLocationRequirements) || !parsed.applicantLocationRequirements.length) failures.push(`${job.id}: remote requirements`);
+      } else {
+        if (!Array.isArray(parsed.jobLocation) || !parsed.jobLocation.length) failures.push(`${job.id}: jobLocation`);
+        for (const place of parsed.jobLocation || []) {
+          if (place['@type'] !== 'Place' || !place.address || place.address['@type'] !== 'PostalAddress') failures.push(`${job.id}: postal address`);
+        }
+      }
     }
     expect(failures, 'job page defects').toEqual([]);
   });
