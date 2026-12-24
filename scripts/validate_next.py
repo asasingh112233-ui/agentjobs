@@ -146,7 +146,7 @@ def main():
     try:
         tree = ET.parse(os.path.join(OUT, "sitemap.xml"))
         locs = [e.text for e in tree.getroot().iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-        want = {SITE + "/", SITE + "/jobs/", SITE + "/privacy", SITE + "/terms"}
+        want = {SITE + "/", SITE + "/jobs/", SITE + "/privacy", SITE + "/terms", SITE + "/walkin/"}
         want |= {SITE + "/jobs/" + j["id"] for j in jobs}
         if set(locs) != want:
             fail("sitemap entries differ: %d vs %d" % (len(set(locs)), len(want)))

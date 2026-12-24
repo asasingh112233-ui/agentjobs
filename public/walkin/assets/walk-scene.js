@@ -520,8 +520,8 @@ else (async function scene3d() {
            top of the readable HTML layer. Visible band 6..10, transparent < 3. */
         const d = Math.abs(pn.userData.cz - z);
         let op;
-        if (d < 3) op = 0;
-        else if (d < 6) op = (d - 3) / 3;
+        if (d < 4.2) op = 0;
+        else if (d < 7) op = (d - 4.2) / 2.8;
         else if (d < 10) op = 1;
         else op = Math.max(0, 1 - (d - 10) / 6);
         pn.material.opacity = op;
@@ -602,13 +602,11 @@ if (FAILP !== 'js') (async function micro2() {
         });
         const j = document.querySelector('.jmap a[href="#' + w.id + '"]');
         if (j) j.setAttribute('aria-label', 'World 0' + (w.pos || '') + ', ' + w.label);
-        /* fresh ribbons */
-        document.querySelectorAll('.jobcard[data-job="' + w.id + '"]').forEach(() => {});
       });
-      (BOARD.cards || []).forEach((c, id) => {
+      Object.entries(BOARD.cards || {}).forEach(([id, c]) => {
         const a = document.querySelector('.jobcard[data-job="' + id + '"]');
         if (!a) return;
-        const isNew = c.firstSeen >= (BOARD.newCutoff || '');
+        const isNew = (c.firstSeen || c.firstSeenAt || '') >= (BOARD.newCutoff || '');
         a.setAttribute('data-new', isNew ? '1' : '0');
         if (isNew && !a.querySelector('.jc-new')) { const n = document.createElement('span'); n.className = 'jc-new'; n.textContent = 'New this week'; a.querySelector('.jc-sal').after(n); }
       });
@@ -735,7 +733,7 @@ if (FAILP !== 'js') (async function micro2() {
       try {
         const entry = {
           id: a.getAttribute('data-job') || '',
-          title: (a.querySelector('b') ? a.querySelector('b').textContent : '').trim().slice(0, 200),
+          title: ((a.querySelector('b') || a.querySelector('.jc-title a') || a.querySelector('.jc-title')) ? (a.querySelector('b') || a.querySelector('.jc-title a') || a.querySelector('.jc-title')).textContent : '').trim().slice(0, 200),
           company: (a.querySelector('.jc-co') ? a.querySelector('.jc-co').textContent : '').trim().slice(0, 120),
           viewedAt: new Date().toISOString(),
         };
@@ -802,13 +800,22 @@ if (FAILP !== 'js') (async function micro2() {
         (c.top3 || []).slice(0, 3).forEach(r => {
           const m = /\d{4}-\d{2}-\d{2}/.exec(r.verifiedAt || '');
           const d = m ? M[+m[0].slice(5,7)-1] + ' ' + (+m[0].slice(8,10)) : '';
-          ul += '<li><b>' + r.title.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b><span>' + (r.salary ? r.salary + ' · ' : '') + 'verified ' + d + '</span></li>';
+          ul += '<li><b>' + r.title.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b><span>' + (r.salary ? r.salary + ' · ' : 'pay not disclosed · ') + 'verified ' + d + '</span></li>';
         });
         ul += '</ul>';
         hc.innerHTML = ul;
         p.appendChild(hc);
       });
     }
+  } catch (e) { /* decorative only */ }
+
+  /* begin again: the walk loops back to the gateway */
+  try {
+    const again = $('begin-again');
+    if (again) again.addEventListener('click', () => {
+      const top = document.getElementById('gateway') || document.documentElement;
+      top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
   } catch (e) { /* decorative only */ }
 
   /* deep link: /walkin/?w=evals opens that world */

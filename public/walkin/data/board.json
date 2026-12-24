@@ -14,60 +14,60 @@
    "n": "WORLD 01",
    "label": "Agent systems",
    "href": "https://agent-jobs.pages.dev/jobs/agent-systems/",
-   "count": 2388,
+   "count": 138,
    "salary": {
-    "count": 286,
-    "median": 312500,
-    "min": 132000.0,
-    "max": 850000.0
+    "count": 40,
+    "median": 292750,
+    "min": 100000,
+    "max": 850000
    },
-   "median": 312500,
-   "rangeLow": 132000.0,
-   "rangeHigh": 850000.0,
-   "postedBands": 286,
-   "newCount": 2378,
+   "median": 292750,
+   "rangeLow": 100000,
+   "rangeHigh": 850000,
+   "postedBands": 40,
+   "newCount": 93,
    "roles": [
     {
-     "id": "openai-020b2aae-8be0-408c-ab49-20eefa8541af",
+     "id": "anthropic-staff-research-engineer-multi-agent-scaling",
+     "company": "Anthropic",
+     "title": "Staff Research Engineer, Multi-Agent Scaling",
+     "location": "San Francisco, CA | New York City, NY | Seattle, WA",
+     "salary": "$500,000 - $850,000",
+     "salMid": 675000,
+     "url": "https://agent-jobs.pages.dev/jobs/anthropic-staff-research-engineer-multi-agent-scaling",
+     "sourceUrl": "https://job-boards.greenhouse.io/anthropic/jobs/5442680008",
+     "applyUrl": "https://job-boards.greenhouse.io/anthropic/jobs/5442680008#app",
+     "verifiedAt": "2026-12-06",
+     "firstSeenAt": "2026-12-06",
+     "hand": true
+    },
+    {
+     "id": "openai-ecfe655c-1369-4bcd-aae0-4a3b75fdf61b",
      "company": "OpenAI",
-     "title": "Research Scientist / Research Engineer - Foundations, Search",
+     "title": "Research Engineer / Research Scientist - Post Training, Memory",
      "location": "San Francisco",
-     "salary": "$380K - $850K",
-     "salMid": 615000,
-     "url": "https://agent-jobs.pages.dev/jobs/openai-020b2aae-8be0-408c-ab49-20eefa8541af",
-     "sourceUrl": "https://jobs.ashbyhq.com/openai/020b2aae-8be0-408c-ab49-20eefa8541af",
-     "applyUrl": "https://jobs.ashbyhq.com/openai/020b2aae-8be0-408c-ab49-20eefa8541af",
+     "salary": "$380K - $500K",
+     "salMid": 440000,
+     "url": "https://agent-jobs.pages.dev/jobs/openai-ecfe655c-1369-4bcd-aae0-4a3b75fdf61b",
+     "sourceUrl": "https://jobs.ashbyhq.com/openai/ecfe655c-1369-4bcd-aae0-4a3b75fdf61b",
+     "applyUrl": "https://jobs.ashbyhq.com/openai/ecfe655c-1369-4bcd-aae0-4a3b75fdf61b",
      "verifiedAt": "2026-12-24",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
     {
-     "id": "openai-8caa3654-aa0e-48f3-a231-5e9dc276253d",
+     "id": "openai-software-engineer-cloud-agents",
      "company": "OpenAI",
-     "title": "Engineering Manager, MLE",
-     "location": "San Francisco",
-     "salary": "$500K - $555K",
-     "salMid": 527500,
-     "url": "https://agent-jobs.pages.dev/jobs/openai-8caa3654-aa0e-48f3-a231-5e9dc276253d",
-     "sourceUrl": "https://jobs.ashbyhq.com/openai/8caa3654-aa0e-48f3-a231-5e9dc276253d",
-     "applyUrl": "https://jobs.ashbyhq.com/openai/8caa3654-aa0e-48f3-a231-5e9dc276253d",
+     "title": "Software Engineer, Cloud Agents",
+     "location": "San Francisco, CA",
+     "salary": "$347K - $445K",
+     "salMid": 396000,
+     "url": "https://agent-jobs.pages.dev/jobs/openai-software-engineer-cloud-agents",
+     "sourceUrl": "https://jobs.ashbyhq.com/openai/f6278b60-dd42-4aa8-a3cd-c105f75ae8ae",
+     "applyUrl": "https://jobs.ashbyhq.com/openai/f6278b60-dd42-4aa8-a3cd-c105f75ae8ae/application",
      "verifiedAt": "2026-12-24",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    },
-    {
-     "id": "openai-eda0d516-94bd-4257-9679-aded0d709fba",
-     "company": "OpenAI",
-     "title": "Engineering Manager, Core Experimentation",
-     "location": "Seattle",
-     "salary": "$510K - $536K",
-     "salMid": 523000,
-     "url": "https://agent-jobs.pages.dev/jobs/openai-eda0d516-94bd-4257-9679-aded0d709fba",
-     "sourceUrl": "https://jobs.ashbyhq.com/openai/eda0d516-94bd-4257-9679-aded0d709fba",
-     "applyUrl": "https://jobs.ashbyhq.com/openai/eda0d516-94bd-4257-9679-aded0d709fba",
-     "verifiedAt": "2026-12-23",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
+     "firstSeenAt": "2026-12-06",
+     "hand": true
     }
    ]
   },
@@ -80,12 +80,12 @@
    "salary": {
     "count": 5,
     "median": 250000,
-    "min": 180000.0,
-    "max": 365000.0
+    "min": 180000,
+    "max": 365000
    },
    "median": 250000,
-   "rangeLow": 180000.0,
-   "rangeHigh": 365000.0,
+   "rangeLow": 180000,
+   "rangeHigh": 365000,
    "postedBands": 5,
    "newCount": 0,
    "roles": [
@@ -138,17 +138,17 @@
    "n": "WORLD 03",
    "label": "Evals & observability",
    "href": "https://agent-jobs.pages.dev/jobs/evals/",
-   "count": 61,
+   "count": 65,
    "salary": {
-    "count": 22,
+    "count": 25,
     "median": 240000,
-    "min": 100000.0,
-    "max": 850000.0
+    "min": 100000,
+    "max": 850000
    },
    "median": 240000,
-   "rangeLow": 100000.0,
-   "rangeHigh": 850000.0,
-   "postedBands": 22,
+   "rangeLow": 100000,
+   "rangeHigh": 850000,
+   "postedBands": 25,
    "newCount": 44,
    "roles": [
     {
@@ -180,18 +180,18 @@
      "hand": false
     },
     {
-     "id": "perplexity-f3814af2-55a3-49a5-b0cb-67199a2a45fb",
-     "company": "Perplexity",
-     "title": "Member of Technical Staff (Software Engineer, Enterprise Agent Evals & Efficiency)",
-     "location": "San Francisco",
-     "salary": "$220K - $405K",
-     "salMid": 312500,
-     "url": "https://agent-jobs.pages.dev/jobs/perplexity-f3814af2-55a3-49a5-b0cb-67199a2a45fb",
-     "sourceUrl": "https://jobs.ashbyhq.com/perplexity/f3814af2-55a3-49a5-b0cb-67199a2a45fb",
-     "applyUrl": "https://jobs.ashbyhq.com/perplexity/f3814af2-55a3-49a5-b0cb-67199a2a45fb",
+     "id": "notion-staff-software-engineer-ai-agents",
+     "company": "Notion",
+     "title": "Staff Software Engineer, AI Agents",
+     "location": "San Francisco, CA / New York, NY",
+     "salary": "$299,000 - $352,000",
+     "salMid": 325500,
+     "url": "https://agent-jobs.pages.dev/jobs/notion-staff-software-engineer-ai-agents",
+     "sourceUrl": "https://jobs.ashbyhq.com/notion/c777ed1e-e23f-4b76-bc21-039aaf06c1de",
+     "applyUrl": "https://jobs.ashbyhq.com/notion/c777ed1e-e23f-4b76-bc21-039aaf06c1de/application",
      "verifiedAt": "2026-12-24",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
+     "firstSeenAt": "2026-12-07",
+     "hand": true
     }
    ]
   },
@@ -200,19 +200,33 @@
    "n": "WORLD 04",
    "label": "Platform & infrastructure",
    "href": "https://agent-jobs.pages.dev/jobs/infrastructure/",
-   "count": 408,
+   "count": 426,
    "salary": {
-    "count": 52,
-    "median": 320250,
-    "min": 149000.0,
-    "max": 510000.0
+    "count": 63,
+    "median": 312500,
+    "min": 149000,
+    "max": 850000
    },
-   "median": 320250,
-   "rangeLow": 149000.0,
-   "rangeHigh": 510000.0,
-   "postedBands": 52,
-   "newCount": 396,
+   "median": 312500,
+   "rangeLow": 149000,
+   "rangeHigh": 850000,
+   "postedBands": 63,
+   "newCount": 407,
    "roles": [
+    {
+     "id": "anthropic-staff-research-engineer-multi-agent-scaling",
+     "company": "Anthropic",
+     "title": "Staff Research Engineer, Multi-Agent Scaling",
+     "location": "San Francisco, CA | New York City, NY | Seattle, WA",
+     "salary": "$500,000 - $850,000",
+     "salMid": 675000,
+     "url": "https://agent-jobs.pages.dev/jobs/anthropic-staff-research-engineer-multi-agent-scaling",
+     "sourceUrl": "https://job-boards.greenhouse.io/anthropic/jobs/5442680008",
+     "applyUrl": "https://job-boards.greenhouse.io/anthropic/jobs/5442680008#app",
+     "verifiedAt": "2026-12-06",
+     "firstSeenAt": "2026-12-06",
+     "hand": true
+    },
     {
      "id": "openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d",
      "company": "OpenAI",
@@ -240,20 +254,6 @@
      "verifiedAt": "2026-12-24",
      "firstSeenAt": "2026-12-20",
      "hand": false
-    },
-    {
-     "id": "openai-5e4ed6d1-2417-4bf5-bae0-905931c488e3",
-     "company": "OpenAI",
-     "title": "Software Engineer, Platform Systems",
-     "location": "San Francisco",
-     "salary": "$380K - $500K",
-     "salMid": 440000,
-     "url": "https://agent-jobs.pages.dev/jobs/openai-5e4ed6d1-2417-4bf5-bae0-905931c488e3",
-     "sourceUrl": "https://jobs.ashbyhq.com/openai/5e4ed6d1-2417-4bf5-bae0-905931c488e3",
-     "applyUrl": "https://jobs.ashbyhq.com/openai/5e4ed6d1-2417-4bf5-bae0-905931c488e3",
-     "verifiedAt": "2026-12-24",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
     }
    ]
   },
@@ -266,12 +266,12 @@
    "salary": {
     "count": 165,
     "median": 307500,
-    "min": 100000.0,
-    "max": 550000.0
+    "min": 100000,
+    "max": 550000
    },
    "median": 307500,
-   "rangeLow": 100000.0,
-   "rangeHigh": 550000.0,
+   "rangeLow": 100000,
+   "rangeHigh": 550000,
    "postedBands": 165,
    "newCount": 596,
    "roles": [
@@ -1167,6 +1167,6 @@
    "seniority": "Mid / Core"
   }
  },
- "salaryNote": "Medians use one posted midpoint per unique role, US$ posted bands only; non-USD pay excluded, never converted.",
- "countNote": "Each role is counted in exactly one topical world (MCP tag first, then evals, infrastructure, agent-systems), so topical counts do not repeat roles. Remote is a location cut over the whole board and overlaps the topical worlds. Board category pages may use broader listing rules, so their counts can differ."
+ "salaryNote": "Medians use one posted midpoint per unique role in that world's canonical set, US$ posted bands only; non-USD pay excluded, never converted.",
+ "countNote": "World counts and role sets match the live category pages exactly: same open-job filter, same matchers the site itself uses (title+tags regexes for agent systems, evals and infrastructure, the mcp tag for MCP, work mode Remote for Remote). Topical worlds and Remote overlap by design; each count is that page's own listing size, unique by job id. Source of truth: the nightly ingest joined by job id."
 }

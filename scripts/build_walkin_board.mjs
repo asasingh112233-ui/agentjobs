@@ -1,24 +1,19 @@
 // Build public/walkin/data/board.json for the walk-in from the nightly ingest
-// (data/jobs.json). Deterministic: no network. Counts, medians, new-flags and
-// trust dates all derive from one deduplicated canonical world membership:
-// each role in exactly one topical world (MCP tag first, then evals,
-// infrastructure, agent-systems); Remote is a disclosed location cut; one
-// posted midpoint per unique role; US$ posted bands only, never converted.
-// This runs inside `npm run build` so every deploy (prod and preview)
-// regenerates board.json from the nightly dataset.
+// (data/jobs.json). Deterministic: no network. World membership, counts,
+// medians, new-flags and trust dates all derive from ONE source of truth: the
+// same open-job filter and matchers the site's own category pages use
+// (lib/job-topics.mjs regexes over title+tags for agent-systems / evals /
+// infrastructure, the exact 'mcp' tag for MCP, workMode === 'Remote' for
+// Remote), so every world count equals the live canonical page it links to.
+// One posted midpoint per unique role; US$ posted bands only, never converted.
+// This runs inside `npm run build` so every deploy regenerates board.json.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { jobTopics } from '../lib/job-topics.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const SEED_LAST_VERIFIED = '2026-12-10';
-
-const TOPICS = [
-  ['evals', /evals?|observability|traces|opentelemetry|answer quality|simulation/i],
-  ['infrastructure', /infrastructure|platform|distributed|sandbox|kubernetes|cloud|ci\/cd|devops|gpu/i],
-  ['agent-systems', /agents?|agentic|orchestration|context management|memory|harness|tool calling|rag/i],
-];
-const WORLD_BY_TOPIC = { evals: 'w-evals', infrastructure: 'w-infra', 'agent-systems': 'w-agents' };
 
 const RANGE_RE = /^\$(?:US\$)?([\d,.]+)(K)?\s*-\s*\$(?:US\$)?([\d,.]+)(K)?$/i;
 const usdRange = (s) => {
@@ -38,21 +33,10 @@ const median = (vals) => {
 };
 const fmtK = (n) => '$' + Math.round(n / 1000) + 'K';
 
-function canonicalWorld(j) {
-  const tags = (j.tags || []).map((t) => String(t).toLowerCase());
-  if (tags.includes('mcp')) return 'w-mcp';
-  const hay = (String(j.title || '') + ' ' + tags.join(' ')).toLowerCase();
-  for (const [slug, re] of TOPICS) if (re.test(hay)) return WORLD_BY_TOPIC[slug];
-  return 'w-agents';
-}
-
-const WORLD_DEFS = [
-  { id: 'w-agents', n: 'WORLD 01', label: 'Agent systems', href: 'https://agent-jobs.pages.dev/jobs/agent-systems/' },
-  { id: 'w-mcp', n: 'WORLD 02', label: 'MCP · protocol floor', href: 'https://agent-jobs.pages.dev/jobs/mcp-engineer/' },
-  { id: 'w-evals', n: 'WORLD 03', label: 'Evals & observability', href: 'https://agent-jobs.pages.dev/jobs/evals/' },
-  { id: 'w-infra', n: 'WORLD 04', label: 'Platform & infrastructure', href: 'https://agent-jobs.pages.dev/jobs/infrastructure/' },
-  { id: 'w-remote', n: 'WORLD 05', label: 'Remote', href: 'https://agent-jobs.pages.dev/jobs/remote/' },
-];
+// The canonical rule, imported from the site itself so it cannot drift.
+const isOpenJob = (j) => j.status !== 'closed' && !(Boolean(j.expiresAt) && new Date(j.expiresAt) <= new Date());
+const topicRe = (slug) => new RegExp(jobTopics.find(([id]) => id === slug)[2], 'i');
+const hay = (j) => [j.title, ...(j.tags || [])].join(' ');
 
 function roleEntry(j) {
   const r = usdRange(j.salary);
@@ -80,6 +64,7 @@ const pickTop3 = (pool) => {
 
 const data = JSON.parse(readFileSync(path.join(ROOT, 'data', 'jobs.json'), 'utf8'));
 const jobs = data.jobs;
+const open = jobs.filter(isOpenJob);
 const updated = data.updatedAt || '';
 const updatedDt = new Date(updated);
 const recheckedOn = jobs.map((j) => (j.verifiedAt || '').slice(0, 10)).sort().pop() || '';
@@ -88,21 +73,23 @@ const hand = jobs.filter((j) => (j.firstSeenAt || j.verifiedAt || '').slice(0, 1
 const companies = [...new Set(jobs.map((j) => j.company))].sort();
 const newWeek = jobs.filter((j) => (j.firstSeenAt || '').slice(0, 10) >= cutoff);
 
-const buckets = new Map();
-const seenIds = new Set();
-for (const j of jobs) {
-  if (seenIds.has(j.id)) continue;
-  seenIds.add(j.id);
-  const w = canonicalWorld(j);
-  if (!buckets.has(w)) buckets.set(w, []);
-  buckets.get(w).push(j);
-}
+const WORLD_DEFS = [
+  { id: 'w-agents', n: 'WORLD 01', label: 'Agent systems', href: 'https://agent-jobs.pages.dev/jobs/agent-systems/' },
+  { id: 'w-mcp', n: 'WORLD 02', label: 'MCP · protocol floor', href: 'https://agent-jobs.pages.dev/jobs/mcp-engineer/' },
+  { id: 'w-evals', n: 'WORLD 03', label: 'Evals & observability', href: 'https://agent-jobs.pages.dev/jobs/evals/' },
+  { id: 'w-infra', n: 'WORLD 04', label: 'Platform & infrastructure', href: 'https://agent-jobs.pages.dev/jobs/infrastructure/' },
+  { id: 'w-remote', n: 'WORLD 05', label: 'Remote', href: 'https://agent-jobs.pages.dev/jobs/remote/' },
+];
+const WORLD_SETS = {
+  'w-agents': open.filter((j) => topicRe('agent-systems').test(hay(j))),
+  'w-mcp': open.filter((j) => (j.tags || []).some((t) => String(t).toLowerCase() === 'mcp')),
+  'w-evals': open.filter((j) => topicRe('evals').test(hay(j))),
+  'w-infra': open.filter((j) => topicRe('infrastructure').test(hay(j))),
+  'w-remote': open.filter((j) => j.workMode === 'Remote'),
+};
 
 const worlds = WORLD_DEFS.map((w) => {
-  const raw = w.id === 'w-remote'
-    ? jobs.filter((j) => j.workMode === 'Remote')
-    : (buckets.get(w.id) || []);
-  const pool = dedupe(raw.map(roleEntry));
+  const pool = dedupe(WORLD_SETS[w.id].map(roleEntry));
   const mids = pool.map((j) => usdRange(j.salary)).filter(Boolean);
   const stats = mids.length ? {
     count: mids.length,
@@ -128,15 +115,18 @@ const CURATED = {
   'w-remote': ['linear-12f8f208-0b9c-4569-bb3d-41c8a197029e', 'deepgram-research-staff-llms-remote', 'livekit-software-engineer-agents'],
 };
 const byId = new Map(jobs.map((j) => [j.id, j]));
-const cards = {}; const missing = [];
+const setIds = new Map(Object.entries(WORLD_SETS).map(([w, set]) => [w, new Set(set.map((j) => j.id))]));
+const cards = {}; const missing = []; const foreign = [];
 for (const [wid, ids] of Object.entries(CURATED)) {
   for (const jid of ids) {
     const j = byId.get(jid);
     if (!j) { missing.push(jid); continue; }
+    if (!setIds.get(wid).has(jid)) { foreign.push(wid + ':' + jid); continue; }
     cards[jid] = { world: wid, ...roleEntry(j), workMode: j.workMode || '', seniority: j.seniority || '' };
   }
 }
 if (missing.length) console.error('MISSING CURATED JOBS:', missing);
+if (foreign.length) console.error('CURATED CARD OUTSIDE ITS CANONICAL WORLD SET:', foreign);
 
 const byCo = new Map();
 for (const j of jobs) byCo.set(j.company, (byCo.get(j.company) || 0) + 1);
@@ -148,11 +138,11 @@ const hall = [...byCo.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([
 
 const board = {
   updatedAt: updated, recheckedOn,
-  stats: { roles: seenIds.size, companies: companies.length, hand },
+  stats: { roles: open.length, companies: companies.length, hand },
   newThisWeek: newWeek.length, newCutoff: cutoff,
   worlds, hall, cards,
-  salaryNote: 'Medians use one posted midpoint per unique role, US$ posted bands only; non-USD pay excluded, never converted.',
-  countNote: 'Each role is counted in exactly one topical world (MCP tag first, then evals, infrastructure, agent-systems), so topical counts do not repeat roles. Remote is a location cut over the whole board and overlaps the topical worlds. Board category pages may use broader listing rules, so their counts can differ.',
+  salaryNote: 'Medians use one posted midpoint per unique role in that world\'s canonical set, US$ posted bands only; non-USD pay excluded, never converted.',
+  countNote: 'World counts and role sets match the live category pages exactly: same open-job filter, same matchers the site itself uses (title+tags regexes for agent systems, evals and infrastructure, the mcp tag for MCP, work mode Remote for Remote). Topical worlds and Remote overlap by design; each count is that page\'s own listing size, unique by job id. Source of truth: the nightly ingest joined by job id.',
 };
 const out = path.join(ROOT, 'public', 'walkin', 'data');
 mkdirSync(out, { recursive: true });
