@@ -249,15 +249,15 @@ else (async function scene3d() {
     const rnd = mulberry(7);
     const nodeGeo = new THREE.OctahedronGeometry(0.34);
     const nodeMat = new THREE.MeshBasicMaterial({ color: color });
-    const nodes = [];
+    const nodes = []; const pts = [];
     for (let i = 0; i < 14; i++) {
       const v = new THREE.Vector3((rnd() - 0.5) * 9, (rnd() - 0.5) * 4.4, (rnd() - 0.5) * 5);
-      nodes.push(v);
-      const m = new THREE.Mesh(nodeGeo, nodeMat); m.position.copy(v); grp.add(m);
+      pts.push(v);
+      const m = new THREE.Mesh(nodeGeo, nodeMat); m.position.copy(v); grp.add(m); nodes.push(m);
     }
     const ep = []; const edges = [];
-    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
-      if (nodes[i].distanceTo(nodes[j]) < 3.6 && edges.length < 24) { edges.push([nodes[i], nodes[j]]); ep.push(nodes[i].x, nodes[i].y, nodes[i].z, nodes[j].x, nodes[j].y, nodes[j].z); }
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      if (pts[i].distanceTo(pts[j]) < 3.6 && edges.length < 24) { edges.push([pts[i], pts[j]]); ep.push(pts[i].x, pts[i].y, pts[i].z, pts[j].x, pts[j].y, pts[j].z); }
     }
     const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(ep, 3));
     grp.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: 0.38 })));
