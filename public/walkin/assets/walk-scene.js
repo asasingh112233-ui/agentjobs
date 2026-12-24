@@ -90,17 +90,20 @@ if (FAILP !== 'js') (function micro() {
 if (FAILP === 'js' || FAILP === 'webgl') { /* stay on the default CSS/HTML page */ }
 else (async function scene3d() {
   const canvas = document.getElementById('scene');
-  if (!canvas) return;
+  document.title = 'DBG:in-scene';
+  if (!canvas) { document.title='DBG:no-canvas'; return; }
   const glProbe = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
   if (!glProbe) return;
   let THREE;
-  try { THREE = await import('./three.module.min.js'); } catch (e) { return; }
+  try { THREE = await import('./three.module.min.js'); } catch (e) { document.title='DBG:three-FAIL '+(e&&e.message||''); return; }
+  document.title = 'DBG:three-ok';
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.setSize(innerWidth, innerHeight);
-  } catch (e) { return; }
+    document.title = 'DBG:renderer-ok';
+  } catch (e) { document.title='DBG:renderer-FAIL '+(e&&e.message||''); return; }
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); renderer = null; goFlat(); });
 
   const scene = new THREE.Scene();
@@ -133,7 +136,7 @@ else (async function scene3d() {
     plate.colorSpace = THREE.SRGBColorSpace;
     const sky = new THREE.Mesh(new THREE.PlaneGeometry(340, 148), new THREE.MeshBasicMaterial({ map: plate, fog: false, depthWrite: false }));
     sky.position.set(0, 58, -86); scene.add(sky);
-  } catch (e) { /* the CSS image layer still carries the exterior */ }
+  } catch (e) { document.title = 'DBG:tex-FAIL ' + (e && e.message || ''); }
 
   const facade = new THREE.Group(); scene.add(facade);
   const atriumCv = document.createElement('canvas'); atriumCv.width = 256; atriumCv.height = 128;
@@ -523,13 +526,15 @@ else (async function scene3d() {
         if (frameVerified()) {
           verified = true;
           document.body.classList.add('scene-ok');
+          document.title = 'DBG:scene-ok';
           p = target = Math.min(1, Math.max(0, scrollY / maxScroll()));
-        } else if (framesDone > 90) { renderer = null; return; }
+        } else if (framesDone > 90) { document.title = 'DBG:flat-uniform'; renderer = null; return; }
       }
       renderer.render(scene, cam);
     } catch (e) {
       /* any render failure falls back to the default CSS/HTML page */
       renderer = null; goFlat();
+      if (!window.__dbgFrame) { window.__dbgFrame = 1; document.title = 'DBG:frame-ERR ' + (e && e.message || ''); }
     }
   }
   requestAnimationFrame(frame);
