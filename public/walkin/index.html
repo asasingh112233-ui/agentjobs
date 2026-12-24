@@ -15,7 +15,7 @@
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;src:url('assets/fonts/IBMPlexSans-600.woff2') format('woff2');font-display:swap}
 
 :root{
-  --bg:#05070d; --ink:#edece8; --dim:rgba(237,236,232,.66); --faint:rgba(237,236,232,.38);
+  --bg:#05070d; --ink:#edece8; --dim:rgba(237,236,232,.78); --faint:rgba(237,236,232,.52);
   --serif:'Newsreader',Georgia,'Times New Roman',serif; --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
   --mono:ui-monospace,'IBM Plex Sans',monospace;
   --w-agents:#ff9e4f; --w-agents-2:#ff7a3d;
@@ -51,7 +51,11 @@ main{position:relative;z-index:3}
 section{position:relative;overflow:hidden}
 .glass{background:linear-gradient(165deg, rgba(255,255,255,.075), rgba(255,255,255,.02) 55%);border:1px solid rgba(255,255,255,.11);border-radius:16px}
 @supports (backdrop-filter: blur(4px)){ .glass{backdrop-filter:blur(14px) saturate(140%)} }
-#gateway{min-height:100svh;display:grid;place-items:center;padding:120px 24px 80px}
+#gateway{min-height:185svh;display:block}
+.gateway-hold{position:sticky;top:0;min-height:100svh;display:grid;place-items:center;padding:112px 24px 70px}
+#gateway .campus{position:absolute;inset:-3% -2%;width:104%;height:106%;object-fit:cover;opacity:.9;z-index:0}
+@supports (animation-timeline: scroll()){body:not(.rm) #gateway .campus{animation:campusApp 1s linear both;animation-timeline:scroll(root);animation-range:0vh 175vh}}
+@keyframes campusApp{from{transform:scale(1.16) translateY(2.4%)}to{transform:scale(1) translateY(0)}}
 .gateway-scene{position:absolute;inset:0;z-index:-1}
 .gateway-scene .glow{position:absolute;inset:0;background:radial-gradient(58% 46% at 50% 34%, rgba(159,212,255,.16), transparent 70%)}
 .gateway-scene .horizon{position:absolute;left:0;right:0;top:66%;height:1px;background:linear-gradient(90deg, transparent, rgba(159,212,255,.35), transparent)}
@@ -61,7 +65,15 @@ section{position:relative;overflow:hidden}
 .door.dl{left:0;transform-origin:left center;transform:perspective(1100px) rotateY(24deg)}
 .door.dr{right:0;transform-origin:right center;transform:perspective(1100px) rotateY(-24deg)}
 .df-edge{position:absolute;inset:-1px;border-radius:290px 290px 0 0;border:1px solid rgba(159,212,255,.14)}
-.hero{position:relative;text-align:center;max-width:880px}
+.hero{position:relative;z-index:2;text-align:center;max-width:880px}
+.explorer{margin-top:30px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.explorer label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);display:flex;gap:8px;align-items:center}
+.explorer select{background:rgba(10,14,24,.8);color:var(--ink);border:1px solid rgba(237,236,232,.22);border-radius:8px;padding:9px 10px;font-size:13.5px;font-family:var(--sans)}
+.ex-note{margin-top:12px;font-size:12.5px;color:var(--faint)}
+.jmap a.hint i{box-shadow:0 0 0 3px rgba(159,212,255,.35),0 0 14px var(--acc,#9fd4ff)}
+.inner.jsr{opacity:.2;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.inner.jsr.in{opacity:1;transform:none}
+body.rm .inner.jsr{opacity:1;transform:none;transition:none}
 .hero .over{font-size:11.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--faint);margin-bottom:26px}
 .hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(44px,7.4vw,86px);line-height:1.04;letter-spacing:-.015em}
 .hero h1 em{font-style:italic;color:#bcd6ff}
@@ -99,17 +111,19 @@ body.rm .world .scene .glow,body.rm #gateway .gateway-scene .glow{transform:none
 .wlinks{margin-top:18px}
 .wlinks a{color:var(--acc);text-decoration:none;font-size:14.5px;border-bottom:1px solid transparent;transition:border-color .15s}
 .wlinks a:hover{border-color:var(--acc)}
-.cards{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cards{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .jobcard{display:flex;flex-direction:column;gap:9px;padding:20px 20px 17px;text-decoration:none;color:var(--ink);transition:border-color .18s, box-shadow .18s, translate .18s}
 .jobcard:hover{border-color:var(--acc);box-shadow:0 14px 44px rgba(0,0,0,.45);translate:0 -4px}
 .jc-co{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--acc);font-weight:600}
 .jc-title{font-family:var(--serif);font-size:19px;line-height:1.28;font-weight:500}
-.jc-meta{font-size:12.5px;color:var(--faint);line-height:1.5}
+.jc-meta{font-size:13px;color:rgba(237,236,232,.62);line-height:1.5}
 .jc-sal{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
 .jc-go{margin-top:auto;padding-top:10px;font-size:12.5px;color:var(--dim);transition:color .15s}
 .jobcard:hover .jc-go{color:var(--acc)}
 #floor{min-height:100svh;display:grid;align-content:center;padding:110px 24px 80px}
-#floor .scene{position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg, rgba(237,236,232,.028) 0 1px, transparent 1px 120px), repeating-linear-gradient(0deg, rgba(237,236,232,.028) 0 1px, transparent 1px 120px)}
+#floor .scene{position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 52% at 50% 18%, rgba(255,205,140,.12), transparent 72%), radial-gradient(90% 60% at 50% 110%, rgba(255,205,140,.07), transparent 70%), repeating-linear-gradient(90deg, rgba(237,236,232,.035) 0 1px, transparent 1px 130px), repeating-linear-gradient(0deg, rgba(237,236,232,.028) 0 1px, transparent 1px 120px)}
+#floor .hallcol{position:absolute;top:0;bottom:0;width:110px;border-left:1px solid rgba(217,192,138,.14);border-right:1px solid rgba(217,192,138,.14);background:linear-gradient(180deg, rgba(217,192,138,.05), transparent 55%)}
+#floor .hallcol.a{left:7%}#floor .hallcol.b{left:30%}#floor .hallcol.c{right:30%}#floor .hallcol.d{right:7%}
 .wall{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .plaque{display:flex;flex-direction:column;gap:5px;padding:18px;text-decoration:none;transition:border-color .18s, translate .18s, box-shadow .18s}
 .plaque:hover{border-color:rgba(237,236,232,.35);translate:0 -3px;box-shadow:0 12px 36px rgba(0,0,0,.4)}
@@ -182,11 +196,13 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
 <main>
   <section id="gateway">
     <div class="gateway-scene" aria-hidden="true">
+      <img class="campus" src="assets/img/campus-night.jpg" alt="" loading="eager" decoding="async">
       <div class="glow"></div>
       <div class="horizon"></div>
       <div class="arch"></div>
       <div class="doorframe"><i class="df-edge"></i><div class="door dl"></div><div class="door dr"></div></div>
     </div>
+    <div class="gateway-hold">
     <div class="hero">
       <p class="over">AgentJobs · walk-in</p>
       <h1>Walk the floor where<br><em>agents</em> get built.</h1>
@@ -195,8 +211,16 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
         <a class="btn primary" href="https://agent-jobs.pages.dev/jobs/">Browse all roles</a>
         <a class="btn ghost" href="#w-agents">Walk the floor</a>
       </div>
+      <form class="explorer" id="ex-form" hidden aria-label="Find your world">
+        <label>Focus <select id="ex-focus"><option value="any">Any focus</option><option value="agents">Agent systems</option><option value="mcp">MCP</option><option value="evals">Evals</option><option value="infra">Infrastructure</option></select></label>
+        <label>Where <select id="ex-where"><option value="any">Anywhere</option><option value="remote">Remote only</option><option value="onsite">Onsite / hybrid</option></select></label>
+        <label>Pay <select id="ex-pay"><option value="any">Any pay</option><option value="200k">$200K+</option></select></label>
+        <a class="btn primary" id="ex-go" href="https://agent-jobs.pages.dev/jobs/">Show matching roles</a>
+      </form>
+      <p class="ex-note" id="ex-note" hidden></p>
     </div>
     <p class="cue">Scroll</p>
+    </div>
   </section>
   <section class="world" id="w-agents" style="--acc:var(--w-agents);--acc2:var(--w-agents-2)">
     <div class="scene" aria-hidden="true">
@@ -219,7 +243,7 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
         <g stroke="rgba(255,158,79,.35)" stroke-width="1">
           <path d="M600 226v-96M686 312l82-56M686 408l82 56M600 494v96M514 408l-82 56M514 312l-82-56"/>
         </g>
-      </svg>
+      <g stroke="rgba(255,158,79,.22)" stroke-width="1" fill="none"><path d="M120 640h180l60-80h240l60 80h480"/><path d="M120 180h240l70 90h180l70-90h540"/><circle cx="600" cy="360" r="230" stroke-dasharray="2 10" opacity=".8"/><circle cx="600" cy="360" r="290" opacity=".5"/></g><g fill="rgba(255,158,79,.55)"><circle cx="414" cy="280" r="4"/><circle cx="786" cy="280" r="4"/><circle cx="414" cy="440" r="4"/><circle cx="786" cy="440" r="4"/><circle cx="600" cy="180" r="4"/><circle cx="600" cy="540" r="4"/></g><radialGradient id="topa" cx="50%" cy="0%" r="70%"><stop offset="0%" stop-color="rgba(255,158,79,.12)"/><stop offset="100%" stop-color="rgba(255,158,79,0)"/></radialGradient><rect width="1200" height="800" fill="url(#topa)"/></svg>
       <div class="doorframe"><i class="df-edge"></i><div class="door dl"></div><div class="door dr"></div></div>
     </div>
     <div class="inner">
@@ -274,7 +298,7 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
         </g>
         <rect x="540" y="340" width="120" height="120" rx="14" fill="rgba(180,140,255,.10)" stroke="rgba(180,140,255,.55)" stroke-width="1.5"/>
         <text x="600" y="410" text-anchor="middle" fill="rgba(210,190,255,.9)" font-family="monospace" font-size="26">MCP</text>
-      </svg>
+      <g stroke="rgba(180,140,255,.2)" stroke-width="1" fill="none"><circle cx="600" cy="400" r="150" stroke-dasharray="3 8"/><circle cx="600" cy="400" r="215" stroke-dasharray="1 12"/><path d="M600 250v-120M455 325l-90-70M745 325l90-70M455 475l-90 70M745 475l90 70M600 550v120"/></g><g fill="none" stroke="rgba(180,140,255,.3)"><rect x="568" y="368" width="64" height="64" rx="10"/><rect x="300" y="300" width="40" height="40" rx="8"/><rect x="860" y="300" width="40" height="40" rx="8"/><rect x="300" y="480" width="40" height="40" rx="8"/><rect x="860" y="480" width="40" height="40" rx="8"/></g></svg>
       <div class="doorframe"><i class="df-edge"></i><div class="door dl"></div><div class="door dr"></div></div>
     </div>
     <div class="inner">
@@ -330,7 +354,7 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
         <g fill="rgba(77,227,178,.8)">
           <circle cx="340" cy="560" r="4"/><circle cx="620" cy="610" r="4"/><circle cx="860" cy="540" r="4"/>
         </g>
-      </svg>
+      <g stroke="rgba(77,227,178,.2)" stroke-width="1" fill="none"><path d="M100 420h180M920 420h180M100 420l90-70h120M920 420l-90-70h-120"/><rect x="280" y="350" width="140" height="100" rx="8"/><rect x="780" y="350" width="140" height="100" rx="8"/></g><g stroke="rgba(77,227,178,.4)" stroke-width="2" fill="none"><path d="M320 430c30-40 50-10 70-40s40 30 70-20"/></g><g stroke="rgba(77,227,178,.28)" stroke-width="1"><path d="M300 470h100M300 486h60M800 470h100M800 486h60"/></g></svg>
       <div class="doorframe"><i class="df-edge"></i><div class="door dl"></div><div class="door dr"></div></div>
     </div>
     <div class="inner">
@@ -383,7 +407,7 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
         <g stroke="rgba(110,168,255,.18)" stroke-width="1">
           <path d="M300 300 H360 M510 320 H570 M720 250 H780 M930 300 H990"/>
         </g>
-      </svg>
+      <g stroke="rgba(110,168,255,.22)" stroke-width="1" fill="none"><rect x="200" y="200" width="90" height="400" rx="6"/><rect x="330" y="200" width="90" height="400" rx="6"/><rect x="780" y="200" width="90" height="400" rx="6"/><rect x="910" y="200" width="90" height="400" rx="6"/></g><g fill="rgba(110,168,255,.4)"><rect x="215" y="230" width="60" height="4"/><rect x="215" y="260" width="60" height="4"/><rect x="345" y="230" width="60" height="4"/><rect x="795" y="230" width="60" height="4"/><rect x="925" y="230" width="60" height="4"/><rect x="925" y="260" width="60" height="4"/></g><g stroke="rgba(110,168,255,.3)" stroke-width="1" fill="none"><path d="M290 400h40M420 400h360M910 400h-40"/></g></svg>
       <div class="doorframe"><i class="df-edge"></i><div class="door dl"></div><div class="door dr"></div></div>
     </div>
     <div class="inner">
@@ -434,7 +458,7 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
           <circle cx="180" cy="180" r="2.4"/><circle cx="420" cy="120" r="2"/><circle cx="900" cy="150" r="2.4"/><circle cx="1060" cy="220" r="2"/><circle cx="300" cy="260" r="1.8"/><circle cx="1020" cy="90" r="2"/>
         </g>
         <path d="M80 700 H1120" stroke="rgba(255,160,122,.4)" stroke-width="1" stroke-dasharray="2 10"/>
-      </svg>
+      <g stroke="rgba(255,160,122,.24)" stroke-width="1" fill="none"><path d="M280 400a320 320 0 0 1 640 0" /><path d="M340 400a260 260 0 0 1 520 0"/><path d="M180 400c60-40 120-60 140-60M1020 400c-60-40-120-60-140-60"/></g><g fill="rgba(255,160,122,.6)"><circle cx="240" cy="330" r="5"/><circle cx="420" cy="250" r="5"/><circle cx="780" cy="250" r="5"/><circle cx="960" cy="330" r="5"/><circle cx="600" cy="180" r="5"/><circle cx="330" cy="500" r="4"/><circle cx="870" cy="500" r="4"/></g></svg>
       <div class="doorframe"><i class="df-edge"></i><div class="door dl"></div><div class="door dr"></div></div>
     </div>
     <div class="inner">
@@ -468,7 +492,7 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
     </div>
   </section>
   <section id="floor">
-    <div class="scene" aria-hidden="true"></div>
+    <div class="scene" aria-hidden="true"><i class="hallcol a"></i><i class="hallcol b"></i><i class="hallcol c"></i><i class="hallcol d"></i></div>
     <div class="inner">
       <p class="kicker"><b>THE JOB FLOOR</b>This week, verified</p>
       <h2>The companies are real.<br>So are the openings.</h2>
@@ -538,6 +562,7 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
   <a href="https://agent-jobs.pages.dev/companies/stripe/">Stripe</a>
   <a href="https://agent-jobs.pages.dev/companies/perplexity/">Perplexity</a>
   <a href="https://agent-jobs.pages.dev/companies/boschgroup/">Bosch Group</a>
+  <a href="https://agent-jobs.pages.dev/jobs/200k/">High pay ($200K+)</a>
 </nav>
 <script type="module" src="assets/walk-scene.js"></script>
 </body>
