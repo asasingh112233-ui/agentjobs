@@ -6,6 +6,19 @@
 <meta name="description" content="Walk through five worlds of verified AI-agent engineering roles. 2,866 verified open roles across 85 companies. Free, no signup.">
 <meta name="theme-color" content="#05070d">
 <title>AgentJobs · Walk the AI agent career hub (preview)</title>
+<link rel="canonical" href="https://walkin-preview.agent-jobs.pages.dev/walkin/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgentJobs">
+<meta property="og:title" content="Walk the AI agent career hub">
+<meta property="og:description" content="Five worlds of verified AI-agent engineering roles. 2,866 open roles across 85 companies. Free, no signup.">
+<meta property="og:url" content="https://walkin-preview.agent-jobs.pages.dev/walkin/">
+<meta property="og:image" content="https://walkin-preview.agent-jobs.pages.dev/walkin/og/gateway.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@AIAgentUseCase">
+<link rel="preload" href="assets/fonts/Newsreader-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/IBMPlexSans-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Newsreader';font-style:normal;font-weight:500;src:url('assets/fonts/Newsreader-500.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'Newsreader';font-style:normal;font-weight:600;src:url('assets/fonts/Newsreader-600.woff2') format('woff2');font-display:swap}
@@ -15,9 +28,9 @@
 @font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;src:url('assets/fonts/IBMPlexSans-600.woff2') format('woff2');font-display:swap}
 
 :root{
-  --bg:#05070d; --ink:#edece8; --dim:rgba(237,236,232,.78); --faint:rgba(237,236,232,.52);
+  --bg:#05070d; --ink:#edece8; --dim:rgba(238,241,247,.92); --faint:rgba(235,239,247,.88);
   --serif:'Newsreader',Georgia,'Times New Roman',serif; --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
-  --mono:ui-monospace,'IBM Plex Sans',monospace;
+  --green:#59c94d; --green-2:#9fe870;
   --w-agents:#ff9e4f; --w-agents-2:#ff7a3d;
   --w-mcp:#b48cff; --w-mcp-2:#5ce1ff;
   --w-evals:#4de3b2; --w-evals-2:#39c0ff;
@@ -29,7 +42,8 @@
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-::selection{background:rgba(255,158,79,.35)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green-2);outline-offset:3px;border-radius:4px}
+::selection{background:rgba(120,220,110,.32)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity 1.1s ease;pointer-events:none}
 body.scene-ok #scene{opacity:1}
@@ -39,13 +53,13 @@ body.panel-hover #scene{cursor:pointer}
 .nav .brand{font-family:var(--serif);font-weight:600;font-size:19px;text-decoration:none;display:flex;align-items:baseline;gap:10px}
 .nav .brand small{font-family:var(--sans);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
 .nav nav{display:flex;gap:22px}
-.nav nav a{font-size:13.5px;color:var(--dim);text-decoration:none;transition:color .15s}
+.nav nav a{font-size:13.5px;color:var(--dim);text-decoration:none;transition:color .4s cubic-bezier(.22,1,.36,1)}
 .nav nav a:hover{color:var(--ink)}
 .jmap{position:fixed;right:26px;top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column;gap:16px}
-.jmap a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--faint);font-size:11px;letter-spacing:.16em;text-transform:uppercase;transition:color .2s;text-shadow:0 1px 6px rgba(3,4,9,.95), 0 0 12px rgba(3,4,9,.8)}
-.jmap a i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:none;transition:all .2s}
+.jmap a{display:flex;align-items:center;justify-content:center;width:22px;height:22px;text-decoration:none;color:rgba(235,239,247,.75);transition:color .4s cubic-bezier(.22,1,.36,1)}
+.jmap a i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:none;transition:all .4s cubic-bezier(.22,1,.36,1)}
 .jmap a:hover{color:var(--dim)}
-.jmap a[data-active]{color:var(--acc,#ff9e4f)}
+.jmap a[data-active]{color:var(--green-2)}
 .jmap a[data-active] i{background:currentColor;box-shadow:0 0 10px currentColor}
 main{position:relative;z-index:3}
 section{position:relative;overflow:hidden}
@@ -68,10 +82,11 @@ section{position:relative;overflow:hidden}
 .hero{position:relative;z-index:2;text-align:center;max-width:880px}
 .explorer{margin-top:30px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
 .explorer label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);display:flex;gap:8px;align-items:center}
-.explorer select{background:rgba(10,14,24,.8);color:var(--ink);border:1px solid rgba(237,236,232,.22);border-radius:8px;padding:9px 10px;font-size:13.5px;font-family:var(--sans)}
+.explorer select{background:rgba(30,38,56,.95);color:var(--ink);border:1px solid rgba(237,236,232,.45);border-radius:8px;padding:9px 10px;font-size:13.5px;font-family:var(--sans);transition:border-color .4s cubic-bezier(.22,1,.36,1)}
+.explorer select:hover{border-color:rgba(237,236,232,.7)}
 .ex-note{margin-top:12px;font-size:12.5px;color:var(--faint)}
-.jmap a.hint i{box-shadow:0 0 0 3px rgba(159,212,255,.35),0 0 14px var(--acc,#9fd4ff)}
-.inner.jsr{opacity:.2;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.jmap a.hint i{box-shadow:0 0 0 3px rgba(120,220,110,.4),0 0 14px var(--green-2)}
+.inner.jsr{opacity:.2;transform:translateY(24px);transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1)}
 .inner.jsr.in{opacity:1;transform:none}
 body.rm .inner.jsr{opacity:1;transform:none;transition:none}
 .hero .over{font-size:11.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--faint);margin-bottom:26px}
@@ -80,11 +95,11 @@ body.rm .inner.jsr{opacity:1;transform:none;transition:none}
 .hero .stats{margin-top:26px;color:var(--dim);font-size:15px}
 .hero .stats b{color:var(--ink);font-weight:600}
 .hero .ctas{margin-top:36px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.btn{display:inline-block;padding:13px 26px;border-radius:999px;text-decoration:none;font-size:14.5px;transition:transform .18s ease, box-shadow .18s ease}
+.btn{display:inline-block;padding:13px 26px;border-radius:999px;text-decoration:none;font-size:14.5px;transition:transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), border-color .45s cubic-bezier(.22,1,.36,1)}
 .btn.primary{background:linear-gradient(180deg,#9fe870,#59c94d);color:#07130a;font-weight:600;box-shadow:0 6px 30px rgba(120,220,110,.25)}
 .btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 38px rgba(120,220,110,.4)}
-.btn.ghost{border:1px solid rgba(237,236,232,.25);color:var(--ink)}
-.btn.ghost:hover{border-color:rgba(237,236,232,.55);transform:translateY(-2px)}
+.btn.ghost{border:1px solid rgba(237,236,232,.42);color:var(--ink)}
+.btn.ghost:hover{border-color:rgba(237,236,232,.7);transform:translateY(-2px)}
 .cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:var(--faint);font-size:11px;letter-spacing:.3em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px}
 .cue::after{content:'';width:1px;height:34px;background:linear-gradient(180deg,rgba(237,236,232,.5),transparent)}
 .world{min-height:100svh;display:grid;align-items:center;padding:110px 24px 90px}
@@ -96,6 +111,9 @@ body.rm .inner.jsr{opacity:1;transform:none;transition:none}
 #w-infra .glow{background:radial-gradient(60% 46% at 50% 40%, rgba(90,140,255,.14), transparent 72%)}
 #w-remote .glow{background:radial-gradient(70% 50% at 50% 62%, rgba(255,160,122,.13), transparent 75%)}
 .art{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.world .scene{animation:kb 20s cubic-bezier(.45,.05,.55,.95) infinite alternate;transform-origin:var(--kbo,50% 45%)}
+#w-agents{--kbo:32% 42%}#w-mcp{--kbo:68% 46%}#w-evals{--kbo:50% 32%}#w-infra{--kbo:34% 56%}#w-remote{--kbo:64% 36%}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
 .world .scene .glow{transform:translate(calc(var(--mx)*-10px), calc(var(--my)*-7px));transition:transform .4s ease-out}
 #gateway .gateway-scene .glow{transform:translate(calc(var(--mx)*-14px), calc(var(--my)*-9px));transition:transform .4s ease-out}
 body.rm .world .scene .glow,body.rm #gateway .gateway-scene .glow{transform:none!important}
@@ -105,27 +123,28 @@ body.rm .world .scene .glow,body.rm #gateway .gateway-scene .glow{transform:none
 .world .df-edge{border-radius:0;border-color:rgba(237,236,232,.10)}
 .inner{max-width:1120px;margin:0 auto;width:100%}
 .kicker{font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--faint);margin-bottom:20px}
-.kicker b{color:var(--acc);font-weight:600;margin-right:14px}
+.kicker b{color:var(--green-2);font-weight:600;margin-right:14px}
+.world h2 em,.h2s em{font-style:italic;color:#bcd6ff}
 .world h2{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5vw,58px);line-height:1.08;max-width:14em}
 .lede{margin-top:16px;color:var(--dim);font-size:17.5px;max-width:34em}
 .wlinks{margin-top:18px}
-.wlinks a{color:var(--acc);text-decoration:none;font-size:14.5px;border-bottom:1px solid transparent;transition:border-color .15s}
-.wlinks a:hover{border-color:var(--acc)}
+.wlinks a{color:var(--green-2);text-decoration:none;font-size:14.5px;border-bottom:1px solid transparent;transition:border-color .4s cubic-bezier(.22,1,.36,1)}
+.wlinks a:hover{border-color:var(--green-2)}
 .cards{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.jobcard{display:flex;flex-direction:column;gap:9px;padding:20px 20px 17px;text-decoration:none;color:var(--ink);transition:border-color .18s, box-shadow .18s, translate .18s}
-.jobcard:hover{border-color:var(--acc);box-shadow:0 14px 44px rgba(0,0,0,.45);translate:0 -4px}
-.jc-co{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.jobcard{display:flex;flex-direction:column;gap:9px;padding:20px 20px 17px;text-decoration:none;color:var(--ink);transition:border-color .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), translate .45s cubic-bezier(.22,1,.36,1), opacity .5s cubic-bezier(.22,1,.36,1), filter .5s cubic-bezier(.22,1,.36,1)}
+.jobcard:hover{border-color:var(--green-2);box-shadow:0 14px 44px rgba(0,0,0,.45);translate:0 -4px}
+.jc-co{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--green-2);font-weight:600}
 .jc-title{font-family:var(--serif);font-size:19px;line-height:1.28;font-weight:500}
-.jc-meta{font-size:13px;color:rgba(237,236,232,.62);line-height:1.5}
-.jc-sal{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
-.jc-go{margin-top:auto;padding-top:10px;font-size:12.5px;color:var(--dim);transition:color .15s}
-.jobcard:hover .jc-go{color:var(--acc)}
+.jc-meta{font-size:13px;color:rgba(235,239,246,.86);line-height:1.5}
+.jc-sal{font-size:13px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.jc-go{margin-top:auto;padding-top:10px;font-size:12.5px;color:var(--dim);transition:color .4s cubic-bezier(.22,1,.36,1)}
+.jobcard:hover .jc-go{color:var(--green-2)}
 #floor{min-height:100svh;display:grid;align-content:center;padding:110px 24px 80px}
 #floor .scene{position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 52% at 50% 18%, rgba(255,205,140,.12), transparent 72%), radial-gradient(90% 60% at 50% 110%, rgba(255,205,140,.07), transparent 70%), repeating-linear-gradient(90deg, rgba(237,236,232,.035) 0 1px, transparent 1px 130px), repeating-linear-gradient(0deg, rgba(237,236,232,.028) 0 1px, transparent 1px 120px)}
 #floor .hallcol{position:absolute;top:0;bottom:0;width:110px;border-left:1px solid rgba(217,192,138,.14);border-right:1px solid rgba(217,192,138,.14);background:linear-gradient(180deg, rgba(217,192,138,.05), transparent 55%)}
 #floor .hallcol.a{left:7%}#floor .hallcol.b{left:30%}#floor .hallcol.c{right:30%}#floor .hallcol.d{right:7%}
 .wall{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.plaque{display:flex;flex-direction:column;gap:5px;padding:18px;text-decoration:none;transition:border-color .18s, translate .18s, box-shadow .18s}
+.plaque{position:relative;display:flex;flex-direction:column;gap:5px;padding:18px;text-decoration:none;transition:border-color .45s cubic-bezier(.22,1,.36,1), translate .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1)}
 .plaque:hover{border-color:rgba(237,236,232,.35);translate:0 -3px;box-shadow:0 12px 36px rgba(0,0,0,.4)}
 .plaque b{font-family:var(--serif);font-weight:500;font-size:20px}
 .plaque span{font-size:12px;color:var(--faint)}
@@ -151,18 +170,20 @@ footer a{color:var(--dim)}
 @keyframes bob{from{translate:0 -5px}to{translate:0 5px}}
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
+  .world .scene{animation:none!important}
   .float,.jobcard{animation:none!important}
   .par,.door.dl,.door.dr{animation:none!important}
   .door.dl{transform:perspective(1100px) rotateY(28deg)!important}.door.dr{transform:perspective(1100px) rotateY(-28deg)!important}
 }
 body.rm .float,body.rm .jobcard{animation:none!important}
+body.rm .world .scene{animation:none!important}
 body.rm .par,body.rm .door.dl,body.rm .door.dr{animation:none!important}
 body.rm .door.dl{transform:perspective(1100px) rotateY(28deg)!important}body.rm .door.dr{transform:perspective(1100px) rotateY(-28deg)!important}
 body.scene-ok .world .scene{opacity:.5}
 body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
 @media (max-width:1023px){ .jmap{right:10px;gap:12px} .jmap a span{display:none} .jmap a i{width:8px;height:8px} .world,#floor{padding-right:30px} }
-@media (min-width:1024px) and (max-width:1439px){ .jmap{right:14px;gap:14px} .jmap a span{display:none} .jmap a i{width:8px;height:8px} main{padding-right:96px} }
-@media (min-width:1440px){ main{padding-right:212px} }
+@media (min-width:1024px) and (max-width:1439px){ .jmap{right:14px;gap:14px} }
+@media (min-width:1440px){ .jmap{right:22px;gap:16px} }
 @media (max-width:860px){
   .cards{grid-template-columns:1fr;gap:12px}
   .wall{grid-template-columns:repeat(2,1fr)}
@@ -171,11 +192,60 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
   .nav{padding:12px 18px} .nav nav{gap:14px} .nav nav a{font-size:12.5px}
 }
 @media (max-width:480px){ .wall{grid-template-columns:1fr 1fr;gap:10px} .plaque{padding:14px} .plaque b{font-size:16px} }
+
+.skip{position:fixed;top:-48px;left:16px;z-index:99;background:var(--bg);border:1px solid rgba(237,236,232,.42);border-radius:8px;padding:9px 14px;font-size:13px;color:var(--ink);transition:top .4s cubic-bezier(.22,1,.36,1)}
+.skip:focus{top:12px}
+.chapnum{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:9;display:flex;align-items:baseline;gap:4px;font-family:var(--serif);color:var(--dim);text-shadow:0 1px 8px rgba(3,4,9,.9)}
+.chapnum b{font-size:22px;font-weight:500;color:var(--ink)}
+.chapnum span{font-size:12.5px;color:var(--faint);letter-spacing:.14em}
+@media (max-width:1279px){ .chapnum{display:none} }
+.dock{margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.dock-box{display:flex;align-items:center;gap:10px;background:rgba(30,38,56,.95);border:1px solid rgba(237,236,232,.45);border-radius:999px;padding:11px 18px;min-width:min(430px,88vw);transition:border-color .4s cubic-bezier(.22,1,.36,1), box-shadow .4s cubic-bezier(.22,1,.36,1)}
+.dock-box:focus-within{border-color:rgba(237,236,232,.75);box-shadow:0 0 0 3px rgba(120,220,110,.18)}
+.dock-box svg{flex:none;opacity:.65}
+.dock-box input{background:none;border:0;color:var(--ink);font:inherit;font-size:14.5px;outline:none;width:100%}
+.dock-box input::placeholder{color:var(--faint)}
+.dock-box kbd{flex:none;font-family:var(--sans);font-size:11px;color:var(--faint);border:1px solid rgba(237,236,232,.3);border-radius:6px;padding:2px 7px}
+.dock-count{font-size:12.5px;color:var(--dim);min-height:1.2em}
+.is-off{opacity:.18;filter:saturate(.3)}
+body.docking .cue{opacity:0}
+.medbar{margin-top:14px;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--dim);max-width:560px}
+.medbar .mb-track{position:relative;flex:1;height:3px;border-radius:2px;background:rgba(237,236,232,.16);max-width:190px}
+.medbar .mb-track i{position:absolute;top:50%;translate:-50% -50%;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(120,220,110,.55)}
+.medbar b{color:var(--ink);font-weight:600}
+.jc-trust{font-size:11.5px;color:var(--dim);line-height:1.5}
+.jc-trust a{color:var(--dim);text-decoration:underline;text-decoration-color:rgba(237,236,232,.35);text-underline-offset:2px}
+.jc-trust a:hover{color:var(--ink)}
+.jc-new{display:inline-block;width:max-content;padding:2px 9px;border-radius:999px;border:1px solid rgba(120,220,110,.55);color:var(--green-2);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+.hovercard{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(6px);width:280px;padding:13px 15px;border-radius:12px;background:rgba(10,14,24,.97);border:1px solid rgba(237,236,232,.28);box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .4s cubic-bezier(.22,1,.36,1),transform .4s cubic-bezier(.22,1,.36,1);text-align:left;z-index:6}
+.plaque:hover .hovercard,.plaque:focus-within .hovercard{opacity:1;transform:translateX(-50%) translateY(0)}
+.hovercard h4{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--green-2);margin-bottom:8px;font-weight:600}
+.hovercard ul{list-style:none;display:grid;gap:8px;margin:0;padding:0}
+.hovercard li b{display:block;font-size:12px;color:var(--ink);font-weight:500;line-height:1.35}
+.hovercard li span{font-size:11px;color:var(--dim)}
+@media (hover:none){ .hovercard{display:none} }
+#digest{padding:100px 24px 30px;text-align:center}
+#digest .digest-form{margin-top:24px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;position:relative}
+#digest input[type=email]{background:rgba(30,38,56,.95);border:1px solid rgba(237,236,232,.45);border-radius:999px;padding:12px 18px;color:var(--ink);font:inherit;font-size:14px;min-width:min(320px,80vw)}
+#digest .consent{display:block;width:100%;margin-top:12px;font-size:12.5px;color:var(--dim)}
+#digest .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#digest .digest-note{margin-top:18px;font-size:12.5px;color:var(--dim)}
+#digest .digest-note a{color:var(--dim);text-decoration:underline;text-decoration-color:rgba(237,236,232,.35)}
+.h2s{font-family:var(--serif);font-weight:500;font-size:clamp(30px,4.6vw,52px);line-height:1.12}
+#digest .digest-status{margin-top:12px;font-size:13px;color:var(--green-2);min-height:1.3em}
+#rv{padding:40px 24px 80px;text-align:center}
+.rv-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:20px;max-width:1000px;margin-inline:auto;text-align:left}
+.rv-cards a{display:block;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.rv-cards b{display:block;font-size:13.5px;font-weight:500;font-family:var(--serif)}
+.rv-cards span{font-size:11.5px;color:var(--dim)}
+.rv-cards em{font-style:normal;font-size:11px;color:var(--green-2);letter-spacing:.12em;text-transform:uppercase}
 </style>
 </head>
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
+<a class="skip" href="#w-agents">Skip to the roles</a>
+<div class="chapnum" aria-hidden="true"><b id="chapnow">01</b><span>/05</span></div>
 <header class="nav">
   <a class="brand" href="https://agent-jobs.pages.dev/">AgentJobs <small>walk-in · preview</small></a>
   <nav aria-label="Board">
@@ -185,18 +255,18 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
   </nav>
 </header>
 <nav class="jmap" aria-label="Journey map">
-  <a href="#gateway"><i></i><span>Gateway</span></a>
-  <a href="#w-agents" style="--acc:var(--w-agents)"><i></i><span>01 Agent systems</span></a>
-  <a href="#w-mcp" style="--acc:var(--w-mcp)"><i></i><span>02 MCP</span></a>
-  <a href="#w-evals" style="--acc:var(--w-evals)"><i></i><span>03 Evals</span></a>
-  <a href="#w-infra" style="--acc:var(--w-infra)"><i></i><span>04 Infrastructure</span></a>
-  <a href="#w-remote" style="--acc:var(--w-remote)"><i></i><span>05 Remote</span></a>
-  <a href="#floor"><i></i><span>Job floor</span></a>
+  <a href="#gateway" aria-label="Gateway"><i></i><span class="sr-only">Gateway</span></a>
+  <a href="#w-agents" aria-label="World 01, Agent systems"><i></i><span class="sr-only">01 Agent systems</span></a>
+  <a href="#w-mcp" aria-label="World 02, MCP"><i></i><span class="sr-only">02 MCP</span></a>
+  <a href="#w-evals" aria-label="World 03, Evals"><i></i><span class="sr-only">03 Evals</span></a>
+  <a href="#w-infra" aria-label="World 04, Infrastructure"><i></i><span class="sr-only">04 Infrastructure</span></a>
+  <a href="#w-remote" aria-label="World 05, Remote"><i></i><span class="sr-only">05 Remote</span></a>
+  <a href="#floor" aria-label="Job floor"><i></i><span class="sr-only">Job floor</span></a>
 </nav>
 <main>
   <section id="gateway">
     <div class="gateway-scene" aria-hidden="true">
-      <img class="campus" src="assets/img/campus-night.jpg" alt="" loading="eager" decoding="async">
+      <picture><source type="image/webp" srcset="assets/img/campus-night.webp"><img class="campus" src="assets/img/campus-night.jpg" alt="" loading="eager" decoding="async" fetchpriority="high"></picture>
       <div class="glow"></div>
       <div class="horizon"></div>
       <div class="arch"></div>
@@ -206,16 +276,25 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
     <div class="hero">
       <p class="over">AgentJobs · walk-in</p>
       <h1>Walk the floor where<br><em>agents</em> get built.</h1>
-      <p class="stats"><b>2,866</b> verified open roles · <b>85</b> companies · <b>48</b> hand-verified agent roles · re-checked 24 Dec 2026 · free, no signup</p>
+      <p class="stats"><b id="c-roles">2,866</b> verified open roles · <b id="c-companies">85</b> companies · <b id="c-hand">48</b> hand-verified agent roles · re-checked <span id="asof">24 Dec 2026</span> · free, no signup</p>
       <div class="ctas">
-        <a class="btn primary" href="https://agent-jobs.pages.dev/jobs/">Browse all roles</a>
-        <a class="btn ghost" href="#w-agents">Walk the floor</a>
+        <a class="btn ghost" href="https://agent-jobs.pages.dev/jobs/">Browse all roles</a>
+        <a class="btn primary" href="#w-agents">Walk the floor</a>
+      </div>
+      <div class="dock" role="search">
+        <div class="dock-box">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><circle cx="6.4" cy="6.4" r="4.9" stroke="#edece8" stroke-width="1.4"/><path d="M10.3 10.3 13.6 13.6" stroke="#edece8" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <input id="dock" type="search" placeholder='Try "evals", "mcp", "$200k+", "remote"' aria-label="Filter the floor live" autocomplete="off" spellcheck="false">
+          <kbd aria-hidden="true">&#8635;</kbd>
+        </div>
+        <p class="dock-count" id="dock-count" aria-live="polite" hidden></p>
       </div>
       <form class="explorer" id="ex-form" hidden aria-label="Find your world">
         <label>Focus <select id="ex-focus"><option value="any">Any focus</option><option value="agents">Agent systems</option><option value="mcp">MCP</option><option value="evals">Evals</option><option value="infra">Infrastructure</option></select></label>
         <label>Where <select id="ex-where"><option value="any">Anywhere</option><option value="remote">Remote only</option><option value="onsite">Onsite / hybrid</option></select></label>
         <label>Pay <select id="ex-pay"><option value="any">Any pay</option><option value="200k">$200K+</option></select></label>
-        <a class="btn primary" id="ex-go" href="https://agent-jobs.pages.dev/jobs/">Show matching roles</a>
+        <a class="btn ghost" id="ex-go" href="https://agent-jobs.pages.dev/jobs/">Show matching roles</a>
+        <button type="button" class="btn ghost" id="save-search" hidden>Save this search</button>
       </form>
       <p class="ex-note" id="ex-note" hidden></p>
     </div>
@@ -248,29 +327,30 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
     </div>
     <div class="inner">
       <p class="kicker"><b>WORLD 01</b>Agent systems · 138 verified roles</p>
-      <h2>Where agent systems get built</h2>
+      <h2>Where <em>agent</em> systems get built</h2>
       <p class="lede">Orchestration, harnesses, multi-agent scale. The roles that decide how agents actually run.</p>
       <p class="wlinks"><a href="https://agent-jobs.pages.dev/jobs/agent-systems/">Enter agent systems <span aria-hidden="true">→</span></a></p>
+      <div class="medbar" data-world="w-agents"><span><b>$310K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:28%"></i></span><span>where posted (308 bands) · $100K–$850K</span></div>
       <div class="cards">
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/anthropic-staff-research-engineer-multi-agent-scaling">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/anthropic-staff-research-engineer-multi-agent-scaling" data-job="anthropic-staff-research-engineer-multi-agent-scaling" data-firstseen="2026-12-06" data-verified="2026-12-06">
         <span class="jc-co">Anthropic</span>
         <span class="jc-title">Staff Research Engineer, Multi-Agent Scaling</span>
         <span class="jc-meta">San Francisco · CA · New York City · NY · Seattle · WA · Hybrid · Staff & Lead</span>
-        <span class="jc-sal">$500,000 – $850,000</span>
+        <span class="jc-sal">$500,000 – $850,000</span><span class="jc-trust">Hand-checked Dec 6 · <a href="https://job-boards.greenhouse.io/anthropic/jobs/5442680008">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/openai-software-engineer-cloud-agents">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/openai-software-engineer-cloud-agents" data-job="openai-software-engineer-cloud-agents" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">OpenAI</span>
         <span class="jc-title">Software Engineer, Cloud Agents</span>
         <span class="jc-meta">San Francisco · CA · Hybrid · Mid / Core</span>
-        <span class="jc-sal">$347K – $445K</span>
+        <span class="jc-sal">$347K – $445K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/openai/f6278b60-dd42-4aa8-a3cd-c105f75ae8ae">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/harvey-staff-software-engineer-agents">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/harvey-staff-software-engineer-agents" data-job="harvey-staff-software-engineer-agents" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">Harvey</span>
         <span class="jc-title">Staff Software Engineer, Agents</span>
         <span class="jc-meta">San Francisco · CA · Hybrid · Staff & Lead</span>
-        <span class="jc-sal">$231K – $340K</span>
+        <span class="jc-sal">$231K – $340K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/harvey/fc038666-be6f-4365-be8d-fb46e520473d">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
       </div>
@@ -297,35 +377,36 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
           <circle cx="420" cy="230" r="4"/><circle cx="300" cy="470" r="4"/><circle cx="580" cy="760" r="4"/>
         </g>
         <rect x="540" y="340" width="120" height="120" rx="14" fill="rgba(180,140,255,.10)" stroke="rgba(180,140,255,.55)" stroke-width="1.5"/>
-        <text x="600" y="410" text-anchor="middle" fill="rgba(210,190,255,.9)" font-family="monospace" font-size="26">MCP</text>
+        <text x="600" y="410" text-anchor="middle" fill="rgba(210,190,255,.9)" font-family="IBM Plex Sans, sans-serif" font-size="26">MCP</text>
       <g stroke="rgba(180,140,255,.2)" stroke-width="1" fill="none"><circle cx="600" cy="400" r="150" stroke-dasharray="3 8"/><circle cx="600" cy="400" r="215" stroke-dasharray="1 12"/><path d="M600 250v-120M455 325l-90-70M745 325l90-70M455 475l-90 70M745 475l90 70M600 550v120"/></g><g fill="none" stroke="rgba(180,140,255,.3)"><rect x="568" y="368" width="64" height="64" rx="10"/><rect x="300" y="300" width="40" height="40" rx="8"/><rect x="860" y="300" width="40" height="40" rx="8"/><rect x="300" y="480" width="40" height="40" rx="8"/><rect x="860" y="480" width="40" height="40" rx="8"/></g></svg>
       <div class="doorframe"><i class="df-edge"></i><div class="door dl"></div><div class="door dr"></div></div>
     </div>
     <div class="inner">
       <p class="kicker"><b>WORLD 02</b>MCP · protocol floor · 9 verified roles</p>
-      <h2>The protocol floor</h2>
+      <h2>The <em>protocol</em> floor</h2>
       <p class="lede">Model Context Protocol, the socket every tool speaks. Nine openings, all signal.</p>
       <p class="wlinks"><a href="https://agent-jobs.pages.dev/jobs/mcp-engineer/">Enter mcp <span aria-hidden="true">→</span></a></p>
+      <div class="medbar" data-world="w-mcp"><span><b>$250K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:38%"></i></span><span>where posted (5 bands) · $180K–$365K</span></div>
       <div class="cards">
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/notion-staff-software-engineer-ai-agents">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/notion-staff-software-engineer-ai-agents" data-job="notion-staff-software-engineer-ai-agents" data-firstseen="2026-12-07" data-verified="2026-12-24">
         <span class="jc-co">Notion</span>
         <span class="jc-title">Staff Software Engineer, AI Agents</span>
         <span class="jc-meta">San Francisco · CA / New York · NY · Hybrid · Staff & Lead</span>
-        <span class="jc-sal">$299,000 – $352,000</span>
+        <span class="jc-sal">$299,000 – $352,000</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/notion/c777ed1e-e23f-4b76-bc21-039aaf06c1de">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/replit-staff-software-engineer-agent-platform">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/replit-staff-software-engineer-agent-platform" data-job="replit-staff-software-engineer-agent-platform" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">Replit</span>
         <span class="jc-title">Staff Software Engineer, Agent Platform</span>
         <span class="jc-meta">Foster City · CA · Hybrid · Staff & Lead</span>
-        <span class="jc-sal">$250K – $365K</span>
+        <span class="jc-sal">$250K – $365K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/replit/43bd4e63-22c3-4b80-abd2-67eaf2c89790">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/n8n-staff-platform-engineer-agentic-engineering">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/n8n-staff-platform-engineer-agentic-engineering" data-job="n8n-staff-platform-engineer-agentic-engineering" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">n8n</span>
         <span class="jc-title">Staff Platform Engineer, Agentic Engineering</span>
         <span class="jc-meta">Germany (Remote) · Remote · Staff & Lead</span>
-        <span class="jc-sal">€127.5K – €201.6K</span>
+        <span class="jc-sal">€127.5K – €201.6K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/n8n/24ad7d68-fac9-476c-b9fa-3410d73a6d7d">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
       </div>
@@ -343,7 +424,7 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
           <circle cx="180" cy="120" r="52" stroke="rgba(57,192,255,.18)" stroke-width="12"/>
           <circle cx="180" cy="120" r="52" stroke="rgba(57,192,255,.75)" stroke-width="12" stroke-dasharray="190 330" transform="rotate(-90 180 120)"/>
         </g>
-        <g font-family="monospace" fill="rgba(77,227,178,.8)" font-size="15">
+        <g font-family="IBM Plex Sans, sans-serif" fill="rgba(77,227,178,.8)" font-size="15">
           <text x="980" y="286" text-anchor="middle">pass</text>
           <text x="180" y="196" text-anchor="middle">trace</text>
         </g>
@@ -359,29 +440,30 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
     </div>
     <div class="inner">
       <p class="kicker"><b>WORLD 03</b>Evals & observability · 65 verified roles</p>
-      <h2>Prove it works</h2>
+      <h2>Prove it <em>works</em></h2>
       <p class="lede">Evals and observability, the discipline that separates a demo from a product.</p>
       <p class="wlinks"><a href="https://agent-jobs.pages.dev/jobs/evals/">Enter evals & observability <span aria-hidden="true">→</span></a></p>
+      <div class="medbar" data-world="w-evals"><span><b>$240K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:19%"></i></span><span>where posted (25 bands) · $100K–$850K</span></div>
       <div class="cards">
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/cartesia-researcher-evals-sf">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/cartesia-researcher-evals-sf" data-job="cartesia-researcher-evals-sf" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">Cartesia</span>
         <span class="jc-title">Researcher, Evals</span>
         <span class="jc-meta">San Francisco · CA · On-site · Mid / Core</span>
-        <span class="jc-sal">$220K – $350K</span>
+        <span class="jc-sal">$220K – $350K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/cartesia/53fb0b93-d49d-47c7-a679-35ee76b007c5">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/firecrawl-research-engineer-evals">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/firecrawl-research-engineer-evals" data-job="firecrawl-research-engineer-evals" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">Firecrawl</span>
         <span class="jc-title">Research Engineer - Evals</span>
         <span class="jc-meta">San Francisco · CA / Toronto · ON · Hybrid · Mid / Core</span>
-        <span class="jc-sal">$250K – $283K</span>
+        <span class="jc-sal">$250K – $283K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/firecrawl/25092c0e-9a32-4191-af79-050738213704">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/perplexity-mts-answer-quality-evals">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/perplexity-mts-answer-quality-evals" data-job="perplexity-mts-answer-quality-evals" data-firstseen="2026-12-07" data-verified="2026-12-24">
         <span class="jc-co">Perplexity</span>
         <span class="jc-title">Member of Technical Staff (Answer Quality & Evals)</span>
         <span class="jc-meta">San Francisco · CA · Hybrid · Mid / Core</span>
-        <span class="jc-sal">$200K – $350K</span>
+        <span class="jc-sal">$200K – $350K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/Perplexity/7755eb0a-0f51-4286-b75e-591e44c741bc">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
       </div>
@@ -412,25 +494,26 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
     </div>
     <div class="inner">
       <p class="kicker"><b>WORLD 04</b>Platform & infrastructure · 426 verified roles</p>
-      <h2>The machinery underneath</h2>
+      <h2>The <em>machinery</em> underneath</h2>
       <p class="lede">Sandboxes, schedulers, fleets. Four hundred twenty-six roles keeping the agents alive.</p>
       <p class="wlinks"><a href="https://agent-jobs.pages.dev/jobs/infrastructure/">Enter platform & infrastructure <span aria-hidden="true">→</span></a></p>
+      <div class="medbar" data-world="w-infra"><span><b>$312K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:23%"></i></span><span>where posted (63 bands) · $149K–$850K</span></div>
       <div class="cards">
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/openai-f763c6b3-5167-4a67-b691-4c3fa2c44156">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/openai-f763c6b3-5167-4a67-b691-4c3fa2c44156" data-job="openai-f763c6b3-5167-4a67-b691-4c3fa2c44156" data-firstseen="2026-12-20" data-verified="2026-12-24" data-new="1">
         <span class="jc-co">OpenAI</span>
         <span class="jc-title">Software Engineer, Data Infrastructure</span>
         <span class="jc-meta">San Francisco · Onsite</span>
-        <span class="jc-sal">$266K – $445K</span>
+        <span class="jc-sal">$266K – $445K</span><span class="jc-new">New this week</span><span class="jc-trust">Link re-checked Dec 24 · <a href="https://jobs.ashbyhq.com/openai/f763c6b3-5167-4a67-b691-4c3fa2c44156">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d" data-job="openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d" data-firstseen="2026-12-20" data-verified="2026-12-24" data-new="1">
         <span class="jc-co">OpenAI</span>
         <span class="jc-title">Principal Security Engineer, Infrastructure Security</span>
         <span class="jc-meta">US - Remote · Remote · Staff & Lead</span>
-        <span class="jc-sal">$401K – $510K</span>
+        <span class="jc-sal">$401K – $510K</span><span class="jc-new">New this week</span><span class="jc-trust">Link re-checked Dec 24 · <a href="https://jobs.ashbyhq.com/openai/8f1b8c6b-b414-4026-a434-6ca32c3b3e0d">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/dropbox-8469714">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/dropbox-8469714" data-job="dropbox-8469714" data-firstseen="2026-12-20" data-verified="2026-12-24" data-new="1">
         <span class="jc-co">Dropbox</span>
         <span class="jc-title">Staff Infrastructure Software Engineer, Tigris Agent Cloud</span>
         <span class="jc-meta">Remote - US: All locations · Remote · Staff & Lead</span>
@@ -463,29 +546,30 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
     </div>
     <div class="inner">
       <p class="kicker"><b>WORLD 05</b>Remote · 612 verified roles</p>
-      <h2>Anywhere with a terminal</h2>
+      <h2>Anywhere with a <em>terminal</em></h2>
       <p class="lede">612 remote roles across the whole board. Work from where you are.</p>
       <p class="wlinks"><a href="https://agent-jobs.pages.dev/jobs/remote/">Enter remote <span aria-hidden="true">→</span></a></p>
+      <div class="medbar" data-world="w-remote"><span><b>$308K</b>&nbsp;median posted pay</span><span class="mb-track"><i style="left:46%"></i></span><span>where posted (165 bands) · $100K–$550K</span></div>
       <div class="cards">
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/linear-12f8f208-0b9c-4569-bb3d-41c8a197029e">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/linear-12f8f208-0b9c-4569-bb3d-41c8a197029e" data-job="linear-12f8f208-0b9c-4569-bb3d-41c8a197029e" data-firstseen="2026-12-20" data-verified="2026-12-24" data-new="1">
         <span class="jc-co">Linear</span>
         <span class="jc-title">Senior / Staff Product Engineer</span>
         <span class="jc-meta">North America · Remote · Staff & Lead</span>
-        <span class="jc-sal">$240K – $320K</span>
+        <span class="jc-sal">$240K – $320K</span><span class="jc-new">New this week</span><span class="jc-trust">Link re-checked Dec 24 · <a href="https://jobs.ashbyhq.com/linear/12f8f208-0b9c-4569-bb3d-41c8a197029e">original posting</a></span><span class="jc-new">New this week</span><span class="jc-trust">Link re-checked Dec 24 · <a href="https://jobs.dropbox.com/listing/8469714?gh_jid=8469714">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/deepgram-research-staff-llms-remote">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/deepgram-research-staff-llms-remote" data-job="deepgram-research-staff-llms-remote" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">Deepgram</span>
         <span class="jc-title">Research Staff, LLMs</span>
         <span class="jc-meta">USA - Remote · Remote · Staff & Lead</span>
-        <span class="jc-sal">$149K – $338K</span>
+        <span class="jc-sal">$149K – $338K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/Deepgram/39c2b79b-0269-4711-9354-be5ccf747a98">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
-      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/livekit-software-engineer-agents">
+      <a class="jobcard glass float" href="https://agent-jobs.pages.dev/jobs/livekit-software-engineer-agents" data-job="livekit-software-engineer-agents" data-firstseen="2026-12-06" data-verified="2026-12-24">
         <span class="jc-co">LiveKit</span>
         <span class="jc-title">Software Engineer, Agents</span>
         <span class="jc-meta">North America (Remote) · Remote · Mid / Core</span>
-        <span class="jc-sal">$135K – $300K</span>
+        <span class="jc-sal">$135K – $300K</span><span class="jc-trust">Hand-checked Dec 24 · <a href="https://jobs.ashbyhq.com/livekit/1757f49e-7e19-4c45-85f7-e4637dff66fb">original posting</a></span>
         <span class="jc-go">View role <span aria-hidden="true">→</span></span>
       </a>
       </div>
@@ -498,18 +582,18 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
       <h2>The companies are real.<br>So are the openings.</h2>
       <p class="lede">Every plaque opens the company's verified listing page on the public board.</p>
       <div class="wall">
-      <a class="plaque glass" href="https://agent-jobs.pages.dev/companies/openai/"><b>OpenAI</b><span><b>285</b> open roles · verified</span></a>
-      <a class="plaque glass" href="https://agent-jobs.pages.dev/companies/palantir/"><b>Palantir</b><span><b>224</b> open roles · verified</span></a>
-      <a class="plaque glass" href="https://agent-jobs.pages.dev/companies/databricks/"><b>Databricks</b><span><b>223</b> open roles · verified</span></a>
-      <a class="plaque glass" href="https://agent-jobs.pages.dev/companies/elastic/"><b>Elastic</b><span><b>215</b> open roles · verified</span></a>
-      <a class="plaque glass" href="https://agent-jobs.pages.dev/companies/mongodb/"><b>MongoDB</b><span><b>201</b> open roles · verified</span></a>
-      <a class="plaque glass" href="https://agent-jobs.pages.dev/companies/cloudflare/"><b>Cloudflare</b><span><b>194</b> open roles · verified</span></a>
-      <a class="plaque glass" href="https://agent-jobs.pages.dev/companies/anthropic/"><b>Anthropic</b><span><b>178</b> open roles · verified</span></a>
-      <a class="plaque glass" href="https://agent-jobs.pages.dev/companies/coinbase/"><b>Coinbase</b><span><b>122</b> open roles · verified</span></a>
-      <a class="plaque glass" href="https://agent-jobs.pages.dev/companies/robinhood/"><b>Robinhood</b><span><b>106</b> open roles · verified</span></a>
-      <a class="plaque glass" href="https://agent-jobs.pages.dev/companies/stripe/"><b>Stripe</b><span><b>104</b> open roles · verified</span></a>
-      <a class="plaque glass" href="https://agent-jobs.pages.dev/companies/perplexity/"><b>Perplexity</b><span><b>92</b> open roles · verified</span></a>
-      <a class="plaque glass" href="https://agent-jobs.pages.dev/companies/boschgroup/"><b>Bosch Group</b><span><b>87</b> open roles · verified</span></a>
+      <a class="plaque glass" data-co="openai" href="https://agent-jobs.pages.dev/companies/openai/"><b>OpenAI</b><span><b>285</b> open roles · verified</span></a>
+      <a class="plaque glass" data-co="palantir" href="https://agent-jobs.pages.dev/companies/palantir/"><b>Palantir</b><span><b>224</b> open roles · verified</span></a>
+      <a class="plaque glass" data-co="databricks" href="https://agent-jobs.pages.dev/companies/databricks/"><b>Databricks</b><span><b>223</b> open roles · verified</span></a>
+      <a class="plaque glass" data-co="elastic" href="https://agent-jobs.pages.dev/companies/elastic/"><b>Elastic</b><span><b>215</b> open roles · verified</span></a>
+      <a class="plaque glass" data-co="mongodb" href="https://agent-jobs.pages.dev/companies/mongodb/"><b>MongoDB</b><span><b>201</b> open roles · verified</span></a>
+      <a class="plaque glass" data-co="cloudflare" href="https://agent-jobs.pages.dev/companies/cloudflare/"><b>Cloudflare</b><span><b>194</b> open roles · verified</span></a>
+      <a class="plaque glass" data-co="anthropic" href="https://agent-jobs.pages.dev/companies/anthropic/"><b>Anthropic</b><span><b>178</b> open roles · verified</span></a>
+      <a class="plaque glass" data-co="coinbase" href="https://agent-jobs.pages.dev/companies/coinbase/"><b>Coinbase</b><span><b>122</b> open roles · verified</span></a>
+      <a class="plaque glass" data-co="robinhood" href="https://agent-jobs.pages.dev/companies/robinhood/"><b>Robinhood</b><span><b>106</b> open roles · verified</span></a>
+      <a class="plaque glass" data-co="stripe" href="https://agent-jobs.pages.dev/companies/stripe/"><b>Stripe</b><span><b>104</b> open roles · verified</span></a>
+      <a class="plaque glass" data-co="perplexity" href="https://agent-jobs.pages.dev/companies/perplexity/"><b>Perplexity</b><span><b>92</b> open roles · verified</span></a>
+      <a class="plaque glass" data-co="boschgroup" href="https://agent-jobs.pages.dev/companies/boschgroup/"><b>Bosch Group</b><span><b>87</b> open roles · verified</span></a>
       </div>
     </div>
   </section>
@@ -520,12 +604,35 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
       <div style="margin-top:34px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
         <a class="btn primary" href="https://agent-jobs.pages.dev/jobs/">Browse all roles</a>
         <a class="btn ghost" href="https://agent-jobs.pages.dev/jobs/remote/">Remote only</a>
+        <a class="btn ghost" href="#gateway">Begin again</a>
       </div>
+    </div>
+  </section>
+  <section id="digest">
+    <div>
+      <p class="kicker"><b>THE ROUNDUP</b>Weekly digest</p>
+      <h2 class="h2s">Ten new roles,<br><em>every week</em></h2>
+      <p class="lede" style="margin-inline:auto">The ten strongest AI and agent engineering roles first seen and verified in the past seven days, mailed once a week. Free, one email, unsubscribe anytime.</p>
+      <form class="digest-form" id="digest-form" action="/api/job-alerts" method="post" novalidate>
+        <label class="sr-only" for="digest-email">Email for the weekly digest</label>
+        <input id="digest-email" name="email" type="email" required placeholder="you@example.com">
+        <button class="btn ghost" type="submit" id="digest-go">Send me the weekly ten</button>
+        <label class="consent"><input type="checkbox" id="digest-consent" required> Email me the weekly top ten</label>
+        <input class="hp" type="text" id="digest-website" name="website" value="" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="digest-status" id="digest-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="digest-note"><a href="https://agent-jobs.pages.dev/weekly/">Read this week's edition</a> · <a href="https://agent-jobs.pages.dev/jobs/rss.xml">RSS</a></p>
+    </div>
+  </section>
+  <section id="rv" hidden>
+    <div>
+      <p class="kicker"><b>PICK UP WHERE YOU LEFT</b>Recently viewed</p>
+      <div class="rv-cards" id="rv-cards"></div>
     </div>
   </section>
 </main>
 <footer>
-  Counts read from the live board on 24 Dec 2026 · 2,866 verified roles · 85 companies · salaries shown only where the company posts them · <a href="https://agent-jobs.pages.dev/">agent-jobs.pages.dev</a><br>
+  Counts read from the live board on <span id="f-asof">24 Dec 2026</span> · 2,866 verified roles · 85 companies · salaries shown only where the company posts them · <a href="https://agent-jobs.pages.dev/">agent-jobs.pages.dev</a><br>
   You are viewing a preview build of the walk-in. The production site lives at agent-jobs.pages.dev.
 </footer>
 <nav class="sr-only" aria-label="All destinations">
@@ -564,6 +671,7 @@ body.scene-ok #gateway .gateway-scene,body.scene-ok #floor .scene{opacity:.55}
   <a href="https://agent-jobs.pages.dev/companies/boschgroup/">Bosch Group</a>
   <a href="https://agent-jobs.pages.dev/jobs/200k/">High pay ($200K+)</a>
 </nav>
-<script type="module" src="assets/walk-scene.js?v=404"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Walk the AI agent career hub","url":"https://agent-jobs.pages.dev/walkin/","description":"Five worlds of verified AI-agent engineering roles on AgentJobs.","isPartOf":{"@type":"WebSite","name":"AgentJobs","url":"https://agent-jobs.pages.dev/"},"mainEntity":{"@type":"ItemList","numberOfItems":15,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://agent-jobs.pages.dev/jobs/anthropic-staff-research-engineer-multi-agent-scaling","name":"Staff Research Engineer, Multi-Agent Scaling — Anthropic"},{"@type":"ListItem","position":2,"url":"https://agent-jobs.pages.dev/jobs/openai-software-engineer-cloud-agents","name":"Software Engineer, Cloud Agents — OpenAI"},{"@type":"ListItem","position":3,"url":"https://agent-jobs.pages.dev/jobs/harvey-staff-software-engineer-agents","name":"Staff Software Engineer, Agents — Harvey"},{"@type":"ListItem","position":4,"url":"https://agent-jobs.pages.dev/jobs/notion-staff-software-engineer-ai-agents","name":"Staff Software Engineer, AI Agents — Notion"},{"@type":"ListItem","position":5,"url":"https://agent-jobs.pages.dev/jobs/replit-staff-software-engineer-agent-platform","name":"Staff Software Engineer, Agent Platform — Replit"},{"@type":"ListItem","position":6,"url":"https://agent-jobs.pages.dev/jobs/n8n-staff-platform-engineer-agentic-engineering","name":"Staff Platform Engineer, Agentic Engineering — n8n"},{"@type":"ListItem","position":7,"url":"https://agent-jobs.pages.dev/jobs/cartesia-researcher-evals-sf","name":"Researcher, Evals — Cartesia"},{"@type":"ListItem","position":8,"url":"https://agent-jobs.pages.dev/jobs/perplexity-mts-answer-quality-evals","name":"Member of Technical Staff (Answer Quality & Evals) — Perplexity"},{"@type":"ListItem","position":9,"url":"https://agent-jobs.pages.dev/jobs/firecrawl-research-engineer-evals","name":"Research Engineer - Evals — Firecrawl"},{"@type":"ListItem","position":10,"url":"https://agent-jobs.pages.dev/jobs/openai-f763c6b3-5167-4a67-b691-4c3fa2c44156","name":"Software Engineer, Data Infrastructure — OpenAI"},{"@type":"ListItem","position":11,"url":"https://agent-jobs.pages.dev/jobs/openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d","name":"Principal Security Engineer, Infrastructure Security — OpenAI"},{"@type":"ListItem","position":12,"url":"https://agent-jobs.pages.dev/jobs/dropbox-8469714","name":"Staff Infrastructure Software Engineer, Tigris Agent Cloud — Dropbox"},{"@type":"ListItem","position":13,"url":"https://agent-jobs.pages.dev/jobs/linear-12f8f208-0b9c-4569-bb3d-41c8a197029e","name":"Senior / Staff Product Engineer — Linear"},{"@type":"ListItem","position":14,"url":"https://agent-jobs.pages.dev/jobs/deepgram-research-staff-llms-remote","name":"Research Staff, LLMs — Deepgram"},{"@type":"ListItem","position":15,"url":"https://agent-jobs.pages.dev/jobs/livekit-software-engineer-agents","name":"Software Engineer, Agents — LiveKit"}]}}</script>
+<script type="module" src="assets/walk-scene.js?v=500"></script>
 </body>
 </html>

@@ -2,14 +2,32 @@
    The HTML/CSS page is the complete experience; this module may only ADD.
    Activation requires a positively verified rendered frame (readPixels).
    Any error -> goFlat() -> the default page stays. */
-const DATA = {"stats":{"roles":"2,866","companies":"85","hand":"48","asOf":"24 Dec 2026"},
-"worlds":[
- {"id":"w-agents","n":"WORLD 01","label":"Agent systems","count":"138","href":"https://agent-jobs.pages.dev/jobs/agent-systems/","color":0xffa14d,"roles":[["Anthropic","Staff Research Engineer, Multi-Agent Scaling","$500,000 – $850,000","https://agent-jobs.pages.dev/jobs/anthropic-staff-research-engineer-multi-agent-scaling"],["OpenAI","Software Engineer, Cloud Agents","$347K – $445K","https://agent-jobs.pages.dev/jobs/openai-software-engineer-cloud-agents"]]},
- {"id":"w-mcp","n":"WORLD 02","label":"MCP · protocol floor","count":"9","href":"https://agent-jobs.pages.dev/jobs/mcp-engineer/","color":0xb48cff,"roles":[["Notion","Staff Software Engineer, AI Agents","$299,000 – $352,000","https://agent-jobs.pages.dev/jobs/notion-staff-software-engineer-ai-agents"],["Replit","Staff Software Engineer, Agent Platform","$250K – $365K","https://agent-jobs.pages.dev/jobs/replit-staff-software-engineer-agent-platform"]]},
- {"id":"w-evals","n":"WORLD 03","label":"Evals & observability","count":"65","href":"https://agent-jobs.pages.dev/jobs/evals/","color":0x4de3b2,"roles":[["Cartesia","Researcher, Evals","$220K – $350K","https://agent-jobs.pages.dev/jobs/cartesia-researcher-evals-sf"],["Perplexity","MTS, Answer Quality & Evals","$200K – $350K","https://agent-jobs.pages.dev/jobs/perplexity-mts-answer-quality-evals"]]},
- {"id":"w-infra","n":"WORLD 04","label":"Platform & infrastructure","count":"426","href":"https://agent-jobs.pages.dev/jobs/infrastructure/","color":0x6ea8ff,"roles":[["OpenAI","Software Engineer, Data Infrastructure","$266K – $445K","https://agent-jobs.pages.dev/jobs/openai-f763c6b3-5167-4a67-b691-4c3fa2c44156"],["Dropbox","Staff Infra SWE, Tigris Agent Cloud","","https://agent-jobs.pages.dev/jobs/dropbox-8469714"]]},
- {"id":"w-remote","n":"WORLD 05","label":"Remote","count":"612","href":"https://agent-jobs.pages.dev/jobs/remote/","color":0xffa07a,"roles":[["Linear","Senior / Staff Product Engineer","$240K – $320K","https://agent-jobs.pages.dev/jobs/linear-12f8f208-0b9c-4569-bb3d-41c8a197029e"],["Deepgram","Research Staff, LLMs","$149K – $338K","https://agent-jobs.pages.dev/jobs/deepgram-research-staff-llms-remote"]]}],
-"hall":[["OpenAI",285],["Palantir",224],["Databricks",223],["Elastic",215],["MongoDB",201],["Cloudflare",194],["Anthropic",178],["Coinbase",122],["Robinhood",106],["Stripe",104],["Perplexity",92],["Bosch Group",87]]};
+/* The board build's own JSON is the single source of truth: the same data the
+   HTML layer reads. No scene copy of the numbers can drift from the board. */
+const BOARD_V = (document.querySelector('script[type="module"][src*="walk-scene.js"]') || {}).src ? (new URL(document.querySelector('script[type="module"][src*="walk-scene.js"]').src).searchParams.get('v') || '0') : '0';
+let DATA = null;
+function adaptBoard(B) {
+  const COLORS = {'w-agents':0xffa14d,'w-mcp':0xb48cff,'w-evals':0x4de3b2,'w-infra':0x6ea8ff,'w-remote':0xffa07a};
+  const d = {
+    stats: B.stats,
+    worlds: (B.worlds || []).map(w => ({
+      id: w.id, n: w.n, label: w.label, count: String(w.count), href: w.href,
+      color: COLORS[w.id] || 0x9fd4ff,
+      roles: (w.roles || []).map(r => [r.company, r.title, r.salary || '', r.url]),
+    })),
+    hall: (B.hall || []).map(c => [c.name, c.count]),
+  };
+  return d;
+}
+async function loadBoard() {
+  try {
+    const r = await fetch(new URL('data/board.json?v=' + BOARD_V, location.href));
+    if (r.ok) DATA = adaptBoard(await r.json());
+  } catch (e) { DATA = null; }
+  if (!DATA || !DATA.worlds || DATA.worlds.length < 5 || DATA.worlds.some(w => w.roles.length < 2)) {
+    DATA = null; console.info('[walkin] board data unavailable; the page stays, the 3D scene does not start');
+  }
+}
 
 const FAILP = new URLSearchParams(location.search).get('fail');
 const MQ = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -91,6 +109,8 @@ if (FAILP === 'js' || FAILP === 'webgl') { /* stay on the default CSS/HTML page 
 else (async function scene3d() {
   const canvas = document.getElementById('scene');
   if (!canvas) { return; }
+  await loadBoard();
+  if (!DATA) { return; }
   const glProbe = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
   if (!glProbe) return;
   let THREE;
@@ -209,14 +229,14 @@ else (async function scene3d() {
     g.fillStyle = grd; g.fillRect(0, 0, 512, 320);
     g.globalAlpha = 0.22; g.strokeStyle = col; g.lineWidth = 10; g.strokeRect(8, 8, 496, 304); g.globalAlpha = 1;
     g.strokeStyle = col; g.lineWidth = 3; g.strokeRect(5, 5, 502, 310);
-    g.fillStyle = col; g.font = '600 22px monospace'; g.fillText(w.n + ' · ' + w.count + ' VERIFIED ROLES', 26, 46);
+    g.fillStyle = col; g.font = "600 22px 'IBM Plex Sans', sans-serif"; g.fillText(w.n + ' · ' + w.count + ' VERIFIED ROLES', 26, 46);
     g.fillStyle = '#f2f0fa'; g.font = '500 27px Georgia, serif'; g.fillText(w.label.toUpperCase(), 26, 86);
     let y = 150;
     for (const [co, title, sal] of roles) {
-      g.fillStyle = col; g.font = '600 20px monospace'; g.fillText(co.toUpperCase(), 26, y);
+      g.fillStyle = col; g.font = "600 20px 'IBM Plex Sans', sans-serif"; g.fillText(co.toUpperCase(), 26, y);
       g.fillStyle = '#dde0ec'; g.font = '400 21px Georgia, serif';
       const t = title.length > 38 ? title.slice(0, 37) + '…' : title; g.fillText(t, 26, y + 28);
-      if (sal) { g.fillStyle = '#9aa2b8'; g.font = '400 18px monospace'; g.fillText(sal, 26, y + 52); }
+      if (sal) { g.fillStyle = '#9aa2b8'; g.font = "400 18px 'IBM Plex Sans', sans-serif"; g.fillText(sal, 26, y + 52); }
       y += 86;
     }
     const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; return tx;
@@ -295,7 +315,7 @@ else (async function scene3d() {
     g.strokeStyle = cssColor; g.fillStyle = cssColor; g.lineWidth = 2.4;
     if (kind === 'line') { g.beginPath(); const rr = mulberry(3); for (let x = 0; x <= 232; x += 16) { const yv = 120 - rr() * 80; x === 0 ? g.moveTo(14 + x, yv) : g.lineTo(14 + x, yv); } g.stroke(); }
     else if (kind === 'bars') { const rr = mulberry(9); for (let i = 0; i < 9; i++) { const hv = 30 + rr() * 85; g.globalAlpha = 0.75; g.fillRect(20 + i * 25, 145 - hv, 14, hv); } g.globalAlpha = 1; }
-    else { g.beginPath(); g.arc(128, 80, 40, 0, Math.PI * 1.7); g.stroke(); g.beginPath(); g.arc(128, 80, 40, Math.PI * 1.7, Math.PI * 2); g.globalAlpha = 0.35; g.stroke(); g.globalAlpha = 1; g.font = '600 17px monospace'; g.fillText('PASS 94%', 88, 140); }
+    else { g.beginPath(); g.arc(128, 80, 40, 0, Math.PI * 1.7); g.stroke(); g.beginPath(); g.arc(128, 80, 40, Math.PI * 1.7, Math.PI * 2); g.globalAlpha = 0.35; g.stroke(); g.globalAlpha = 1; g.font = "600 17px 'IBM Plex Sans', sans-serif"; g.fillText('PASS 94%', 88, 140); }
     return new THREE.CanvasTexture(c);
   }
   function evalsLab(z, color) {
@@ -384,7 +404,7 @@ else (async function scene3d() {
     g.fillStyle = 'rgba(9,12,20,0.94)'; g.fillRect(0, 0, 512, 160);
     g.strokeStyle = 'rgba(217,192,138,0.55)'; g.lineWidth = 3; g.strokeRect(4, 4, 504, 152);
     g.fillStyle = '#eef1f8'; g.font = '600 54px Georgia, serif'; g.fillText(name, 28, 78);
-    g.fillStyle = '#d9c08a'; g.font = '600 22px monospace'; g.fillText(count + ' OPEN ROLES · VERIFIED', 28, 122);
+    g.fillStyle = '#d9c08a'; g.font = "600 22px 'IBM Plex Sans', sans-serif"; g.fillText(count + ' OPEN ROLES · VERIFIED', 28, 122);
     return new THREE.CanvasTexture(c);
   }
   DATA.hall.forEach((co, i) => {
@@ -404,7 +424,7 @@ else (async function scene3d() {
     g.fillStyle = rg; g.fillRect(0, 0, 1024, 384);
     g.fillStyle = '#f5efe2'; g.font = '600 92px Georgia, serif'; g.textAlign = 'center';
     g.fillText('YOUR NEXT ROLE', 512, 150); g.fillText('IS A DOOR AWAY', 512, 260);
-    g.fillStyle = '#d9c08a'; g.font = '500 34px monospace';
+    g.fillStyle = '#d9c08a'; g.font = "500 34px 'IBM Plex Sans', sans-serif";
     g.fillText('agent-jobs.pages.dev', 512, 336);
   } catch (e) { /* skip */ }
   const hallWall = new THREE.Mesh(new THREE.PlaneGeometry(22, 8.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hallCv), transparent: true }));
@@ -540,4 +560,258 @@ else (async function scene3d() {
     }
   }
   requestAnimationFrame(frame);
+})();
+
+
+/* ---- the interactive floor: dock search, chapter counter, saved searches,
+   recently viewed, weekly digest, company hover cards, live board numbers ---- */
+if (FAILP !== 'js') (async function micro2() {
+  const $ = id => document.getElementById(id);
+  let BOARD = null;
+  try {
+    const r = await fetch(new URL('data/board.json?v=' + BOARD_V, location.href));
+    if (r.ok) BOARD = await r.json();
+  } catch (e) { BOARD = null; }
+
+  /* live board numbers: hero counts, re-checked date, medians, kicker counts */
+  try {
+    if (BOARD) {
+      const fmt = d => { const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const m = /\d{4}-\d{2}-\d{2}/.exec(d); return m ? M[+m[0].slice(5,7)-1] + ' ' + (+m[0].slice(8,10)) + ' ' + m[0].slice(0,4) : d; };
+      const s = BOARD.stats || {};
+      if (s.roles) $('c-roles').textContent = s.roles;
+      if (s.companies) $('c-companies').textContent = s.companies;
+      if (s.hand) $('c-hand').textContent = s.hand;
+      const asof = fmt(s.asOf || BOARD.recheckedOn || '');
+      if (asof) { $('asof').textContent = asof; const f = $('f-asof'); if (f) f.textContent = asof; }
+      (BOARD.worlds || []).forEach(w => {
+        document.querySelectorAll('[data-world="' + w.id + '"]').forEach(mb => {
+          const med = w.median, lo = w.rangeLow, hi = w.rangeHigh;
+          if (!med) return;
+          mb.querySelector('b').textContent = '$' + Math.round(med / 1000) + 'K';
+          const t = mb.querySelector('.mb-track i'); if (t && hi > lo) t.style.left = Math.round(((med - lo) / (hi - lo)) * 100) + '%';
+          const txt = mb.querySelectorAll('span'); if (txt[2]) txt[2].textContent = 'where posted (' + w.postedBands + ' bands) · $' + Math.round(lo / 1000) + 'K–$' + Math.round(hi / 1000) + 'K';
+        });
+        const k = document.querySelectorAll('.kicker');
+        const label = w.label.toLowerCase().split(' ')[0];
+        k.forEach(kk => {
+          const re = new RegExp('(' + (w.label.replace(/&/g, '&amp;')) + '|' + label + ')[^<]*?·\s*[\d,]+\s+verified roles');
+          if (re.test(kk.textContent)) kk.innerHTML = kk.innerHTML.replace(/[\d,]+\s+verified roles/, w.count.toLocaleString('en-US') + ' verified roles');
+        });
+        const j = document.querySelector('.jmap a[href="#' + w.id + '"]');
+        if (j) j.setAttribute('aria-label', 'World 0' + (w.pos || '') + ', ' + w.label);
+        /* fresh ribbons */
+        document.querySelectorAll('.jobcard[data-job="' + w.id + '"]').forEach(() => {});
+      });
+      (BOARD.cards || []).forEach((c, id) => {
+        const a = document.querySelector('.jobcard[data-job="' + id + '"]');
+        if (!a) return;
+        const isNew = c.firstSeen >= (BOARD.newCutoff || '');
+        a.setAttribute('data-new', isNew ? '1' : '0');
+        if (isNew && !a.querySelector('.jc-new')) { const n = document.createElement('span'); n.className = 'jc-new'; n.textContent = 'New this week'; a.querySelector('.jc-sal').after(n); }
+      });
+    }
+  } catch (e) { /* decorative only */ }
+
+  /* chapter counter: ticks as each world crosses centre */
+  try {
+    const cn = $('chapnow');
+    if (cn && 'IntersectionObserver' in window) {
+      const WIDS = ['gateway', 'w-agents', 'w-mcp', 'w-evals', 'w-infra', 'w-remote', 'floor'];
+      const idx = new Map(WIDS.map((id, i) => [id, i]));
+      const io = new IntersectionObserver(es => {
+        es.forEach(e => {
+          if (!e.isIntersecting) return;
+          const i = idx.get(e.target.id); if (i == null) return;
+          cn.textContent = '0' + Math.min(5, Math.max(1, i === 0 ? 1 : i === 6 ? 5 : i));
+        });
+      }, { rootMargin: '-46% 0px -46% 0px' });
+      WIDS.forEach(id => { const s = document.getElementById(id); if (s) io.observe(s); });
+    }
+  } catch (e) { /* decorative only */ }
+
+  /* command dock: live filter of the floor */
+  try {
+    const dock = $('dock');
+    if (dock) {
+      const cards = Array.from(document.querySelectorAll('.jobcard'));
+      const plaques = Array.from(document.querySelectorAll('.plaque'));
+      const worlds = Array.from(document.querySelectorAll('section.world'));
+      const floor = document.getElementById('floor');
+      const cnt = $('dock-count');
+      const jmapOf = id => document.querySelector('.jmap a[href="#' + id + '"]');
+      const filter = () => {
+        const q = dock.value.trim().toLowerCase();
+        document.body.classList.toggle('docking', !!q);
+        if (!q) {
+          cards.forEach(c => c.classList.remove('is-off')); plaques.forEach(p => p.classList.remove('is-off'));
+          worlds.forEach(w => w.classList.remove('is-off'));
+          document.querySelectorAll('.jmap a.hint').forEach(a => a.classList.remove('hint'));
+          cnt.hidden = true; return;
+        }
+        let matches = 0;
+        const worldHit = new Set();
+        cards.forEach(c => {
+          const sal = c.querySelector('.jc-sal');
+          const payTok = /^\$?([\d,.]+)\s*[kK]?\+?$/.exec(q);
+          let hit;
+          if (payTok && sal) {
+            const want = parseFloat(payTok[1].replace(/,/g, '')) * (/[kK]/.test(q) ? 1000 : 1);
+            const salHasK = /[kK]/.test(sal.textContent);
+            const nums = (sal.textContent.match(/[\d,.]+/g) || []).map(x => parseFloat(x.replace(/,/g, '')) * (salHasK ? 1000 : 1));
+            hit = nums.some(n => n >= want);
+          } else hit = c.textContent.toLowerCase().includes(q);
+          c.classList.toggle('is-off', !hit);
+          if (hit) { matches++; const w = c.closest('section.world') || floor; if (w) worldHit.add(w.id); }
+        });
+        plaques.forEach(p => p.classList.toggle('is-off', !p.textContent.toLowerCase().includes(q)));
+        worlds.forEach(w => {
+          const hit = w.textContent.toLowerCase().includes(q) || worldHit.has(w.id);
+          w.classList.toggle('is-off', !hit);
+          const j = jmapOf(w.id); if (j) j.classList.toggle('hint', hit);
+        });
+        if (floor) { const j = jmapOf('floor'); if (j) j.classList.toggle('hint', matches > 0); }
+        cnt.hidden = false;
+        cnt.textContent = matches ? matches + ' of ' + cards.length + ' floor roles match — press Enter to open the full board' : 'No floor role matches — press Enter to search all 2,866+ roles on the board';
+      };
+      let debounce = 0;
+      dock.addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(filter, 160); });
+      dock.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const q = dock.value.trim().toLowerCase();
+          const first = cards.find(c => !c.classList.contains('is-off'));
+          if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+          const w = worlds.find(x => !x.classList.contains('is-off'));
+          if (w) {
+            const link = w.querySelector('.wlinks a');
+            if (link && q && !q.startsWith('#')) location.href = link.href;
+          } else location.href = 'https://agent-jobs.pages.dev/jobs/';
+        } else if (e.key === 'Escape') { dock.value = ''; filter(); }
+      });
+      if (window.matchMedia('(pointer:fine)').matches) {
+        addEventListener('keydown', e => {
+          if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { e.preventDefault(); dock.focus(); }
+        });
+      }
+    }
+  } catch (e) { /* decorative only */ }
+
+  /* save this search -> the /saved feature */
+  try {
+    const btn = $('save-search'), dock = $('dock');
+    if (btn && dock) {
+      btn.hidden = false;
+      btn.addEventListener('click', () => {
+        const F = $('ex-focus'), W = $('ex-where'), P = $('ex-pay');
+        const q = dock.value.trim();
+        const parts = [];
+        if (q) parts.push('q=' + encodeURIComponent(q));
+        if (F && F.value !== 'any') parts.push('focus=' + F.value);
+        if (W && W.value !== 'any') parts.push('where=' + W.value);
+        if (P && P.value !== 'any') parts.push('pay=' + P.value);
+        const hash = '#/' + (parts.length ? '?' + parts.join('&') : '');
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem('agentjobs_saved_searches_v1') || '[]'); } catch (e) {}
+        const name = q || ((F && F.value !== 'any' ? F.selectedOptions[0].textContent : 'All roles') + (W && W.value !== 'any' ? ' · ' + W.selectedOptions[0].textContent : '') + (P && P.value !== 'any' ? ' · ' + P.selectedOptions[0].textContent : ''));
+        const entry = { id: 'ws' + Date.now().toString(36), name: name.slice(0, 80), hash, summary: 'Saved from the walk-in', createdAt: new Date().toISOString() };
+        list.unshift(entry); localStorage.setItem('agentjobs_saved_searches_v1', JSON.stringify(list.slice(0, 20)));
+        btn.textContent = 'Saved — see Saved searches';
+        setTimeout(() => { btn.textContent = 'Save this search'; }, 2200);
+      });
+    }
+  } catch (e) { /* decorative only */ }
+
+  /* recently viewed: record floor clicks, show the rail for return visitors */
+  try {
+    const KEY = 'agentjobs_recently_viewed_v1';
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+    document.querySelectorAll('.jobcard').forEach(a => a.addEventListener('click', () => {
+      try {
+        const entry = {
+          id: a.getAttribute('data-job') || '',
+          title: (a.querySelector('b') ? a.querySelector('b').textContent : '').trim().slice(0, 200),
+          company: (a.querySelector('.jc-co') ? a.querySelector('.jc-co').textContent : '').trim().slice(0, 120),
+          viewedAt: new Date().toISOString(),
+        };
+        if (entry.id) {
+          const next = [entry].concat(seen.filter(s => s.id !== entry.id)).slice(0, 8);
+          localStorage.setItem(KEY, JSON.stringify(next));
+        }
+      } catch (e) {}
+    }));
+    if (seen.length) {
+      const rail = $('rv'), box = $('rv-cards');
+      if (rail && box) {
+        rail.hidden = false;
+        seen.slice(0, 4).forEach(v => {
+          if (!v.id || !v.title) return;
+          const a = document.createElement('a');
+          a.className = 'rv-card glass'; a.href = 'https://agent-jobs.pages.dev/jobs/' + v.id;
+          a.innerHTML = '<em>Picked up before</em><b></b><span></span>';
+          a.querySelector('b').textContent = v.title.slice(0, 90);
+          a.querySelector('span').textContent = (v.company || '') + ' · viewed ' + new Date(v.viewedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+          box.appendChild(a);
+        });
+      }
+    }
+  } catch (e) { /* decorative only */ }
+
+  /* weekly digest: same pipe as the job-alerts form */
+  try {
+    const f = $('digest-form');
+    if (f) {
+      f.addEventListener('submit', async e => {
+        e.preventDefault();
+        const st = $('digest-status');
+        const email = $('digest-email').value.trim();
+        const consent = $('digest-consent').checked;
+        const site = $('digest-website').value;
+        if (!email || !email.includes('@')) { st.textContent = 'Add your email address first.'; return; }
+        if (!consent) { st.textContent = 'Tick the consent box so we can email you.'; return; }
+        st.textContent = 'Saving your signup…';
+        try {
+          const r = await fetch(f.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, consent, website: site }) });
+          const res = await r.json();
+          if (r.ok && res.subscribed === true) { st.textContent = 'You are on the weekly ten. First edition lands next Monday.'; f.reset(); }
+          else if (res.code === 'invalid_email_or_consent') st.textContent = 'Check your email address and consent, then try again.';
+          else st.textContent = 'Signup is unavailable right now. The weekly edition also lives at agent-jobs.pages.dev/weekly/.';
+        } catch (err) { st.textContent = 'Signup is unavailable right now. The weekly edition also lives at agent-jobs.pages.dev/weekly/.'; }
+      });
+    }
+  } catch (e) { /* decorative only */ }
+
+  /* company hover cards: top 3 open roles, salary, verified date */
+  try {
+    if (BOARD && (BOARD.hall || []).length) {
+      const bySlug = {};
+      const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      (BOARD.hall || []).forEach(c => { bySlug[slug(c.name)] = c; });
+      document.querySelectorAll('.plaque[data-co]').forEach(p => {
+        const c = bySlug[p.getAttribute('data-co')];
+        if (!c || !(c.top3 || []).length) return;
+        const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const hc = document.createElement('div');
+        hc.className = 'hovercard'; hc.setAttribute('role', 'tooltip');
+        let ul = '<h4>' + c.count + ' open roles · top 3</h4><ul>';
+        (c.top3 || []).slice(0, 3).forEach(r => {
+          const m = /\d{4}-\d{2}-\d{2}/.exec(r.verifiedAt || '');
+          const d = m ? M[+m[0].slice(5,7)-1] + ' ' + (+m[0].slice(8,10)) : '';
+          ul += '<li><b>' + r.title.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b><span>' + (r.salary ? r.salary + ' · ' : '') + 'verified ' + d + '</span></li>';
+        });
+        ul += '</ul>';
+        hc.innerHTML = ul;
+        p.appendChild(hc);
+      });
+    }
+  } catch (e) { /* decorative only */ }
+
+  /* deep link: /walkin/?w=evals opens that world */
+  try {
+    const w = new URLSearchParams(location.search).get('w');
+    if (w && /^[a-z]+$/.test(w)) {
+      const s = document.getElementById('w-' + w);
+      if (s) setTimeout(() => s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 300);
+    }
+  } catch (e) { /* decorative only */ }
 })();
