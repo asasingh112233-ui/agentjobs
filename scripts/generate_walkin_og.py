@@ -32,7 +32,7 @@ ACCENT = {
 }
 
 def fmt_usd(m):
-    return "$%dK" % round(m / 1000)
+    return "$%dK" % (m // 1000 + (1 if m % 1000 >= 500 else 0))
 
 SPECS = []
 SPECS.append({
