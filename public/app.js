@@ -1096,6 +1096,150 @@ function toggleSaved(id) {
   refreshSavedUi();
 }
 
+/* Saved searches (localStorage, shared with /saved). A saved search stores the
+   exact board filter hash, so running it reuses the existing URL hydration. */
+const SAVED_SEARCHES_KEY = 'agentjobs_saved_searches_v1';
+const SAVED_SEARCH_NAME_MAX = 60;
+function readSavedSearches() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVED_SEARCHES_KEY) || '[]');
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((s) => s && typeof s === 'object' && typeof s.id === 'string' && s.id && typeof s.name === 'string' && s.name.trim() && typeof s.hash === 'string' && s.hash.indexOf('#/') === 0)
+      .map((s) => ({
+        id: s.id,
+        name: s.name.trim().slice(0, SAVED_SEARCH_NAME_MAX),
+        hash: s.hash,
+        summary: typeof s.summary === 'string' ? s.summary : '',
+        createdAt: typeof s.createdAt === 'string' ? s.createdAt : ''
+      }));
+  } catch { return []; }
+}
+function writeSavedSearches(list) {
+  try { localStorage.setItem(SAVED_SEARCHES_KEY, JSON.stringify(list)); } catch {}
+}
+function describeCurrentFilters() {
+  const parts = [];
+  if (savedOnly) parts.push('Saved roles only');
+  const q = $('#q').value.trim();
+  if (q) parts.push(`Search: “${q}”`);
+  if (activeMode) parts.push(activeMode);
+  if (activeSen) parts.push(formatSenLabel(activeSen));
+  const company = $('#fcompany').value;
+  if (company) parts.push(company);
+  const loc = $('#floc').value;
+  if (loc) parts.push(loc);
+  const cat = $('#fcategory');
+  if (cat && cat.value) parts.push(cat.options[cat.selectedIndex] ? cat.options[cat.selectedIndex].textContent.trim() : cat.value);
+  const sal = $('#fsalary');
+  if (sal && sal.value) parts.push(sal.options[sal.selectedIndex] ? sal.options[sal.selectedIndex].textContent.trim() : `$${sal.value}k+`);
+  if ($('#finclunsal') && !$('#finclunsal').checked) parts.push('Exclude roles without listed salary');
+  const sort = $('#sort');
+  if (sort && sort.value && sort.value !== '0') {
+    parts.push(sort.options[sort.selectedIndex] ? `Sort: ${sort.options[sort.selectedIndex].textContent.trim()}` : 'Custom sort');
+  }
+  return parts.join(' · ') || 'All roles';
+}
+function closeSaveSearchPanel(returnFocus) {
+  const panel = $('#save-search-panel');
+  if (!panel) return;
+  panel.hidden = true;
+  const btn = $('#save-search-btn');
+  if (btn) {
+    btn.setAttribute('aria-expanded', 'false');
+    if (returnFocus && typeof btn.focus === 'function') btn.focus();
+  }
+  const err = $('#save-search-error');
+  if (err) { err.hidden = true; err.textContent = ''; }
+  const input = $('#save-search-name');
+  if (input) {
+    input.removeAttribute('aria-invalid');
+    if (returnFocus) input.value = '';
+  }
+}
+function openSaveSearchPanel() {
+  const panel = $('#save-search-panel');
+  if (!panel || !hasActiveFilters()) return;
+  const input = $('#save-search-name');
+  if (!panel.hidden) {
+    if (input) input.focus();
+    return;
+  }
+  const preview = $('#save-search-preview');
+  if (preview) preview.textContent = `Active filters: ${describeCurrentFilters()}. Saved in this browser only.`;
+  const err = $('#save-search-error');
+  if (err) { err.hidden = true; err.textContent = ''; }
+  if (input) {
+    input.value = '';
+    input.removeAttribute('aria-invalid');
+  }
+  panel.hidden = false;
+  const btn = $('#save-search-btn');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  if (input) input.focus();
+}
+function saveCurrentSearch() {
+  const panel = $('#save-search-panel');
+  if (!panel || panel.hidden) return;
+  const input = $('#save-search-name');
+  const err = $('#save-search-error');
+  const showError = (message) => {
+    if (err) { err.textContent = message; err.hidden = false; }
+    if (input) {
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+    }
+  };
+  if (!hasActiveFilters()) {
+    showError('Set at least one filter before saving this search.');
+    return;
+  }
+  const name = String(input && input.value || '').trim().replace(/\s+/g, ' ').slice(0, SAVED_SEARCH_NAME_MAX);
+  if (!name) {
+    showError('Give this search a name first.');
+    return;
+  }
+  const searches = readSavedSearches();
+  if (searches.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
+    showError(`You already have a saved search named “${name}”. Choose a different name.`);
+    return;
+  }
+  const entry = {
+    id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    name,
+    hash: buildFilterHash(),
+    summary: describeCurrentFilters(),
+    createdAt: new Date().toISOString()
+  };
+  writeSavedSearches([entry, ...searches]);
+  closeSaveSearchPanel(true);
+  showToast({
+    message: `Saved search “${name}”`,
+    undoLabel: 'Undo',
+    onUndo: () => writeSavedSearches(readSavedSearches().filter((s) => s.id !== entry.id))
+  });
+}
+function initSavedSearchUi() {
+  const btn = $('#save-search-btn');
+  if (!btn) return;
+  btn.addEventListener('click', openSaveSearchPanel);
+  const cancel = $('#save-search-cancel');
+  if (cancel) cancel.addEventListener('click', () => closeSaveSearchPanel(true));
+  const confirm = $('#save-search-confirm');
+  if (confirm) confirm.addEventListener('click', saveCurrentSearch);
+  const input = $('#save-search-name');
+  if (input) {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveCurrentSearch();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeSaveSearchPanel(true);
+      }
+    });
+  }
+}
+
 function captureFilterState() {
   return {
     savedOnly,
@@ -1155,6 +1299,7 @@ function buildFilterHash() {
   if (loc) params.set('loc', loc);
   if (sort && sort !== '0') params.set('sort', sort);
   if (sal) params.set('sal', sal);
+  if (savedOnly) params.set('saved', '1');
   const qs = params.toString();
   return qs ? `#/?${qs}` : '#/';
 }
@@ -1184,6 +1329,8 @@ function hydrateFiltersFromUrl() {
   const salVal = params.get('sal') || '';
 
   $('#q').value = qVal;
+  savedOnly = params.get('saved') === '1';
+  updateSavedChipState();
   activeMode = ['Remote', 'Hybrid', 'On-site'].includes(modeVal) ? modeVal : '';
   activeSen = ['Mid / Core', 'Senior', 'Staff & Lead'].includes(senVal) ? senVal : '';
   const coSelect = $('#fcompany');
@@ -1667,7 +1814,11 @@ function render(syncUrl = true) {
   const qVal = $('#q').value;
   $('#q-clear').classList.toggle('visible', qVal.length > 0);
   if ($('#q-box')) $('#q-box').classList.toggle('has-value', qVal.length > 0);
-  $('#clear').disabled = !hasActiveFilters();
+  const active = hasActiveFilters();
+  $('#clear').disabled = !active;
+  const saveSearchBtn = $('#save-search-btn');
+  if (saveSearchBtn) saveSearchBtn.disabled = !active;
+  if (!active) closeSaveSearchPanel(false);
 
   const out = visible();
   const featured = out.filter((j) => Boolean(j.featured));
@@ -2321,6 +2472,7 @@ updateVerificationTicker();
 setInterval(updateVerificationTicker, 30000);
 initSectionRail();
 updateScrollProgress();
+initSavedSearchUi();
 
 boot().then(route);
 

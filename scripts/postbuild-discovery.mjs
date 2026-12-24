@@ -37,7 +37,7 @@ function patchHomepage(source) {
   const qs = params.toString();`],
     ["  if (h !== targetHash) {\n    history.replaceState(null, '', location.pathname + location.search + targetHash);\n  }",
       `  const target = new URL(location.href);
-  for (const key of ['q', 'mode', 'sen', 'company', 'loc', 'sort', 'sal', 'unsal', 'category']) {
+  for (const key of ['q', 'mode', 'sen', 'company', 'loc', 'sort', 'sal', 'unsal', 'category', 'saved']) {
     if (target.searchParams.has(key)) target.searchParams.delete(key);
   }
   target.hash = targetHash;

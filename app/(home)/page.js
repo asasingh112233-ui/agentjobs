@@ -267,7 +267,30 @@ export default function Home() {
               </div>
               <div className="filter-footer">
                 <label htmlFor="finclunsal"><input type="checkbox" id="finclunsal" defaultChecked /> Include roles without a listed salary</label>
-                <button type="button" id="clear" className="btn-reset">Reset Filters</button>
+                <div className="filter-footer-actions">
+                  <button type="button" id="save-search-btn" className="btn-reset" aria-controls="save-search-panel" aria-expanded="false" disabled>Save this search</button>
+                  <button type="button" id="clear" className="btn-reset">Reset Filters</button>
+                </div>
+              </div>
+            </div>
+            <div className="save-search-panel" id="save-search-panel" hidden>
+              <label className="field-label" htmlFor="save-search-name">Name this search</label>
+              <input
+                className="field"
+                id="save-search-name"
+                name="saved-search-name"
+                type="text"
+                maxLength={60}
+                autoComplete="off"
+                placeholder="e.g. Remote senior agent roles"
+                aria-describedby="save-search-preview save-search-error"
+              />
+              <p className="save-search-preview" id="save-search-preview"></p>
+              <p className="save-search-error" id="save-search-error" role="alert" hidden></p>
+              <div className="save-search-panel-actions">
+                <button type="button" id="save-search-confirm" className="btn-reset">Save search</button>
+                <button type="button" id="save-search-cancel" className="btn-reset">Cancel</button>
+                <a className="save-search-manage" href="/saved#saved-searches">Manage saved searches</a>
               </div>
             </div>
           </div>

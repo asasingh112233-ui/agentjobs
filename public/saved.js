@@ -1,6 +1,8 @@
 (function () {
   var SAVED_KEY = 'agentjobs_saved_v1';
   var STATUS_KEY = 'agentjobs_saved_status_v1';
+  var SEARCHES_KEY = 'agentjobs_saved_searches_v1';
+  var SEARCH_NAME_MAX = 60;
   var DAY_MS = 86400000;
   var STATUSES = ['saved', 'applied', 'interview', 'offer', 'closed'];
   var STATUS_LABELS = {
@@ -24,8 +26,16 @@
   var shareOpenLink = document.getElementById('saved-share-open');
   var shareWarningEl = document.getElementById('saved-share-warning');
   var shareStatusEl = document.getElementById('saved-share-status');
+  var searchesListEl = document.getElementById('saved-searches-list');
+  var searchesEmptyEl = document.getElementById('saved-searches-empty');
+  var searchesCountEl = document.getElementById('saved-searches-count');
+  var searchesClearBtn = document.getElementById('saved-searches-clear');
+  var searchesStatusEl = document.getElementById('saved-searches-status');
   var jobsById = new Map();
   var matchedJobs = [];
+  var jobsLoaded = false;
+  var editingSearchId = null;
+  var lastSearchUndo = null;
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -186,10 +196,319 @@
     updateSummary(getMatchedJobs(), statusMap);
   }
 
+  /* Saved searches: the board stores each named filter set as a URL hash. */
+  function readSavedSearches() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(SEARCHES_KEY) || '[]');
+      if (!Array.isArray(raw)) return [];
+      var out = [];
+      for (var i = 0; i < raw.length; i++) {
+        var s = raw[i];
+        if (!s || typeof s !== 'object') continue;
+        if (typeof s.id !== 'string' || !s.id || typeof s.name !== 'string' || !s.name.trim()) continue;
+        if (typeof s.hash !== 'string' || s.hash.indexOf('#/') !== 0) continue;
+        out.push({
+          id: s.id,
+          name: s.name.trim().slice(0, SEARCH_NAME_MAX),
+          hash: s.hash,
+          summary: typeof s.summary === 'string' ? s.summary : '',
+          createdAt: typeof s.createdAt === 'string' ? s.createdAt : ''
+        });
+      }
+      return out;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeSavedSearches(list) {
+    try {
+      localStorage.setItem(SEARCHES_KEY, JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  function searchParamsFromHash(hash) {
+    var h = String(hash || '');
+    var qs = h.indexOf('#/?') === 0 ? h.slice(3) : '';
+    return new URLSearchParams(qs);
+  }
+
+  var FX_TO_USD = { '$': 1, '€': 1.1, '£': 1.3, '₹': 0.012 };
+  function salaryMinK(s) {
+    if (!s) return null;
+    var m = String(s).match(/^\s*([€£$₹])\s*([\d.,]+)\s*(k|K|m|M)?/);
+    if (!m) return null;
+    var n = parseFloat(m[2].replace(/,/g, ''));
+    if (!isFinite(n)) return null;
+    if (m[3] && /m/i.test(m[3])) n = n * 1000;
+    else if (!m[3] && n > 1000) n = n / 1000;
+    return n * (FX_TO_USD[m[1]] || 1);
+  }
+
+  var SEARCH_TOPICS = [
+    ['evals', 'evals?|observability|traces|opentelemetry|answer quality|simulation'],
+    ['infrastructure', 'infrastructure|platform|distributed|sandbox|kubernetes|cloud|ci/cd|devops|gpu'],
+    ['developer-tools', 'coding agents?|sdk|developer tools?|developer relations|tooling|protocols|webmcp|mcp|webcontainers'],
+    ['agent-systems', 'agents?|agentic|orchestration|context management|memory|harness|tool calling|rag'],
+    ['models', 'model|inference|llm research|rl environments|training|scaling laws'],
+    ['voice', 'voice|multimodal|creative|streaming'],
+    ['applied-ai', 'applied ai|product|forward deployed|enterprise|customer|full.stack']
+  ];
+  function topicsForJob(job) {
+    var searchable = [job.title].concat(job.tags || []).join(' ');
+    var matches = [];
+    for (var i = 0; i < SEARCH_TOPICS.length; i++) {
+      if (new RegExp(SEARCH_TOPICS[i][1], 'i').test(searchable)) matches.push(SEARCH_TOPICS[i][0]);
+    }
+    return matches.length ? matches : ['agent-systems'];
+  }
+
+  function jobSeniority(job) {
+    if (job.seniority) return job.seniority;
+    var t = String(job.title || '');
+    if (!/member of technical staff/i.test(t) && /\b(staff|principal|lead|manager|director|head|vp)\b/i.test(t)) {
+      return 'Staff & Lead';
+    }
+    if (/\b(senior|sr\.?)\b/i.test(t)) return 'Senior';
+    return 'Mid / Core';
+  }
+
+  var linkStatusMap = null;
+  function classifyLinkStatus(status) {
+    if (status === null || status === undefined || status === '') return 'unknown';
+    if (typeof status === 'string' && /^timeout\b/i.test(status.trim())) return 'dead';
+    var code = typeof status === 'number' ? status : (/^\d{3}$/.test(String(status).trim()) ? Number(status) : NaN);
+    if (Number.isInteger(code)) {
+      if (code >= 200 && code < 400) return 'ok';
+      if (code === 404 || code === 410 || (code >= 500 && code < 600)) return 'dead';
+      return 'unknown';
+    }
+    return 'unknown';
+  }
+  function isDeadLink(job) {
+    if (!linkStatusMap) return false;
+    var entry = linkStatusMap[job.applyUrl] || linkStatusMap[job.sourceUrl] || null;
+    return Boolean(entry && typeof entry === 'object' && 'status' in entry && classifyLinkStatus(entry.status) === 'dead');
+  }
+
+  function jobMatchesSavedSearch(job, params) {
+    if (!job) return false;
+    if (job.status === 'closed') return false;
+    if (job.expiresAt && new Date(job.expiresAt) <= new Date()) return false;
+    if (isDeadLink(job)) return false;
+    if (params.get('saved') === '1' && readSavedIds().indexOf(job.id) === -1) return false;
+    var mode = params.get('mode') || '';
+    if (mode && job.workMode !== mode) return false;
+    var sen = params.get('sen') || '';
+    if (sen && jobSeniority(job) !== sen) return false;
+    var company = params.get('company') || '';
+    if (company && job.company !== company) return false;
+    var loc = params.get('loc') || '';
+    if (loc && job.location !== loc) return false;
+    var category = params.get('category') || '';
+    if (category && topicsForJob(job).indexOf(category) === -1) return false;
+    var salTier = +(params.get('sal') || 0);
+    var includeUnlisted = params.get('unsal') !== '0';
+    var mn = salaryMinK(job.salary);
+    if (salTier) {
+      if (mn === null) { if (!includeUnlisted) return false; }
+      else if (mn < salTier) return false;
+    }
+    var q = String(params.get('q') || '').trim().toLowerCase();
+    if (q) {
+      var haystack = [job.title, job.company, job.location, job.workMode, jobSeniority(job), job.salary, job.summary]
+        .concat(job.tags || []).join(' ').toLowerCase();
+      var terms = q.split(/\s+/).filter(Boolean);
+      for (var i = 0; i < terms.length; i++) {
+        if (haystack.indexOf(terms[i]) === -1) return false;
+      }
+    }
+    return true;
+  }
+
+  function countSearchMatches(hash) {
+    var params = searchParamsFromHash(hash);
+    var count = 0;
+    jobsById.forEach(function (job) {
+      if (jobMatchesSavedSearch(job, params)) count += 1;
+    });
+    return count;
+  }
+
+  function setSearchesStatus(message, undoKind) {
+    if (!searchesStatusEl) return;
+    if (!message) {
+      searchesStatusEl.innerHTML = '';
+      searchesStatusEl.hidden = true;
+      return;
+    }
+    searchesStatusEl.innerHTML = esc(message) + (undoKind
+      ? ' <button type="button" class="saved-search-undo" data-undo-search="' + esc(undoKind) + '">Undo</button>'
+      : '');
+    searchesStatusEl.hidden = false;
+  }
+
+  function renderSavedSearches(focusId) {
+    var searches = readSavedSearches();
+    if (editingSearchId && !searches.some(function (s) { return s.id === editingSearchId; })) {
+      editingSearchId = null;
+    }
+    if (!searchesListEl) return;
+    if (!searches.length) {
+      searchesListEl.innerHTML = '';
+      searchesListEl.hidden = true;
+      if (searchesEmptyEl) searchesEmptyEl.hidden = false;
+      if (searchesClearBtn) searchesClearBtn.hidden = true;
+      if (searchesCountEl) searchesCountEl.textContent = '0 saved searches';
+      return;
+    }
+    if (searchesEmptyEl) searchesEmptyEl.hidden = true;
+    if (searchesClearBtn) searchesClearBtn.hidden = false;
+    searchesListEl.hidden = false;
+    var totalMatches = 0;
+    var rows = searches.map(function (s) {
+      var count = jobsLoaded ? countSearchMatches(s.hash) : null;
+      if (count !== null) totalMatches += count;
+      return { search: s, count: count };
+    });
+    if (searchesCountEl) {
+      searchesCountEl.textContent = searches.length + (searches.length === 1 ? ' saved search' : ' saved searches') +
+        (jobsLoaded
+          ? ' · ' + totalMatches + (totalMatches === 1 ? ' matching role now' : ' matching roles now')
+          : ' · checking matches…');
+    }
+    searchesListEl.innerHTML = rows.map(function (row) {
+      var s = row.search;
+      var summary = s.summary || searchParamsFromHash(s.hash).toString() || 'All roles';
+      var matches = row.count === null
+        ? 'Checking matching roles…'
+        : '<strong class="tnum">' + row.count + '</strong> ' + (row.count === 1 ? 'matching role' : 'matching roles') + ' now';
+      var matchesClass = row.count === 0 ? ' is-zero' : '';
+      if (editingSearchId === s.id) {
+        return '<li class="saved-search-item is-editing" data-search-id="' + esc(s.id) + '">' +
+          '<form class="saved-search-rename" data-rename-form="' + esc(s.id) + '" novalidate>' +
+            '<label class="saved-search-rename-label" for="search-rename-' + esc(s.id) + '">Rename saved search</label>' +
+            '<input class="saved-search-rename-input" id="search-rename-' + esc(s.id) + '" data-rename-input="' + esc(s.id) + '" type="text" maxlength="' + SEARCH_NAME_MAX + '" value="' + esc(s.name) + '" autocomplete="off" />' +
+            '<p class="saved-search-summary">' + esc(summary) + '</p>' +
+            '<div class="saved-search-actions">' +
+              '<button type="submit" class="btn-inline btn-inline-primary">Save name</button>' +
+              '<button type="button" class="btn-inline" data-rename-cancel="' + esc(s.id) + '">Cancel</button>' +
+            '</div>' +
+          '</form>' +
+        '</li>';
+      }
+      return '<li class="saved-search-item" data-search-id="' + esc(s.id) + '">' +
+        '<div class="saved-search-info">' +
+          '<h3 class="saved-search-name">' + esc(s.name) + '</h3>' +
+          '<p class="saved-search-summary">' + esc(summary) + '</p>' +
+          '<p class="saved-search-matches' + matchesClass + '">' + matches + '</p>' +
+        '</div>' +
+        '<div class="saved-search-actions">' +
+          '<a class="btn-inline btn-inline-primary saved-search-run" href="/' + esc(s.hash) + '">Run search</a>' +
+          '<button type="button" class="btn-inline" data-rename-search="' + esc(s.id) + '" aria-label="Rename saved search ' + esc(s.name) + '">Rename</button>' +
+          '<button type="button" class="btn-inline saved-search-delete" data-delete-search="' + esc(s.id) + '" aria-label="Delete saved search ' + esc(s.name) + '">Delete</button>' +
+        '</div>' +
+      '</li>';
+    }).join('\n');
+    if (focusId) {
+      var input = document.getElementById('search-rename-' + focusId);
+      if (input) {
+        input.focus();
+        if (typeof input.select === 'function') input.select();
+      }
+    }
+  }
+
+  function submitSearchRename(form) {
+    var id = form.getAttribute('data-rename-form');
+    var input = form.querySelector('[data-rename-input]');
+    var name = String(input && input.value || '').trim().replace(/\s+/g, ' ').slice(0, SEARCH_NAME_MAX);
+    var searches = readSavedSearches();
+    var target = null;
+    for (var i = 0; i < searches.length; i++) {
+      if (searches[i].id === id) { target = searches[i]; break; }
+    }
+    if (!target) {
+      editingSearchId = null;
+      renderSavedSearches();
+      return;
+    }
+    if (!name) {
+      setSearchesStatus('Enter a name for this saved search.');
+      if (input) {
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+      }
+      return;
+    }
+    var duplicate = searches.some(function (s) {
+      return s.id !== id && s.name.toLowerCase() === name.toLowerCase();
+    });
+    if (duplicate) {
+      setSearchesStatus('A saved search named “' + name + '” already exists.');
+      if (input) {
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+      }
+      return;
+    }
+    var oldName = target.name;
+    target.name = name;
+    writeSavedSearches(searches);
+    editingSearchId = null;
+    lastSearchUndo = null;
+    renderSavedSearches();
+    setSearchesStatus(name === oldName
+      ? 'Saved search name unchanged.'
+      : 'Renamed “' + oldName + '” to “' + name + '”.');
+  }
+
+  function deleteSavedSearch(id) {
+    var searches = readSavedSearches();
+    var index = -1;
+    for (var i = 0; i < searches.length; i++) {
+      if (searches[i].id === id) { index = i; break; }
+    }
+    if (index === -1) return;
+    var removed = searches[index];
+    writeSavedSearches(searches.slice(0, index).concat(searches.slice(index + 1)));
+    editingSearchId = null;
+    lastSearchUndo = { type: 'delete', search: removed, index: index };
+    renderSavedSearches();
+    setSearchesStatus('Deleted “' + removed.name + '”.', 'delete');
+  }
+
+  function undoSearchChange() {
+    if (!lastSearchUndo) return;
+    var undo = lastSearchUndo;
+    lastSearchUndo = null;
+    if (undo.type === 'delete') {
+      var current = readSavedSearches();
+      if (!current.some(function (s) { return s.id === undo.search.id; })) {
+        var at = Math.max(0, Math.min(undo.index, current.length));
+        current.splice(at, 0, undo.search);
+        writeSavedSearches(current);
+      }
+      renderSavedSearches();
+      setSearchesStatus('Restored “' + undo.search.name + '”.');
+    } else if (undo.type === 'clear') {
+      var remaining = readSavedSearches();
+      var merged = undo.searches.slice();
+      remaining.forEach(function (s) {
+        if (!merged.some(function (x) { return x.id === s.id; })) merged.push(s);
+      });
+      writeSavedSearches(merged);
+      editingSearchId = null;
+      renderSavedSearches();
+      setSearchesStatus('Restored ' + undo.searches.length + (undo.searches.length === 1 ? ' saved search.' : ' saved searches.'));
+    }
+  }
+
   function render() {
     var matched = getMatchedJobs();
     matchedJobs = matched;
     var statusMap = readStatusMap();
+    renderSavedSearches();
 
     if (countEl) {
       countEl.textContent = matched.length === 1
@@ -238,6 +557,31 @@
   }
 
   document.addEventListener('click', function (e) {
+    var renameBtn = e.target && e.target.closest ? e.target.closest('[data-rename-search]') : null;
+    if (renameBtn) {
+      editingSearchId = renameBtn.getAttribute('data-rename-search');
+      lastSearchUndo = null;
+      setSearchesStatus('');
+      renderSavedSearches(editingSearchId);
+      return;
+    }
+    var renameCancel = e.target && e.target.closest ? e.target.closest('[data-rename-cancel]') : null;
+    if (renameCancel) {
+      editingSearchId = null;
+      renderSavedSearches();
+      return;
+    }
+    var deleteBtn = e.target && e.target.closest ? e.target.closest('[data-delete-search]') : null;
+    if (deleteBtn) {
+      deleteSavedSearch(deleteBtn.getAttribute('data-delete-search'));
+      return;
+    }
+    var undoBtn = e.target && e.target.closest ? e.target.closest('[data-undo-search]') : null;
+    if (undoBtn) {
+      undoSearchChange();
+      return;
+    }
+
     var statusBtn = e.target && e.target.closest ? e.target.closest('[data-status-btn]') : null;
     if (statusBtn) {
       var statusId = statusBtn.getAttribute('data-status-btn');
@@ -260,10 +604,29 @@
     render();
   });
 
+  document.addEventListener('submit', function (e) {
+    var form = e.target && e.target.closest ? e.target.closest('[data-rename-form]') : null;
+    if (!form) return;
+    e.preventDefault();
+    submitSearchRename(form);
+  });
+
   if (clearBtn) {
     clearBtn.addEventListener('click', function () {
       writeSavedIds([]);
       render();
+    });
+  }
+
+  if (searchesClearBtn) {
+    searchesClearBtn.addEventListener('click', function () {
+      var searches = readSavedSearches();
+      if (!searches.length) return;
+      writeSavedSearches([]);
+      lastSearchUndo = { type: 'clear', searches: searches };
+      editingSearchId = null;
+      renderSavedSearches();
+      setSearchesStatus('Cleared ' + searches.length + (searches.length === 1 ? ' saved search.' : ' saved searches.'), 'clear');
     });
   }
 
@@ -331,14 +694,38 @@
   }
 
   window.addEventListener('storage', function (e) {
+    if (e.key === null) {
+      lastSearchUndo = null;
+      editingSearchId = null;
+      render();
+      return;
+    }
     if (e.key === SAVED_KEY) {
       render();
     } else if (e.key === STATUS_KEY) {
       syncStatusesInPlace();
+    } else if (e.key === SEARCHES_KEY) {
+      lastSearchUndo = null;
+      editingSearchId = null;
+      renderSavedSearches();
     }
   });
 
-  fetch('/data/jobs.json', { cache: 'no-store' })
+  function loadLinkStatus() {
+    return fetch('/data/link_status.json', { cache: 'no-store' })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error('HTTP');
+        return r.json();
+      })
+      .then(function (payload) {
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload) || Array.isArray(payload.jobs)) return;
+        linkStatusMap = payload;
+      })
+      .catch(function () {});
+  }
+
+  renderSavedSearches();
+  var jobsPromise = fetch('/data/jobs.json', { cache: 'no-store' })
     .then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
@@ -346,11 +733,14 @@
     .then(function (d) {
       var list = (d && Array.isArray(d.jobs)) ? d.jobs : [];
       jobsById = new Map(list.map(function (j) { return [j.id, j]; }));
+      jobsLoaded = true;
       render();
-    })
-    .catch(function () {
-      if (countEl) countEl.textContent = 'Unable to load saved jobs right now.';
     });
+  Promise.all([jobsPromise, loadLinkStatus()]).then(function () {
+    if (jobsLoaded) renderSavedSearches();
+  }).catch(function () {
+    if (countEl) countEl.textContent = 'Unable to load saved jobs right now.';
+  });
 })();
 
 /* PWA: register the offline shell here as well so /saved works offline. */
