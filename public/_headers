@@ -18,3 +18,5 @@
 /llms.txt
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=0, must-revalidate
+/build-info.json
+  Cache-Control: no-store, max-age=0

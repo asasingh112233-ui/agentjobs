@@ -1,0 +1,51 @@
+name: indexnow
+
+on:
+  push:
+    branches: [next]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Wait for Cloudflare Pages to serve this commit
+        run: |
+          set -e
+          sha="${{ github.sha }}"
+          for i in $(seq 1 90); do
+            live=$(curl -fsS --max-time 15 -H 'Cache-Control: no-cache' "https://agent-jobs.pages.dev/build-info.json?cb=$(date +%s)" 2>/dev/null || true)
+            commit=$(printf '%s' "$live" | python3 -c "import json,sys
+try: print(json.load(sys.stdin).get('commit',''))
+except Exception: print('')" 2>/dev/null || true)
+            if [ -n "$commit" ]; then
+              if [ "$commit" = "$sha" ]; then echo "deployed $commit"; exit 0; fi
+              git fetch --quiet origin "$commit" 2>/dev/null || true
+              if git cat-file -e "$commit^{commit}" 2>/dev/null && git merge-base --is-ancestor "$sha" "$commit"; then
+                echo "deployed $commit (includes $sha)"; exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "timed out waiting for deploy of $sha"; exit 1
+      - name: Regenerate current sitemap
+        run: node scripts/gen-sitemap.mjs
+      - name: Send IndexNow ping for changed URLs
+        env:
+          HEAD_SHA: ${{ github.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -e
+          since="$BEFORE_SHA"
+          if [ -z "$since" ] || [ "$since" = "0000000000000000000000000000000000000000" ]; then since="${HEAD_SHA}^"; fi
+          node scripts/ping-indexnow.mjs --since "$since" --head "$HEAD_SHA"
