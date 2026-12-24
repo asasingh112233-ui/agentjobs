@@ -31,11 +31,19 @@
   var searchesCountEl = document.getElementById('saved-searches-count');
   var searchesClearBtn = document.getElementById('saved-searches-clear');
   var searchesStatusEl = document.getElementById('saved-searches-status');
+  var recentEl = document.getElementById('recently-viewed');
+  var recentListEl = document.getElementById('recently-viewed-list');
+  var recentCountEl = document.getElementById('recently-viewed-count');
+  var recentClearBtn = document.getElementById('recently-viewed-clear');
+  var recentEmptyEl = document.getElementById('recently-viewed-empty');
+  var recentStatusEl = document.getElementById('recently-viewed-status');
+  var recentApi = window.AgentJobsRecentlyViewed || null;
   var jobsById = new Map();
   var matchedJobs = [];
   var jobsLoaded = false;
   var editingSearchId = null;
   var lastSearchUndo = null;
+  var lastViewedUndo = null;
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -504,11 +512,85 @@
     }
   }
 
+  function formatViewedWhen(iso, now) {
+    var ms = Date.parse(iso);
+    if (!isFinite(ms)) return '';
+    var mins = Math.max(0, Math.floor((now - ms) / 60000));
+    if (mins < 1) return 'just now';
+    if (mins < 60) return mins + ' min ago';
+    var hours = Math.floor(mins / 60);
+    if (hours < 24) return hours + (hours === 1 ? ' hour ago' : ' hours ago');
+    var days = Math.floor(hours / 24);
+    return days + (days === 1 ? ' day ago' : ' days ago');
+  }
+
+  function setRecentlyViewedStatus(message, canUndo) {
+    if (!recentStatusEl) return;
+    if (!message) {
+      recentStatusEl.innerHTML = '';
+      recentStatusEl.hidden = true;
+      return;
+    }
+    recentStatusEl.innerHTML = esc(message) + (canUndo
+      ? ' <button type="button" class="recently-viewed-undo" data-undo-viewed="1">Undo</button>'
+      : '');
+    recentStatusEl.hidden = false;
+  }
+
+  function renderRecentlyViewed() {
+    if (!recentEl || !recentApi || typeof recentApi.read !== 'function') return;
+    var now = Date.now();
+    var entries = recentApi.read(window.localStorage, now);
+    if (!entries.length && !lastViewedUndo) {
+      recentEl.hidden = true;
+      if (recentListEl) recentListEl.innerHTML = '';
+      if (recentEmptyEl) recentEmptyEl.hidden = true;
+      if (recentClearBtn) recentClearBtn.hidden = true;
+      return;
+    }
+    recentEl.hidden = false;
+    if (recentClearBtn) recentClearBtn.hidden = entries.length === 0;
+    if (recentListEl) {
+      recentListEl.hidden = entries.length === 0;
+      recentListEl.innerHTML = entries.map(function (entry) {
+        var job = jobsById.get(entry.id) || null;
+        var title = (job && job.title) || entry.title || entry.id;
+        var company = (job && job.company) || entry.company || '';
+        var bits = [company];
+        if (job && job.location) bits.push(job.location);
+        if (job && job.workMode && (!job.location || String(job.workMode).toLowerCase() !== String(job.location).toLowerCase())) {
+          bits.push(job.workMode);
+        }
+        var closed = Boolean(job && job.status === 'closed');
+        var when = formatViewedWhen(entry.viewedAt, now);
+        var href = '/jobs/' + encodeURIComponent(entry.id);
+        return '<li class="recently-viewed-item" data-recent-id="' + esc(entry.id) + '">' +
+          '<div class="recently-viewed-card">' +
+            '<a class="recently-viewed-title" href="' + esc(href) + '">' + esc(title) + '</a>' +
+            '<p class="recently-viewed-company">' + esc(bits.filter(Boolean).join(' · ')) +
+              (closed ? ' · <span class="recently-viewed-closed">Closed</span>' : '') + '</p>' +
+            '<div class="recently-viewed-foot">' +
+              '<span class="recently-viewed-time">Viewed <time datetime="' + esc(entry.viewedAt) + '">' + esc(when) + '</time></span>' +
+              '<button type="button" class="recently-viewed-dismiss" data-dismiss-viewed="' + esc(entry.id) + '" aria-label="' + esc('Dismiss ' + title + ' from recently viewed') + '">Dismiss</button>' +
+            '</div>' +
+          '</div>' +
+        '</li>';
+      }).join('\n');
+    }
+    if (recentEmptyEl) recentEmptyEl.hidden = entries.length > 0;
+    if (recentCountEl) {
+      recentCountEl.textContent = entries.length
+        ? entries.length + (entries.length === 1 ? ' role viewed in the last 7 days' : ' roles viewed in the last 7 days') + ' · kept in this browser'
+        : 'No roles viewed in the last 7 days';
+    }
+  }
+
   function render() {
     var matched = getMatchedJobs();
     matchedJobs = matched;
     var statusMap = readStatusMap();
     renderSavedSearches();
+    renderRecentlyViewed();
 
     if (countEl) {
       countEl.textContent = matched.length === 1
@@ -557,6 +639,34 @@
   }
 
   document.addEventListener('click', function (e) {
+    var dismissViewedBtn = e.target && e.target.closest ? e.target.closest('[data-dismiss-viewed]') : null;
+    if (dismissViewedBtn && recentApi) {
+      var viewId = dismissViewedBtn.getAttribute('data-dismiss-viewed');
+      if (!viewId) return;
+      var viewedNow = Date.now();
+      var previousViewed = recentApi.read(window.localStorage, viewedNow);
+      var removedViewed = null;
+      for (var vi = 0; vi < previousViewed.length; vi++) {
+        if (previousViewed[vi].id === viewId) { removedViewed = previousViewed[vi]; break; }
+      }
+      if (!removedViewed) return;
+      recentApi.dismiss(window.localStorage, viewId, viewedNow);
+      lastViewedUndo = { entries: previousViewed };
+      renderRecentlyViewed();
+      var viewedJob = jobsById.get(viewId);
+      var removedLabel = (viewedJob && viewedJob.title) || removedViewed.title || 'role';
+      setRecentlyViewedStatus('Removed “' + removedLabel + '” from recently viewed.', true);
+      return;
+    }
+    var undoViewedBtn = e.target && e.target.closest ? e.target.closest('[data-undo-viewed]') : null;
+    if (undoViewedBtn && recentApi && lastViewedUndo) {
+      var restoredViewed = recentApi.restore(window.localStorage, lastViewedUndo.entries, Date.now());
+      lastViewedUndo = null;
+      renderRecentlyViewed();
+      setRecentlyViewedStatus('Restored ' + restoredViewed.length + (restoredViewed.length === 1 ? ' recently viewed role.' : ' recently viewed roles.'), false);
+      return;
+    }
+
     var renameBtn = e.target && e.target.closest ? e.target.closest('[data-rename-search]') : null;
     if (renameBtn) {
       editingSearchId = renameBtn.getAttribute('data-rename-search');
@@ -630,6 +740,18 @@
     });
   }
 
+  if (recentClearBtn && recentApi) {
+    recentClearBtn.addEventListener('click', function () {
+      var viewedNow = Date.now();
+      var previousViewed = recentApi.read(window.localStorage, viewedNow);
+      if (!previousViewed.length) return;
+      recentApi.clear(window.localStorage);
+      lastViewedUndo = { entries: previousViewed };
+      renderRecentlyViewed();
+      setRecentlyViewedStatus('Cleared ' + previousViewed.length + (previousViewed.length === 1 ? ' recently viewed role.' : ' recently viewed roles.'), true);
+    });
+  }
+
   if (shareBtn) {
     shareBtn.addEventListener('click', function () {
       if (!matchedJobs.length) {
@@ -697,7 +819,10 @@
     if (e.key === null) {
       lastSearchUndo = null;
       editingSearchId = null;
+      lastViewedUndo = null;
       render();
+      setRecentlyViewedStatus('', false);
+      renderRecentlyViewed();
       return;
     }
     if (e.key === SAVED_KEY) {
@@ -708,6 +833,10 @@
       lastSearchUndo = null;
       editingSearchId = null;
       renderSavedSearches();
+    } else if (recentApi && e.key === recentApi.KEY) {
+      lastViewedUndo = null;
+      setRecentlyViewedStatus('', false);
+      renderRecentlyViewed();
     }
   });
 
@@ -725,6 +854,7 @@
   }
 
   renderSavedSearches();
+  renderRecentlyViewed();
   var jobsPromise = fetch('/data/jobs.json', { cache: 'no-store' })
     .then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -737,7 +867,10 @@
       render();
     });
   Promise.all([jobsPromise, loadLinkStatus()]).then(function () {
-    if (jobsLoaded) renderSavedSearches();
+    if (jobsLoaded) {
+      renderSavedSearches();
+      renderRecentlyViewed();
+    }
   }).catch(function () {
     if (countEl) countEl.textContent = 'Unable to load saved jobs right now.';
   });

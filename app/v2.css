@@ -635,3 +635,32 @@ a,button,input,select,textarea {touch-action:manipulation}
   .saved-search-item { padding: 14px; }
   .aj-static .saved-search-actions .btn-inline { flex: 1 1 auto; }
 }
+
+/* Recently viewed rail on /saved: 7-day local history, horizontal snap rail on mobile. */
+.recently-viewed { margin: 24px 0 0; padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-1); }
+.recently-viewed-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; }
+.recently-viewed-head h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.2rem; line-height: 1.25; letter-spacing: -.025em; color: var(--text); }
+.recently-viewed-meta { margin: 0; color: var(--text-2); font-size: .9rem; line-height: 1.5; }
+.recently-viewed-clear { flex: none; }
+.recently-viewed-list { list-style: none; margin: 14px -18px 0; padding: 2px 18px 8px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.recently-viewed-list[hidden] { display: none !important; }
+.recently-viewed-item { flex: 0 0 min(78%, 280px); min-width: 0; display: flex; scroll-snap-align: start; }
+.recently-viewed-card { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); overflow-wrap: anywhere; }
+.recently-viewed-title { color: var(--text); font-size: 1rem; font-weight: 700; line-height: 1.35; text-decoration: none; }
+.recently-viewed-title:hover { color: var(--live); }
+.recently-viewed-company { margin: 0; color: var(--text-2); font-size: .87rem; line-height: 1.5; }
+.recently-viewed-closed { color: var(--dead-fg); font-weight: 600; }
+.recently-viewed-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 6px; }
+.recently-viewed-time { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+.recently-viewed-dismiss { display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 40px; padding: 6px 10px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--text-2); font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+.recently-viewed-dismiss:hover { border-color: var(--dead-bd); background: var(--dead-soft); color: var(--dead-fg); }
+.recently-viewed-empty { margin: 12px 0 0; color: var(--text-2); font-size: .94rem; line-height: 1.6; }
+.recently-viewed-status { margin: 12px 0 0; color: var(--text-2); font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
+.recently-viewed-undo { display: inline-flex; align-items: center; min-height: 36px; margin-left: 4px; padding: 0 4px; border: 0; background: transparent; color: var(--live); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+@media (max-width: 480px) {
+  .recently-viewed { padding: 14px; }
+  .recently-viewed-list { margin: 14px -14px 0; padding: 2px 14px 8px; }
+  .recently-viewed-item { flex-basis: 82%; }
+  .recently-viewed-card { padding: 13px; }
+  .recently-viewed-dismiss { min-height: 44px; }
+}

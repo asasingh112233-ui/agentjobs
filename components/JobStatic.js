@@ -145,7 +145,7 @@ export default function JobStatic({ slug }) {
   const ld = buildJobPostingLd(job, SITE);
 
   return (
-    <main>
+    <main data-job-id={job.id} data-job-title={job.title} data-job-company={job.company}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <div dangerouslySetInnerHTML={{ __html: body }} />
     </main>

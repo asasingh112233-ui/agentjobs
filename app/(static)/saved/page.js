@@ -75,10 +75,23 @@ export default function SavedJobs() {
         <p>No saved jobs yet. Click the star button on any role on the <a href="/">job board</a> to keep a shortlist here in your browser.</p>
         <p className="nav"><a href="/">Browse open roles</a> · <a href="/jobs/remote/">Remote jobs</a></p>
       </section>
+      <section className="recently-viewed" id="recently-viewed" aria-labelledby="recently-viewed-title" hidden>
+        <div className="recently-viewed-head">
+          <div>
+            <h2 id="recently-viewed-title">Recently viewed</h2>
+            <p className="recently-viewed-meta" id="recently-viewed-count" aria-live="polite"></p>
+          </div>
+          <button type="button" id="recently-viewed-clear" className="btn-inline recently-viewed-clear">Clear history</button>
+        </div>
+        <ul id="recently-viewed-list" className="recently-viewed-list" aria-label="Recently viewed roles"></ul>
+        <p id="recently-viewed-empty" className="recently-viewed-empty" hidden>No recently viewed roles in the last 7 days. Roles you open on their job page appear here.</p>
+        <p id="recently-viewed-status" className="recently-viewed-status" role="status" aria-live="polite" hidden></p>
+      </section>
       <noscript>
         <p>Enable JavaScript to view roles saved in your browser.</p>
       </noscript>
       <Script src="/shortlist-share.js" strategy="afterInteractive" />
+      <Script src="/recently-viewed.js" strategy="afterInteractive" />
       <Script src="/saved.js" strategy="afterInteractive" />
     </main>
   );

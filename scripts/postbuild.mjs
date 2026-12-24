@@ -27,10 +27,15 @@ const PAGE_SCRIPTS = {
   'telegram.html': ['https://telegram.org/js/telegram-web-app.js', '/telegram-app.js'],
   'job-alerts.html': ['/job-alerts.js'],
   'resume-checker.html': ['/resume-checker.js'],
-  'saved.html': ['/shortlist-share.js', '/saved.js'],
+  'saved.html': ['/shortlist-share.js', '/recently-viewed.js', '/saved.js'],
   's.html': ['/shortlist-share.js', '/s.js'],
   's/index.html': ['/shortlist-share.js', '/s.js'],
 };
+const JOB_IDS = new Set(JSON.parse(readFileSync('data/jobs.json', 'utf8')).jobs.map((j) => j.id));
+const scriptListFor = (rel) => PAGE_SCRIPTS[rel]
+  || (rel.startsWith('jobs/') && rel.endsWith('.html') && JOB_IDS.has(rel.slice(5, -5))
+    ? ['/recently-viewed.js', '/viewed.js']
+    : null);
 
 const walk = (dir, acc = []) => {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -58,7 +63,7 @@ for (const file of htmlFiles) {
     .replace(/<link[^>]*rel="(?:preload|modulepreload)"[^>]*href="(?:\/_next\/[^"]*|[^"]*\.txt)"[^>]*\/?>/g, '')
     .replace(/<link[^>]*href="(?:\/_next\/[^"]*|[^"]*\.txt)"[^>]*rel="(?:preload|modulepreload)"[^>]*\/?>/g, '');
 
-  const scripts = PAGE_SCRIPTS[rel];
+  const scripts = scriptListFor(rel);
   if (scripts && scripts.length) {
     const missing = scripts.filter(
       (s) => !new RegExp(`<script[^>]*\\bsrc="${escapeRe(s)}"`).test(html),
