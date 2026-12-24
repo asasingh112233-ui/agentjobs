@@ -323,11 +323,17 @@ if (renderer) {
       ctx.font = '500 30px "IBM Plex Sans", sans-serif';
       ctx.fillText(('PATH 0' + (i+1) + ' · AGENTJOBS').toUpperCase(), 52, 108);
       letterSpace(ctx, '0px');
-      ctx.fillStyle = ink; ctx.font = '600 104px "Newsreader", Georgia, serif';
-      const name = bay.name.length > 14 ? bay.name : bay.name;
-      const parts = name.split(' · ');
-      ctx.fillText(parts[0], 52, 250);
-      if (parts[1]) { ctx.font = '500 56px "Newsreader", Georgia, serif'; ctx.fillStyle = dim; ctx.fillText(parts[1], 52, 330); }
+      ctx.fillStyle = ink;
+      const parts = bay.name.split(' · ');
+      let size = 104; ctx.font = '600 ' + size + 'px "Newsreader", Georgia, serif';
+      let lines = wrap(ctx, parts[0], 900, 2);
+      while (lines.some(l => ctx.measureText(l).width > 900) && size > 40) {
+        size -= 8; ctx.font = '600 ' + size + 'px "Newsreader", Georgia, serif';
+        lines = wrap(ctx, parts[0], 900, 2);
+      }
+      let ty = lines.length === 1 ? 250 : 205;
+      for (const ln of lines) { ctx.fillText(ln, 52, ty); ty += Math.round(size * 1.1); }
+      if (parts[1]) { const sz2 = lines.length === 1 ? 56 : 44; ctx.font = '500 ' + sz2 + 'px "Newsreader", Georgia, serif'; ctx.fillStyle = dim; ctx.fillText(parts[1], 52, ty + 20); }
       ctx.fillStyle = dim; ctx.font = '400 42px "IBM Plex Sans", sans-serif';
       ctx.fillText(bay.count + ' verified roles', 52, 470);
       ctx.fillStyle = accent; ctx.font = '500 32px "IBM Plex Sans", sans-serif';
@@ -360,11 +366,18 @@ if (renderer) {
       ctx.font = '500 30px "IBM Plex Sans", sans-serif';
       ctx.fillText(role.company.toUpperCase(), 48, 96);
       letterSpace(ctx, '0px');
-      ctx.fillStyle = ink; ctx.font = '500 58px "Newsreader", Georgia, serif';
-      const lines = wrap(ctx, role.title, 920, 3);
+      ctx.fillStyle = ink;
+      let tsize = 58, lh = 74;
+      ctx.font = '500 ' + tsize + 'px "Newsreader", Georgia, serif';
+      let lines = wrap(ctx, role.title, 920, 3);
+      while (lines.some(l => ctx.measureText(l).width > 920) && tsize > 34) {
+        tsize -= 4; lh = Math.round(tsize * 1.28);
+        ctx.font = '500 ' + tsize + 'px "Newsreader", Georgia, serif';
+        lines = wrap(ctx, role.title, 920, 3);
+      }
       let y = 210;
-      const lh = 74;
-      for (const ln of lines) { ctx.fillText(ln, 48, y); y += lh; }
+      const lh2 = lh;
+      for (const ln of lines) { ctx.fillText(ln, 48, y); y += lh2; }
       ctx.fillStyle = dim; ctx.font = '400 30px "IBM Plex Sans", sans-serif';
       ctx.fillText(role.place, 48, 500);
       ctx.fillStyle = accent; ctx.font = '500 32px "IBM Plex Sans", sans-serif';
@@ -414,9 +427,16 @@ if (renderer) {
       ctx.font = '500 46px "IBM Plex Sans", sans-serif';
       ctx.fillText('THE AI AGENT CAREER HUB', 1024, 220);
       letterSpace(ctx, '0px');
-      ctx.fillStyle = ink; ctx.font = '600 210px "Newsreader", Georgia, serif';
-      ctx.fillText(DATA.stats.roles + ' roles.', 1024, 500);
-      ctx.fillText('No login. No fees.', 1024, 740);
+      ctx.fillStyle = ink;
+      let bs = 210;
+      const bl = [DATA.stats.roles + ' roles.', 'No login. No fees.'];
+      ctx.font = '600 ' + bs + 'px "Newsreader", Georgia, serif';
+      while (bl.some(l => ctx.measureText(l).width > 1720) && bs > 90) {
+        bs -= 12; ctx.font = '600 ' + bs + 'px "Newsreader", Georgia, serif';
+      }
+      const y1 = 500, y2 = y1 + Math.round(bs * 1.14);
+      ctx.fillText(bl[0], 1024, y1);
+      ctx.fillText(bl[1], 1024, y2);
       ctx.fillStyle = accent; ctx.font = '500 54px "IBM Plex Sans", sans-serif';
       ctx.fillText('agent-jobs.pages.dev', 1024, 900);
     };
