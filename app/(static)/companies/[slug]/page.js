@@ -1,7 +1,15 @@
 import { SITE } from '../../../../lib/data';
-import { companyBySlug, companyJobs, companiesAll } from '../../../../lib/companies';
+import { companyBySlug, companyJobs, companiesAll, companyTrust } from '../../../../lib/companies';
 import { jobPath } from '../../../../lib/job-discovery';
 import { esc, escAttr } from '../../../../lib/htmlutil';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function longDate(iso) {
+  const [y, m, d] = String(iso || '').split('-').map(Number);
+  if (!y || !m || !d || m < 1 || m > 12) return String(iso || '');
+  return MONTHS[m - 1] + ' ' + d + ', ' + y;
+}
 
 export function generateStaticParams() {
   return companiesAll().map((c) => ({ slug: c.slug }));
@@ -31,21 +39,40 @@ export default function CompanyPage({ params }) {
     );
   }
   const jobs = companyJobs(c);
+  const trust = companyTrust(jobs);
   const rows = jobs.map((job) => {
     const salary = job.salary ? ' \u00b7 ' + esc(job.salary) : '';
     return '<li><a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a> \u2014 '
       + esc(job.location) + salary + '</li>';
   }).join('\n');
-  const remote = jobs.filter((j) => /remote/i.test(String(j.location || '')) || j.workMode === 'Remote').length;
+  const verifiedLabel = trust.latest
+    ? '<time datetime="' + escAttr(trust.latest) + '">' + esc(longDate(trust.latest)) + '</time>'
+    : '<span>not yet checked</span>';
+  const trustRow = '<div class="company-trust" role="group" aria-label="Company verification summary">'
+    + '<span class="company-trust-item company-trust-open" data-trust="open-roles">'
+    + '<span class="live-dot" aria-hidden="true"></span>'
+    + '<strong class="company-trust-num">' + trust.open + '</strong> <span class="company-trust-label">'
+    + (trust.open === 1 ? 'open role' : 'open roles') + '</span></span>'
+    + '<span class="company-trust-divider" aria-hidden="true"></span>'
+    + '<span class="company-trust-item company-trust-date" data-trust="last-verified">'
+    + '<span class="company-trust-label">last verified</span> ' + verifiedLabel + '</span>'
+    + (trust.remote > 0
+      ? '<span class="company-trust-divider company-trust-extra" aria-hidden="true"></span>'
+        + '<span class="company-trust-item company-trust-extra" data-trust="remote">'
+        + '<strong class="company-trust-num">' + trust.remote + '</strong> '
+        + '<span class="company-trust-label">remote</span></span>'
+      : '')
+    + '</div>\n';
   return (
     <main>
       <div dangerouslySetInnerHTML={{
         __html:
           '<p class="eyebrow">AgentJobs \u00b7 Company</p>\n'
           + '<h1>' + esc(c.name) + '</h1>\n'
-          + '<p class="meta">' + c.open + ' of ' + c.total + ' verified AI agent engineering roles open right now'
-          + (remote > 0 ? ' \u00b7 ' + remote + ' remote' : '')
-          + ' \u00b7 last re-checked ' + esc(c.latest) + '.</p>\n'
+          + trustRow
+          + '<p class="meta">' + trust.open + ' of ' + trust.total + ' verified AI agent engineering roles open right now'
+          + (trust.remote > 0 ? ' \u00b7 ' + trust.remote + ' remote' : '')
+          + '.</p>\n'
           + '<p class="nav"><a href="/companies/">All companies</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/salaries">Salary data</a> \u00b7 <a href="/how-we-verify/">How we verify</a></p>\n'
           + '<ul>\n' + rows + '\n</ul>\n'
           + '<hr />\n'

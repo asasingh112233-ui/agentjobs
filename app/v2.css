@@ -130,7 +130,22 @@ a,button,input,select,textarea {touch-action:manipulation}
 .aj-static .nav {gap:12px;justify-content:flex-start;align-items:center}
 .aj-static .nav a,.aj-legal .back {display:inline-flex;min-height:44px;align-items:center;color:var(--text-2)}
 .aj-static .closed-note,.aj-static .closed-flag {color:var(--dead-fg)}
+/* Company page trust row: open-role count + last verified date, from the company's own roles. */
+.company-trust {display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 16px;padding:14px 16px;border:1px solid var(--live-bd);border-radius:14px;background:var(--live-soft);color:var(--text)}
+.company-trust-item {display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;line-height:1.35}
+.company-trust-num {font-size:1.4rem;line-height:1;font-weight:750;letter-spacing:-.035em;color:var(--live);font-variant-numeric:tabular-nums}
+.company-trust-label {font-size:12.5px;font-weight:650;color:var(--text-2)}
+.company-trust-date time {font-size:.95rem;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.company-trust .live-dot {width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 0 4px var(--live-soft);flex:none}
+.company-trust-divider {width:1px;align-self:stretch;min-height:24px;background:var(--live-bd)}
 @media(min-width:760px){.aj-static {padding:64px 32px}.aj-static>ul {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){
+ .company-trust {gap:10px 12px;padding:12px 14px}
+ .company-trust-divider {display:none}
+ .company-trust-open {flex:1 1 100%}
+ .company-trust-date {flex:1 1 100%}
+ .company-trust-extra {flex:1 1 auto}
+}
 /* Legal and recovery views retain the exact existing text and links. */
 .aj-legal {padding:32px 16px;line-height:1.75}
 .aj-legal main {max-width:780px;margin:auto;background:var(--surface-1);border:1px solid var(--border);border-radius:22px;padding:24px;overflow-wrap:anywhere}
