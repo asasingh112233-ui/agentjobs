@@ -578,9 +578,10 @@ if (FAILP !== 'js') (async function micro2() {
     if (BOARD) {
       const fmt = d => { const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const m = /\d{4}-\d{2}-\d{2}/.exec(d); return m ? M[+m[0].slice(5,7)-1] + ' ' + (+m[0].slice(8,10)) + ' ' + m[0].slice(0,4) : d; };
       const s = BOARD.stats || {};
-      if (s.roles) $('c-roles').textContent = s.roles;
-      if (s.companies) $('c-companies').textContent = s.companies;
-      if (s.hand) $('c-hand').textContent = s.hand;
+      const fmt = n => Number(String(n).replace(/[^0-9.]/g, '')).toLocaleString('en-US');
+      if (s.roles) $('c-roles').textContent = fmt(s.roles);
+      if (s.companies) $('c-companies').textContent = fmt(s.companies);
+      if (s.hand) $('c-hand').textContent = fmt(s.hand);
       const asof = fmt(s.asOf || BOARD.recheckedOn || '');
       if (asof) { $('asof').textContent = asof; const f = $('f-asof'); if (f) f.textContent = asof; }
       (BOARD.worlds || []).forEach(w => {
@@ -700,7 +701,9 @@ if (FAILP !== 'js') (async function micro2() {
   try {
     const btn = $('save-search'), dock = $('dock');
     if (btn && dock) {
-      btn.hidden = false;
+      const revealSave = () => { btn.hidden = false; };
+      dock.addEventListener('input', revealSave);
+      ['ex-focus','ex-where','ex-pay'].forEach(id => { const el = $(id); if (el) el.addEventListener('change', revealSave); });
       btn.addEventListener('click', () => {
         const F = $('ex-focus'), W = $('ex-where'), P = $('ex-pay');
         const q = dock.value.trim();
