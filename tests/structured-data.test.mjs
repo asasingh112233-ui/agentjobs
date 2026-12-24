@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
+import { buildJobPostingLd } from '../lib/job-ld.mjs';
 
 const SITE = 'https://agent-jobs.pages.dev';
 const data = JSON.parse(readFileSync('out/data/jobs.json', 'utf-8'));
@@ -27,6 +28,38 @@ describe('structured data', () => {
       if (!org.url || !/^https:\/\//.test(org.url)) failures.push(`${slug}: url`);
     }
     expect(failures).toEqual([]);
+  });
+
+  it('every exported role has one accurate JobPosting with actual listing dates and remote flags', () => {
+    const failures = [];
+    for (const job of jobs) {
+      const html = readFileSync(`out/jobs/${job.id}.html`, 'utf-8');
+      const postings = ldBlocks(html).filter((x) => x['@type'] === 'JobPosting');
+      if (postings.length !== 1) { failures.push(`${job.id}: JobPosting count ${postings.length}`); continue; }
+      const ld = postings[0];
+      const posted = (job.publishedAt || job.datePosted || job.firstSeenAt || job.verifiedAt).slice(0, 10);
+      const remote = job.workMode.trim().toLowerCase() === 'remote';
+      const dates = [job.closedAt, job.validThrough, job.expiresAt, job.closeDate].filter(Boolean).map((d) => d.slice(0, 10)).sort();
+      if (ld['@context'] !== 'https://schema.org' || ld.title !== job.title || ld.datePosted !== posted) failures.push(`${job.id}: context/title/date`);
+      if (ld.hiringOrganization?.name !== job.company || ld.hiringOrganization?.['@type'] !== 'Organization') failures.push(`${job.id}: hiringOrganization`);
+      if (ld.url !== `${SITE}/jobs/${job.id}` || ld.identifier?.value !== job.id) failures.push(`${job.id}: canonical/identifier`);
+      if (remote ? ld.jobLocationType !== 'TELECOMMUTE' : ld.jobLocationType !== undefined) failures.push(`${job.id}: remote flag`);
+      if (ld.validThrough !== dates[0]) failures.push(`${job.id}: expiry`);
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it('uses source date first, then recorded board date, and handles close dates without invention', () => {
+    const job = { id: 'example', company: 'Example', title: 'Example role', summary: 'Example', employmentType: 'Full-time', workMode: 'Hybrid', location: 'Example location', verifiedAt: '2026-12-20' };
+    expect(buildJobPostingLd(job).datePosted).toBe('2026-12-20');
+    expect(buildJobPostingLd({ ...job, firstSeenAt: '2026-12-19T10:00:00Z' }).datePosted).toBe('2026-12-19');
+    const ld = buildJobPostingLd({ ...job, publishedAt: '2026-12-01', firstSeenAt: '2026-12-19', closedAt: '2026-12-21', expiresAt: '2027-01-01' });
+    expect(ld.datePosted).toBe('2026-12-01');
+    expect(ld.validThrough).toBe('2026-12-21');
+    expect(ld.jobLocationType).toBeUndefined();
+    expect(ld.jobLocation.address).toBe(job.location);
+    expect(buildJobPostingLd(job).validThrough).toBeUndefined();
+    expect(buildJobPostingLd({ ...job, verifiedAt: '2026-02-31' }).datePosted).toBeUndefined();
   });
 
   it('every job page carries BreadcrumbList JSON-LD alongside JobPosting', () => {
