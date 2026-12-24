@@ -32,7 +32,9 @@ async function loadBoard() {
 const FAILP = new URLSearchParams(location.search).get('fail');
 const MQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 let rm = MQ.matches;
+if (rm) document.body.classList.add('rm');
 if (FAILP === 'reduce') { rm = true; document.body.classList.add('rm'); }
+try { MQ.addEventListener && MQ.addEventListener('change', function (e) { if (e.matches) { rm = true; document.body.classList.add('rm'); } }); } catch (e) {}
 const goFlat = () => { document.body.classList.remove('scene-ok'); };
 
 /* ---- micro-interactions: run whenever JS runs at all (even without WebGL) ---- */
@@ -590,7 +592,7 @@ if (FAILP !== 'js') (async function micro2() {
           if (!med) return;
           mb.querySelector('b').textContent = '$' + Math.round(med / 1000) + 'K';
           const t = mb.querySelector('.mb-track i'); if (t && hi > lo) t.style.left = Math.round(((med - lo) / (hi - lo)) * 100) + '%';
-          const txt = mb.querySelectorAll('span'); if (txt[2]) txt[2].textContent = 'where posted (' + w.postedBands + ' bands) · $' + Math.round(lo / 1000) + 'K–$' + Math.round(hi / 1000) + 'K';
+          const txt = mb.querySelectorAll('span'); if (txt[2]) txt[2].textContent = 'US$ posted (' + w.postedBands + ' bands) · $' + Math.round(lo / 1000) + 'K–$' + Math.round(hi / 1000) + 'K';
         });
         const k = document.querySelectorAll('.kicker');
         const label = w.label.toLowerCase().split(' ')[0];
