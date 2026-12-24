@@ -1,0 +1,27 @@
+name: IndexNow after production deploy
+
+# Cloudflare Pages production follows next. Main and preview branches must not ping.
+on:
+  push:
+    branches: [next]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: true
+
+jobs:
+  notify:
+    if: github.ref == 'refs/heads/next'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify live commit and notify IndexNow
+        run: node scripts/indexnow-after-deploy.mjs "${{ github.sha }}"

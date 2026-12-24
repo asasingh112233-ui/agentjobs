@@ -6,6 +6,8 @@
 // (Pages serves the extensionless form directly), legal pages use /privacy and
 // /terms, and /404.html is never listed.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { roleLastmod } from '../lib/role-lastmod.mjs';
 import { topRegions } from '../lib/regions.mjs';
 
 const SITE = 'https://agent-jobs.pages.dev';
@@ -46,16 +48,25 @@ const urls = [
   ...['saved', 'api', 'mcp', 'resume-checker', 'job-alerts', 'salaries', 'about', 'contact'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
   { loc: SITE + '/privacy', lastmod: today },
   { loc: SITE + '/terms', lastmod: today },
-  ...jobs.map((j) => ({ loc: SITE + '/jobs/' + j.id, lastmod: String(j.verifiedAt || '').slice(0, 10) || today })),
+  ...jobs.map((j) => ({ loc: SITE + '/jobs/' + j.id, lastmod: roleLastmod(j) })),
 ];
 
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
   + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-  + urls.map((u) => '  <url><loc>' + u.loc + '</loc><lastmod>' + u.lastmod + '</lastmod></url>').join('\n')
+  + urls.map((u) => '  <url><loc>' + u.loc + '</loc>' + (u.lastmod ? '<lastmod>' + u.lastmod + '</lastmod>' : '') + '</url>').join('\n')
   + '\n</urlset>\n';
 
 writeFileSync('public/sitemap.xml', xml);
-if (existsSync('out')) writeFileSync('out/sitemap.xml', xml);
+if (existsSync('out')) {
+  writeFileSync('out/sitemap.xml', xml);
+  // Cloudflare Pages sets CF_PAGES_COMMIT_SHA on each build. Publish it so
+  // a separate CI job can prove the exact commit is live before notifying.
+  let sha = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
+  if (!sha) {
+    try { sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch {}
+  }
+  if (/^[a-f0-9]{40}$/.test(sha)) writeFileSync('out/deployment-sha.txt', sha + '\n');
+}
 console.log('sitemap regenerated:', urls.length, 'urls');
 
 // llms.txt: the count line stays derived from the dataset.
