@@ -28,6 +28,8 @@ describe('search results summary and active-filter chips', () => {
     const list = doc.querySelector('#list');
 
     expect(count.getAttribute('aria-live')).toBe('polite');
+    expect(count.getAttribute('role')).toBe('status');
+    expect(count.getAttribute('aria-atomic')).toBe('true');
     expect(count.textContent).toBe(`${domData.jobs.length} roles match`);
     expect(chips.textContent).toBe('');
     expect(doc.querySelector('.meta-row').compareDocumentPosition(list) & w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -48,5 +50,25 @@ describe('search results summary and active-filter chips', () => {
     chips.querySelector('[data-remove-filter="salary"]').click();
     expect(count.textContent).toBe(`${domData.jobs.length} roles match`);
     expect(chips.textContent).toBe('');
+  });
+
+  it('does not replace identical live counts and restores keyboard focus when filters are removed', async () => {
+    const w = loadBoard();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const doc = w.document;
+    const count = doc.querySelector('#count');
+    const original = count.firstChild;
+    w.render(true);
+    expect(count.firstChild).toBe(original);
+    doc.querySelector('#mode-pills [data-mode="Remote"]').click();
+    doc.querySelector('#fsalary').value = '150';
+    doc.querySelector('#fsalary').dispatchEvent(new w.Event('change'));
+    const mode = doc.querySelector('[data-remove-filter="mode"]');
+    mode.focus();
+    mode.click();
+    expect(doc.activeElement.dataset.removeFilter).toBe('salary');
+    doc.activeElement.click();
+    expect(doc.activeElement.id).toBe('q');
+    expect(count.textContent).toBe(`${domData.jobs.length} roles match`);
   });
 });

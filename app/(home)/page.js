@@ -174,7 +174,7 @@ export default function Home() {
                 <label className="field-label" htmlFor="q">Search Roles</label>
                 <div className="search-box" id="q-box">
                   <svg className="icon-search" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-                  <input id="q" name="q" className="field" type="search" placeholder="Search roles, companies, stack…" autoComplete="off" />
+                  <input id="q" name="q" className="field" type="search" aria-controls="list featured-list" placeholder="Search roles, companies, stack…" autoComplete="off" />
                   <kbd className="search-kbd" id="q-kbd" aria-hidden="true">/</kbd>
                   <button type="button" className="search-clear" id="q-clear" aria-label="Clear search">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
@@ -268,7 +268,7 @@ export default function Home() {
 
           <div className="meta-row">
             <div className="results-line">
-              <span className="result-count tnum" id="count" aria-live="polite"><strong className="tnum">{SSR_JOBS.length}</strong> roles match</span>
+              <span className="result-count tnum" id="count" role="status" aria-live="polite" aria-atomic="true"><strong className="tnum">{SSR_JOBS.length}</strong> roles match</span>
               <div className="filter-chips" id="active-filters" aria-label="Active filters"></div>
             </div>
             <span className="mono-meta tnum" id="updated" suppressHydrationWarning>Dataset verified {SSR_UPDATED}</span>

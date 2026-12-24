@@ -204,6 +204,8 @@ describe('accessibility: app/v2.css theme token WCAG contrast & focus styles', (
     expect(v2Css).toMatch(/:focus-visible\s*\{[^}]*outline\s*:\s*2px\s+solid\s+var\(--live\)/);
     expect(v2Css).toMatch(/\.skip-link:focus[^{]*\{[^}]*transform\s*:\s*translateY\(0\)/);
     expect(v2Css).toMatch(/\.cmdk-input:focus-visible\s*\{[^}]*outline\s*:/);
+    expect(v2Css).toMatch(/a:focus-visible, button:focus-visible, input:focus-visible,[\s\S]*?outline: 3px solid var\(--live\)/);
+    expect(v2Css).toContain('@media (forced-colors: active)');
   });
 
   for (const [themeName, tokens] of [['dark (emerald)', dark], ['light', light]]) {

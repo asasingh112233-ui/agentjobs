@@ -1665,10 +1665,20 @@ function activeFilterChips() {
 function renderActiveFilterChips(chips) {
   const el = $('#active-filters');
   if (!el) return;
-  el.innerHTML = chips.map((chip) => (
+  const focused = document.activeElement;
+  const focusedKey = focused && el.contains(focused) ? focused.dataset.removeFilter : null;
+  const oldIndex = focusedKey ? Array.from(el.querySelectorAll('button')).indexOf(focused) : -1;
+  const html = chips.map((chip) => (
     `<button type="button" class="filter-chip" data-remove-filter="${esc(chip.key)}" aria-label="Remove filter: ${esc(chip.label)}" title="Remove ${esc(chip.label)}">`
     + `<span>${esc(chip.label)}</span><span class="filter-chip-x" aria-hidden="true">×</span></button>`
   )).join('');
+  if (el.innerHTML !== html) el.innerHTML = html;
+  if (focusedKey && !el.contains(document.activeElement)) {
+    const buttons = Array.from(el.querySelectorAll('button'));
+    const target = buttons.find((button) => button.dataset.removeFilter === focusedKey)
+      || buttons[Math.min(oldIndex, buttons.length - 1)] || $('#q');
+    if (target && !target.disabled) target.focus();
+  }
 }
 
 function removeFilter(key) {
@@ -1688,7 +1698,16 @@ function updateCountDisplay(matched, total) {
   const el = $('#count');
   const chips = activeFilterChips();
   if (el) {
-    el.innerHTML = `<strong class="tnum">${numFmt.format(matched)}</strong> roles match${chips.length ? ':' : ''}`;
+    const suffix = ' roles match' + (chips.length ? ':' : '');
+    const count = numFmt.format(matched);
+    // Preserve the live-region node, and do not announce identical counts
+    // again when an unrelated control or sort order re-renders the results.
+    if (el.textContent !== count + suffix) {
+      const strong = document.createElement('strong');
+      strong.className = 'tnum';
+      strong.textContent = count;
+      el.replaceChildren(strong, document.createTextNode(suffix));
+    }
   }
   renderActiveFilterChips(chips);
 }

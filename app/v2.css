@@ -295,3 +295,27 @@ a,button,input,select,textarea {touch-action:manipulation}
   .saved-chip { margin-left: 0; }
   #jobs-board, #about { scroll-margin-top: 140px; }
 }
+
+/* Accessible keyboard focus: two contrasting bands remain visible on filled
+   buttons, cards and both themes. Keep the search ring within its wrapper. */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--live);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.search-box:has(#q:focus-visible) {
+  outline: 3px solid var(--live);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.search-box #q:focus-visible { outline: 2px solid var(--live); outline-offset: -2px; }
+@media (forced-colors: active) {
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+  textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+}
