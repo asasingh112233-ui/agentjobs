@@ -7,7 +7,7 @@
 const BOARD_V = (document.querySelector('script[type="module"][src*="walk-scene.js"]') || {}).src ? (new URL(document.querySelector('script[type="module"][src*="walk-scene.js"]').src).searchParams.get('v') || '0') : '0';
 let DATA = null;
 function adaptBoard(B) {
-  const COLORS = {'w-agents':0xffa14d,'w-mcp':0xb48cff,'w-evals':0x4de3b2,'w-infra':0x6ea8ff,'w-remote':0xffa07a};
+  const COLORS = {'w-agents':0x59c94d,'w-mcp':0x59c94d,'w-evals':0x59c94d,'w-infra':0x59c94d,'w-remote':0x59c94d};
   const d = {
     stats: B.stats,
     worlds: (B.worlds || []).map(w => ({
@@ -130,7 +130,7 @@ else (async function scene3d() {
   const cam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.1, 320);
   scene.add(new THREE.HemisphereLight(0x93a7c9, 0x05070d, 1.0));
   const key = new THREE.DirectionalLight(0xdde6ff, 0.5); key.position.set(6, 14, 10); scene.add(key);
-  const dusk = new THREE.DirectionalLight(0xffa15e, 0.35); dusk.position.set(-10, 6, 40); scene.add(dusk);
+  const dusk = new THREE.DirectionalLight(0x9fd4ff, 0.35); dusk.position.set(-10, 6, 40); scene.add(dusk);
 
   /* deterministic rand so the set rebuilds identically */
   function mulberry(seed) { return function() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -196,7 +196,7 @@ else (async function scene3d() {
   });
   /* approach: light poles + reflecting pool */
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.4, metalness: 0.7 });
-  const headMat = new THREE.MeshBasicMaterial({ color: 0xffd9a8 });
+  const headMat = new THREE.MeshBasicMaterial({ color: 0xdde6ff });
   for (let k = 0; k < 5; k++) { const zz = 16 + k * 12; [-7, 7].forEach(x => {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 4.2, 6), poleMat); pole.position.set(x, 2.1, zz); scene.add(pole);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), headMat); head.position.set(x, 4.4, zz); scene.add(head);
@@ -282,14 +282,14 @@ else (async function scene3d() {
     grp.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: 0.38 })));
     const sp = new Float32Array(40 * 3);
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-    const signals = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffe3c2, size: 0.17, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const signals = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xdde6ff, size: 0.17, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
     grp.add(signals);
     return { grp, nodes, edges, sp, sg, sig: Array.from({ length: 40 }, (_, k) => [edges[k % edges.length], (k * 0.19) % 1]) };
   }
   /* --- centrepiece 2: holographic tool network (MCP) --- */
   function toolRing(z, color) {
     const grp = new THREE.Group(); grp.position.set(0, 4.4, z); scene.add(grp);
-    grp.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 0), new THREE.MeshBasicMaterial({ color: 0xd9c8ff, wireframe: true })));
+    grp.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 0), new THREE.MeshBasicMaterial({ color: 0x9fd4ff, wireframe: true })));
     grp.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.35 })));
     const rnd = mulberry(11);
     for (let i = 0; i < 12; i++) {
@@ -361,7 +361,7 @@ else (async function scene3d() {
       lp[i * 3] = r2 * Math.sin(th) * Math.cos(ph); lp[i * 3 + 1] = r2 * Math.cos(th); lp[i * 3 + 2] = r2 * Math.sin(th) * Math.sin(ph);
     }
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(lp, 3));
-    grp.add(new THREE.Points(lg, new THREE.PointsMaterial({ color: 0xffc9a3, size: 0.05, transparent: true, opacity: 0.9 })));
+    grp.add(new THREE.Points(lg, new THREE.PointsMaterial({ color: 0x9fd4ff, size: 0.05, transparent: true, opacity: 0.9 })));
     const ring = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.02, 8, 64), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.5 }));
     ring.rotation.x = Math.PI / 2.6; grp.add(ring);
     return { grp };
@@ -431,8 +431,8 @@ else (async function scene3d() {
   } catch (e) { /* skip */ }
   const hallWall = new THREE.Mesh(new THREE.PlaneGeometry(22, 8.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hallCv), transparent: true }));
   hallWall.position.set(0, 4.6, PATH_END - 6); scene.add(hallWall);
-  const hallLight = new THREE.PointLight(0xffd9a8, 30, 34, 1.7); hallLight.position.set(0, 6, HALL_Z - 8); scene.add(hallLight);
-  const chandMat = new THREE.MeshBasicMaterial({ color: 0xffd9a8 });
+  const hallLight = new THREE.PointLight(0xdde6ff, 30, 34, 1.7); hallLight.position.set(0, 6, HALL_Z - 8); scene.add(hallLight);
+  const chandMat = new THREE.MeshBasicMaterial({ color: 0xdde6ff });
   for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; const s = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), chandMat); s.position.set(Math.cos(a) * 3.2, 8.1, HALL_Z - 8 + Math.sin(a) * 3.2); scene.add(s); }
 
   /* drifting motes through the whole walk */
