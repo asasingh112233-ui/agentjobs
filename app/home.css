@@ -2223,3 +2223,15 @@
 .campus-cta { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 600; color: #3fb97e; }
 @media (max-width: 720px) { .campus-entry { flex-direction: column; align-items: flex-start; } .campus-entry img { width: 100%; max-width: 420px; } }
 @media (prefers-reduced-motion: reduce) { .campus-entry { transition: none; } .campus-entry:hover { transform: none; } }
+
+
+  /* Real brand marks inside company tiles: generated locally (scripts/gen-logos.mjs),
+     letter fallback if the image fails (app.js adds .is-fallback on the tile). */
+  .co-tile.has-logo, .sheet-logo.has-logo { background: #f4f2ec; box-shadow: inset 0 0 0 1px var(--border); padding: 7px; }
+  .sheet-logo.has-logo { padding: 4px; }
+  .co-tile.has-logo.co-tile-dark, .sheet-logo.has-logo.co-tile-dark { background: var(--surface-3); }
+  .co-tile .co-logo, .sheet-logo .co-logo { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+  .co-tile-fallback { display: none; }
+  .co-tile.is-fallback .co-logo, .sheet-logo.is-fallback .co-logo { display: none; }
+  .co-tile.is-fallback .co-tile-fallback, .sheet-logo.is-fallback .co-tile-fallback { display: inline; }
+  .aj-home .sheet-logo.has-logo { background: #f4f2ec; color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }

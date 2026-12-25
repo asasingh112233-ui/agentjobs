@@ -1,0 +1,718 @@
+[
+ {
+  "company": "Airbnb",
+  "domain": "airbnb.com",
+  "asset": "public/logos/airbnb.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/airbnb",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Airbnb"
+ },
+ {
+  "company": "Anthropic",
+  "domain": "anthropic.com",
+  "asset": "public/logos/anthropic.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/anthropic",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Anthropic"
+ },
+ {
+  "company": "Arize AI",
+  "domain": "arize.com",
+  "asset": "public/logos/arize-ai.png",
+  "source": "company site",
+  "url": "https://www.arize.com/icon1.png?icon1.1-a3d0erd912w.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Awin",
+  "domain": "awin.com",
+  "asset": "public/logos/awin.png",
+  "source": "company site",
+  "url": "https://www.awin.com/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Axiom",
+  "domain": "axiomlaw.com",
+  "asset": "public/favicons/axiom.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "B12",
+  "domain": "b12.io",
+  "asset": "public/logos/b12.png",
+  "source": "company site",
+  "url": "https://www.b12.io/icons/icon-512x512.png?v=100b1f9bca2118149793746540052dd5",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Baseten",
+  "domain": "baseten.co",
+  "asset": "public/favicons/baseten.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Binance",
+  "domain": "binance.com",
+  "asset": "public/logos/binance.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/binance",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Binance"
+ },
+ {
+  "company": "Boschgroup",
+  "domain": "bosch.com",
+  "asset": "public/logos/boschgroup.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/bosch",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Bosch"
+ },
+ {
+  "company": "Braintrust",
+  "domain": "braintrust.dev",
+  "asset": "public/favicons/braintrust.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Browserbase",
+  "domain": "browserbase.com",
+  "asset": "public/favicons/browserbase.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Cartesia",
+  "domain": "cartesia.ai",
+  "asset": "public/logos/cartesia.png",
+  "source": "company site",
+  "url": "https://www.cartesia.ai/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Clay",
+  "domain": "clay.com",
+  "asset": "public/logos/clay.png",
+  "source": "company site",
+  "url": "https://cdn.prod.website-files.com/61477f2c24a826836f969afe/6a3a92ab2ebcb50096cbd51a_dot-com_favicon_2026_512.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Cline",
+  "domain": "cline.bot",
+  "asset": "public/logos/cline.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/cline",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Cline"
+ },
+ {
+  "company": "Cloudflare",
+  "domain": "cloudflare.com",
+  "asset": "public/logos/cloudflare.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/cloudflare",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Cloudflare"
+ },
+ {
+  "company": "Coface",
+  "domain": "coface.com",
+  "asset": "public/favicons/coface.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Cognition",
+  "domain": "cognition.ai",
+  "asset": "public/logos/cognition.png",
+  "source": "company site",
+  "url": "https://www.cognition.ai/apple-icon.png?apple-icon.2vd5jpapltaen.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Cohere",
+  "domain": "cohere.com",
+  "asset": "public/logos/cohere.png",
+  "source": "company site",
+  "url": "https://www.cohere.com/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Coinbase",
+  "domain": "coinbase.com",
+  "asset": "public/logos/coinbase.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/coinbase",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Coinbase"
+ },
+ {
+  "company": "Composio",
+  "domain": "composio.dev",
+  "asset": "public/logos/composio.png",
+  "source": "company site",
+  "url": "https://www.composio.dev/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Coupang",
+  "domain": "coupang.com",
+  "asset": "public/favicons/coupang.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Cred",
+  "domain": "cred.club",
+  "asset": "public/favicons/cred.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Databricks",
+  "domain": "databricks.com",
+  "asset": "public/logos/databricks.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/databricks",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Databricks"
+ },
+ {
+  "company": "Decagon",
+  "domain": "decagon.ai",
+  "asset": "public/favicons/decagon.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Deepgram",
+  "domain": "deepgram.com",
+  "asset": "public/logos/deepgram.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/deepgram",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Deepgram"
+ },
+ {
+  "company": "Dropbox",
+  "domain": "dropbox.com",
+  "asset": "public/logos/dropbox.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/dropbox",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Dropbox"
+ },
+ {
+  "company": "Duolingo",
+  "domain": "duolingo.com",
+  "asset": "public/logos/duolingo.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/duolingo",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Duolingo"
+ },
+ {
+  "company": "Dust",
+  "domain": "dust.tt",
+  "asset": "public/logos/dust.png",
+  "source": "company site",
+  "url": "https://www.dust.tt/static/AppIcon_228.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "E2B",
+  "domain": "e2b.dev",
+  "asset": "public/logos/e2b.png",
+  "source": "company site",
+  "url": "https://www.e2b.dev/icon2.png?icon2.2h_70q4cu8mj-.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Elastic",
+  "domain": "elastic.co",
+  "asset": "public/logos/elastic.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/elastic",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Elastic"
+ },
+ {
+  "company": "ElevenLabs",
+  "domain": "elevenlabs.io",
+  "asset": "public/logos/elevenlabs.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/elevenlabs",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==ElevenLabs"
+ },
+ {
+  "company": "Emarketer",
+  "domain": "emarketer.com",
+  "asset": "public/favicons/emarketer.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Exa",
+  "domain": "exa.ai",
+  "asset": "public/logos/exa.png",
+  "source": "company site",
+  "url": "https://www.exa.ai/apple-touch-icon.png?v=2026-12-01",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Factory",
+  "domain": "factory.com",
+  "asset": "public/logos/factory.png",
+  "source": "company site",
+  "url": "https://www.factory.com/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Figma",
+  "domain": "figma.com",
+  "asset": "public/logos/figma.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/figma",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Figma"
+ },
+ {
+  "company": "Firecrawl",
+  "domain": "firecrawl.dev",
+  "asset": "public/favicons/firecrawl.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Fireworks AI",
+  "domain": "fireworks.ai",
+  "asset": "public/logos/fireworks-ai.png",
+  "source": "company site",
+  "url": "https://www.fireworks.ai/apple-icon.png?7a21affc7a2d4744",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Flexport",
+  "domain": "flexport.com",
+  "asset": "public/logos/flexport.png",
+  "source": "company site",
+  "url": "https://www.flexport.com/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Glean",
+  "domain": "glean.com",
+  "asset": "public/favicons/glean.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Gradle",
+  "domain": "gradle.org",
+  "asset": "public/logos/gradle.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/gradle",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Gradle"
+ },
+ {
+  "company": "Granola",
+  "domain": "granola.ai",
+  "asset": "public/logos/granola.png",
+  "source": "company site",
+  "url": "https://www.granola.ai/favicon/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Harvey",
+  "domain": "harvey.ai",
+  "asset": "public/favicons/harvey.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Hmgroup",
+  "domain": "hmgroup.com",
+  "asset": "public/logos/hmgroup.png",
+  "source": "company site",
+  "url": "https://www.hmgroup.com/wp-content/uploads/2025/01/hm-group-fav-ico-400x400.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Hoyoverse",
+  "domain": "hoyoverse.com",
+  "asset": "public/favicons/hoyoverse.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Hugging Face",
+  "domain": "huggingface.co",
+  "asset": "public/logos/hugging-face.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/huggingface",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Hugging Face"
+ },
+ {
+  "company": "Langchain",
+  "domain": "langchain.com",
+  "asset": "public/logos/langchain.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/langchain",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==LangChain"
+ },
+ {
+  "company": "Letta",
+  "domain": "letta.com",
+  "asset": "public/favicons/letta.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Linear",
+  "domain": "linear.app",
+  "asset": "public/logos/linear.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/linear",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Linear"
+ },
+ {
+  "company": "LiveKit",
+  "domain": "livekit.com",
+  "asset": "public/logos/livekit.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/livekit",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==LiveKit"
+ },
+ {
+  "company": "LlamaIndex",
+  "domain": "llamaindex.ai",
+  "asset": "public/logos/llamaindex.png",
+  "source": "company site",
+  "url": "https://www.llamaindex.ai/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Lyft",
+  "domain": "lyft.com",
+  "asset": "public/logos/lyft.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/lyft",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Lyft"
+ },
+ {
+  "company": "Mastra",
+  "domain": "mastra.ai",
+  "asset": "public/logos/mastra.png",
+  "source": "company site",
+  "url": "https://www.mastra.ai/favicon/new-brand/icon-512.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Meesho",
+  "domain": "meesho.com",
+  "asset": "public/favicons/meesho.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Metgroup",
+  "domain": "metgroup.com",
+  "asset": "public/logos/metgroup.png",
+  "source": "company site",
+  "url": "https://www.metgroup.com/wp-content/uploads/2022/01/metropolitan-group-squarelogo-1461849093816.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Mistral AI",
+  "domain": "mistral.ai",
+  "asset": "public/logos/mistral-ai.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/mistralai",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Mistral AI"
+ },
+ {
+  "company": "Modal",
+  "domain": "modal.com",
+  "asset": "public/logos/modal.png",
+  "source": "company site",
+  "url": "https://www.modal.com/assets/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Mongodb",
+  "domain": "mongodb.com",
+  "asset": "public/logos/mongodb.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/mongodb",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==MongoDB"
+ },
+ {
+  "company": "Mui",
+  "domain": "mui.com",
+  "asset": "public/logos/mui.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/mui",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==MUI"
+ },
+ {
+  "company": "Notion",
+  "domain": "notion.com",
+  "asset": "public/logos/notion.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/notion",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Notion"
+ },
+ {
+  "company": "OpenAI",
+  "domain": "openai.com",
+  "asset": "public/logos/openai.png",
+  "source": "company site",
+  "url": "https://www.openai.com/apple-icon.png?apple-icon.3o0tf8iy4mx7y.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "OpenRouter",
+  "domain": "openrouter.ai",
+  "asset": "public/logos/openrouter.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/openrouter",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==OpenRouter"
+ },
+ {
+  "company": "Palantir",
+  "domain": "palantir.com",
+  "asset": "public/logos/palantir.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/palantir",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Palantir"
+ },
+ {
+  "company": "Perplexity",
+  "domain": "perplexity.ai",
+  "asset": "public/logos/perplexity.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/perplexity",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Perplexity"
+ },
+ {
+  "company": "Pinterest",
+  "domain": "pinterest.com",
+  "asset": "public/logos/pinterest.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/pinterest",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Pinterest"
+ },
+ {
+  "company": "Poolside",
+  "domain": "poolside.ai",
+  "asset": "public/favicons/poolside.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Ramp",
+  "domain": "ramp.com",
+  "asset": "public/logos/ramp.png",
+  "source": "company site",
+  "url": "https://www.ramp.com/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Relevance AI",
+  "domain": "relevanceai.com",
+  "asset": "public/favicons/relevance-ai.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Replit",
+  "domain": "replit.com",
+  "asset": "public/logos/replit.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/replit",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Replit"
+ },
+ {
+  "company": "Robinhood",
+  "domain": "robinhood.com",
+  "asset": "public/logos/robinhood.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/robinhood",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Robinhood"
+ },
+ {
+  "company": "Scale AI",
+  "domain": "scale.com",
+  "asset": "public/logos/scale-ai.png",
+  "source": "company site",
+  "url": "https://www.scale.com/static/global/favicon/v3/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Scout24",
+  "domain": "scout24.com",
+  "asset": "public/logos/scout24.png",
+  "source": "company site",
+  "url": "https://www.scout24.com/_assets/0fc4c476ba417208cc581328d051a35d/Favicons/Scout24/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Seesaw",
+  "domain": "seesaw.me",
+  "asset": "public/logos/seesaw.png",
+  "source": "company site",
+  "url": "https://seesaw.com/wp-content/uploads/2020/02/seesaw-favicon-300x300.jpg",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Sgs",
+  "domain": "sgs.com",
+  "asset": "public/logos/sgs.png",
+  "source": "company site",
+  "url": "https://www.sgs.com/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Sierra",
+  "domain": "sierra.ai",
+  "asset": "public/favicons/sierra.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Sofi",
+  "domain": "sofi.com",
+  "asset": "public/favicons/sofi.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Squarespace",
+  "domain": "squarespace.com",
+  "asset": "public/logos/squarespace.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/squarespace",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Squarespace"
+ },
+ {
+  "company": "StackBlitz",
+  "domain": "stackblitz.com",
+  "asset": "public/logos/stackblitz.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/stackblitz",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==StackBlitz"
+ },
+ {
+  "company": "Stripe",
+  "domain": "stripe.com",
+  "asset": "public/logos/stripe.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/stripe",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Stripe"
+ },
+ {
+  "company": "Temporal",
+  "domain": "temporal.io",
+  "asset": "public/logos/temporal.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/temporal",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Temporal"
+ },
+ {
+  "company": "Together AI",
+  "domain": "together.ai",
+  "asset": "public/favicons/together-ai.png",
+  "source": "existing favicon cache",
+  "url": "(cached Dec 24)",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Twilio",
+  "domain": "twilio.com",
+  "asset": "public/logos/twilio.png",
+  "source": "company site",
+  "url": "https://www.twilio.com/content/dam/twilio-com/core-assets/social/apple-touch-icon.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Vercel",
+  "domain": "vercel.com",
+  "asset": "public/logos/vercel.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/vercel",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==Vercel"
+ },
+ {
+  "company": "Writer",
+  "domain": "writer.com",
+  "asset": "public/logos/writer.png",
+  "source": "company site",
+  "url": "https://writer.com/wp-content/uploads/2021/08/writer-w-logo-1.png?w=192",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "Zeta",
+  "domain": "zeta.tech",
+  "asset": "public/logos/zeta.png",
+  "source": "company site",
+  "url": "https://www.zeta.tech/us/wp-content/uploads/sites/2/2026/11/cropped-zeta-website-favicon-192x192.png",
+  "fetchedAt": "2026-12-25"
+ },
+ {
+  "company": "n8n",
+  "domain": "n8n.io",
+  "asset": "public/logos/n8n.svg",
+  "source": "simpleicons.org",
+  "url": "https://cdn.simpleicons.org/n8n",
+  "fetchedAt": "2026-12-25",
+  "identity_check": "svg title==n8n"
+ }
+]

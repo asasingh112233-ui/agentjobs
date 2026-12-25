@@ -5,6 +5,7 @@ import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../lib/topic-pages';
 import { CITIES, jobsForCity } from '../../lib/cities';
 import { esc, safeUrl } from '../../lib/htmlutil';
 import { companyFavicon } from '../../lib/company-favicons.mjs';
+import { companyLogo } from '../../lib/company-logos.mjs';
 
 const SSR_JOBS = JOBS.jobs.filter((j) => j.status !== 'closed');
 const STAMP = monthStamp();
@@ -38,6 +39,20 @@ function CompanyFavicon({ name }) {
     <span className="co-fav" data-co-fav aria-hidden="true">
       <img className="co-fav-img" src={fav.src} width="16" height="16" alt="" loading="lazy" decoding="async" />
       <span className={'co-tile co-tile-sm ct' + fav.hue}>{fav.initials}</span>
+    </span>
+  );
+}
+// 44px company tile: the real brand mark when one is on file (generated
+// manifest), the letter tile otherwise; app.js flips .is-fallback if the mark
+// cannot load, so the letter tile is always the fallback.
+function CoTile({ name }) {
+  const logo = companyLogo(name);
+  const cls = 'co-tile' + (logo ? ' has-logo' : '') + ' ct' + hueBucket(name);
+  if (!logo) return <span className={cls} aria-hidden="true">{initialsOf(name)}</span>;
+  return (
+    <span className={cls + (logo.bg === 'dark' ? ' co-tile-dark' : '')} aria-hidden="true">
+      <img className="co-logo" src={logo.src} width="44" height="44" alt="" loading="lazy" decoding="async" />
+      <span className="co-tile-fallback">{initialsOf(name)}</span>
     </span>
   );
 }
@@ -174,7 +189,7 @@ export default function Home() {
             {SSR_FRESH.map((job) => (
               <li key={job.id}>
                 <a className="fresh-card" href={'/jobs/' + job.id}>
-                  <span className={'co-tile ct' + hueBucket(job.company)} aria-hidden="true">{initialsOf(job.company)}</span>
+                  <CoTile name={job.company} />
                   <span className="fresh-text">
                     <span className="fresh-role">{job.title}</span>
                     <span className="fresh-co mono" translate="no">
@@ -349,7 +364,7 @@ export default function Home() {
               <article className={job.featured ? 'ledger-row featured-card' : 'ledger-row'} key={job.id} aria-label={`${job.title} at ${job.company}`}>
                 {job.featured && <span className="border-trail aj:pointer-events-none aj:absolute aj:rounded-[inherit]" aria-hidden="true" />}
                 <div className="ledger-main">
-                  <span className={'co-tile ct' + hueBucket(job.company)} aria-hidden="true">{initialsOf(job.company)}</span>
+                  <CoTile name={job.company} />
                   <div className="ledger-company-line">
                     <CompanyFavicon name={job.company} />
                     <span className="co-name" translate="no">{job.company}</span>

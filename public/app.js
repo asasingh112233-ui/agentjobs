@@ -1946,6 +1946,21 @@ function featuredCard(j) {
   </article>`;
 }
 
+// Real company brand marks, generated from the live board by
+// scripts/gen-logos.mjs and served locally from /data/company-logos.json.
+// Letter tiles are the fallback when a company has no verified mark or the
+// image fails to load (capture-phase listener + sweep below).
+const COMPANY_LOGOS = (typeof window !== 'undefined' && window.COMPANY_LOGOS) || {};
+function companyLogoFor(name) {
+  const e = COMPANY_LOGOS[companyFaviconSlug(name)];
+  return e && e.src ? e : null;
+}
+function coTileInner(name) {
+  const initials = esc(coInitials(name));
+  const logo = companyLogoFor(name);
+  if (!logo) return initials;
+  return `<img class="co-logo" src="${esc(logo.src)}" width="44" height="44" alt="" loading="lazy" decoding="async"><span class="co-tile-fallback">${initials}</span>`;
+}
 function coHue(name) {
   let h = 0;
   for (const c of String(name || '')) h = (h * 31 + c.codePointAt(0)) % 997;
@@ -1955,7 +1970,9 @@ function coInitials(name) {
   return String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 }
 function coTile(j) {
-  return `<span class="co-tile ct${coHue(j.company)}" aria-hidden="true">${esc(coInitials(j.company))}</span>`;
+  const logo = companyLogoFor(j.company);
+  const cls = (logo ? 'co-tile has-logo' : 'co-tile') + (logo && logo.bg === 'dark' ? ' co-tile-dark' : '');
+  return `<span class="${cls} ct${coHue(j.company)}" aria-hidden="true">${coTileInner(j.company)}</span>`;
 }
 // Must match companySlug() in lib/companies.mjs; a test keeps the two in sync.
 function companyFaviconSlug(name) {
@@ -1976,14 +1993,23 @@ function markFaviconFallback(img) {
   const wrap = img && img.parentNode;
   if (wrap && wrap.classList && wrap.classList.contains('co-fav')) wrap.classList.add('is-fallback');
 }
+function markLogoFallback(img) {
+  const tile = img && img.closest && img.closest('.co-tile, .sheet-logo');
+  if (tile) tile.classList.add('is-fallback');
+}
 document.addEventListener('error', (e) => {
   const t = e.target;
-  if (t && t.classList && t.classList.contains('co-fav-img')) markFaviconFallback(t);
+  if (!t || !t.classList) return;
+  if (t.classList.contains('co-fav-img')) markFaviconFallback(t);
+  if (t.classList.contains('co-logo')) markLogoFallback(t);
 }, true);
 // Images that failed before this script ran (e.g. above-the-fold SSR cards).
 function sweepFaviconFallbacks() {
   $$('.co-fav-img').forEach((img) => {
     if (img.complete && img.naturalWidth === 0) markFaviconFallback(img);
+  });
+  $$('.co-logo').forEach((img) => {
+    if (img.complete && img.naturalWidth === 0) markLogoFallback(img);
   });
 }
 
@@ -2208,7 +2234,7 @@ function sheet(j, { skipAnim = false } = {}) {
     </div>`;
   $('#sheet-body').innerHTML = `
     <div style="display:flex;align-items:center;gap:var(--sp-2)">
-      <span class="sheet-logo" aria-hidden="true" translate="no">${esc(initials(j.company))}</span>
+      <span class="sheet-logo${companyLogoFor(j.company) ? ' has-logo' : ''}" aria-hidden="true" translate="no">${coTileInner(j.company)}</span>
       <div style="min-width:0">
         <div class="co-line">
           <strong style="color:var(--text);font-weight:500" translate="no">${esc(formatBrandNbsp(j.company))}</strong>
