@@ -28,15 +28,21 @@ describe('verification history trail', () => {
     }
   });
 
+  // The nightly verification refresh legitimately prepends each real check
+  // date (newest first, capped at five), so this snapshot asserts the dates
+  // backfilled from the original dataset commits are still present rather
+  // than pinning an exact list that every refresh invalidates.
   it('keeps the dates backfilled from actual dataset commits', () => {
     const byId = new Map(data.jobs.map((j) => [j.id, j]));
-    expect(byId.get('stripe-8332467').verificationHistory).toEqual([
-      '2026-12-24', '2026-12-23', '2026-12-22', '2026-12-20',
-    ]);
-    expect(byId.get('robinhood-8477674').verificationHistory).toEqual([
-      '2026-12-24', '2026-12-22', '2026-12-20',
-    ]);
-    expect(byId.get('coinbase-8175471').verificationHistory).toEqual(['2026-12-20']);
+    expect(byId.get('stripe-8332467').verificationHistory).toEqual(
+      expect.arrayContaining(['2026-12-24', '2026-12-23', '2026-12-22', '2026-12-20']),
+    );
+    expect(byId.get('robinhood-8477674').verificationHistory).toEqual(
+      expect.arrayContaining(['2026-12-24', '2026-12-22', '2026-12-20']),
+    );
+    expect(byId.get('coinbase-8175471').verificationHistory).toEqual(
+      expect.arrayContaining(['2026-12-20']),
+    );
   });
 
   it('renders the quiet trail inside the verified line, with real <time> dates', () => {
