@@ -1,22 +1,15 @@
 import { SITE } from '../../lib/data';
-import { esc } from '../../lib/htmlutil';
-import { jobPath, openJobs } from '../../lib/job-discovery';
+import { openJobs } from '../../lib/job-discovery';
+import { rssItemXml } from '../../lib/job-rss.mjs';
 
 export const dynamic = 'force-static';
 
 export function GET() {
+  // One-line summary per role: role, company, location and a direct apply link.
   const items = [...openJobs]
-    .sort((a, b) => b.verifiedAt.localeCompare(a.verifiedAt))
+    .sort((a, b) => String(b.verifiedAt || '').localeCompare(String(a.verifiedAt || '')) || a.id.localeCompare(b.id))
     .slice(0, 25)
-    .map((job) => {
-      const url = SITE + jobPath(job);
-      return `<item>
-  <title>${esc(job.title + ' at ' + job.company)}</title>
-  <link>${esc(url)}</link>
-  <guid isPermaLink="true">${esc(url)}</guid>
-  <description>${esc(esc([job.location, job.workMode, job.salary, job.summary].filter(Boolean).join(' · ')))}</description>
-</item>`;
-    })
+    .map((job) => rssItemXml(job, { site: SITE }))
     .join('\n');
 
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>

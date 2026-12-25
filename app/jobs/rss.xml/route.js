@@ -1,6 +1,7 @@
 import { SITE } from '../../../lib/data';
 import { esc } from '../../../lib/htmlutil';
-import { jobPath, openJobs } from '../../../lib/job-discovery';
+import { openJobs } from '../../../lib/job-discovery';
+import { rssItemXml } from '../../../lib/job-rss.mjs';
 
 export const dynamic = 'force-static';
 
@@ -16,18 +17,9 @@ export function GET() {
 
   const lastBuildDate = newest.length ? rfc822Date(newest[0].verifiedAt) : new Date().toUTCString();
 
+  // One-line summary per role: role, company, location and a direct apply link.
   const items = newest
-    .map((job) => {
-      const url = SITE + jobPath(job);
-      const desc = [job.location, job.workMode, job.salary, job.summary].filter(Boolean).join(' · ');
-      return `<item>
-  <title>${esc(job.title + ' at ' + job.company)}</title>
-  <link>${esc(url)}</link>
-  <guid isPermaLink="true">${esc(url)}</guid>
-  <pubDate>${esc(rfc822Date(job.verifiedAt))}</pubDate>
-  <description>${esc(desc)}</description>
-</item>`;
-    })
+    .map((job) => rssItemXml(job, { site: SITE, pubDate: rfc822Date(job.verifiedAt) }))
     .join('\n');
 
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>

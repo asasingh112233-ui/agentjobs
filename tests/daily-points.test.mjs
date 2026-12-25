@@ -69,6 +69,54 @@ describe('/jobs/rss.xml RSS 2.0 feed', () => {
     const homeHtml = readFileSync('out/index.html', 'utf-8');
     expect(homeHtml).toContain('href="/jobs/rss.xml"');
   });
+
+  it('gives every /jobs/rss.xml item a one-line summary: role, company, location and apply link', () => {
+    const rss = readFileSync('out/jobs/rss.xml', 'utf-8');
+    const items = [...rss.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+    expect(items.length).toBe(100);
+    const byId = new Map(data.jobs.map((j) => [j.id, j]));
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const oneLine = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    for (const [, block] of items) {
+      const title = block.match(/<title>([\s\S]*?)<\/title>/)[1];
+      const link = block.match(/<link>([\s\S]*?)<\/link>/)[1];
+      const desc = block.match(/<description>([\s\S]*?)<\/description>/)[1];
+      // One line: no newlines, no raw markup, only well-formed XML entities.
+      expect(desc).not.toMatch(/[\r\n]/);
+      expect(desc).not.toContain('<');
+      expect(desc).not.toMatch(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-f]+;)/i);
+      const id = decodeURIComponent(link.slice((SITE + '/jobs/').length));
+      const job = byId.get(id);
+      expect(job, id).toBeTruthy();
+      // role + company (same text as the item title), then location, then the apply link.
+      expect(title).toBe(esc(oneLine(job.title) + ' at ' + oneLine(job.company)));
+      expect(desc).toBe(esc([
+        oneLine(job.title) + ' at ' + oneLine(job.company),
+        oneLine(job.location),
+        'Apply: ' + new URL(job.applyUrl || job.sourceUrl).href,
+      ].join(' \u00b7 ')));
+      expect(desc.split(' \u00b7 ')).toHaveLength(3);
+      expect(desc).toContain('Apply: https://');
+      expect(desc.length).toBeLessThanOrEqual(420);
+      // No long description blob from the job summary leaks into the feed.
+      const summaryStart = oneLine(job.summary).slice(0, 40);
+      if (summaryStart.length === 40) expect(desc).not.toContain(summaryStart);
+    }
+  });
+
+  it('/rss.xml uses the same one-line summary format without double-escaping', () => {
+    expect(existsSync('out/rss.xml')).toBe(true);
+    const rss = readFileSync('out/rss.xml', 'utf-8');
+    const items = [...rss.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+    expect(items.length).toBe(25);
+    expect(rss).not.toContain('&amp;amp;');
+    for (const [, block] of items) {
+      const desc = block.match(/<description>([\s\S]*?)<\/description>/)[1];
+      expect(desc).not.toMatch(/[\r\n]/);
+      expect(desc).toMatch(/^\S.* at .+ \u00b7 .+ \u00b7 Apply: https:\/\//);
+      expect(desc.split(' \u00b7 ')).toHaveLength(3);
+    }
+  });
 });
 
 describe('JobPosting JSON-LD enrichment', () => {
