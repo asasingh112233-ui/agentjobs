@@ -1916,6 +1916,7 @@ function featuredCard(j) {
   <article class="featured-card${dead ? ' is-dead-link' : ''}" data-featured="true"${dead ? ' data-link-dead="true"' : ''} aria-label="${esc(j.title)} at ${esc(j.company)}${j.featured ? ' (Featured)' : ''}${jdOnly ? ' (matched in job description)' : ''}">
     <span class="border-trail aj:pointer-events-none aj:absolute aj:rounded-[inherit]" aria-hidden="true"></span>
     <div class="ledger-company-line">
+      ${companyFaviconHtml(j.company)}
       <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" aria-label="Filter by ${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
       <span class="featured-badge">${svgIcon('star', 16)}<span>Featured</span></span>
       <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
@@ -1945,11 +1946,45 @@ function featuredCard(j) {
   </article>`;
 }
 
-function coTile(j) {
+function coHue(name) {
   let h = 0;
-  for (const c of String(j.company || '')) h = (h * 31 + c.codePointAt(0)) % 997;
-  const init = String(j.company || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-  return `<span class="co-tile ct${h % 12}" aria-hidden="true">${esc(init)}</span>`;
+  for (const c of String(name || '')) h = (h * 31 + c.codePointAt(0)) % 997;
+  return h % 12;
+}
+function coInitials(name) {
+  return String(name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+}
+function coTile(j) {
+  return `<span class="co-tile ct${coHue(j.company)}" aria-hidden="true">${esc(coInitials(j.company))}</span>`;
+}
+// Must match companySlug() in lib/companies.mjs; a test keeps the two in sync.
+function companyFaviconSlug(name) {
+  return String(name || '').toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+// 16px company favicon beside the company name (64px cached PNG for 2x).
+// The small letter tile underneath shows if the image fails (see the
+// capture-phase error listener below), so there is always a fallback avatar.
+function companyFaviconHtml(name) {
+  const slug = companyFaviconSlug(name);
+  if (!slug) return '';
+  return `<span class="co-fav" data-co-fav aria-hidden="true"><img class="co-fav-img" src="/favicons/${slug}.png" width="16" height="16" alt="" loading="lazy" decoding="async"><span class="co-tile co-tile-sm ct${coHue(name)}">${esc(coInitials(name))}</span></span>`;
+}
+function markFaviconFallback(img) {
+  const wrap = img && img.parentNode;
+  if (wrap && wrap.classList && wrap.classList.contains('co-fav')) wrap.classList.add('is-fallback');
+}
+document.addEventListener('error', (e) => {
+  const t = e.target;
+  if (t && t.classList && t.classList.contains('co-fav-img')) markFaviconFallback(t);
+}, true);
+// Images that failed before this script ran (e.g. above-the-fold SSR cards).
+function sweepFaviconFallbacks() {
+  $$('.co-fav-img').forEach((img) => {
+    if (img.complete && img.naturalWidth === 0) markFaviconFallback(img);
+  });
 }
 
 function ledgerRow(j) {
@@ -1965,6 +2000,7 @@ function ledgerRow(j) {
     <div class="ledger-main">
       ${coTile(j)}
       <div class="ledger-company-line">
+        ${companyFaviconHtml(j.company)}
         <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" aria-label="Filter by ${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
         <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
         ${jdOnly ? '<span class="jd-match-badge" title="Matched in the full job description">Description match</span>' : ''}
@@ -2062,6 +2098,8 @@ function render(syncUrl = true) {
 
   updateCountDisplay(out.length, JOBS.length);
   refreshSavedUi();
+  kbReset();
+  sweepFaviconFallbacks();
   if (syncUrl && JOBS.length > 0) syncUrlFromFilters();
 }
 
@@ -2360,10 +2398,100 @@ function wireSegControl(groupSelector, attrName, onSelect) {
   });
 }
 
+/* Keyboard-first result navigation.
+   "/" jumps to search from anywhere (document keydown below). ArrowDown /
+   ArrowUp walk the visible result cards in board order, and Enter opens the
+   highlighted role. Highlighting never steals focus from the search box, so
+   typing continues normally; typing in any other control is never hijacked. */
+let kbActiveIndex = -1;
+
+function kbResultCards() {
+  return $$('#featured-list article, #list article.ledger-row').filter((el) => !el.hidden && !el.closest('[hidden]'));
+}
+
+function kbStatusEl() {
+  let el = $('#kb-status');
+  if (!el) {
+    el = document.createElement('span');
+    el.id = 'kb-status';
+    el.className = 'sr-only';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-atomic', 'true');
+    const board = $('#jobs-board') || document.body;
+    board.appendChild(el);
+  }
+  return el;
+}
+
+function kbClearHighlight() {
+  $$('#featured-list .is-kb-active, #list .is-kb-active').forEach((el) => {
+    el.classList.remove('is-kb-active');
+    el.removeAttribute('data-kb-active');
+  });
+}
+
+function kbReset() {
+  kbClearHighlight();
+  kbActiveIndex = -1;
+  const status = $('#kb-status');
+  if (status) status.textContent = '';
+}
+
+function kbSetActive(index, opts) {
+  const focusLink = Boolean(opts && opts.focusLink);
+  const cards = kbResultCards();
+  if (!cards.length) { kbReset(); return null; }
+  const clamped = Math.max(0, Math.min(index, cards.length - 1));
+  kbClearHighlight();
+  kbActiveIndex = clamped;
+  const card = cards[clamped];
+  card.classList.add('is-kb-active');
+  card.setAttribute('data-kb-active', 'true');
+  if (typeof card.scrollIntoView === 'function') card.scrollIntoView({ block: 'nearest' });
+  const link = card.querySelector('.job-link');
+  const title = link ? link.textContent.replace(/\s+/g, ' ').trim() : '';
+  const companyEl = card.querySelector('.co-filter-btn, .co-name');
+  const company = companyEl ? companyEl.textContent.replace(/\s+/g, ' ').trim() : '';
+  kbStatusEl().textContent = 'Result ' + (clamped + 1) + ' of ' + cards.length + ': ' + title
+    + (company ? ' at ' + company : '') + '. Press Enter to open.';
+  if (focusLink && link && typeof link.focus === 'function') link.focus();
+  return { card, link, index: clamped, count: cards.length };
+}
+
+function kbStep(delta) {
+  const cards = kbResultCards();
+  if (!cards.length) return null;
+  const current = kbActiveIndex;
+  const next = current < 0
+    ? (delta > 0 ? 0 : cards.length - 1)
+    : Math.max(0, Math.min(current + delta, cards.length - 1));
+  if (next === current && current >= 0) return { card: cards[current], link: cards[current].querySelector('.job-link'), index: current, count: cards.length };
+  return kbSetActive(next);
+}
+
+function kbOpenActive() {
+  const cards = kbResultCards();
+  const card = kbActiveIndex >= 0 ? cards[kbActiveIndex] : null;
+  if (!card) return false;
+  const link = card.querySelector('.job-link') || card.querySelector('a[href]');
+  if (!link) return false;
+  link.click();
+  return true;
+}
+
 $('#q').addEventListener('input', () => render(true));
 $('#q').addEventListener('keydown', (e) => {
+  if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if ($('#view-list').hidden) return;
+    const moved = kbStep(e.key === 'ArrowDown' ? 1 : -1);
+    if (moved) e.preventDefault();
+    return;
+  }
   if (e.key !== 'Enter') return;
   e.preventDefault();
+  if (kbOpenActive()) return;
   render(true);
   const isCoarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   if (isCoarse) {
@@ -2452,8 +2580,12 @@ $('#overlay').addEventListener('click', (e) => { if (e.target === $('#overlay'))
 document.addEventListener('keydown', (e) => {
   const isOverlayOpen = $('#overlay').classList.contains('open') || $('#overlay').classList.contains('is-visible');
   if (!isOverlayOpen) {
-    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
-    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(e.target && e.target.isContentEditable);
+    // Never hijack keys while the person is typing in any field or editable region.
+    const isTyping = Boolean(
+      (e.target && e.target.isContentEditable)
+      || (e.target && e.target.closest
+        && e.target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]'))
+    );
     if (!isTyping && !e.altKey) {
       const isSlash = e.key === '/' && !e.metaKey && !e.ctrlKey;
       const isCmdK = e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey);
@@ -2464,10 +2596,27 @@ document.addEventListener('keydown', (e) => {
       }
       if (isSlash) {
         const qEl = $('#q');
-        if (qEl && !$('#view-list').hidden) {
+        if (qEl && !qEl.disabled && !$('#view-list').hidden) {
           e.preventDefault();
           qEl.focus();
           qEl.select();
+          if (typeof qEl.scrollIntoView === 'function') qEl.scrollIntoView({ block: 'center' });
+        }
+        return;
+      }
+      // Arrow keys walk the result cards while focus is already inside one.
+      const card = e.target && e.target.closest
+        ? e.target.closest('#featured-list article, #list article.ledger-row')
+        : null;
+      if (card && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+        const cards = kbResultCards();
+        const idx = cards.indexOf(card);
+        if (idx >= 0) {
+          const next = Math.max(0, Math.min(idx + (e.key === 'ArrowDown' ? 1 : -1), cards.length - 1));
+          if (next !== idx) {
+            e.preventDefault();
+            kbSetActive(next, { focusLink: true });
+          }
         }
         return;
       }
@@ -2715,6 +2864,7 @@ initSectionRail();
 updateScrollProgress();
 initSavedSearchUi();
 updateJdStatus();
+sweepFaviconFallbacks();
 
 boot().then(route);
 

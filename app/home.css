@@ -2141,12 +2141,34 @@
   .co-tile.ct10 { background: hsl(330 50% 38%); } .co-tile.ct11 { background: hsl(75 40% 34%); }
   .fresh-text { min-width: 0; display: flex; flex-direction: column; }
   .fresh-role { color: var(--text); font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
-  .fresh-co { margin-top: 4px; color: var(--muted); font-size: var(--text-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fresh-co { margin-top: 4px; color: var(--muted); font-size: var(--text-xs); display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .fresh-co-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fresh-more { color: var(--live); font-size: var(--text-sm); text-decoration: none; }
   @media (hover: hover) and (pointer: fine) { .fresh-more:hover { text-decoration: underline; } }
 
   /* Company tile inside ledger rows */
   .ledger-main .co-tile { grid-column: 1; grid-row: 1 / span 4; width: 44px; height: 44px; }
+
+  /* 16px company favicon beside the company name (64px PNG for crisp 2x).
+     The small letter tile is the fallback when the image cannot load:
+     app.js adds .is-fallback on the wrapper from a capture-phase error listener. */
+  .co-fav { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; flex: 0 0 16px; vertical-align: middle; }
+  .co-fav-img { display: block; width: 16px; height: 16px; border-radius: 3px; object-fit: contain; }
+  .co-fav .co-tile.co-tile-sm { display: none; width: 16px; height: 16px; border-radius: 4px; font-size: 8px; font-weight: 700; line-height: 1; letter-spacing: 0; grid-column: auto; grid-row: auto; }
+  .co-fav.is-fallback .co-fav-img { display: none; }
+  .co-fav.is-fallback .co-tile.co-tile-sm { display: inline-grid; }
+
+  /* Keyboard-highlighted search result (ArrowUp / ArrowDown walk results) */
+  :is(.ledger-row, .featured-card).is-kb-active {
+    border-color: var(--live);
+    outline: 2px solid var(--live);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--live) 18%, transparent);
+  }
+  :is(.ledger-row, .featured-card).is-kb-active .job-link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .ledger-main > .ledger-company-line, .ledger-main > .ledger-title, .ledger-main > .ledger-summary, .ledger-main > .ledger-tags { grid-column: 2; }
   .co-name, .ledger-company-line .co-filter-btn { color: var(--live); font-weight: 600; font-size: .875rem; }
   .ledger-company-line .co-filter-btn { min-height: 36px; }

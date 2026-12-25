@@ -4,6 +4,7 @@ import { JOBS } from '../../lib/data';
 import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../lib/topic-pages';
 import { CITIES, jobsForCity } from '../../lib/cities';
 import { esc, safeUrl } from '../../lib/htmlutil';
+import { companyFavicon } from '../../lib/company-favicons.mjs';
 
 const SSR_JOBS = JOBS.jobs.filter((j) => j.status !== 'closed');
 const STAMP = monthStamp();
@@ -27,6 +28,19 @@ const SSR_LAST_VERIFIED = SSR_JOBS.map((j) => String(j.verifiedAt || '')).sort()
 const SSR_LEDGER = SSR_JOBS.slice(0, 100);
 const hueBucket = (s) => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.codePointAt(0)) % 997; return h % 12; };
 const initialsOf = (s) => String(s || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+// 16px company favicon beside the company name (64px source for crisp 2x
+// rendering). If the icon cannot load, app.js flips .co-fav to .is-fallback,
+// which swaps the image for the small letter tile rendered underneath.
+function CompanyFavicon({ name }) {
+  const fav = companyFavicon(name);
+  if (!fav) return null;
+  return (
+    <span className="co-fav" data-co-fav aria-hidden="true">
+      <img className="co-fav-img" src={fav.src} width="16" height="16" alt="" loading="lazy" decoding="async" />
+      <span className={'co-tile co-tile-sm ct' + fav.hue}>{fav.initials}</span>
+    </span>
+  );
+}
 const SSR_FRESH = SSR_JOBS.slice(0, 3); // no-JS/SEO fallback: 100 newest; app.js loads the full board client-side
 const modeClassOf = (mode) => {
   const m = String(mode || '').toLowerCase();
@@ -163,7 +177,10 @@ export default function Home() {
                   <span className={'co-tile ct' + hueBucket(job.company)} aria-hidden="true">{initialsOf(job.company)}</span>
                   <span className="fresh-text">
                     <span className="fresh-role">{job.title}</span>
-                    <span className="fresh-co mono" translate="no">{job.company} · {job.workMode}</span>
+                    <span className="fresh-co mono" translate="no">
+                      <CompanyFavicon name={job.company} />
+                      <span className="fresh-co-text">{job.company} · {job.workMode}</span>
+                    </span>
                   </span>
                 </a>
               </li>
@@ -180,7 +197,8 @@ export default function Home() {
                 <label className="field-label" htmlFor="q">Search Roles</label>
                 <div className="search-box" id="q-box">
                   <svg className="icon-search" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-                  <input id="q" name="q" className="field" type="search" placeholder="Search roles, companies, stack…" autoComplete="off" />
+                  <input id="q" name="q" className="field" type="search" placeholder="Search roles, companies, stack…" autoComplete="off" aria-describedby="q-kbd-hint" />
+                  <span id="q-kbd-hint" className="sr-only">Press slash from anywhere on the page to jump to search. Type to filter roles, then press the down or up arrow key to walk the results and Enter to open the highlighted role.</span>
                   <kbd className="search-kbd" id="q-kbd" aria-hidden="true">/</kbd>
                   <button type="button" className="search-clear" id="q-clear" aria-label="Clear search">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
@@ -333,6 +351,7 @@ export default function Home() {
                 <div className="ledger-main">
                   <span className={'co-tile ct' + hueBucket(job.company)} aria-hidden="true">{initialsOf(job.company)}</span>
                   <div className="ledger-company-line">
+                    <CompanyFavicon name={job.company} />
                     <span className="co-name" translate="no">{job.company}</span>
                     <span className="ledger-source"><span translate="no">{job.sourceName || 'ATS'}</span> · {String(job.verifiedAt || '').slice(0, 10)}</span>
                     <span className="verified-inline">Verified</span>
