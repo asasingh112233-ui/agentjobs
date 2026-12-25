@@ -1,7 +1,7 @@
 /* AgentJobs service worker: installable app + offline shell.
    Conservative by design: same-origin GET requests only, /api/ is never
    intercepted, navigations are network-first with a cache fallback. */
-var VERSION = 'aj-pwa-v1';
+var VERSION = 'aj-pwa-v2';
 var PRECACHE = [
   '/',
   '/saved/',
@@ -11,6 +11,10 @@ var PRECACHE = [
   '/icon-512.png',
   '/favicon.svg'
 ];
+
+function isFreshCritical(url) {
+  return url.pathname === '/app.js' || url.pathname.indexOf('/data/') === 0;
+}
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
@@ -43,6 +47,18 @@ self.addEventListener('fetch', function (event) {
         return res;
       }).catch(function () {
         return caches.match(req).then(function (hit) { return hit || caches.match('/offline.html'); });
+      })
+    );
+    return;
+  }
+
+  if (isFreshCritical(url)) {
+    event.respondWith(
+      fetch(req).then(function (res) {
+        if (res && res.ok) caches.open(VERSION).then(function (c) { c.put(req, res.clone()); });
+        return res;
+      }).catch(function () {
+        return caches.match(req);
       })
     );
     return;
