@@ -303,7 +303,17 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="meta-row">
+                    <a className="campus-entry" href="/walkin/">
+            <img src="/walkin/og/gateway.png" alt="Night view of the AI Career Campus" width="220" height="116" loading="lazy" decoding="async" />
+            <span className="campus-copy">
+              <span className="campus-kicker">New · Immersive</span>
+              <span className="campus-title">Explore the AI Career Campus</span>
+              <span className="campus-sub">Walk through five AI engineering worlds — agent systems, MCP, evals, infrastructure and remote — with all {SSR_JOBS.length.toLocaleString('en-US')} verified roles along the way.</span>
+              <span className="campus-cta">Enter the campus <span aria-hidden="true">→</span></span>
+            </span>
+          </a>
+
+<div className="meta-row">
             <span className="result-count tnum" id="count" role="status" aria-live="polite" aria-atomic="true">Showing <strong className="tnum">{SSR_JOBS.length}</strong> verified roles</span>
             <span className="mono-meta tnum" id="updated" suppressHydrationWarning>Dataset verified {SSR_UPDATED}</span>
           </div>

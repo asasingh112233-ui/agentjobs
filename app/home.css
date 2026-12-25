@@ -2190,3 +2190,14 @@
   .sal-band { font-size: 12px; fill: var(--text-2); font-family: var(--font-mono, monospace); }
   .sal-bar { fill: var(--live); opacity: 0.85; }
   .sal-count { font-size: 12px; fill: var(--text-2); font-family: var(--font-mono, monospace); }
+
+/* Campus entry — link to the walk-in experience */
+.campus-entry { display: flex; gap: 20px; align-items: center; margin-top: 18px; padding: 18px; border: 1px solid rgba(63,185,126,.28); border-radius: 14px; background: rgba(12,22,17,.65); text-decoration: none; color: inherit; transition: border-color .2s ease, transform .2s ease; }
+.campus-entry:hover { border-color: #3fb97e; transform: translateY(-2px); }
+.campus-entry img { width: 220px; height: auto; border-radius: 8px; flex: none; background: #0c1611; }
+.campus-kicker { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #3fb97e; margin-bottom: 6px; }
+.campus-title { display: block; font-size: 20px; font-weight: 700; color: #edece8; }
+.campus-sub { display: block; font-size: 14px; color: #a5a7b0; margin-top: 6px; max-width: 46ch; }
+.campus-cta { display: inline-block; margin-top: 10px; font-size: 14px; font-weight: 600; color: #3fb97e; }
+@media (max-width: 720px) { .campus-entry { flex-direction: column; align-items: flex-start; } .campus-entry img { width: 100%; max-width: 420px; } }
+@media (prefers-reduced-motion: reduce) { .campus-entry { transition: none; } .campus-entry:hover { transform: none; } }

@@ -7,7 +7,7 @@
 const BOARD_V = (document.querySelector('script[type="module"][src*="walk-scene.js"]') || {}).src ? (new URL(document.querySelector('script[type="module"][src*="walk-scene.js"]').src).searchParams.get('v') || '0') : '0';
 let DATA = null;
 function adaptBoard(B) {
-  const COLORS = {'w-agents':0xffa14d,'w-mcp':0xb48cff,'w-evals':0x4de3b2,'w-infra':0x6ea8ff,'w-remote':0xffa07a};
+  const COLORS = {'w-agents':0x59c94d,'w-mcp':0x59c94d,'w-evals':0x59c94d,'w-infra':0x59c94d,'w-remote':0x59c94d};
   const d = {
     stats: B.stats,
     worlds: (B.worlds || []).map(w => ({
@@ -19,6 +19,12 @@ function adaptBoard(B) {
   };
   return d;
 }
+
+function withUtm(url, med) {
+  if (!url || String(url).indexOf('http') !== 0 || String(url).indexOf('utm_') !== -1) return url;
+  return url + (String(url).indexOf('?') === -1 ? '?' : '&') + 'utm_source=walkin&utm_medium=' + med;
+}
+
 async function loadBoard() {
   try {
     const r = await fetch(new URL('data/board.json?v=' + BOARD_V, location.href));
@@ -32,7 +38,9 @@ async function loadBoard() {
 const FAILP = new URLSearchParams(location.search).get('fail');
 const MQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 let rm = MQ.matches;
+if (rm) document.body.classList.add('rm');
 if (FAILP === 'reduce') { rm = true; document.body.classList.add('rm'); }
+try { MQ.addEventListener && MQ.addEventListener('change', function (e) { if (e.matches) { rm = true; document.body.classList.add('rm'); } }); } catch (e) {}
 const goFlat = () => { document.body.classList.remove('scene-ok'); };
 
 /* ---- micro-interactions: run whenever JS runs at all (even without WebGL) ---- */
@@ -94,7 +102,7 @@ if (FAILP !== 'js') (function micro() {
         else if (w === 'onsite' && f !== 'any') { href = R[f]; msg = 'the board does not split onsite/hybrid yet, so this opens every ' + FNAME[f] + ' role.'; }
         else if (w === 'onsite') { href = R.all; msg = 'the board does not split onsite/hybrid yet, so this opens the full floor of 2,866 roles.'; }
         else if (f !== 'any') { href = R[f]; msg = 'every verified ' + FNAME[f] + ' role on the board.'; }
-        GO.href = href;
+        GO.href = withUtm(href, 'explorer-' + (f !== 'any' ? f : 'board'));
         if (msg) { NOTE.hidden = false; NOTE.textContent = msg; } else { NOTE.hidden = true; NOTE.textContent = ''; }
         document.querySelectorAll('.jmap a[href^="#w-"]').forEach(a => a.classList.toggle('hint', dots.indexOf(a.getAttribute('href').slice(1)) > -1));
       };
@@ -128,7 +136,7 @@ else (async function scene3d() {
   const cam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.1, 320);
   scene.add(new THREE.HemisphereLight(0x93a7c9, 0x05070d, 1.0));
   const key = new THREE.DirectionalLight(0xdde6ff, 0.5); key.position.set(6, 14, 10); scene.add(key);
-  const dusk = new THREE.DirectionalLight(0xffa15e, 0.35); dusk.position.set(-10, 6, 40); scene.add(dusk);
+  const dusk = new THREE.DirectionalLight(0x9fd4ff, 0.35); dusk.position.set(-10, 6, 40); scene.add(dusk);
 
   /* deterministic rand so the set rebuilds identically */
   function mulberry(seed) { return function() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -194,7 +202,7 @@ else (async function scene3d() {
   });
   /* approach: light poles + reflecting pool */
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.4, metalness: 0.7 });
-  const headMat = new THREE.MeshBasicMaterial({ color: 0xffd9a8 });
+  const headMat = new THREE.MeshBasicMaterial({ color: 0xdde6ff });
   for (let k = 0; k < 5; k++) { const zz = 16 + k * 12; [-7, 7].forEach(x => {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 4.2, 6), poleMat); pole.position.set(x, 2.1, zz); scene.add(pole);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 8), headMat); head.position.set(x, 4.4, zz); scene.add(head);
@@ -280,14 +288,14 @@ else (async function scene3d() {
     grp.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: 0.38 })));
     const sp = new Float32Array(40 * 3);
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-    const signals = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffe3c2, size: 0.17, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const signals = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xdde6ff, size: 0.17, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
     grp.add(signals);
     return { grp, nodes, edges, sp, sg, sig: Array.from({ length: 40 }, (_, k) => [edges[k % edges.length], (k * 0.19) % 1]) };
   }
   /* --- centrepiece 2: holographic tool network (MCP) --- */
   function toolRing(z, color) {
     const grp = new THREE.Group(); grp.position.set(0, 4.4, z); scene.add(grp);
-    grp.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 0), new THREE.MeshBasicMaterial({ color: 0xd9c8ff, wireframe: true })));
+    grp.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 0), new THREE.MeshBasicMaterial({ color: 0x9fd4ff, wireframe: true })));
     grp.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.35 })));
     const rnd = mulberry(11);
     for (let i = 0; i < 12; i++) {
@@ -359,7 +367,7 @@ else (async function scene3d() {
       lp[i * 3] = r2 * Math.sin(th) * Math.cos(ph); lp[i * 3 + 1] = r2 * Math.cos(th); lp[i * 3 + 2] = r2 * Math.sin(th) * Math.sin(ph);
     }
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(lp, 3));
-    grp.add(new THREE.Points(lg, new THREE.PointsMaterial({ color: 0xffc9a3, size: 0.05, transparent: true, opacity: 0.9 })));
+    grp.add(new THREE.Points(lg, new THREE.PointsMaterial({ color: 0x9fd4ff, size: 0.05, transparent: true, opacity: 0.9 })));
     const ring = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.02, 8, 64), new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.5 }));
     ring.rotation.x = Math.PI / 2.6; grp.add(ring);
     return { grp };
@@ -384,7 +392,7 @@ else (async function scene3d() {
       const pn = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4), new THREE.MeshBasicMaterial({ map: panelTexture(w, w.roles), transparent: true, opacity: 0 }));
       pn.position.set(px, 3.4, z - (k === 0 ? 5 : -5));
       pn.rotation.y = px < 0 ? 0.42 : -0.42;
-      pn.userData = { href: w.roles[k][3], cz: z, by: 3.4, ph: k * 2.1 };
+      pn.userData = { href: withUtm(w.roles[k][3], 'role-' + w.id), cz: z, by: 3.4, ph: k * 2.1 };
       scene.add(pn); panels.push(pn);
     });
     reflectionBlob(w.color, z, 12);
@@ -429,8 +437,8 @@ else (async function scene3d() {
   } catch (e) { /* skip */ }
   const hallWall = new THREE.Mesh(new THREE.PlaneGeometry(22, 8.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hallCv), transparent: true }));
   hallWall.position.set(0, 4.6, PATH_END - 6); scene.add(hallWall);
-  const hallLight = new THREE.PointLight(0xffd9a8, 30, 34, 1.7); hallLight.position.set(0, 6, HALL_Z - 8); scene.add(hallLight);
-  const chandMat = new THREE.MeshBasicMaterial({ color: 0xffd9a8 });
+  const hallLight = new THREE.PointLight(0xdde6ff, 30, 34, 1.7); hallLight.position.set(0, 6, HALL_Z - 8); scene.add(hallLight);
+  const chandMat = new THREE.MeshBasicMaterial({ color: 0xdde6ff });
   for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; const s = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), chandMat); s.position.set(Math.cos(a) * 3.2, 8.1, HALL_Z - 8 + Math.sin(a) * 3.2); scene.add(s); }
 
   /* drifting motes through the whole walk */
@@ -512,14 +520,14 @@ else (async function scene3d() {
       const i0 = Math.floor(ft), fr = ft - i0;
       cB.copy(worldCols[Math.min(4, i0)]).lerp(worldCols[Math.min(4, i0 + 1)], fr);
       scene.fog.color.copy(fogBase).lerp(cB, 0.16);
-      chambers.forEach(ch => { ch.light.intensity = 42 * Math.max(0.1, 1 - Math.abs(ch.z - z) / 34); });
+      chambers.forEach(ch => { ch.light.intensity = 42 * Math.max(0.1, 1 - Math.abs(ch.z - z) / 26); });
       panels.forEach(pn => {
         /* near-field fade: a panel swinging past the camera must never sit on
            top of the readable HTML layer. Visible band 6..10, transparent < 3. */
         const d = Math.abs(pn.userData.cz - z);
         let op;
-        if (d < 3) op = 0;
-        else if (d < 6) op = (d - 3) / 3;
+        if (d < 4.2) op = 0;
+        else if (d < 7) op = (d - 4.2) / 2.8;
         else if (d < 10) op = 1;
         else op = Math.max(0, 1 - (d - 10) / 6);
         pn.material.opacity = op;
@@ -582,15 +590,15 @@ if (FAILP !== 'js') (async function micro2() {
       if (s.roles) $('c-roles').textContent = fmtN(s.roles);
       if (s.companies) $('c-companies').textContent = fmtN(s.companies);
       if (s.hand) $('c-hand').textContent = fmtN(s.hand);
-      const asof = fmt(s.asOf || BOARD.recheckedOn || '');
-      if (asof) { $('asof').textContent = asof; const f = $('f-asof'); if (f) f.textContent = asof; }
+      const asof = fmt(BOARD.updatedAt || BOARD.recheckedOn || '');
+      if (asof) { const f = $('f-asof'); if (f) f.textContent = asof; }
       (BOARD.worlds || []).forEach(w => {
         document.querySelectorAll('[data-world="' + w.id + '"]').forEach(mb => {
           const med = w.median, lo = w.rangeLow, hi = w.rangeHigh;
           if (!med) return;
           mb.querySelector('b').textContent = '$' + Math.round(med / 1000) + 'K';
           const t = mb.querySelector('.mb-track i'); if (t && hi > lo) t.style.left = Math.round(((med - lo) / (hi - lo)) * 100) + '%';
-          const txt = mb.querySelectorAll('span'); if (txt[2]) txt[2].textContent = 'where posted (' + w.postedBands + ' bands) · $' + Math.round(lo / 1000) + 'K–$' + Math.round(hi / 1000) + 'K';
+          const txt = mb.querySelectorAll('span'); if (txt[2]) txt[2].textContent = 'US$ posted (' + w.postedBands + ' bands) · $' + Math.round(lo / 1000) + 'K–$' + Math.round(hi / 1000) + 'K';
         });
         const k = document.querySelectorAll('.kicker');
         const label = w.label.toLowerCase().split(' ')[0];
@@ -600,13 +608,11 @@ if (FAILP !== 'js') (async function micro2() {
         });
         const j = document.querySelector('.jmap a[href="#' + w.id + '"]');
         if (j) j.setAttribute('aria-label', 'World 0' + (w.pos || '') + ', ' + w.label);
-        /* fresh ribbons */
-        document.querySelectorAll('.jobcard[data-job="' + w.id + '"]').forEach(() => {});
       });
-      (BOARD.cards || []).forEach((c, id) => {
+      Object.entries(BOARD.cards || {}).forEach(([id, c]) => {
         const a = document.querySelector('.jobcard[data-job="' + id + '"]');
         if (!a) return;
-        const isNew = c.firstSeen >= (BOARD.newCutoff || '');
+        const isNew = (c.firstSeen || c.firstSeenAt || '') >= (BOARD.newCutoff || '');
         a.setAttribute('data-new', isNew ? '1' : '0');
         if (isNew && !a.querySelector('.jc-new')) { const n = document.createElement('span'); n.className = 'jc-new'; n.textContent = 'New this week'; a.querySelector('.jc-sal').after(n); }
       });
@@ -672,7 +678,7 @@ if (FAILP !== 'js') (async function micro2() {
         });
         if (floor) { const j = jmapOf('floor'); if (j) j.classList.toggle('hint', matches > 0); }
         cnt.hidden = false;
-        cnt.textContent = matches ? matches + ' of ' + cards.length + ' floor roles match — press Enter to open the full board' : 'No floor role matches — press Enter to search all 2,866+ roles on the board';
+        const totalRoles = (BOARD && BOARD.stats && BOARD.stats.roles) ? Number(BOARD.stats.roles).toLocaleString('en-US') : '2,866'; cnt.textContent = matches ? matches + ' of ' + cards.length + ' floor roles match — press Enter to open the full board' : 'No floor role matches — press Enter to search all ' + totalRoles + '+ roles on the board';
       };
       let debounce = 0;
       dock.addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(filter, 160); });
@@ -733,7 +739,7 @@ if (FAILP !== 'js') (async function micro2() {
       try {
         const entry = {
           id: a.getAttribute('data-job') || '',
-          title: (a.querySelector('b') ? a.querySelector('b').textContent : '').trim().slice(0, 200),
+          title: ((a.querySelector('b') || a.querySelector('.jc-title a') || a.querySelector('.jc-title')) ? (a.querySelector('b') || a.querySelector('.jc-title a') || a.querySelector('.jc-title')).textContent : '').trim().slice(0, 200),
           company: (a.querySelector('.jc-co') ? a.querySelector('.jc-co').textContent : '').trim().slice(0, 120),
           viewedAt: new Date().toISOString(),
         };
@@ -800,13 +806,22 @@ if (FAILP !== 'js') (async function micro2() {
         (c.top3 || []).slice(0, 3).forEach(r => {
           const m = /\d{4}-\d{2}-\d{2}/.exec(r.verifiedAt || '');
           const d = m ? M[+m[0].slice(5,7)-1] + ' ' + (+m[0].slice(8,10)) : '';
-          ul += '<li><b>' + r.title.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b><span>' + (r.salary ? r.salary + ' · ' : '') + 'verified ' + d + '</span></li>';
+          ul += '<li><b>' + r.title.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</b><span>' + (r.salary ? r.salary + ' · ' : 'pay not disclosed · ') + 'verified ' + d + '</span></li>';
         });
         ul += '</ul>';
         hc.innerHTML = ul;
         p.appendChild(hc);
       });
     }
+  } catch (e) { /* decorative only */ }
+
+  /* begin again: the walk loops back to the gateway */
+  try {
+    const again = $('begin-again');
+    if (again) again.addEventListener('click', () => {
+      const top = document.getElementById('gateway') || document.documentElement;
+      top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
   } catch (e) { /* decorative only */ }
 
   /* deep link: /walkin/?w=evals opens that world */

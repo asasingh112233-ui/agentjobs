@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H = 1200, 630
 BG = (5, 7, 13)
 INK = (237, 236, 232)
-BLUE = (185, 211, 252)
+BLUE = (159, 232, 112)
 DIM = (160, 170, 190)
 F = "/tmp/ogfonts"
 sans   = F + "/IBMPlexSans-400.ttf"
@@ -23,16 +23,16 @@ worlds = {w["id"]: w for w in board["worlds"]}
 stats = board["stats"]
 
 ACCENT = {
-    "gateway":         (120, 220, 110),
-    "agent-systems":   (255, 158, 79),
-    "mcp":             (180, 140, 255),
-    "evals":           (77, 227, 178),
-    "infrastructure":  (110, 168, 255),
-    "remote":          (255, 160, 122),
+    "gateway":         (159, 232, 112),
+    "agent-systems":   (159, 232, 112),
+    "mcp":             (159, 232, 112),
+    "evals":           (159, 232, 112),
+    "infrastructure":  (159, 232, 112),
+    "remote":          (159, 232, 112),
 }
 
 def fmt_usd(m):
-    return "$%dK" % round(m / 1000)
+    return "$%dK" % (m // 1000 + (1 if m % 1000 >= 500 else 0))
 
 SPECS = []
 SPECS.append({
