@@ -669,3 +669,13 @@ a,button,input,select,textarea {touch-action:manipulation}
   .recently-viewed-card { padding: 13px; }
   .recently-viewed-dismiss { min-height: 44px; }
 }
+
+/* /companies index: default sort is "Most agent roles open", with an A–Z toggle. */
+.sort-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 18px 0 6px; }
+.sort-bar[hidden] { display: none !important; }
+.sort-bar-label { color: var(--text-2); font-size: .9rem; font-weight: 600; }
+.sort-opt { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-1); color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.sort-opt:hover { border-color: var(--live-bd); }
+.sort-opt[aria-pressed="true"] { border-color: var(--live-bd); background: var(--live-soft); color: var(--live); }
+.sort-status { color: var(--text-2); font-size: .85rem; }
+@media (max-width: 480px) { .sort-opt { min-height: 44px; } }

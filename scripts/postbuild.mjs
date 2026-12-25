@@ -38,6 +38,8 @@ const PAGE_SCRIPTS = {
   'saved.html': ['/shortlist-share.js', '/recently-viewed.js', '/saved.js'],
   's.html': ['/shortlist-share.js', '/s.js'],
   's/index.html': ['/shortlist-share.js', '/s.js'],
+  'companies.html': ['/companies.js'],
+  'companies/index.html': ['/companies.js'],
 };
 const JOB_IDS = new Set(JSON.parse(readFileSync('data/jobs.json', 'utf8')).jobs.map((j) => j.id));
 const scriptListFor = (rel) => PAGE_SCRIPTS[rel]
