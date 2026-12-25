@@ -34,8 +34,8 @@ describe('verification history trail', () => {
   // than pinning an exact list that every refresh invalidates.
   it('keeps the dates backfilled from actual dataset commits', () => {
     const byId = new Map(data.jobs.map((j) => [j.id, j]));
-    expect(byId.get('stripe-8332467').verificationHistory).toEqual(
-      expect.arrayContaining(['2026-12-24', '2026-12-23', '2026-12-22', '2026-12-20']),
+    expect(byId.get('stripe-8144196').verificationHistory).toEqual(
+      expect.arrayContaining(['2026-12-25', '2026-12-24', '2026-12-23', '2026-12-22', '2026-12-20']),
     );
     expect(byId.get('robinhood-8477674').verificationHistory).toEqual(
       expect.arrayContaining(['2026-12-24', '2026-12-22', '2026-12-20']),
@@ -46,7 +46,7 @@ describe('verification history trail', () => {
   });
 
   it('renders the quiet trail inside the verified line, with real <time> dates', () => {
-    const job = data.jobs.find((j) => j.id === 'stripe-8332467');
+    const job = data.jobs.find((j) => j.id === 'stripe-8144196');
     const html = readFileSync(`out/jobs/${job.id}.html`, 'utf-8');
     const block = html.match(/<p class="verified">([\s\S]*?)<\/p>/)?.[1] || '';
     expect(block).toContain('Verified ' + job.verifiedAt.slice(0, 10));

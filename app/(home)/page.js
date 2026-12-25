@@ -396,7 +396,7 @@ export default function Home() {
           <div className="about-head">
             <div className="about-head-text">
               <h2 id="about-heading" className="about-heading">About — Why This Board Exists</h2>
-              <p className="about-why">Stale aggregators and generic AI job spam bury real engineering work. <span translate="no">AgentJobs</span> indexes hand-checked, direct-<span translate="no">ATS</span> roles for engineers building agent harnesses, evals, tool calling, <span translate="no">MCP</span>, and sandbox infra — with zero candidate paywalls or login walls.</p>
+              <p className="about-why">Stale aggregators and generic AI job spam bury real engineering work. <span translate="no">AgentJobs</span> indexes hand-checked, direct-<span translate="no">ATS</span> roles for engineers building agent harnesses, evals, tool calling, <span translate="no">MCP</span>, and sandbox infra — with zero candidate paywalls or login walls. Every listing is an engineering role: sales, recruiting, product, support and other non-engineering titles never make the board.</p>
             </div>
             <a className="about-link" href="./data/jobs.json">
               <span >Open JSON Dataset</span>

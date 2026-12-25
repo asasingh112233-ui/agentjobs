@@ -114,11 +114,11 @@ const MCP_STATS_RESPONSE = {
     content: [
       {
         type: 'text',
-        text: '{"open_roles":2866,"companies":85,"roles_with_salary":383,"by_work_mode":{"Remote":612,"Hybrid":166,"On-site":12,"Onsite":2076},"catalogue_updated_at":"2026-12-22"}',
+        text: '{"open_roles":2261,"companies":82,"roles_with_salary":325,"by_work_mode":{"Remote":478,"Hybrid":143,"On-site":12,"Onsite":1628},"catalogue_updated_at":"2026-12-25"}',
       },
     ],
     structuredContent: {
-      open_roles: 2866,
+      open_roles: 2261,
       companies: 85,
       roles_with_salary: 386,
       by_work_mode: {
@@ -229,7 +229,7 @@ export default function ApiDocs() {
               <td><a href="/data/jobs.json"><code>/data/jobs.json</code></a></td>
               <td><code>GET</code></td>
               <td><code>application/json</code></td>
-              <td>Full open catalogue (2,866 roles, ~1.9 MB, CORS <code>*</code>, ETag).</td>
+              <td>Full open catalogue (2,261 roles, ~1.5 MB, CORS <code>*</code>, ETag).</td>
             </tr>
             <tr>
               <td><a href="/mcp"><code>/mcp</code></a></td>
@@ -301,14 +301,14 @@ export default function ApiDocs() {
             <tr>
               <td><code>jobs</code></td>
               <td><code>array</code></td>
-              <td>Array of job objects (live: 2,866 items across 85 companies).</td>
+              <td>Array of job objects (live: 2,261 items across 82 companies).</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <h3>Job record fields</h3>
-      <p>All 16 fields below are present on 2,866 / 2,866 live records.</p>
+      <p>All 16 fields below are present on 2,261 / 2,261 live records.</p>
       <div className="api-table-wrap">
         <table className="api-table">
           <thead>
@@ -342,7 +342,7 @@ export default function ApiDocs() {
             <tr>
               <td><code>companyUrl</code></td>
               <td><code>string</code></td>
-              <td>Employer URL or <code>&quot;&quot;</code> (empty on 2,818 / 2,866 live records).</td>
+              <td>Employer URL or <code>&quot;&quot;</code> (empty on 0 / 2,261 live records).</td>
             </tr>
             <tr>
               <td><code>workMode</code></td>
@@ -367,7 +367,7 @@ export default function ApiDocs() {
             <tr>
               <td><code>tags</code></td>
               <td><code>string[]</code></td>
-              <td>Topic/stack tags (empty <code>[]</code> on 2,818 / 2,866 ATS-ingested records; populated on the 48 hand-verified roles).</td>
+              <td>Topic/stack tags (empty <code>[]</code> on 2,213 / 2,261 ATS-ingested records; populated on the 48 hand-verified roles).</td>
             </tr>
             <tr>
               <td><code>summary</code></td>
@@ -397,7 +397,7 @@ export default function ApiDocs() {
             <tr>
               <td><code>featured</code></td>
               <td><code>boolean</code></td>
-              <td>Pinned placement flag (<code>false</code> on all 2,866 live records).</td>
+              <td>Pinned placement flag (<code>false</code> on all 2,261 live records).</td>
             </tr>
           </tbody>
         </table>
@@ -407,7 +407,7 @@ export default function ApiDocs() {
         <strong>Optional fields (<code>status</code>, <code>expiresAt</code>):</strong> site code checks{' '}
         <code>job.status !== &quot;closed&quot;</code> and optional expiry dates defensively, but neither{' '}
         <code>status</code> nor <code>expiresAt</code> is present on any record in the current live{' '}
-        <code>data/jobs.json</code> (0 / 2,866).
+        <code>data/jobs.json</code> (0 / 2,261).
       </p>
 
       <h3>JSON Schema (Draft 2020-12)</h3>

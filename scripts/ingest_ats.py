@@ -5,6 +5,7 @@ Phase 1: bounded batch per run. Writes data/jobs.json, keeps the hand-curated 49
 import json, re, sys, time, datetime, html, urllib.request, concurrent.futures as cf
 
 from source_summary import build_source_summary, hand_verified_count
+from role_filter import is_engineering
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; AgentJobs-ingest/1.0)"}
 TODAY = datetime.date.today().isoformat()
@@ -171,8 +172,14 @@ def main(limit_per_board=400):
     seen_keys = {_key(j) for j in old}
     merged = list(old)
     dupes = 0
+    non_eng = 0
     for j in new_jobs:
         if not j.get("applyUrl") or not j.get("title"): continue
+        # Engineering-only gate: sales, product, design, program-management,
+        # support, HR, finance and ops titles never enter the board.
+        if not is_engineering(j["title"])[0]:
+            non_eng += 1
+            continue
         nu, key = _norm_url(j["applyUrl"]), _key(j)
         if nu in seen or key in seen_keys: dupes += 1; continue
         seen.add(nu); seen_keys.add(key); merged.append(j)
@@ -215,6 +222,7 @@ def main(limit_per_board=400):
     json.dump(data, open("data/jobs.json", "w"), separators=(",", ":"))
     print("counts per provider (boards, roles):", counts)
     print("dupes skipped:", dupes)
+    print("non-engineering titles skipped:", non_eng)
     print("TOTAL merged:", len(merged))
 
 if __name__ == "__main__":

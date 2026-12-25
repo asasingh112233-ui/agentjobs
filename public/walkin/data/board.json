@@ -2,11 +2,11 @@
  "updatedAt": "2026-12-25",
  "recheckedOn": "2026-12-25",
  "stats": {
-  "roles": 2866,
-  "companies": 85,
+  "roles": 2261,
+  "companies": 82,
   "hand": 48
  },
- "newThisWeek": 2818,
+ "newThisWeek": 2213,
  "newCutoff": "2026-12-18",
  "worlds": [
   {
@@ -14,18 +14,18 @@
    "n": "WORLD 01",
    "label": "Agent systems",
    "href": "https://agent-jobs.pages.dev/jobs/agent-systems/",
-   "count": 138,
+   "count": 124,
    "salary": {
-    "count": 40,
-    "median": 292750,
+    "count": 39,
+    "median": 300000,
     "min": 100000,
     "max": 850000
    },
-   "median": 292750,
+   "median": 300000,
    "rangeLow": 100000,
    "rangeHigh": 850000,
-   "postedBands": 40,
-   "newCount": 93,
+   "postedBands": 39,
+   "newCount": 79,
    "roles": [
     {
      "id": "anthropic-staff-research-engineer-multi-agent-scaling",
@@ -138,7 +138,7 @@
    "n": "WORLD 03",
    "label": "Evals & observability",
    "href": "https://agent-jobs.pages.dev/jobs/evals/",
-   "count": 65,
+   "count": 63,
    "salary": {
     "count": 25,
     "median": 240000,
@@ -149,7 +149,7 @@
    "rangeLow": 100000,
    "rangeHigh": 850000,
    "postedBands": 25,
-   "newCount": 44,
+   "newCount": 42,
    "roles": [
     {
      "id": "anthropic-staff-research-engineer-multi-agent-scaling",
@@ -200,9 +200,9 @@
    "n": "WORLD 04",
    "label": "Platform & infrastructure",
    "href": "https://agent-jobs.pages.dev/jobs/infrastructure/",
-   "count": 426,
+   "count": 357,
    "salary": {
-    "count": 63,
+    "count": 57,
     "median": 312500,
     "min": 149000,
     "max": 850000
@@ -210,8 +210,8 @@
    "median": 312500,
    "rangeLow": 149000,
    "rangeHigh": 850000,
-   "postedBands": 63,
-   "newCount": 407,
+   "postedBands": 57,
+   "newCount": 338,
    "roles": [
     {
      "id": "anthropic-staff-research-engineer-multi-agent-scaling",
@@ -262,18 +262,18 @@
    "n": "WORLD 05",
    "label": "Remote",
    "href": "https://agent-jobs.pages.dev/jobs/remote/",
-   "count": 612,
+   "count": 478,
    "salary": {
-    "count": 165,
-    "median": 307500,
+    "count": 132,
+    "median": 312500,
     "min": 100000,
     "max": 550000
    },
-   "median": 307500,
+   "median": 312500,
    "rangeLow": 100000,
    "rangeHigh": 550000,
-   "postedBands": 165,
-   "newCount": 596,
+   "postedBands": 132,
+   "newCount": 462,
    "roles": [
     {
      "id": "openai-eda0d516-94bd-4257-9679-aded0d709fba",
@@ -323,7 +323,7 @@
  "hall": [
   {
    "name": "OpenAI",
-   "count": 285,
+   "count": 261,
    "url": "https://agent-jobs.pages.dev/companies/openai/",
    "top3": [
     {
@@ -371,57 +371,8 @@
    ]
   },
   {
-   "name": "Palantir",
-   "count": 224,
-   "url": "https://agent-jobs.pages.dev/companies/palantir/",
-   "top3": [
-    {
-     "id": "palantir-655f9937-a4ce-4e7d-80e2-a6659af07329",
-     "company": "Palantir",
-     "title": "Year at Palantir - Software Engineer, Internship",
-     "location": "New York, NY",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/palantir-655f9937-a4ce-4e7d-80e2-a6659af07329",
-     "sourceUrl": "https://jobs.lever.co/palantir/655f9937-a4ce-4e7d-80e2-a6659af07329",
-     "applyUrl": "https://jobs.lever.co/palantir/655f9937-a4ce-4e7d-80e2-a6659af07329/apply",
-     "verifiedAt": "2026-12-25",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    },
-    {
-     "id": "palantir-5c4c65c5-77da-4d36-856c-4ade87631019",
-     "company": "Palantir",
-     "title": "Year at Palantir - Forward Deployed Software Engineer, Internship - USG",
-     "location": "Washington, D.C.",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/palantir-5c4c65c5-77da-4d36-856c-4ade87631019",
-     "sourceUrl": "https://jobs.lever.co/palantir/5c4c65c5-77da-4d36-856c-4ade87631019",
-     "applyUrl": "https://jobs.lever.co/palantir/5c4c65c5-77da-4d36-856c-4ade87631019/apply",
-     "verifiedAt": "2026-12-25",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    },
-    {
-     "id": "palantir-5c7bb70c-83ea-43e7-8055-0c8f319f4333",
-     "company": "Palantir",
-     "title": "Year at Palantir - Forward Deployed Software Engineer, Internship - USG",
-     "location": "New York, NY",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/palantir-5c7bb70c-83ea-43e7-8055-0c8f319f4333",
-     "sourceUrl": "https://jobs.lever.co/palantir/5c7bb70c-83ea-43e7-8055-0c8f319f4333",
-     "applyUrl": "https://jobs.lever.co/palantir/5c7bb70c-83ea-43e7-8055-0c8f319f4333/apply",
-     "verifiedAt": "2026-12-25",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    }
-   ]
-  },
-  {
    "name": "Databricks",
-   "count": 223,
+   "count": 204,
    "url": "https://agent-jobs.pages.dev/companies/databricks/",
    "top3": [
     {
@@ -469,8 +420,57 @@
    ]
   },
   {
+   "name": "Palantir",
+   "count": 192,
+   "url": "https://agent-jobs.pages.dev/companies/palantir/",
+   "top3": [
+    {
+     "id": "palantir-655f9937-a4ce-4e7d-80e2-a6659af07329",
+     "company": "Palantir",
+     "title": "Year at Palantir - Software Engineer, Internship",
+     "location": "New York, NY",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/palantir-655f9937-a4ce-4e7d-80e2-a6659af07329",
+     "sourceUrl": "https://jobs.lever.co/palantir/655f9937-a4ce-4e7d-80e2-a6659af07329",
+     "applyUrl": "https://jobs.lever.co/palantir/655f9937-a4ce-4e7d-80e2-a6659af07329/apply",
+     "verifiedAt": "2026-12-25",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    },
+    {
+     "id": "palantir-5c4c65c5-77da-4d36-856c-4ade87631019",
+     "company": "Palantir",
+     "title": "Year at Palantir - Forward Deployed Software Engineer, Internship - USG",
+     "location": "Washington, D.C.",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/palantir-5c4c65c5-77da-4d36-856c-4ade87631019",
+     "sourceUrl": "https://jobs.lever.co/palantir/5c4c65c5-77da-4d36-856c-4ade87631019",
+     "applyUrl": "https://jobs.lever.co/palantir/5c4c65c5-77da-4d36-856c-4ade87631019/apply",
+     "verifiedAt": "2026-12-25",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    },
+    {
+     "id": "palantir-5c7bb70c-83ea-43e7-8055-0c8f319f4333",
+     "company": "Palantir",
+     "title": "Year at Palantir - Forward Deployed Software Engineer, Internship - USG",
+     "location": "New York, NY",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/palantir-5c7bb70c-83ea-43e7-8055-0c8f319f4333",
+     "sourceUrl": "https://jobs.lever.co/palantir/5c7bb70c-83ea-43e7-8055-0c8f319f4333",
+     "applyUrl": "https://jobs.lever.co/palantir/5c7bb70c-83ea-43e7-8055-0c8f319f4333/apply",
+     "verifiedAt": "2026-12-25",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    }
+   ]
+  },
+  {
    "name": "Elastic",
-   "count": 215,
+   "count": 187,
    "url": "https://agent-jobs.pages.dev/companies/elastic/",
    "top3": [
     {
@@ -488,20 +488,6 @@
      "hand": false
     },
     {
-     "id": "elastic-8384555",
-     "company": "Elastic",
-     "title": "Sr. Strategic Account Marketing Manager (AI Natives)",
-     "location": "United States",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/elastic-8384555",
-     "sourceUrl": "https://jobs.elastic.co/jobs?gh_jid=8384555&gh_jid=8384555",
-     "applyUrl": "https://jobs.elastic.co/jobs?gh_jid=8384555&gh_jid=8384555",
-     "verifiedAt": "2026-12-25",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    },
-    {
      "id": "elastic-8414777",
      "company": "Elastic",
      "title": "Sr. Solutions Architect, Enterprise West (Presales)",
@@ -514,52 +500,17 @@
      "verifiedAt": "2026-12-25",
      "firstSeenAt": "2026-12-20",
      "hand": false
-    }
-   ]
-  },
-  {
-   "name": "Mongodb",
-   "count": 201,
-   "url": "https://agent-jobs.pages.dev/companies/mongodb/",
-   "top3": [
-    {
-     "id": "mongodb-8419377",
-     "company": "Mongodb",
-     "title": "Solutions Architect - Dutch Speaking",
-     "location": "Dublin",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/mongodb-8419377",
-     "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=8419377",
-     "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=8419377",
-     "verifiedAt": "2026-12-25",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
     },
     {
-     "id": "mongodb-8487846",
-     "company": "Mongodb",
-     "title": "Solutions Architect - Dutch Speaking",
-     "location": "Barcelona",
+     "id": "elastic-8414873",
+     "company": "Elastic",
+     "title": "Sr. Solutions Architect, Enterprise East (Presales)",
+     "location": "United States",
      "salary": "",
      "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/mongodb-8487846",
-     "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=8487846",
-     "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=8487846",
-     "verifiedAt": "2026-12-25",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    },
-    {
-     "id": "mongodb-8484336",
-     "company": "Mongodb",
-     "title": "Solutions Architect",
-     "location": "Singapore",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/mongodb-8484336",
-     "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=8484336",
-     "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=8484336",
+     "url": "https://agent-jobs.pages.dev/jobs/elastic-8414873",
+     "sourceUrl": "https://jobs.elastic.co/jobs?gh_jid=8414873&gh_jid=8414873",
+     "applyUrl": "https://jobs.elastic.co/jobs?gh_jid=8414873&gh_jid=8414873",
      "verifiedAt": "2026-12-25",
      "firstSeenAt": "2026-12-20",
      "hand": false
@@ -568,7 +519,7 @@
   },
   {
    "name": "Cloudflare",
-   "count": 194,
+   "count": 161,
    "url": "https://agent-jobs.pages.dev/companies/cloudflare/",
    "top3": [
     {
@@ -616,8 +567,57 @@
    ]
   },
   {
+   "name": "Mongodb",
+   "count": 153,
+   "url": "https://agent-jobs.pages.dev/companies/mongodb/",
+   "top3": [
+    {
+     "id": "mongodb-8419377",
+     "company": "Mongodb",
+     "title": "Solutions Architect - Dutch Speaking",
+     "location": "Dublin",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/mongodb-8419377",
+     "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=8419377",
+     "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=8419377",
+     "verifiedAt": "2026-12-25",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    },
+    {
+     "id": "mongodb-8487846",
+     "company": "Mongodb",
+     "title": "Solutions Architect - Dutch Speaking",
+     "location": "Barcelona",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/mongodb-8487846",
+     "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=8487846",
+     "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=8487846",
+     "verifiedAt": "2026-12-25",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    },
+    {
+     "id": "mongodb-8484336",
+     "company": "Mongodb",
+     "title": "Solutions Architect",
+     "location": "Singapore",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/mongodb-8484336",
+     "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=8484336",
+     "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=8484336",
+     "verifiedAt": "2026-12-25",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    }
+   ]
+  },
+  {
    "name": "Anthropic",
-   "count": 178,
+   "count": 135,
    "url": "https://agent-jobs.pages.dev/companies/anthropic/",
    "top3": [
     {
@@ -635,20 +635,6 @@
      "hand": true
     },
     {
-     "id": "anthropic-5445316008",
-     "company": "Anthropic",
-     "title": "Policy Communications Manager, Responsible Scaling, Security, and Governance",
-     "location": "San Francisco, CA | New York City, NY",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/anthropic-5445316008",
-     "sourceUrl": "https://job-boards.greenhouse.io/anthropic/jobs/5445316008",
-     "applyUrl": "https://job-boards.greenhouse.io/anthropic/jobs/5445316008",
-     "verifiedAt": "2026-12-20",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    },
-    {
      "id": "anthropic-4020350008",
      "company": "Anthropic",
      "title": "Performance Engineer",
@@ -661,12 +647,75 @@
      "verifiedAt": "2026-12-20",
      "firstSeenAt": "2026-12-20",
      "hand": false
+    },
+    {
+     "id": "anthropic-5501536008",
+     "company": "Anthropic",
+     "title": "Offensive Hardware Security Engineer, Platform Security",
+     "location": "New York City, NY; San Francisco, CA; Seattle, WA",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/anthropic-5501536008",
+     "sourceUrl": "https://job-boards.greenhouse.io/anthropic/jobs/5501536008",
+     "applyUrl": "https://job-boards.greenhouse.io/anthropic/jobs/5501536008",
+     "verifiedAt": "2026-12-20",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    }
+   ]
+  },
+  {
+   "name": "Stripe",
+   "count": 85,
+   "url": "https://agent-jobs.pages.dev/companies/stripe/",
+   "top3": [
+    {
+     "id": "stripe-8233889",
+     "company": "Stripe",
+     "title": "Offensive Security Engineer",
+     "location": "US - Remote",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/stripe-8233889",
+     "sourceUrl": "https://stripe.com/jobs/search?gh_jid=8233889",
+     "applyUrl": "https://stripe.com/jobs/search?gh_jid=8233889",
+     "verifiedAt": "2026-12-25",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    },
+    {
+     "id": "stripe-8407673",
+     "company": "Stripe",
+     "title": "Network Engineer",
+     "location": "San Francisco",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/stripe-8407673",
+     "sourceUrl": "https://stripe.com/jobs/search?gh_jid=8407673",
+     "applyUrl": "https://stripe.com/jobs/search?gh_jid=8407673",
+     "verifiedAt": "2026-12-25",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    },
+    {
+     "id": "stripe-8022713",
+     "company": "Stripe",
+     "title": "ML Engineer Manager, AI Conversation Platform",
+     "location": "Toronto, Canada",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/stripe-8022713",
+     "sourceUrl": "https://stripe.com/jobs/search?gh_jid=8022713",
+     "applyUrl": "https://stripe.com/jobs/search?gh_jid=8022713",
+     "verifiedAt": "2026-12-25",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
     }
    ]
   },
   {
    "name": "Coinbase",
-   "count": 122,
+   "count": 85,
    "url": "https://agent-jobs.pages.dev/companies/coinbase/",
    "top3": [
     {
@@ -715,7 +764,7 @@
   },
   {
    "name": "Robinhood",
-   "count": 106,
+   "count": 80,
    "url": "https://agent-jobs.pages.dev/companies/robinhood/",
    "top3": [
     {
@@ -763,49 +812,49 @@
    ]
   },
   {
-   "name": "Stripe",
-   "count": 104,
-   "url": "https://agent-jobs.pages.dev/companies/stripe/",
+   "name": "Boschgroup",
+   "count": 76,
+   "url": "https://agent-jobs.pages.dev/companies/boschgroup/",
    "top3": [
     {
-     "id": "stripe-8445145",
-     "company": "Stripe",
-     "title": "OpenRouter Developer Product Marketing Manager",
-     "location": "SF, NYC, Seattle, Remote",
+     "id": "boschgroup-744000167387099",
+     "company": "Boschgroup",
+     "title": "Wafer Technology Development Engineer – MEMS or Integrated Photonics",
+     "location": "Espoo, fi",
      "salary": "",
      "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/stripe-8445145",
-     "sourceUrl": "https://stripe.com/jobs/search?gh_jid=8445145",
-     "applyUrl": "https://stripe.com/jobs/search?gh_jid=8445145",
-     "verifiedAt": "2026-12-25",
+     "url": "https://agent-jobs.pages.dev/jobs/boschgroup-744000167387099",
+     "sourceUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF303462V",
+     "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF303462V",
+     "verifiedAt": "2026-12-20",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
     {
-     "id": "stripe-8233889",
-     "company": "Stripe",
-     "title": "Offensive Security Engineer",
-     "location": "US - Remote",
+     "id": "boschgroup-744000167465429",
+     "company": "Boschgroup",
+     "title": "VAGA AFIRMATIVA PARA PESSOAS COM DEFICIÊNCIA - PCD - SR SAP BTP FULL-STACK DEVELOPER – BACKEND & FRONTEND - 36656",
+     "location": "Campinas, br",
      "salary": "",
      "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/stripe-8233889",
-     "sourceUrl": "https://stripe.com/jobs/search?gh_jid=8233889",
-     "applyUrl": "https://stripe.com/jobs/search?gh_jid=8233889",
-     "verifiedAt": "2026-12-25",
+     "url": "https://agent-jobs.pages.dev/jobs/boschgroup-744000167465429",
+     "sourceUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF300904Y",
+     "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF300904Y",
+     "verifiedAt": "2026-12-20",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
     {
-     "id": "stripe-8407673",
-     "company": "Stripe",
-     "title": "Network Engineer",
-     "location": "San Francisco",
+     "id": "boschgroup-744000167606580",
+     "company": "Boschgroup",
+     "title": "TW_Assembly Resident Engineer (Bosch Sensortec)",
+     "location": "Taipei, tw",
      "salary": "",
      "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/stripe-8407673",
-     "sourceUrl": "https://stripe.com/jobs/search?gh_jid=8407673",
-     "applyUrl": "https://stripe.com/jobs/search?gh_jid=8407673",
-     "verifiedAt": "2026-12-25",
+     "url": "https://agent-jobs.pages.dev/jobs/boschgroup-744000167606580",
+     "sourceUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF303340N",
+     "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF303340N",
+     "verifiedAt": "2026-12-20",
      "firstSeenAt": "2026-12-20",
      "hand": false
     }
@@ -813,7 +862,7 @@
   },
   {
    "name": "Perplexity",
-   "count": 92,
+   "count": 70,
    "url": "https://agent-jobs.pages.dev/companies/perplexity/",
    "top3": [
     {
@@ -855,55 +904,6 @@
      "sourceUrl": "https://jobs.ashbyhq.com/perplexity/a2c00e70-8d38-441a-8633-ff1dbfbc94ee",
      "applyUrl": "https://jobs.ashbyhq.com/perplexity/a2c00e70-8d38-441a-8633-ff1dbfbc94ee",
      "verifiedAt": "2026-12-25",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    }
-   ]
-  },
-  {
-   "name": "Boschgroup",
-   "count": 87,
-   "url": "https://agent-jobs.pages.dev/companies/boschgroup/",
-   "top3": [
-    {
-     "id": "boschgroup-744000167387099",
-     "company": "Boschgroup",
-     "title": "Wafer Technology Development Engineer – MEMS or Integrated Photonics",
-     "location": "Espoo, fi",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/boschgroup-744000167387099",
-     "sourceUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF303462V",
-     "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF303462V",
-     "verifiedAt": "2026-12-20",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    },
-    {
-     "id": "boschgroup-744000167465429",
-     "company": "Boschgroup",
-     "title": "VAGA AFIRMATIVA PARA PESSOAS COM DEFICIÊNCIA - PCD - SR SAP BTP FULL-STACK DEVELOPER – BACKEND & FRONTEND - 36656",
-     "location": "Campinas, br",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/boschgroup-744000167465429",
-     "sourceUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF300904Y",
-     "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF300904Y",
-     "verifiedAt": "2026-12-20",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    },
-    {
-     "id": "boschgroup-744000167803139",
-     "company": "Boschgroup",
-     "title": "TW_Senior Technical Sales Engineer - Motorcycle Products and Systems 資深二輪產品技術銷售",
-     "location": "Taipei, tw",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/boschgroup-744000167803139",
-     "sourceUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF303563D",
-     "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF303563D",
-     "verifiedAt": "2026-12-20",
      "firstSeenAt": "2026-12-20",
      "hand": false
     }

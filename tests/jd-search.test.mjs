@@ -60,7 +60,7 @@ async function waitFor(predicate, timeoutMs = 2000) {
 describe('full-text JD search index', () => {
   it('ships a compact trimmed sharded index copied into the static export for every known description', () => {
     expect(jdPayload.v).toBe(1);
-    expect(jdPayload.jobs).toBeGreaterThan(2500);
+    expect(jdPayload.jobs).toBeGreaterThan(2000);
     expect(jdManifest.shards.length).toBe(6);
     expect(jdPayload.ids.length).toBe(jdPayload.jobs);
     expect(jdPayload.docs.length).toBe(jdPayload.jobs);
@@ -112,7 +112,7 @@ describe('full-text JD search index', () => {
     expect(await waitFor(() => status.textContent.startsWith('On'))).toBe(true);
     expect(manifestCalls()).toBe(1);
     expect(shardCalls()).toBe(jdManifest.shards.length);
-    expect(status.textContent).toBe('On — searching 2,722 full job descriptions');
+    expect(status.textContent).toBe('On — searching 2,153 full job descriptions');
 
     const hits = w.visible();
     expect(hits.some((j) => j.id === TARGET_ID)).toBe(true);

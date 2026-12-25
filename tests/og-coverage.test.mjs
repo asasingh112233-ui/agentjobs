@@ -23,7 +23,7 @@ describe('OG share-image coverage', () => {
       }
     }
     expect(failures.slice(0, 20), `${failures.length} OG image defects`).toEqual([]);
-    expect(data.jobs.length).toBeGreaterThan(2500);
+    expect(data.jobs.length).toBeGreaterThan(2000);
   });
 
   it('the generator accepts --limit/--force batching flags', () => {
