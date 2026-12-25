@@ -45,10 +45,8 @@ describe('company logos: real brand marks with letter-tile fallback', () => {
     expect(page).toMatch(/from '\.\.\/\.\.\/lib\/company-logos\.mjs'/);
     expect((page.match(/<CoTile name=\{job\.company\} \/>/g) || []).length).toBe(2);
     const appJs = readFileSync('public/app.js', 'utf-8');
-    expect(appJs).toMatch(/window\.COMPANY_LOGOS/);
-    const mapJs = readFileSync('public/data/company-logos.js', 'utf-8');
-    expect(mapJs).toContain('window.COMPANY_LOGOS');
-    expect(JSON.parse(mapJs.slice(mapJs.indexOf('{'), mapJs.lastIndexOf('}') + 1))).toEqual(manifest);
+    expect(appJs).toMatch(/company-logos\.json/);
+    expect(readFileSync('public/data/company-logos.json', 'utf-8')).toBe(readFileSync('app/data/company-logos.json', 'utf-8'));
     expect(appJs).toMatch(/co-logo/);
     expect(appJs).toMatch(/co-tile-fallback/);
     expect(appJs).toMatch(/markLogoFallback/);

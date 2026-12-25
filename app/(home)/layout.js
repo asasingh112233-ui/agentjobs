@@ -16,7 +16,6 @@ export default function HomeLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         {children}
-        <Script src="/data/company-logos.js" strategy="beforeInteractive" />
         <Script src="/app.js" strategy="afterInteractive" />
         <Analytics />
       </body>

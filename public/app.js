@@ -1759,6 +1759,8 @@ async function boot() {
   } else {
     $('#list').setAttribute('aria-busy', 'true');
   }
+  await COMPANY_LOGOS_READY;
+  if (cached) applyData(cached); // re-render once the logo map has landed
   const linkStatusPromise = loadLinkStatus();
   let fresh = null;
   try {
@@ -1950,7 +1952,11 @@ function featuredCard(j) {
 // scripts/gen-logos.mjs and served locally from /data/company-logos.json.
 // Letter tiles are the fallback when a company has no verified mark or the
 // image fails to load (capture-phase listener + sweep below).
-const COMPANY_LOGOS = (typeof window !== 'undefined' && window.COMPANY_LOGOS) || {};
+let COMPANY_LOGOS = {};
+const COMPANY_LOGOS_READY = fetch('./data/company-logos.json', { cache: 'force-cache' })
+  .then((r) => (r.ok ? r.json() : {}))
+  .then((m) => { COMPANY_LOGOS = m && typeof m === 'object' ? m : {}; })
+  .catch(() => {});
 function companyLogoFor(name) {
   const e = COMPANY_LOGOS[companyFaviconSlug(name)];
   return e && e.src ? e : null;
