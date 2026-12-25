@@ -42,4 +42,18 @@
 }
 .tools .signals p { margin: .25rem 0 0; }
 .tools .consent { display: flex; align-items: flex-start; gap: .6rem; margin: 0 0 1rem; font-weight: 400; }
-.tools .consent input { flex: 0 0 auto; width
+.tools .consent input { flex: 0 0 auto; width: auto; margin: .3rem 0 0; }
+.tools .status { min-height: 1.5em; margin: .5rem 0 0; font-weight: 600; }
+.tools .status:empty { min-height: 0; margin: 0; }
+.tools .status[data-state="error"] { color: var(--dead-fg, #9f291c); }
+.tools .success {
+  margin-block: 1rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--live-bd, var(--border-strong));
+  border-radius: var(--r-sm);
+  background: var(--live-soft, var(--surface-1));
+}
+.tools .success:focus-visible { outline: 2px solid var(--live, currentColor); outline-offset: 3px; }
+.tools .success h2 { margin-top: 0; }
+.tools .success p { margin: .5rem 0 0; }
+.tools .success .successIcon { color: var(--live, currentColor); margin-bottom: .25rem; }
