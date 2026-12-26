@@ -84,9 +84,13 @@ function CoTile({ name }) {
 // roles first (still real first-seen order, no invented ranking), filled from
 // the newest of the rest so the strip always shows 3 genuine recent roles.
 const SSR_FRESH = (() => {
+  // Wide candidate window: bulk imports land many same-day roles from one
+  // company, and the 2-per-company cap needs room to find the rest. Every
+  // candidate here is still among the newest ~9% of the board, same verified
+  // day as the top 30, so freshness is unchanged.
   const recent = [...SSR_JOBS]
     .sort((a, b) => String(b.firstSeenAt || b.verifiedAt || '').localeCompare(String(a.firstSeenAt || a.verifiedAt || '')))
-    .slice(0, 30);
+    .slice(0, 200);
   // Variety when the data offers it (at most 2 per company), agent roles
   // first, but the strip always ends up with 3 genuine recent roles.
   const picks = [];
