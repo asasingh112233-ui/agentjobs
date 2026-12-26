@@ -210,6 +210,22 @@ function applyLinkStatus(map) {
 
 /* Search quality engine: normalization, bounded Levenshtein, bidirectional synonyms,
    field-weighted ranking, and zero-result "did you mean" suggestions. Zero dependencies. */
+const LOCATION_ALIASES = { 'new york city': 'New York', 'nyc': 'New York' };
+function canonLocationParts(raw) {
+  if (typeof raw !== 'string') return [];
+  const seen = [];
+  for (const piece of raw.split(/[;|]/)) {
+    let label = piece.trim();
+    if (!label) continue;
+    const m = label.match(/^(.+?),\s*[A-Z]{2}$/);
+    if (m) label = m[1].trim();
+    const alias = LOCATION_ALIASES[label.toLowerCase()];
+    if (alias) label = alias;
+    if (!label || seen.includes(label)) continue;
+    seen.push(label);
+  }
+  return seen;
+}
 const SYNONYM_GROUPS = [
   ['agent', 'agents', 'agentic'],
   ['llm', 'llms', 'language model', 'language models', 'large language model', 'large language models'],
@@ -1678,9 +1694,13 @@ function applyData(d) {
   $('#fcompany').innerHTML = `<option value="">All Companies (${numFmt.format(companies.length)})</option>` +
     companies.map((c) => `<option value="${esc(c)}">${esc(c)} (${numFmt.format(coCounts[c])})</option>`).join('');
 
-  const locs = [...new Set(JOBS.map((j) => j.location))].sort((a, b) => a.localeCompare(b));
+  // Canonical location labels (city-level): "San Francisco, CA" collapses into
+  // "San Francisco" and a multi-city blob matches every city in it.
+  const locCounts = new Map();
+  for (const j of JOBS) for (const l of canonLocationParts(j.location)) locCounts.set(l, (locCounts.get(l) || 0) + 1);
+  const locs = [...locCounts.keys()].sort((a, b) => a.localeCompare(b));
   $('#floc').innerHTML = `<option value="">All Locations (${numFmt.format(locs.length)})</option>` +
-    locs.map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+    locs.map((l) => `<option value="${esc(l)}">${esc(l)} (${numFmt.format(locCounts.get(l))})</option>`).join('');
 
   $('#updated').textContent = META.updatedAt ? `Dataset verified ${formatDateLabel(META.updatedAt)}` : '';
 
@@ -1913,7 +1933,7 @@ function visible(opts) {
     if (activeMode && j.workMode !== activeMode) return false;
     if (activeSen && j.seniority !== activeSen) return false;
     if (company && j.company !== company) return false;
-    if (loc && j.location !== loc) return false;
+    if (loc && !canonLocationParts(j.location).includes(loc)) return false;
     const salTier = +($('#fsalary').value || 0);
     if (salTier) {
       const mn = salaryMinK(j.salary);
