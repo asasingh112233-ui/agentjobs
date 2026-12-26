@@ -27,6 +27,17 @@ const SSR_UPDATED = JOBS.updatedAt ? new Intl.DateTimeFormat('en-US', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(JOBS.updatedAt)) : 'verified';
 const SSR_LAST_VERIFIED = SSR_JOBS.map((j) => String(j.verifiedAt || '')).sort().pop() || '';
+// Urgency in words (not raw dates) for the no-JS fallback; app.js recomputes live on boot.
+const SSR_CHECK_AGE_WORDS = (() => {
+  if (!SSR_LAST_VERIFIED) return '';
+  const t = Date.parse(String(SSR_LAST_VERIFIED).slice(0, 10) + 'T00:00:00Z');
+  if (!Number.isFinite(t)) return '';
+  const d = Math.floor((Date.now() - t) / 86400000);
+  if (d <= 0) return 'verified today';
+  if (d === 1) return 'verified yesterday';
+  if (d <= 6) return 're-verified ' + d + ' days ago';
+  return '';
+})();
 // Board default view: AI-agent roles (agent, MCP, evals, AI infrastructure),
 // ranked hand-verified seed first. The full engineering catalog stays one
 // reversible toggle away (see #view-pills); nothing is deleted from the data.
@@ -101,7 +112,7 @@ export const metadata = {
   },
 };
 
-export const viewport = { themeColor: '#0b0d12' };
+export const viewport = { themeColor: '#0c1611' };
 
 export default function Home() {
   const roleCount = JOBS.jobs.length;
@@ -184,7 +195,7 @@ export default function Home() {
               <div>Dataset <span id="hero-updated" suppressHydrationWarning>{SSR_UPDATED}</span></div>
               <div className="dispatch-ticker" id="last-verified-ticker">
                 <span className="live-dot" aria-hidden="true"></span>
-                <span id="last-verified-text" suppressHydrationWarning>Last verification check · {SSR_LAST_VERIFIED.slice(0, 10)}</span>
+                <span id="last-verified-text" suppressHydrationWarning>Last verification check · {SSR_CHECK_AGE_WORDS || SSR_LAST_VERIFIED.slice(0, 10)}</span>
               </div>
             </div>
           </div>

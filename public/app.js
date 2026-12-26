@@ -2012,7 +2012,7 @@ function featuredCard(j) {
       ${companyFaviconHtml(j.company)}
       <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" aria-label="Filter by ${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
       <span class="featured-badge">${svgIcon('star', 16)}<span>Featured</span></span>
-      <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
+      <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(ageWords(j.verifiedAt) || dateLabel)}</span>
       ${jdOnly ? '<span class="jd-match-badge" title="Matched in the full job description">Description match</span>' : ''}
       ${linkBadge}
     </div>
@@ -2110,7 +2110,17 @@ function sweepFaviconFallbacks() {
   });
 }
 
-function ledgerRow(j) {
+function ageWords(iso) {
+  const t = Date.parse(String(iso || '').slice(0, 10) + 'T00:00:00Z');
+  if (!Number.isFinite(t)) return '';
+  const d = Math.floor((Date.now() - t) / 86400000);
+  if (d <= 0) return 'today';
+  if (d === 1) return 'yesterday';
+  if (d <= 6) return d + ' days ago';
+  return '';
+}
+
+function ledgerRow(j, i) {
   const applyHref = safeUrl(j.applyUrl || j.sourceUrl);
   const jobHref = `#/job/${encodeURIComponent(j.id)}`;
   const senLabel = formatSenLabel(j.seniority);
@@ -2119,13 +2129,13 @@ function ledgerRow(j) {
   const linkBadge = linkStatusBadgeHtml(j);
   const jdOnly = JD_LAST_MATCH_IDS.has(j.id);
   return `
-  <article class="ledger-row${dead ? ' is-dead-link' : ''}"${dead ? ' data-link-dead="true"' : ''} aria-label="${esc(j.title)} at ${esc(j.company)}${jdOnly ? ' (matched in job description)' : ''}">
+  <article class="ledger-row${dead ? ' is-dead-link' : ''}"${dead ? ' data-link-dead="true"' : ''} style="--i:${i}" aria-label="${esc(j.title)} at ${esc(j.company)}${jdOnly ? ' (matched in job description)' : ''}">
     <div class="ledger-main">
       ${coTile(j)}
       <div class="ledger-company-line">
         ${companyFaviconHtml(j.company)}
         <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" aria-label="Filter by ${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
-        <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
+        <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(ageWords(j.verifiedAt) || dateLabel)}</span>
         ${ajIsHandVerified(j) ? '<span class="hv-badge" title="Hand-checked one by one on the company careers page when it was added">Hand-verified</span>' : ''}
         ${jdOnly ? '<span class="jd-match-badge" title="Matched in the full job description">Description match</span>' : ''}
         ${dead ? linkBadge : `<span class="verified-inline" title="Apply link checked ${esc(dateLabel)}">${svgIcon('check', 16)}<span>Verified</span></span>${linkBadge}`}
@@ -2217,7 +2227,7 @@ function render(syncUrl = true) {
       });
     }
   } else {
-    $('#list').innerHTML = standard.map(ledgerRow).join('');
+    $('#list').innerHTML = standard.map((j, i) => ledgerRow(j, i)).join('');
   }
 
   updateCountDisplay(out.length, JOBS.length);
