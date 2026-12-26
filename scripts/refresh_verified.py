@@ -8,19 +8,23 @@ then:
   - backfills firstSeenAt (= the pre-existing verifiedAt) once, so posting
     dates stay stable while verification refreshes daily,
   - stamps verifiedAt = today's UTC date on every role whose apply URL
-    returned 2xx/3xx in the latest check,
+    returned 2xx/3xx in the latest check, EXCEPT the roles featured in the
+    still-current /weekly edition (their dates are pinned to the edition day
+    so the committed data/weekly.json stays exactly rebuildable),
   - appends today's UTC date to verificationHistory (newest first, distinct,
-    capped at the last 5 real checks),
+    capped at the last 5 real checks; same weekly-edition exception),
   - rebuilds sourceSummary from the single source of truth,
   - refreshes updatedAt / lastVerifiedAt.
 
 Roles whose link is dead or unknown (bot walls, 429s) keep their previous
 verifiedAt; the site marks those separately. jobs.json is written back in the
-same compact single-line format it ships in.
+same compact single-line format it ships in. data/weekly.json is regenerated
+afterwards so its dataset snapshot always matches the refreshed jobs.json.
 """
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 
@@ -31,6 +35,40 @@ TODAY = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 HISTORY_LIMIT = 5
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def frozen_pick_ids(here, today):
+    """Ids of the roles featured in the still-current /weekly edition.
+
+    data/weekly.json copies each pick's verifiedAt verbatim and the weekly
+    build requires every pick to sit inside the 7-day window ending on the
+    edition date (a Friday). A daily re-stamp past the edition day would
+    leave the committed edition unbuildable, so while this edition week is
+    still running (edition day .. edition day + 6) those roles keep their
+    edition-day stamp. The nightly link checks still cover them; only the
+    jobs.json date stays pinned until the next Friday edition supersedes it.
+    """
+    try:
+        with open(os.path.join(here, "scripts", "weekly-picks.json")) as f:
+            picks = json.load(f)
+    except (OSError, ValueError):
+        return set()
+    edition = str(picks.get("edition") or "")[:10]
+    if not DATE_RE.match(edition):
+        return set()
+    try:
+        edition_day = datetime.strptime(edition, "%Y-%m-%d").date()
+        today_day = datetime.strptime(today, "%Y-%m-%d").date()
+    except ValueError:
+        return set()
+    if (today_day - edition_day).days > 6:
+        return set()
+    ids = set()
+    for pick in picks.get("picks") or []:
+        pid = str((pick.get("id") if isinstance(pick, dict) else pick) or "").strip()
+        if pid:
+            ids.add(pid)
+    return ids
 
 
 def record_verification(job, date):
@@ -73,9 +111,11 @@ def main():
     with open(jobs_path) as f:
         doc = json.loads(f.read())
     jobs = doc["jobs"]
+    frozen = frozen_pick_ids(here, TODAY)
     bumped = 0
     backfilled = 0
     history_updated = 0
+    pinned = 0
     for job in jobs:
         entry = status.get(job.get("applyUrl"))
         if entry is None:
@@ -83,6 +123,12 @@ def main():
         if not job.get("firstSeenAt"):
             job["firstSeenAt"] = job.get("verifiedAt") or TODAY
             backfilled += 1
+        if job.get("id") in frozen:
+            # Current /weekly edition role: the committed data/weekly.json
+            # copies this verifiedAt verbatim, so the stamp stays on the
+            # edition day even though tonight's link check passed.
+            pinned += 1
+            continue
         if classify(entry) == "ok":
             if job.get("verifiedAt") != TODAY:
                 job["verifiedAt"] = TODAY
@@ -94,11 +140,22 @@ def main():
     doc["sourceSummary"] = build_source_summary(jobs)
     with open(jobs_path, "w") as f:
         f.write(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
+    weekly = subprocess.run(
+        ["node", os.path.join(here, "scripts", "build_weekly.mjs")],
+        capture_output=True, text=True,
+    )
+    if weekly.returncode != 0:
+        sys.stderr.write(weekly.stdout + weekly.stderr)
+        sys.exit("refresh_verified: data/weekly.json rebuild failed; "
+                 "jobs.json was written but the weekly edition is inconsistent")
+    sys.stdout.write(weekly.stdout)
+
     ok = sum(1 for e in status.values() if classify(e) == "ok")
     dead = sum(1 for e in status.values() if classify(e) == "dead")
-    print("refresh_verified: %d roles stamped %s, %d firstSeenAt backfilled, "
-          "%d verification histories updated; links %d ok / %d dead / %d unknown"
-          % (bumped, TODAY, backfilled, history_updated, ok, dead, len(status) - ok - dead))
+    print("refresh_verified: %d roles stamped %s, %d weekly-edition roles pinned, "
+          "%d firstSeenAt backfilled, %d verification histories updated; "
+          "links %d ok / %d dead / %d unknown"
+          % (bumped, TODAY, pinned, backfilled, history_updated, ok, dead, len(status) - ok - dead))
 
 
 if __name__ == "__main__":
