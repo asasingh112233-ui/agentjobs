@@ -1,6 +1,6 @@
 // Mobile-viewport render check for the assembled export.
-// Loads out/index.html at 375x667 and 412x915 (and 768x1024 as the desktop
-// control) and fails when the primary nav or its CTA overflow the viewport.
+// Loads out/index.html at 320x568, 375x667 and 412x915 (and 768x1024 as the
+// desktop control) and fails when the primary nav or its CTA overflow the viewport.
 // Uses puppeteer-core + a local Chrome; skips with exit 0 when neither is
 // installed so CI without a browser still passes (the other checks stay hard).
 import { existsSync, readdirSync } from 'node:fs';
@@ -55,7 +55,7 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 
 const browser = await puppeteer.launch({ executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 const problems = [];
-for (const width of [375, 412, 768]) {
+for (const width of [320, 375, 412, 768]) {
   const page = await browser.newPage();
   await page.setViewport({ width, height: 667 });
   await page.goto(base, { waitUntil: 'networkidle2', timeout: 30000 });
