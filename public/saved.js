@@ -327,8 +327,30 @@
       var haystack = [job.title, job.company, job.location, job.workMode, jobSeniority(job), job.salary, job.summary]
         .concat(job.tags || []).join(' ').toLowerCase();
       var terms = q.split(/\s+/).filter(Boolean);
+      // Synonym parity with the board search: each term matches its group too.
+      var SYNONYM_GROUPS = [
+        ['agent', 'agents', 'agentic'],
+        ['llm', 'llms', 'language model', 'language models', 'large language model', 'large language models'],
+        ['rag', 'retrieval', 'retrieval augmented', 'retrieval augmented generation'],
+        ['eval', 'evals', 'evaluation', 'evaluations'],
+        ['mcp', 'model context protocol'],
+        ['ml', 'machine learning'],
+        ['k8s', 'kubernetes']
+      ];
       for (var i = 0; i < terms.length; i++) {
-        if (haystack.indexOf(terms[i]) === -1) return false;
+        var hit = haystack.indexOf(terms[i]) !== -1;
+        if (!hit) {
+          for (var g = 0; g < SYNONYM_GROUPS.length; g++) {
+            var grp = SYNONYM_GROUPS[g];
+            if (grp.indexOf(terms[i]) !== -1) {
+              for (var x = 0; x < grp.length; x++) {
+                if (haystack.indexOf(grp[x]) !== -1) { hit = true; break; }
+              }
+              if (hit) break;
+            }
+          }
+        }
+        if (!hit) return false;
       }
     }
     return true;

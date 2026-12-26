@@ -1,5 +1,6 @@
 import catalogue from '../data/jobs.json';
 import { readJson } from '../lib/read-request-json.mjs';
+import { expandSearchTerms } from '../lib/synonyms.mjs';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const openRoles = catalogue.jobs.filter((job) => job.status !== 'closed');
@@ -52,7 +53,8 @@ function roleRecord(job, origin) {
 }
 
 function searchRoles(args, origin) {
-  const terms = args.role?.trim().toLowerCase().split(/\s+/) ?? [];
+  // Term-groups share the board's synonym map: "ml" also matches "machine learning".
+  const termGroups = expandSearchTerms(args.role?.trim().toLowerCase().split(/\s+/) ?? []);
   const matches = openRoles.filter((job) => {
     if (args.work_mode && job.workMode.toLowerCase() !== args.work_mode) return false;
     if (args.seniority && job.seniority.toLowerCase() !== args.seniority) return false;
@@ -61,7 +63,7 @@ function searchRoles(args, origin) {
       if (lowerBound === null || lowerBound < args.salary_min) return false;
     }
     const searchable = [job.title, ...job.tags, job.summary].join(' ').toLowerCase();
-    return terms.every((term) => searchable.includes(term));
+    return termGroups.every((group) => group.some((term) => searchable.includes(term)));
   });
   matches.sort((a, b) => b.verifiedAt.localeCompare(a.verifiedAt) || a.id.localeCompare(b.id));
   return { total: matches.length, roles: matches.slice(0, args.limit ?? 10).map((job) => roleRecord(job, origin)) };
