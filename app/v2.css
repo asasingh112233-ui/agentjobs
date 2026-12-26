@@ -133,7 +133,7 @@ a,button,input,select,textarea {touch-action:manipulation}
 .aj-static>ul>li {padding:20px;border:1px solid var(--border);background:var(--surface-1);border-radius:16px;margin:0;color:var(--text-2);overflow-wrap:anywhere}
 .aj-static>ul>li>a {display:block;font-size:1.15rem;font-weight:700;text-decoration:none;color:var(--text);margin-bottom:6px}
 .aj-static>ul>li>a:hover {color:var(--live);text-decoration:underline}
-.aj-static .nav {gap:12px;justify-content:flex-start;align-items:center}
+.aj-static .nav {gap:2px 14px;justify-content:flex-start;align-items:center}
 .aj-static .nav a,.aj-legal .back {display:inline-flex;min-height:44px;align-items:center;color:var(--text-2)}
 .aj-static .closed-note,.aj-static .closed-flag {color:var(--dead-fg)}
 /* Company page trust row: open-role count + last verified date, from the company's own roles. */

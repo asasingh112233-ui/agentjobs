@@ -13,7 +13,7 @@
   .verified { color:var(--dim); font-size:13px; margin-top:18px; }
   .verified a { color:var(--dim); text-decoration:underline; }
   hr { border:0; border-top:1px solid rgba(237,236,232,.12); margin:34px 0 18px; }
-  .nav { color:var(--dim); font-size:13px; display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; }
+  .nav { color:var(--dim); font-size:13px; display:flex; flex-wrap:wrap; gap:8px 14px; justify-content:flex-start; align-content:flex-start; }
   .nav a { color:var(--dim); text-decoration:underline; }
 
 /* Breadcrumb + city cross-link */

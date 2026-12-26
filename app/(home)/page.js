@@ -1,5 +1,4 @@
 import { jobTopics } from '@/lib/job-topics.mjs';
-import { Spotlight } from '@/components/ui/Spotlight';
 import { JOBS } from '../../lib/data';
 import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../lib/topic-pages';
 import { CITIES, jobsForCity } from '../../lib/cities';
@@ -169,7 +168,6 @@ export default function Home() {
 
       <div className="editorial-main">
         <div className="hero aj:relative aj:isolate aj:overflow-hidden" id="overview">
-          <Spotlight />
           <p className="masthead-kicker">Direct <span translate="no">ATS</span> index · AI agents, evals, and tool-use</p>
           <h1>AI &amp; Engineering Jobs, <span>Verified at the Source</span></h1>
           <p className="hero-pitch">Direct <span translate="no">ATS</span> roles building agents, evals, and tool-use infrastructure — free to browse, free to post, every apply link checked by hand</p>
@@ -388,7 +386,7 @@ export default function Home() {
           <div className="jobs-ledger" id="list">
             {SSR_LEDGER.map((job) => (
               <article className={job.featured ? 'ledger-row featured-card' : 'ledger-row'} key={job.id} aria-label={`${job.title} at ${job.company}`}>
-                {job.featured && <span className="border-trail aj:pointer-events-none aj:absolute aj:rounded-[inherit]" aria-hidden="true" />}
+                
                 <div className="ledger-main">
                   <CoTile name={job.company} />
                   <div className="ledger-company-line">
