@@ -6,6 +6,7 @@ import { CITIES, jobsForCity } from '../../lib/cities';
 import { esc, safeUrl } from '../../lib/htmlutil';
 import { companyFavicon } from '../../lib/company-favicons.mjs';
 import { companyLogo } from '../../lib/company-logos.mjs';
+import { ajIsHandVerified, ajIsAgentRole, ajRankStable } from '../../lib/role-class.mjs';
 
 const SSR_JOBS = JOBS.jobs.filter((j) => j.status !== 'closed');
 const STAMP = monthStamp();
@@ -26,7 +27,12 @@ const SSR_UPDATED = JOBS.updatedAt ? new Intl.DateTimeFormat('en-US', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(JOBS.updatedAt)) : 'verified';
 const SSR_LAST_VERIFIED = SSR_JOBS.map((j) => String(j.verifiedAt || '')).sort().pop() || '';
-const SSR_LEDGER = SSR_JOBS.slice(0, 100);
+// Board default view: AI-agent roles (agent, MCP, evals, AI infrastructure),
+// ranked hand-verified seed first. The full engineering catalog stays one
+// reversible toggle away (see #view-pills); nothing is deleted from the data.
+const SSR_RANKED = ajRankStable(SSR_JOBS);
+const SSR_AGENT_N = SSR_JOBS.filter((j) => ajIsAgentRole(j)).length;
+const SSR_LEDGER = SSR_RANKED.filter((j) => ajIsAgentRole(j)).slice(0, 100);
 const hueBucket = (s) => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.codePointAt(0)) % 997; return h % 12; };
 const initialsOf = (s) => String(s || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 // 16px company favicon beside the company name (64px source for crisp 2x
@@ -56,7 +62,9 @@ function CoTile({ name }) {
     </span>
   );
 }
-const SSR_FRESH = SSR_JOBS.slice(0, 3); // no-JS/SEO fallback: 100 newest; app.js loads the full board client-side
+const SSR_FRESH = [...SSR_JOBS] // no-JS/SEO fallback: 3 newest by first-seen, regardless of board ranking
+  .sort((a, b) => String(b.firstSeenAt || b.verifiedAt || '').localeCompare(String(a.firstSeenAt || a.verifiedAt || '')))
+  .slice(0, 3);
 const modeClassOf = (mode) => {
   const m = String(mode || '').toLowerCase();
   if (m === 'remote') return 'mode-remote';
@@ -207,6 +215,13 @@ export default function Home() {
         <section id="jobs-board" aria-labelledby="jobs-board-heading">
           <h2 id="jobs-board-heading" className="section-heading">Verified Roles</h2>
           <div className="controls" role="region" aria-label="Search and filter jobs">
+            <div className="pill-bar view-bar" id="view-pills" role="group" aria-labelledby="view-filter-label">
+              <span className="filter-label" id="view-filter-label">Board view</span>
+              <div className="seg-control">
+                <button type="button" className="pill active" data-view="agent" aria-pressed="true">AI Agent Roles <span className="pcnt tnum" aria-hidden="true">{SSR_AGENT_N}</span></button>
+                <button type="button" className="pill" data-view="all" aria-pressed="false">All Engineering Jobs <span className="pcnt tnum" aria-hidden="true">{SSR_JOBS.length}</span></button>
+              </div>
+            </div>
             <div className="search-row">
               <div className="field-group">
                 <label className="field-label" htmlFor="q">Search Roles</label>
@@ -224,7 +239,7 @@ export default function Home() {
                 <label className="field-label" htmlFor="sort">Sort By</label>
                 <div className="select-wrap">
                   <select id="sort" name="sort" className="field" aria-label="Sort by">
-                    <option value="0">Verified Order</option>
+                    <option value="0">Relevance (hand-verified first)</option>
                     <option value="1">Salary High to Low</option>
                     <option value="2">Company A–Z</option>
                   </select>
@@ -347,7 +362,7 @@ export default function Home() {
           </a>
 
 <div className="meta-row">
-            <span className="result-count tnum" id="count" role="status" aria-live="polite" aria-atomic="true">Showing <strong className="tnum">{SSR_JOBS.length}</strong> verified roles</span>
+            <span className="result-count tnum" id="count" role="status" aria-live="polite" aria-atomic="true">Showing <strong className="tnum">{SSR_AGENT_N}</strong> of <strong className="tnum">{SSR_JOBS.length}</strong>{'\u00A0'}roles</span>
             <span className="mono-meta tnum" id="updated" suppressHydrationWarning>Dataset verified {SSR_UPDATED}</span>
           </div>
 
@@ -369,6 +384,9 @@ export default function Home() {
                     <CompanyFavicon name={job.company} />
                     <span className="co-name" translate="no">{job.company}</span>
                     <span className="ledger-source"><span translate="no">{job.sourceName || 'ATS'}</span> · {String(job.verifiedAt || '').slice(0, 10)}</span>
+                    {ajIsHandVerified(job) && (
+                      <span className="hv-badge" title="Hand-checked one by one on the company careers page when it was added">Hand-verified</span>
+                    )}
                     <span className="verified-inline">Verified</span>
                   </div>
                   <h3 className="ledger-title"><a className="job-link" href={'/jobs/' + job.id}>{job.title}</a></h3>

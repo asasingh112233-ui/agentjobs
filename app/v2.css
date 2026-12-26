@@ -679,3 +679,9 @@ a,button,input,select,textarea {touch-action:manipulation}
 .sort-opt[aria-pressed="true"] { border-color: var(--live-bd); background: var(--live-soft); color: var(--live); }
 .sort-status { color: var(--text-2); font-size: .85rem; }
 @media (max-width: 480px) { .sort-opt { min-height: 44px; } }
+
+/* Hand-verified badge: seed roles checked one by one on company careers pages.
+   Distinct from the generic verified tick (every row) and from ATS source labels. */
+.aj-home .hv-badge {display:inline-flex;align-items:center;font:600 10px/1.6 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);letter-spacing:.05em;text-transform:uppercase;color:var(--live);background:var(--live-soft);border:1px solid var(--live-bd);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.aj-home .view-bar {width:100%}
+@media (max-width: 640px) { .aj-home .view-bar .pill {flex:1 1 auto} }

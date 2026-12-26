@@ -9,7 +9,7 @@ const data = JSON.parse(readFileSync('out/data/jobs.json', 'utf8'));
 // Exercise the shipped script, including the discovery filters added at export.
 it.each([true, false])('keeps the board usable while counts load (reduced motion %s)', async (reduce) => {
   const { window } = new JSDOM(html, {
-    url: 'https://agent-jobs.pages.dev/',
+    url: 'https://agent-jobs.pages.dev/#/?view=all',
     runScripts: 'outside-only',
     pretendToBeVisual: true,
   });

@@ -14,6 +14,7 @@ const data = JSON.parse(readFileSync('out/data/jobs.json', 'utf-8'));
 const domData = { ...data, jobs: data.jobs.slice(0, 20) };
 
 function loadDom(url = 'https://agent-jobs.pages.dev/') {
+  if (url && !url.includes('#')) url += '#/?view=all'; // legacy board assertions run under the reversible all-jobs view
   const html = readFileSync('out/index.html', 'utf-8');
   const dom = new JSDOM(html, { url, runScripts: 'outside-only' });
   const { window } = dom;

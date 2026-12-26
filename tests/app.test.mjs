@@ -17,6 +17,7 @@ const fixtureExtras = data.jobs
 const domData = { ...data, jobs: [...data.jobs.slice(0, 300), ...fixtureExtras] };
 
 function loadDom(url) {
+  if (url && !url.includes('#')) url += '#/?view=all'; // legacy board assertions run under the reversible all-jobs view
   const html = readFileSync('out/index.html', 'utf-8');
   const dom = new JSDOM(html, { url, runScripts: 'outside-only' });
   const { window } = dom;
