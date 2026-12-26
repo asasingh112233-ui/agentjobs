@@ -6,7 +6,6 @@
   "B12": "b12.io",
   "Baseten": "baseten.co",
   "Binance": "binance.com",
-  "Boschgroup": "bosch.com",
   "Braintrust": "braintrust.dev",
   "Browserbase": "browserbase.com",
   "Cartesia": "cartesia.ai",
@@ -39,7 +38,6 @@
   "Gradle": "gradle.org",
   "Granola": "granola.ai",
   "Harvey": "harvey.ai",
-  "Hmgroup": "hmgroup.com",
   "Hoyoverse": "hoyoverse.com",
   "Hugging Face": "huggingface.co",
   "Langchain": "langchain.com",
@@ -50,7 +48,6 @@
   "Lyft": "lyft.com",
   "Mastra": "mastra.ai",
   "Meesho": "meesho.com",
-  "Metgroup": "metgroup.com",
   "Mistral AI": "mistral.ai",
   "Modal": "modal.com",
   "Mongodb": "mongodb.com",
@@ -80,5 +77,8 @@
   "Twilio": "twilio.com",
   "Vercel": "vercel.com",
   "Writer": "writer.com",
-  "Zeta": "zeta.tech"
+  "Zeta": "zeta.tech",
+  "Bosch Group": "bosch.com",
+  "HM Group": "hmgroup.com",
+  "Met Group": "metgroup.com"
 }

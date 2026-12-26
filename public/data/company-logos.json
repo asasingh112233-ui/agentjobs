@@ -34,11 +34,6 @@
     "kind": "svg",
     "source": "simpleicons.org/binance (official brand mark, title verified)"
   },
-  "boschgroup": {
-    "src": "/logos/boschgroup.svg",
-    "kind": "svg",
-    "source": "simpleicons.org/bosch (official brand mark, title verified)"
-  },
   "braintrust": {
     "src": "/favicons/braintrust.png",
     "kind": "png",
@@ -199,11 +194,6 @@
     "kind": "png",
     "source": "cached company favicon (64px, official site, Dec 24)"
   },
-  "hmgroup": {
-    "src": "/logos/hmgroup.png",
-    "kind": "png",
-    "source": "hmgroup.com official icon (192px)"
-  },
   "hoyoverse": {
     "src": "/favicons/hoyoverse.png",
     "kind": "png",
@@ -255,11 +245,6 @@
     "src": "/favicons/meesho.png",
     "kind": "png",
     "source": "cached company favicon (64px, official site, Dec 24)"
-  },
-  "metgroup": {
-    "src": "/logos/metgroup.png",
-    "kind": "png",
-    "source": "metgroup.com official icon (192px)"
   },
   "mistral-ai": {
     "src": "/logos/mistral-ai.svg",
@@ -411,5 +396,20 @@
     "src": "/logos/n8n.svg",
     "kind": "svg",
     "source": "simpleicons.org/n8n (official brand mark, title verified)"
+  },
+  "bosch-group": {
+    "src": "/logos/boschgroup.svg",
+    "kind": "svg",
+    "source": "simpleicons.org/bosch (official brand mark, title verified)"
+  },
+  "hm-group": {
+    "src": "/logos/hmgroup.png",
+    "kind": "png",
+    "source": "hmgroup.com official icon (192px)"
+  },
+  "met-group": {
+    "src": "/logos/metgroup.png",
+    "kind": "png",
+    "source": "metgroup.com official icon (192px)"
   }
 }

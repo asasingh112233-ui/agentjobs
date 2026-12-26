@@ -523,20 +523,6 @@
    "url": "https://agent-jobs.pages.dev/companies/cloudflare/",
    "top3": [
     {
-     "id": "cloudflare-8328562",
-     "company": "Cloudflare",
-     "title": "Senior Software Engineer, AI & Infrastructure Planning",
-     "location": "Hybrid",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/cloudflare-8328562",
-     "sourceUrl": "https://boards.greenhouse.io/cloudflare/jobs/8328562?gh_jid=8328562",
-     "applyUrl": "https://boards.greenhouse.io/cloudflare/jobs/8328562?gh_jid=8328562",
-     "verifiedAt": "2026-12-26",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    },
-    {
      "id": "cloudflare-8262000",
      "company": "Cloudflare",
      "title": "Senior Software Engineer, Agentic Discovery",
@@ -560,6 +546,20 @@
      "url": "https://agent-jobs.pages.dev/jobs/cloudflare-8312254",
      "sourceUrl": "https://boards.greenhouse.io/cloudflare/jobs/8312254?gh_jid=8312254",
      "applyUrl": "https://boards.greenhouse.io/cloudflare/jobs/8312254?gh_jid=8312254",
+     "verifiedAt": "2026-12-26",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    },
+    {
+     "id": "cloudflare-8328562",
+     "company": "Cloudflare",
+     "title": "Senior Software Engineer, AI & Infrastructure Planning",
+     "location": "Hybrid",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/cloudflare-8328562",
+     "sourceUrl": "https://boards.greenhouse.io/cloudflare/jobs/8328562?gh_jid=8328562",
+     "applyUrl": "https://boards.greenhouse.io/cloudflare/jobs/8328562?gh_jid=8328562",
      "verifiedAt": "2026-12-26",
      "firstSeenAt": "2026-12-20",
      "hand": false
@@ -635,6 +635,20 @@
      "hand": true
     },
     {
+     "id": "anthropic-4610158008",
+     "company": "Anthropic",
+     "title": "[Expression of Interest] Research Engineer / Scientist, Alignment - London",
+     "location": "London, UK",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/anthropic-4610158008",
+     "sourceUrl": "https://job-boards.greenhouse.io/anthropic/jobs/4610158008",
+     "applyUrl": "https://job-boards.greenhouse.io/anthropic/jobs/4610158008",
+     "verifiedAt": "2026-12-20",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    },
+    {
      "id": "anthropic-4020350008",
      "company": "Anthropic",
      "title": "Performance Engineer",
@@ -645,69 +659,6 @@
      "sourceUrl": "https://job-boards.greenhouse.io/anthropic/jobs/4020350008",
      "applyUrl": "https://job-boards.greenhouse.io/anthropic/jobs/4020350008",
      "verifiedAt": "2026-12-20",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    },
-    {
-     "id": "anthropic-5501536008",
-     "company": "Anthropic",
-     "title": "Offensive Hardware Security Engineer, Platform Security",
-     "location": "New York City, NY; San Francisco, CA; Seattle, WA",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/anthropic-5501536008",
-     "sourceUrl": "https://job-boards.greenhouse.io/anthropic/jobs/5501536008",
-     "applyUrl": "https://job-boards.greenhouse.io/anthropic/jobs/5501536008",
-     "verifiedAt": "2026-12-20",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    }
-   ]
-  },
-  {
-   "name": "Stripe",
-   "count": 85,
-   "url": "https://agent-jobs.pages.dev/companies/stripe/",
-   "top3": [
-    {
-     "id": "stripe-8233889",
-     "company": "Stripe",
-     "title": "Offensive Security Engineer",
-     "location": "US - Remote",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/stripe-8233889",
-     "sourceUrl": "https://stripe.com/jobs/search?gh_jid=8233889",
-     "applyUrl": "https://stripe.com/jobs/search?gh_jid=8233889",
-     "verifiedAt": "2026-12-26",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    },
-    {
-     "id": "stripe-8407673",
-     "company": "Stripe",
-     "title": "Network Engineer",
-     "location": "San Francisco",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/stripe-8407673",
-     "sourceUrl": "https://stripe.com/jobs/search?gh_jid=8407673",
-     "applyUrl": "https://stripe.com/jobs/search?gh_jid=8407673",
-     "verifiedAt": "2026-12-26",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
-    },
-    {
-     "id": "stripe-8022713",
-     "company": "Stripe",
-     "title": "ML Engineer Manager, AI Conversation Platform",
-     "location": "Toronto, Canada",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/stripe-8022713",
-     "sourceUrl": "https://stripe.com/jobs/search?gh_jid=8022713",
-     "applyUrl": "https://stripe.com/jobs/search?gh_jid=8022713",
-     "verifiedAt": "2026-12-26",
      "firstSeenAt": "2026-12-20",
      "hand": false
     }
@@ -763,10 +714,73 @@
    ]
   },
   {
+   "name": "Stripe",
+   "count": 85,
+   "url": "https://agent-jobs.pages.dev/companies/stripe/",
+   "top3": [
+    {
+     "id": "stripe-8311082",
+     "company": "Stripe",
+     "title": "iOS Engineer, Identity",
+     "location": "Seattle, WA; San Francisco, CA; New York City, NY",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/stripe-8311082",
+     "sourceUrl": "https://stripe.com/jobs/search?gh_jid=8311082",
+     "applyUrl": "https://stripe.com/jobs/search?gh_jid=8311082",
+     "verifiedAt": "2026-12-26",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    },
+    {
+     "id": "stripe-8233889",
+     "company": "Stripe",
+     "title": "Offensive Security Engineer",
+     "location": "US - Remote",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/stripe-8233889",
+     "sourceUrl": "https://stripe.com/jobs/search?gh_jid=8233889",
+     "applyUrl": "https://stripe.com/jobs/search?gh_jid=8233889",
+     "verifiedAt": "2026-12-26",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    },
+    {
+     "id": "stripe-8407673",
+     "company": "Stripe",
+     "title": "Network Engineer",
+     "location": "San Francisco",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/stripe-8407673",
+     "sourceUrl": "https://stripe.com/jobs/search?gh_jid=8407673",
+     "applyUrl": "https://stripe.com/jobs/search?gh_jid=8407673",
+     "verifiedAt": "2026-12-26",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    }
+   ]
+  },
+  {
    "name": "Robinhood",
    "count": 80,
    "url": "https://agent-jobs.pages.dev/companies/robinhood/",
    "top3": [
+    {
+     "id": "robinhood-8477846",
+     "company": "Robinhood",
+     "title": "iOS Engineer II, Government Products",
+     "location": "Menlo Park, CA",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/robinhood-8477846",
+     "sourceUrl": "https://boards.greenhouse.io/robinhood/jobs/8477846?t=gh_src=&gh_jid=8477846",
+     "applyUrl": "https://boards.greenhouse.io/robinhood/jobs/8477846?t=gh_src=&gh_jid=8477846",
+     "verifiedAt": "2026-12-26",
+     "firstSeenAt": "2026-12-20",
+     "hand": false
+    },
     {
      "id": "robinhood-8177444",
      "company": "Robinhood",
@@ -794,66 +808,52 @@
      "verifiedAt": "2026-12-26",
      "firstSeenAt": "2026-12-20",
      "hand": false
-    },
-    {
-     "id": "robinhood-8302246",
-     "company": "Robinhood",
-     "title": "Staff Web Engineer, Advisory Products",
-     "location": "Toronto, Canada",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/robinhood-8302246",
-     "sourceUrl": "https://boards.greenhouse.io/robinhood/jobs/8302246?t=gh_src=&gh_jid=8302246",
-     "applyUrl": "https://boards.greenhouse.io/robinhood/jobs/8302246?t=gh_src=&gh_jid=8302246",
-     "verifiedAt": "2026-12-26",
-     "firstSeenAt": "2026-12-20",
-     "hand": false
     }
    ]
   },
   {
-   "name": "Boschgroup",
+   "name": "Bosch Group",
    "count": 76,
    "url": "https://agent-jobs.pages.dev/companies/boschgroup/",
    "top3": [
     {
-     "id": "boschgroup-744000167387099",
-     "company": "Boschgroup",
-     "title": "Wafer Technology Development Engineer – MEMS or Integrated Photonics",
-     "location": "Espoo, fi",
+     "id": "boschgroup-744000167815919",
+     "company": "Bosch Group",
+     "title": "[SX/EIT-MM] Embedded C++ Engineer (1-year contract)",
+     "location": "Thành phố Hồ Chí Minh, vn",
      "salary": "",
      "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/boschgroup-744000167387099",
-     "sourceUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF303462V",
-     "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF303462V",
+     "url": "https://agent-jobs.pages.dev/jobs/boschgroup-744000167815919",
+     "sourceUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF290656M",
+     "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF290656M",
      "verifiedAt": "2026-12-20",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
     {
-     "id": "boschgroup-744000167465429",
-     "company": "Boschgroup",
-     "title": "VAGA AFIRMATIVA PARA PESSOAS COM DEFICIÊNCIA - PCD - SR SAP BTP FULL-STACK DEVELOPER – BACKEND & FRONTEND - 36656",
-     "location": "Campinas, br",
+     "id": "boschgroup-744000167590729",
+     "company": "Bosch Group",
+     "title": "[EM] Electrification component system/software engineer",
+     "location": "Yokohama, jp",
      "salary": "",
      "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/boschgroup-744000167465429",
-     "sourceUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF300904Y",
-     "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF300904Y",
+     "url": "https://agent-jobs.pages.dev/jobs/boschgroup-744000167590729",
+     "sourceUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF146279Y",
+     "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF146279Y",
      "verifiedAt": "2026-12-20",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
     {
-     "id": "boschgroup-744000167606580",
-     "company": "Boschgroup",
-     "title": "TW_Assembly Resident Engineer (Bosch Sensortec)",
-     "location": "Taipei, tw",
+     "id": "boschgroup-744000167812730",
+     "company": "Bosch Group",
+     "title": "[EMN] Senior PCB Layout Engineer – Automotive HPC Embedded Platforms",
+     "location": "Ho Chi Minh city, vn",
      "salary": "",
      "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/boschgroup-744000167606580",
-     "sourceUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF303340N",
-     "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF303340N",
+     "url": "https://agent-jobs.pages.dev/jobs/boschgroup-744000167812730",
+     "sourceUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF299287M",
+     "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/REF299287M",
      "verifiedAt": "2026-12-20",
      "firstSeenAt": "2026-12-20",
      "hand": false

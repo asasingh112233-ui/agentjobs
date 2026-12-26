@@ -40,7 +40,7 @@ def seniority(title):
     return ""
 
 # Brand-exact display names: title-casing a slug mangles brands like n8n.
-PRETTY = {"n8n": "n8n", "openai": "OpenAI", "mui": "MUI", "e2b": "e2b", "huggingface": "Hugging Face"}
+PRETTY = {"n8n": "n8n", "openai": "OpenAI", "mui": "MUI", "e2b": "e2b", "huggingface": "Hugging Face", "boschgroup": "Bosch Group", "hmgroup": "HM Group", "metgroup": "Met Group"}
 
 def pretty(slug):
     if slug in PRETTY: return PRETTY[slug]
