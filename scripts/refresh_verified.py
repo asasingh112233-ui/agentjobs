@@ -19,7 +19,8 @@ then:
 Roles whose link is dead or unknown (bot walls, 429s) keep their previous
 verifiedAt; the site marks those separately. jobs.json is written back in the
 same compact single-line format it ships in. data/weekly.json is regenerated
-afterwards so its dataset snapshot always matches the refreshed jobs.json.
+afterwards so its dataset snapshot always matches the refreshed jobs.json; if that
+rebuild fails, jobs.json is restored unchanged for the night.
 """
 import json
 import os
@@ -43,10 +44,14 @@ def frozen_pick_ids(here, today):
     data/weekly.json copies each pick's verifiedAt verbatim and the weekly
     build requires every pick to sit inside the 7-day window ending on the
     edition date (a Friday). A daily re-stamp past the edition day would
-    leave the committed edition unbuildable, so while this edition week is
-    still running (edition day .. edition day + 6) those roles keep their
-    edition-day stamp. The nightly link checks still cover them; only the
-    jobs.json date stays pinned until the next Friday edition supersedes it.
+    leave the committed edition unbuildable, so those roles keep their
+    edition-day stamp for as long as this edition is the one in
+    scripts/weekly-picks.json: the pin ends only when the next Friday
+    edition replaces that file and supersedes this one. (Cutting the pin
+    off at edition day + 6 let the first refresh after the window end
+    restamp live picks past the edition and fail the weekly rebuild, with
+    jobs.json already written.) The nightly link checks still cover them;
+    only the jobs.json date stays pinned.
     """
     try:
         with open(os.path.join(here, "scripts", "weekly-picks.json")) as f:
@@ -57,11 +62,8 @@ def frozen_pick_ids(here, today):
     if not DATE_RE.match(edition):
         return set()
     try:
-        edition_day = datetime.strptime(edition, "%Y-%m-%d").date()
-        today_day = datetime.strptime(today, "%Y-%m-%d").date()
+        datetime.strptime(edition, "%Y-%m-%d")
     except ValueError:
-        return set()
-    if (today_day - edition_day).days > 6:
         return set()
     ids = set()
     for pick in picks.get("picks") or []:
@@ -108,8 +110,9 @@ def main():
     with open(os.path.join(here, "data", "link_status.json")) as f:
         status = json.load(f)
     jobs_path = os.path.join(here, "data", "jobs.json")
-    with open(jobs_path) as f:
-        doc = json.loads(f.read())
+    with open(jobs_path, "rb") as f:
+        jobs_backup = f.read()
+    doc = json.loads(jobs_backup.decode("utf-8"))
     jobs = doc["jobs"]
     frozen = frozen_pick_ids(here, TODAY)
     bumped = 0
@@ -145,9 +148,12 @@ def main():
         capture_output=True, text=True,
     )
     if weekly.returncode != 0:
+        with open(jobs_path, "wb") as f:
+            f.write(jobs_backup)
         sys.stderr.write(weekly.stdout + weekly.stderr)
         sys.exit("refresh_verified: data/weekly.json rebuild failed; "
-                 "jobs.json was written but the weekly edition is inconsistent")
+                 "jobs.json restored to the pre-refresh state so the committed "
+                 "edition stays consistent; no refresh landed that night")
     sys.stdout.write(weekly.stdout)
 
     ok = sum(1 for e in status.values() if classify(e) == "ok")
