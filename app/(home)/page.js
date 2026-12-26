@@ -1,4 +1,5 @@
 import { jobTopics } from '@/lib/job-topics.mjs';
+import { TOPIC_CATALOG, jobsForTopicFrom } from '../../lib/topic-catalog.mjs';
 import { JOBS } from '../../lib/data';
 import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../lib/topic-pages';
 import { CITIES, jobsForCity } from '../../lib/cities';
@@ -6,6 +7,7 @@ import { esc, safeUrl } from '../../lib/htmlutil';
 import { companyFavicon } from '../../lib/company-favicons.mjs';
 import { companyLogo } from '../../lib/company-logos.mjs';
 import { ajIsHandVerified, ajIsAgentRole, ajRankStable } from '../../lib/role-class.mjs';
+import { buildMarketInsights } from '../../lib/market-insights.mjs';
 
 const SSR_JOBS = JOBS.jobs.filter((j) => j.status !== 'closed');
 const STAMP = monthStamp();
@@ -41,7 +43,13 @@ const SSR_CHECK_AGE_WORDS = (() => {
 // ranked hand-verified seed first. The full engineering catalog stays one
 // reversible toggle away (see #view-pills); nothing is deleted from the data.
 const SSR_RANKED = ajRankStable(SSR_JOBS);
-const SSR_AGENT_N = SSR_JOBS.filter((j) => ajIsAgentRole(j)).length;
+const SSR_AGENT_JOBS = SSR_JOBS.filter((j) => ajIsAgentRole(j));
+const SSR_AGENT_N = SSR_AGENT_JOBS.length;
+// Market insights: same verified dataset; topics counted exactly the way the
+// /jobs/<topic>/ pages count them (topic-catalog over all active roles).
+const SSR_INSIGHTS = buildMarketInsights(SSR_JOBS, TOPIC_CATALOG, jobsForTopicFrom);
+const pctLabel = (n, d) => { if (!d) return '0%'; const p = Math.round((n / d) * 1000) / 10; return p > 0 && p < 1 ? '<1%' : p + '%'; };
+const widthPct = (n, max) => (max > 0 ? Math.max(n > 0 ? 3 : 0, Math.round((n / max) * 100)) : 0) + '%';
 const SSR_LEDGER = SSR_RANKED.filter((j) => ajIsAgentRole(j)).slice(0, 100);
 const hueBucket = (s) => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.codePointAt(0)) % 997; return h % 12; };
 const initialsOf = (s) => String(s || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -72,9 +80,28 @@ function CoTile({ name }) {
     </span>
   );
 }
-const SSR_FRESH = [...SSR_JOBS] // no-JS/SEO fallback: 3 newest by first-seen, regardless of board ranking
-  .sort((a, b) => String(b.firstSeenAt || b.verifiedAt || '').localeCompare(String(a.firstSeenAt || a.verifiedAt || '')))
-  .slice(0, 3);
+// Fresh drops bias toward the agent-first board: the newest agent-classified
+// roles first (still real first-seen order, no invented ranking), filled from
+// the newest of the rest so the strip always shows 3 genuine recent roles.
+const SSR_FRESH = (() => {
+  const recent = [...SSR_JOBS]
+    .sort((a, b) => String(b.firstSeenAt || b.verifiedAt || '').localeCompare(String(a.firstSeenAt || a.verifiedAt || '')))
+    .slice(0, 30);
+  // Variety when the data offers it (at most 2 per company), agent roles
+  // first, but the strip always ends up with 3 genuine recent roles.
+  const picks = [];
+  const coCount = new Map();
+  const tryAdd = (j) => {
+    if (picks.length >= 3 || picks.includes(j)) return;
+    const n = coCount.get(j.company) || 0;
+    if (n >= 2) return;
+    picks.push(j); coCount.set(j.company, n + 1);
+  };
+  for (const j of recent) if (ajIsAgentRole(j)) tryAdd(j);
+  for (const j of recent) tryAdd(j);
+  for (const j of recent) { if (picks.length >= 3) break; if (!picks.includes(j)) picks.push(j); }
+  return picks;
+})();
 const modeClassOf = (mode) => {
   const m = String(mode || '').toLowerCase();
   if (m === 'remote') return 'mode-remote';
@@ -157,6 +184,7 @@ export default function Home() {
           <a className="rail-link is-active" href="#overview" data-rail-target="overview">Overview</a>
           <a className="rail-link" href="#about" data-rail-target="about">About</a>
           <a className="rail-link" href="#jobs-board" data-rail-target="jobs-board">Open Roles</a>
+          <a className="rail-link" href="#market-insights" data-rail-target="market-insights">Market insights</a>
           <a className="rail-link" href="#curator" data-rail-target="curator">Curator</a>
         </nav>
         <div className="rail-divider" aria-hidden="true"></div>
@@ -360,15 +388,6 @@ export default function Home() {
             </div>
           </div>
 
-                    <a className="campus-entry" href="/walkin/">
-            <img src="/walkin/og/gateway.png" alt="Night view of the AI Career Campus" width="220" height="116" loading="lazy" decoding="async" />
-            <span className="campus-copy">
-              <span className="campus-kicker">New · Immersive</span>
-              <span className="campus-title">Explore the AI Career Campus</span>
-              <span className="campus-sub">Walk through five AI engineering worlds — agent systems, MCP, evals, infrastructure and remote — with all {SSR_JOBS.length.toLocaleString('en-US')} verified roles along the way.</span>
-              <span className="campus-cta">Enter the campus <span aria-hidden="true">→</span></span>
-            </span>
-          </a>
 
 <div className="meta-row">
             <span className="result-count tnum" id="count" role="status" aria-live="polite" aria-atomic="true">Showing <strong className="tnum">{SSR_AGENT_N}</strong> of <strong className="tnum">{SSR_JOBS.length}</strong>{'\u00A0'}roles</span>
@@ -382,6 +401,16 @@ export default function Home() {
             </h3>
             <div className="featured-grid" id="featured-list"></div>
           </div>
+
+                    <a className="campus-entry" href="/walkin/">
+            <img src="/walkin/og/gateway.png" alt="Night view of the AI Career Campus" width="220" height="116" loading="lazy" decoding="async" />
+            <span className="campus-copy">
+              <span className="campus-kicker">New · Immersive</span>
+              <span className="campus-title">Explore the AI Career Campus</span>
+              <span className="campus-sub">Walk through five AI engineering worlds — agent systems, MCP, evals, infrastructure and remote — with all {SSR_JOBS.length.toLocaleString('en-US')} verified roles along the way.</span>
+              <span className="campus-cta">Enter the campus <span aria-hidden="true">→</span></span>
+            </span>
+          </a>
 
           <div className="jobs-ledger" id="list">
             {SSR_LEDGER.map((job) => (
@@ -417,6 +446,65 @@ export default function Home() {
               </article>
             ))}
             <p className="ledger-note">Showing the 100 newest of {SSR_JOBS.length} verified roles. The full searchable board loads on the live site.</p>
+          </div>
+        </section>
+        <section className="insights" id="market-insights" aria-labelledby="insights-heading">
+          <div className="insights-head">
+            <h2 id="insights-heading" className="insights-heading">Market <span className="insights-serif">Insights</span></h2>
+            <p className="insights-note">Live counts from the board, not estimates. Both charts cover all {SSR_JOBS.length.toLocaleString('en-US')} active verified roles; a role can match more than one topic. Dataset verified {SSR_UPDATED}.</p>
+          </div>
+          <div className="insights-grid">
+            <div className="insight-card">
+              <h3>Who&rsquo;s hiring most</h3>
+              <p className="insight-sub">Top {SSR_INSIGHTS.employers.length} employers by open verified roles, split by work mode</p>
+              <ul className="chart-rows">
+                {SSR_INSIGHTS.employers.map((co) => (
+                  <li className="chart-row" key={co.name}>
+                    <div className="row-head">
+                      <span className="row-name" translate="no">{co.name}</span>
+                      <span className="row-n tnum">{co.total} roles</span>
+                    </div>
+                    <div className="bar-scale" style={{ maxWidth: widthPct(co.total, SSR_INSIGHTS.employerMax) }}>
+                      <div className="bar-track" aria-hidden="true">
+                        <span className="bar-seg seg-remote" style={{ width: (co.total ? Math.round((co.remote / co.total) * 1000) / 10 : 0) + '%' }} />
+                        <span className="bar-seg seg-hybrid" style={{ width: (co.total ? Math.round((co.hybrid / co.total) * 1000) / 10 : 0) + '%' }} />
+                        <span className="bar-seg seg-onsite" style={{ width: (co.total ? Math.round((co.onsite / co.total) * 1000) / 10 : 0) + '%' }} />
+                      </div>
+                    </div>
+                    <p className="row-meta tnum">
+                      <span>{co.remote} remote</span>
+                      <span>{co.hybrid} hybrid</span>
+                      <span>{co.onsite} on-site</span>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <div className="chart-legend" aria-hidden="true">
+                <span className="lg lg-remote">Remote</span>
+                <span className="lg lg-hybrid">Hybrid</span>
+                <span className="lg lg-onsite">On-site</span>
+              </div>
+            </div>
+            <div className="insight-card">
+              <h3>What the work is about</h3>
+              <p className="insight-sub">Counted the same way the topic pages count &middot; a role can match more than one topic</p>
+              <ul className="chart-rows">
+                {SSR_INSIGHTS.topics.map((t) => (
+                  <li className="chart-row" key={t.id}>
+                    <div className="row-head">
+                      <a className="row-name topic-link" href={'/jobs/' + t.id + '/'}>{t.label}</a>
+                      <span className="row-n tnum">{t.n} &middot; {pctLabel(t.n, SSR_INSIGHTS.total)}</span>
+                    </div>
+                    <div className="bar-scale" style={{ maxWidth: widthPct(t.n, SSR_INSIGHTS.topics[0] ? SSR_INSIGHTS.topics[0].n : 1) }}>
+                      <div className="bar-track" aria-hidden="true">
+                        <span className="bar-seg seg-topic" style={{ width: '100%' }} />
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="insight-note-foot">Active roles only ({SSR_JOBS.length.toLocaleString('en-US')} of {JOBS.jobs.length.toLocaleString('en-US')} indexed are open). Shares under 1% show as &lt;1% rather than rounding to zero.</p>
+            </div>
           </div>
         </section>
         <section className="about-editorial" id="about" aria-labelledby="about-heading">
