@@ -6,6 +6,76 @@ let META = {};
 let LINK_STATUS = {};
 let activeMode = '';
 let activeSen = '';
+
+/* Shared role classification (canonical block mirrored from lib/role-class.mjs;
+   tests/role-class.test.mjs asserts the two blocks never drift). */
+/* ROLE-CLASS:CANON-BEGIN */
+const AJ_SEED_LAST_VERIFIED = '2026-12-10';
+
+/* Explicit AI/agent signals only; generic engineering titles stay out. */
+const AJ_AGENT_TITLE_RE = new RegExp([
+  '\\bagentic\\b', '\\bagents?\\b', 'multi[- ]agent',
+  '\\bmcp\\b', 'model context protocol',
+  '\\bevals?\\b', '\\bevaluations?\\b',
+  '\\bllms?\\b', 'large language models?', 'llmops', '\\bllm\\s?ops\\b',
+  '\\bprompt\\b',
+  'generative ai', '\\bgenai\\b', '\\bgen\\s?ai\\b',
+  'ai engineer', 'ai infra', 'ai infrastructure', 'ai platform', 'ai research',
+  'ai scientist', 'applied ai', 'ai safety', 'ai alignment', 'ai tooling',
+  'ai systems', 'ai solutions?', 'ai training', 'ai automation', 'ai/ml',
+  '[,(]\\s*ai(/ml)?\\s*$',
+  'gpu (infra|infrastructure|cluster|fleet|serving)',
+  '\\bchatgpt\\b', '\\bgpt-?\\d', '\\bgpt\\b', '\bclaude\\b', '\bgemini\\b',
+  '\bcopilot\\b', '\bopenai\\b', '\banthropic\\b', 'sagemaker', '\bbedrock\\b',
+  'vertex\\s?ai', 'hugging ?face', 'together ai', '\bfireworks ai\\b',
+  'machine learning', '\\bml\\b', 'ml engineer', 'mlops', 'deep learning',
+  '\\binference\\b',
+  'fine[- ]?tun', 'rlhf', 'post[- ]?train', 'pre[- ]?train',
+  '\\brag\\b', 'retrieval[- ]augmented', '\\bembeddings?\\b', 'vector (database|search|store)',
+  'research engineer', 'research scientist', 'research software engineer',
+  'computer vision',
+  '\\bnlp\\b', 'natural language processing',
+  'model (serving|deployment|optimization|training|quality|hosting)',
+].join('|'), 'i');
+
+/* Tag rule only ever fires on the hand-verified seed (ATS records ship empty tags). */
+const AJ_AGENT_TAG_RE = /agent|mcp|eval|llm|\brag\b|prompt|inference|retriev|generative|machine learn|deep learn|\bnlp\b|vision|embedd|infra/i;
+
+function ajIsHandVerified(job) {
+  const seen = String((job && (job.firstSeenAt || job.verifiedAt)) || '');
+  const day = seen.slice(0, 10);
+  return day !== '' && day <= AJ_SEED_LAST_VERIFIED;
+}
+
+function ajIsAgentRole(job) {
+  if (!job) return false;
+  if (AJ_AGENT_TITLE_RE.test(String(job.title || ''))) return true;
+  const tags = Array.isArray(job.tags) ? job.tags : [];
+  return tags.some((t) => AJ_AGENT_TAG_RE.test(String(t || '')));
+}
+
+/* 0 = hand-verified seed, 1 = agent-classified ATS roles, 2 = everything else. */
+function ajRoleTier(job) {
+  if (ajIsHandVerified(job)) return 0;
+  if (ajIsAgentRole(job)) return 1;
+  return 2;
+}
+
+/* Stable relevance order: tiers ascend, original array order kept inside a tier. */
+function ajRankStable(jobs) {
+  return jobs
+    .map((j, i) => ({ j, i }))
+    .sort((a, b) => (ajRoleTier(a.j) - ajRoleTier(b.j)) || (a.i - b.i))
+    .map((x) => x.j);
+}
+/* ROLE-CLASS:CANON-END */
+let boardView = (() => {
+  // Board view resolves from the URL hash as early as possible so both the
+  // boot path and direct applyData() callers agree before the first render.
+  const h = (window.location.hash || '').trim();
+  const qs = h.startsWith('#/?') ? new URLSearchParams(h.slice(3)) : null;
+  return qs && qs.get('view') === 'all' ? 'all' : 'agent';
+})();
 let selectedTier = 'free';
 let lastFocusedBeforeModal = null;
 let modalCloseTimer = null;
@@ -1338,6 +1408,7 @@ function captureFilterState() {
     salary: $('#fsalary').value,
     unsal: $('#finclunsal').checked,
     sort: $('#sort').value,
+    view: boardView,
     jd: jdSearchEnabled
   };
 }
@@ -1354,6 +1425,8 @@ function restoreFilterState(state) {
   $('#fsalary').value = state.salary || '';
   $('#finclunsal').checked = state.unsal !== false;
   $('#sort').value = state.sort || '0';
+  boardView = state.view === 'all' ? 'all' : 'agent';
+  syncSegGroup('#view-pills', 'view', boardView);
   jdSearchEnabled = Boolean(state.jd);
   jdLoadError = '';
   if ($('#fjd')) $('#fjd').checked = jdSearchEnabled;
@@ -1394,6 +1467,7 @@ function buildFilterHash() {
   if (sort && sort !== '0') params.set('sort', sort);
   if (sal) params.set('sal', sal);
   if (savedOnly) params.set('saved', '1');
+  if (boardView !== 'agent') params.set('view', 'all');
   const qs = params.toString();
   return qs ? `#/?${qs}` : '#/';
 }
@@ -1421,6 +1495,7 @@ function hydrateFiltersFromUrl() {
   const locVal = params.get('loc') || '';
   const sortVal = params.get('sort') || '0';
   const salVal = params.get('sal') || '';
+  const viewVal = params.get('view');
 
   $('#q').value = qVal;
   savedOnly = params.get('saved') === '1';
@@ -1436,6 +1511,9 @@ function hydrateFiltersFromUrl() {
   const salSelect = $('#fsalary');
   salSelect.value = ['100', '150', '200'].includes(salVal) ? salVal : '';
 
+  if (viewVal === 'all') boardView = 'all';
+  else if (viewVal === 'agent') boardView = 'agent'; // an explicit ?view=agent resets; an absent param keeps the user's current view
+  syncSegGroup('#view-pills', 'view', boardView);
   syncSegGroup('#mode-pills', 'mode', activeMode);
   syncSegGroup('#sen-pills', 'sen', activeSen);
 }
@@ -1445,7 +1523,7 @@ function setControlsDisabled(disabled) {
     const el = $(sel);
     if (el) el.disabled = disabled;
   });
-  $$('#mode-pills .pill, #sen-pills .pill').forEach((btn) => {
+  $$('#mode-pills .pill, #sen-pills .pill, #view-pills .pill').forEach((btn) => {
     btn.disabled = disabled;
   });
   if ($('#finclunsal')) $('#finclunsal').disabled = disabled;
@@ -1474,6 +1552,7 @@ function renderEmptyState(isError) {
   if ($('#fcompany').value) activeParts.push(esc(formatBrandNbsp($('#fcompany').value)));
   if ($('#floc').value) activeParts.push(esc($('#floc').value));
   if ($('#fsalary').value) activeParts.push(esc($('#fsalary').selectedOptions[0].textContent));
+  if (boardView === 'all') activeParts.push('All engineering jobs');
   const detail = activeParts.length
     ? `Active filters (${activeParts.join(' · ')}) returned zero verified roles`
     : 'No verified roles match those filters right now';
@@ -1584,6 +1663,14 @@ function applyData(d) {
     const s = btn.dataset.sen;
     const label = senLabels[s] || s;
     btn.innerHTML = `${esc(label)} <span class="pcnt tnum">${numFmt.format(senCounts[s] ?? 0)}</span>`;
+  });
+
+  const ajAgentN = JOBS.filter((j) => ajIsAgentRole(j)).length;
+  $$('#view-pills .pill').forEach((btn) => {
+    const v = btn.dataset.view;
+    const label = v === 'agent' ? 'AI Agent Roles' : 'All Engineering Jobs';
+    const n = v === 'agent' ? ajAgentN : JOBS.length;
+    btn.innerHTML = `${esc(label)} <span class="pcnt tnum">${numFmt.format(n)}</span>`;
   });
 
   const coCounts = {};
@@ -1819,6 +1906,9 @@ function visible(opts) {
     // you cannot apply to is noise); ?show-all reveals them, still flagged with the
     // dead-link badge, and the detail overlay keeps the badge for transparency.
     if (!showAllExpired && (isExpired(j) || isDeadLink(j))) return false;
+    // Board view: AI Agent Roles (default) shows agent/MCP/evals/AI-infra roles;
+    // All Engineering Jobs reveals the full engineering catalog. Reversible.
+    if (boardView === 'agent' && !(opts && opts.skipView) && !ajIsAgentRole(j)) return false;
     if (saved && !saved.has(j.id)) return false;
     if (activeMode && j.workMode !== activeMode) return false;
     if (activeSen && j.seniority !== activeSen) return false;
@@ -1894,6 +1984,7 @@ function visible(opts) {
   if (sort === 1) out.sort((a, b) => (money(b.salary) || 0) - (money(a.salary) || 0));
   if (sort === 2) out.sort((a, b) => a.company.localeCompare(b.company));
   out.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+  if (sort === 0) out.sort((a, b) => ajRoleTier(a) - ajRoleTier(b)); // hand-verified seed first, then agent/MCP/evals/AI-infra, then the rest
   out.sort((a, b) => Number(a.status === 'closed' || isDeadLink(a)) - Number(b.status === 'closed' || isDeadLink(b)));
   return out;
 }
@@ -1921,7 +2012,7 @@ function featuredCard(j) {
       ${companyFaviconHtml(j.company)}
       <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" aria-label="Filter by ${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
       <span class="featured-badge">${svgIcon('star', 16)}<span>Featured</span></span>
-      <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
+      <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(ageWords(j.verifiedAt) || dateLabel)}</span>
       ${jdOnly ? '<span class="jd-match-badge" title="Matched in the full job description">Description match</span>' : ''}
       ${linkBadge}
     </div>
@@ -2019,7 +2110,17 @@ function sweepFaviconFallbacks() {
   });
 }
 
-function ledgerRow(j) {
+function ageWords(iso) {
+  const t = Date.parse(String(iso || '').slice(0, 10) + 'T00:00:00Z');
+  if (!Number.isFinite(t)) return '';
+  const d = Math.floor((Date.now() - t) / 86400000);
+  if (d <= 0) return 'today';
+  if (d === 1) return 'yesterday';
+  if (d <= 6) return d + ' days ago';
+  return '';
+}
+
+function ledgerRow(j, i) {
   const applyHref = safeUrl(j.applyUrl || j.sourceUrl);
   const jobHref = `#/job/${encodeURIComponent(j.id)}`;
   const senLabel = formatSenLabel(j.seniority);
@@ -2028,13 +2129,14 @@ function ledgerRow(j) {
   const linkBadge = linkStatusBadgeHtml(j);
   const jdOnly = JD_LAST_MATCH_IDS.has(j.id);
   return `
-  <article class="ledger-row${dead ? ' is-dead-link' : ''}"${dead ? ' data-link-dead="true"' : ''} aria-label="${esc(j.title)} at ${esc(j.company)}${jdOnly ? ' (matched in job description)' : ''}">
+  <article class="ledger-row${dead ? ' is-dead-link' : ''}"${dead ? ' data-link-dead="true"' : ''} style="--i:${i}" aria-label="${esc(j.title)} at ${esc(j.company)}${jdOnly ? ' (matched in job description)' : ''}">
     <div class="ledger-main">
       ${coTile(j)}
       <div class="ledger-company-line">
         ${companyFaviconHtml(j.company)}
         <button type="button" class="co-filter-btn" data-filter-company="${esc(j.company)}" aria-label="Filter by ${esc(j.company)}" title="Filter by ${esc(j.company)}" translate="no">${esc(formatBrandNbsp(j.company))}</button>
-        <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(dateLabel)}</span>
+        <span class="ledger-source"><span translate="no">${esc(j.sourceName || 'ATS')}</span> · ${esc(ageWords(j.verifiedAt) || dateLabel)}</span>
+        ${ajIsHandVerified(j) ? '<span class="hv-badge" title="Hand-checked one by one on the company careers page when it was added">Hand-verified</span>' : ''}
         ${jdOnly ? '<span class="jd-match-badge" title="Matched in the full job description">Description match</span>' : ''}
         ${dead ? linkBadge : `<span class="verified-inline" title="Apply link checked ${esc(dateLabel)}">${svgIcon('check', 16)}<span>Verified</span></span>${linkBadge}`}
       </div>
@@ -2125,7 +2227,7 @@ function render(syncUrl = true) {
       });
     }
   } else {
-    $('#list').innerHTML = standard.map(ledgerRow).join('');
+    $('#list').innerHTML = standard.map((j, i) => ledgerRow(j, i)).join('');
   }
 
   updateCountDisplay(out.length, JOBS.length);
@@ -2162,7 +2264,7 @@ function resetFilters(withToast = false) {
   $('#fsalary').value = '';
   $('#finclunsal').checked = true;
   $('#sort').value = '0';
-  jdSearchEnabled = false;
+  jdSearchEnabled = false; // boardView is a view, not a filter: Reset keeps the chosen view
   jdLoadError = '';
   updateJdStatus();
   syncSegGroup('#mode-pills', 'mode', '');
@@ -2534,6 +2636,18 @@ $('#q').addEventListener('keydown', (e) => {
   }
 });
 $('#q-clear').addEventListener('click', () => { $('#q').value = ''; $('#q').focus(); render(true); });
+{
+  const viewPillsEl = document.querySelector('#view-pills');
+  if (viewPillsEl) viewPillsEl.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest('[data-view]');
+    if (!b) return;
+    const v = b.dataset.view === 'all' ? 'all' : 'agent';
+    if (v === boardView) return;
+    boardView = v;
+    syncSegGroup('#view-pills', 'view', boardView);
+    render(true);
+  });
+}
 ['fcompany', 'floc', 'sort', 'fsalary'].forEach((id) => $('#' + id).addEventListener('change', () => renderWithViewTransition(true)));
 $('#finclunsal').addEventListener('change', () => renderWithViewTransition(true));
 $('#fjd').addEventListener('change', (e) => setJdSearchEnabled(e.target.checked));

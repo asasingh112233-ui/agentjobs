@@ -13,6 +13,7 @@ const engineerJobs = data.jobs
 const domData = { ...data, jobs: [featuredJob, ...engineerJobs] };
 
 function loadDom(url = 'https://agent-jobs.pages.dev/') {
+  if (url && !url.includes('#')) url += '#/?view=all'; // legacy board assertions run under the reversible all-jobs view
   const html = readFileSync('out/index.html', 'utf-8');
   const dom = new JSDOM(html, { url, runScripts: 'outside-only' });
   const { window } = dom;

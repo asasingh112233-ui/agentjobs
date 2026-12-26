@@ -13,7 +13,7 @@ const domData = {
   ],
 };
 
-function loadDom(url = 'https://agent-jobs.pages.dev/', script = appJs) {
+function loadDom(url = 'https://agent-jobs.pages.dev/#/?view=all', script = appJs) { // legacy UI assertions run under the reversible all-jobs view
   const html = readFileSync('out/index.html', 'utf-8');
   const dom = new JSDOM(html, { url, runScripts: 'outside-only' });
   const { window } = dom;
@@ -145,7 +145,7 @@ describe('accessibility: markup, ARIA, keyboard & live regions', () => {
     expect(first.getAttribute('href')).toBe('#main');
     expect(doc.querySelector('#main').getAttribute('tabindex')).toBe('-1');
 
-    const orderIds = ['q', 'q-clear', 'sort', 'mode-pills', 'sen-pills', 'fcategory', 'fcompany', 'floc', 'fsalary', 'finclunsal', 'fjd', 'save-search-btn', 'clear'];
+    const orderIds = ['view-pills', 'q', 'q-clear', 'sort', 'mode-pills', 'sen-pills', 'fcategory', 'fcompany', 'floc', 'fsalary', 'finclunsal', 'fjd', 'save-search-btn', 'clear'];
     const nodes = orderIds.map((id) => doc.getElementById(id));
     for (const n of nodes) expect(n, 'missing control').toBeTruthy();
     for (let i = 0; i < nodes.length - 1; i++) {

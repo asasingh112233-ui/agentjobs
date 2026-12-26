@@ -98,7 +98,7 @@ describe('company favicons: cached 64px PNGs, ~16px mark, letter-avatar fallback
 
   it('client-rendered featured and ledger cards carry the favicon and the slug logic matches lib/companies', () => {
     const html = readFileSync('out/index.html', 'utf-8');
-    const dom = new JSDOM(html, { url: 'https://agent-jobs.pages.dev/', runScripts: 'outside-only' });
+    const dom = new JSDOM(html, { url: 'https://agent-jobs.pages.dev/#/?view=all', runScripts: 'outside-only' });
     const { window } = dom;
     const domData = { ...data, jobs: [{ ...data.jobs[0], featured: true }, ...data.jobs.slice(1, 12)] };
     window.fetch = async () => ({ ok: true, status: 200, json: async () => domData });
@@ -128,7 +128,7 @@ describe('company favicons: cached 64px PNGs, ~16px mark, letter-avatar fallback
 
   it('swaps the icon for the letter-avatar fallback when an image fails to load', () => {
     const html = readFileSync('out/index.html', 'utf-8');
-    const dom = new JSDOM(html, { url: 'https://agent-jobs.pages.dev/', runScripts: 'outside-only' });
+    const dom = new JSDOM(html, { url: 'https://agent-jobs.pages.dev/#/?view=all', runScripts: 'outside-only' });
     const { window } = dom;
     const doc = window.document;
     // Mark the above-the-fold SSR icon as a failed load (as a real browser would

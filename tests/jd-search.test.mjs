@@ -21,7 +21,7 @@ const dataset = {
 
 function loadDom({ failIndex = false } = {}) {
   const html = readFileSync('out/index.html', 'utf-8');
-  const dom = new JSDOM(html, { url: 'https://agent-jobs.pages.dev/', runScripts: 'outside-only' });
+  const dom = new JSDOM(html, { url: 'https://agent-jobs.pages.dev/#/?view=all', runScripts: 'outside-only' });
   const { window } = dom;
   const calls = [];
   window.fetch = async (url) => {
