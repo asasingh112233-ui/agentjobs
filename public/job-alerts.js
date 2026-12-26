@@ -4,6 +4,7 @@
   const status = document.querySelector('#alert-status');
   const email = document.querySelector('#alert-email');
   const consent = document.querySelector('#alert-consent');
+  const weekly = document.querySelector('#alert-weekly');
   const honeypot = document.querySelector('#alert-website');
   const success = document.querySelector('#alert-success');
   const successEmail = document.querySelector('#alert-success-email');
@@ -61,6 +62,7 @@
         body: JSON.stringify({
           email: address,
           consent: consent.checked,
+          weekly: weekly ? weekly.checked : false,
           website: honeypot ? honeypot.value : '',
         }),
       });

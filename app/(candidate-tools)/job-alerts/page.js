@@ -24,6 +24,10 @@ export default function JobAlerts() {
           <input id="alert-consent" type="checkbox" name="consent" required />
           <span>I agree to receive AgentJobs email updates. AgentJobs stores my email address for job alerts.</span>
         </label>
+        <label className={styles.consent}>
+          <input id="alert-weekly" type="checkbox" name="weekly" />
+          <span>Also send me the weekly Top 10 digest (one email a week, best new roles).</span>
+        </label>
         <button id="alert-submit" type="submit" disabled>Sign up for alerts</button>
         <p id="alert-status" className={styles.status} role="status" aria-live="polite"></p>
       </form>

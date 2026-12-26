@@ -96,6 +96,15 @@ describe('/api/job-alerts: validation, D1 storage and duplicate protection', () 
     expect(insert.args[3]).toBe('vitest-agentjobs');
   });
 
+  it('weekly opt-in flags the subscriber and survives a schema without the weekly column', async () => {
+    const { db, calls } = fakeDb();
+    const res = await post({ email: 'weekly@example.com', consent: true, weekly: true }, { db });
+    expect(res.status).toBe(200);
+    const upd = calls.find((c) => /UPDATE job_alert_subscribers SET weekly/i.test(c.sql));
+    expect(upd).toBeTruthy();
+    expect(upd.args[0]).toBe('weekly@example.com');
+  });
+
   it('protects against duplicates: the same email twice stores one row and still reports success', async () => {
     const { db, subscribers, calls } = fakeDb();
     const first = await post({ email: 'dup@example.com', consent: true }, { db });
@@ -227,7 +236,7 @@ describe('/job-alerts page: form, validation and real success state', () => {
 
     expect(sentBody.url).toBe(ORIGIN + '/api/job-alerts');
     expect(sentBody.options.method).toBe('POST');
-    expect(sentBody.json).toEqual({ email: 'Reader@Example.com', consent: true, website: '' });
+    expect(sentBody.json).toEqual({ email: 'Reader@Example.com', consent: true, website: '', weekly: false });
 
     const form = document.querySelector('#job-alerts-form');
     const success = document.querySelector('#alert-success');

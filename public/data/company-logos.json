@@ -398,17 +398,17 @@
     "source": "simpleicons.org/n8n (official brand mark, title verified)"
   },
   "bosch-group": {
-    "src": "/logos/boschgroup.svg",
+    "src": "/logos/bosch-group.svg",
     "kind": "svg",
     "source": "simpleicons.org/bosch (official brand mark, title verified)"
   },
   "hm-group": {
-    "src": "/logos/hmgroup.png",
+    "src": "/logos/hm-group.png",
     "kind": "png",
     "source": "hmgroup.com official icon (192px)"
   },
   "met-group": {
-    "src": "/logos/metgroup.png",
+    "src": "/logos/met-group.png",
     "kind": "png",
     "source": "metgroup.com official icon (192px)"
   }

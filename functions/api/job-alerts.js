@@ -27,7 +27,7 @@ export async function onRequestPost({ request, env }) {
     return reply(400, { code: 'invalid_request' });
   }
   if (input.tooLarge) return reply(413, { code: 'request_too_large' });
-  const { email, consent, website } = input.message ?? {};
+  const { email, consent, website, weekly } = input.message ?? {};
   const address = typeof email === 'string' ? email.trim().toLowerCase() : '';
   if (consent !== true || address.length > 254 ||
       !/^[^\s@<>,;]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/i.test(address)) {
@@ -59,6 +59,18 @@ export async function onRequestPost({ request, env }) {
     if (total && Number(total.n) >= MAX_SUBSCRIBERS) return reply(503, { code: 'list_full' });
   } catch {
     // Ignore count failures; the insert below still guards duplicates.
+  }
+
+  // Weekly Top 10 opt-in (migration 0003). Applied after the insert so a legacy
+  // schema (no weekly column yet) still signs the address up cleanly.
+  if (weekly === true) {
+    try {
+      await env.JOB_ALERTS_DB.prepare(
+        'UPDATE job_alert_subscribers SET weekly = 1 WHERE email = ?',
+      ).bind(address).run();
+    } catch {
+      // Migration 0003 not applied yet: the signup stands, digest stays daily.
+    }
   }
 
   if (!website) {

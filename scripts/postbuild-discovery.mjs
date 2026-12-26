@@ -54,7 +54,7 @@ function patchHomepage(source) {
     ["  if (activeSen) activeParts.push(esc(formatSenLabel(activeSen)));",
       `  if (activeSen) activeParts.push(esc(formatSenLabel(activeSen)));
   if ($('#fcategory').value) activeParts.push(esc($('#fcategory').selectedOptions[0].textContent));`],
-    ["    if (loc && j.location !== loc) return false;",
+    ["    if (loc && !canonLocationParts(j.location).includes(loc)) return false;",
       `    if (loc && j.location !== loc) return false;
     const category = $('#fcategory').value;
     if (category && !topicsFor(j, discoveryTopics).includes(category)) return false;`],
