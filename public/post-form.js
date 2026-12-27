@@ -1,11 +1,14 @@
 /* AgentJobs employer submission form. No backend, no accounts: on submit the
- * form composes an email draft the employer sends from their own mail client
- * (the same inbox the board publishes as its contact). Validation is local;
- * nothing is sent by the site and nothing is auto-published. */
+ * form either composes an email draft the employer sends from their own mail
+ * client (Standard listing), or routes a Featured placement through the Dodo
+ * Payments checkout first and composes the same draft with the payment
+ * reference attached once the buyer returns. Validation is local; nothing is
+ * sent by the site and nothing is auto-published. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var INBOX = 'asasingh112233@fo.wajo.ai';
+  var STASH_KEY = 'aj-featured-draft';
 
   /* A legacy share link may still point at the old hash route (#/post). */
   try {
@@ -34,6 +37,37 @@
       err.hidden = true;
       field.removeAttribute('aria-invalid');
     }
+  }
+
+  function readConfig() {
+    var cfg = { dodoPaymentLinkUrl: '', featuredPriceLabel: '$49 · 30 days' };
+    ['post-config', 'agentjobs-config'].forEach(function (id) {
+      var el = $(id);
+      if (!el || !el.textContent) return;
+      try {
+        var parsed = JSON.parse(el.textContent);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.dodoPaymentLinkUrl !== undefined) cfg.dodoPaymentLinkUrl = String(parsed.dodoPaymentLinkUrl || '');
+          if (parsed.featuredPriceLabel !== undefined) cfg.featuredPriceLabel = String(parsed.featuredPriceLabel || cfg.featuredPriceLabel);
+        }
+      } catch (e) {}
+    });
+    return cfg;
+  }
+  var CONFIG = readConfig();
+
+  /* Dodo Payments return params: after a successful Featured checkout the
+     buyer lands back on /post with payment_id / payment_status in the query. */
+  var Q = new URLSearchParams(window.location.search);
+  var PAID_REF = String(Q.get('payment_id') || '');
+  var PAID_STATUS = String(Q.get('payment_status') || Q.get('status') || '');
+  var PAID_OK = PAID_STATUS === 'succeeded' || PAID_STATUS === 'paid';
+
+  function safeUrl(v) {
+    try {
+      var u = new URL(String(v || '').trim());
+      return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+    } catch (e) { return ''; }
   }
 
   function draft() {
@@ -72,15 +106,42 @@
     return ok;
   }
 
-  function bodyText(d) {
+  function currentTier() {
+    var checked = document.querySelector('input[name="tier"]:checked');
+    return (checked && checked.value === 'featured') ? 'featured' : 'free';
+  }
+
+  function setTierUI() {
+    var tier = currentTier();
+    var btn = $('post-submit');
+    if (!btn) return;
+    if (tier === 'featured') {
+      var payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
+      btn.textContent = (payHref && !PAID_OK) ? 'Continue to Featured checkout' : 'Email Featured Listing for Review';
+    } else {
+      btn.textContent = 'Open email draft';
+    }
+  }
+
+  function featuredHeaderLines() {
+    var payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
     var lines = [
-      'AgentJobs job submission (via /post)',
-      '',
+      'Listing tier: Featured (' + String(CONFIG.featuredPriceLabel || '$49 · 30 days') + ')',
+      'Payment link: ' + (payHref || 'Requested via email'),
+    ];
+    if (PAID_REF) lines.push('Payment ref: ' + PAID_REF + ' (' + (PAID_STATUS || 'unknown status') + ')');
+    return lines;
+  }
+
+  function bodyText(d, tier) {
+    var lines = ['AgentJobs job submission (via /post)', ''];
+    if (tier === 'featured') lines = lines.concat(featuredHeaderLines(), ['']);
+    lines = lines.concat([
       'Company: ' + d.company,
       'Job title: ' + d.title,
       'ATS posting URL: ' + d.url,
       'Work mode: ' + d.mode,
-    ];
+    ]);
     if (d.location) lines.push('Location: ' + d.location);
     if (d.email) lines.push('Reply-to email: ' + d.email);
     if (d.notes) lines.push('', 'Notes: ' + d.notes);
@@ -88,27 +149,60 @@
     return lines.join('\n');
   }
 
-  function mailto(d) {
+  function mailto(d, tier) {
+    var subject = tier === 'featured'
+      ? '[AgentJobs FEATURED listing] ' + d.company + ' — ' + d.title
+      : 'AgentJobs job submission: ' + d.company + ' — ' + d.title;
     return 'mailto:' + INBOX
-      + '?subject=' + encodeURIComponent('AgentJobs job submission: ' + d.company + ' — ' + d.title)
-      + '&body=' + encodeURIComponent(bodyText(d));
+      + '?subject=' + encodeURIComponent(subject)
+      + '&body=' + encodeURIComponent(bodyText(d, tier));
+  }
+
+  function sendDraft(d, tier, note) {
+    /* The visitor sends the email themselves from their own mail client —
+     * the site never sends anything and says so. */
+    window.location.href = mailto(d, tier);
+    status(note);
   }
 
   function onSubmit(e) {
     e.preventDefault();
     var d = draft();
     if (!validate(d)) { status('Fix the highlighted fields and try again.', true); return; }
-    /* The visitor sends the email themselves from their own mail client —
-     * the site never sends anything and says so. */
-    window.location.href = mailto(d);
-    status('Your email app should now show the draft addressed to ' + INBOX
-      + '. Send it from there and a human will review it — nothing is listed until the apply link checks out.');
+    var tier = currentTier();
+    if (tier === 'free') {
+      sendDraft(d, tier, 'Your email app should now show the draft addressed to ' + INBOX
+        + '. Send it from there and a human will review it — nothing is listed until the apply link checks out.');
+      return;
+    }
+    var payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
+    if (payHref && !PAID_OK) {
+      try { sessionStorage.setItem(STASH_KEY, JSON.stringify(d)); } catch (e2) {}
+      var params = new URLSearchParams();
+      params.set('redirect_url', window.location.origin + '/post');
+      if (d.title) params.set('metadata_title', d.title);
+      if (d.company) params.set('metadata_company', d.company);
+      if (d.url) params.set('metadata_apply_url', d.url);
+      window.location.assign(payHref + (payHref.indexOf('?') >= 0 ? '&' : '?') + params.toString());
+      status('Opening the secure Dodo Payments checkout — come back to this page after paying and send the listing email to finish.');
+      return;
+    }
+    if (PAID_OK) {
+      sendDraft(d, tier, 'Payment confirmed' + (PAID_REF ? ' (ref ' + PAID_REF + ')' : '')
+        + '. Send the listing email from your mail client to finish — it will be marked Featured once it passes the same checks.');
+    } else {
+      sendDraft(d, tier, 'No direct checkout link is active yet — the draft requests Featured placement by email instead. Send it from your mail client and we will reply with the payment link.');
+    }
   }
 
   function onCopy() {
     var d = draft();
     if (!validate(d)) { status('Fix the highlighted fields, then copy the draft.', true); return; }
-    var text = 'To: ' + INBOX + '\nSubject: AgentJobs job submission: ' + d.company + ' — ' + d.title + '\n\n' + bodyText(d);
+    var tier = currentTier();
+    var subject = tier === 'featured'
+      ? '[AgentJobs FEATURED listing] ' + d.company + ' — ' + d.title
+      : 'AgentJobs job submission: ' + d.company + ' — ' + d.title;
+    var text = 'To: ' + INBOX + '\nSubject: ' + subject + '\n\n' + bodyText(d, tier);
     var done = function () { status('Draft copied. Paste it into an email to ' + INBOX + '.'); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { fallback(); });
@@ -126,8 +220,34 @@
     }
   }
 
+  function restorePaidDraft() {
+    if (!PAID_OK) return;
+    var feat = document.querySelector('input[name="tier"][value="featured"]');
+    if (feat) feat.checked = true;
+    try {
+      var stashed = JSON.parse(sessionStorage.getItem(STASH_KEY) || 'null');
+      if (stashed && typeof stashed === 'object') {
+        var map = { company: 'pf-company', title: 'pf-title', url: 'pf-url', mode: 'pf-mode', location: 'pf-location', email: 'pf-email', notes: 'pf-notes' };
+        Object.keys(map).forEach(function (k) {
+          var el = $(map[k]);
+          if (el && stashed[k]) el.value = stashed[k];
+        });
+      }
+      sessionStorage.removeItem(STASH_KEY);
+    } catch (e) {}
+    status('Payment confirmed' + (PAID_REF ? ' (ref ' + PAID_REF + ')' : '')
+      + '. Your listing details are restored — send the listing email to finish, and it will be marked Featured once it passes the same checks.');
+  }
+
   var form = $('post-form');
   if (form) form.addEventListener('submit', onSubmit);
   var copy = $('post-copy');
   if (copy) copy.addEventListener('click', onCopy);
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="tier"]'), function (r) {
+    r.addEventListener('change', setTierUI);
+  });
+
+  restorePaidDraft();
+  setTierUI();
 })();

@@ -2,11 +2,19 @@ import { SITE } from '../../../lib/data';
 
 export const metadata = {
   title: 'Post a role | AgentJobs',
-  description: 'List an AI or engineering role on AgentJobs free. One short form, direct-ATS link required, every listing reviewed by a human before it goes up.',
+  description: 'List an AI or engineering role on AgentJobs — free, or Featured for $49 with 30 days pinned at the top of the board. Direct-ATS link required, every listing reviewed by a human before it goes up.',
   alternates: { canonical: SITE + '/post' },
 };
 
 const MODES = ['Remote', 'Hybrid', 'On-site'];
+
+/* Shared payment config for the Featured tier. Keep in step with the same
+   fields in content/home.html (#agentjobs-config) — the Dodo payment link is
+   filled in there and here when it goes live. */
+const POST_CONFIG = {
+  dodoPaymentLinkUrl: '',
+  featuredPriceLabel: '$49 · 30 days',
+};
 
 function Field({ id, label, hint, required, children }) {
   return (
@@ -27,8 +35,19 @@ export default function Post() {
       <p>
         Listing on AgentJobs is free. Fill in the role below and the form opens an email draft
         addressed to the AgentJobs inbox — you send it, a human reads it, and the listing only
-        goes live after its apply link checks out. Nothing is auto-published.
+        goes live after its apply link checks out. Want the role seen first? Featured placement
+        pins it to the top of the board with the Featured badge for 30 days.
       </p>
+      <style>{`
+        .tier-choice { display: grid; gap: 0.5rem; }
+        .tier-choice label { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.65rem 0.85rem; border: 1px solid var(--border, #ddd8cb); border-radius: 10px; cursor: pointer; }
+        .tier-choice label:has(input:checked) { border-color: var(--ink, #333); background: var(--surface-2, #f4f4f1); }
+        .tier-choice input { margin-top: 0.15em; }
+        .tier-note { display: block; color: var(--muted, #555); font-size: 0.875rem; margin-top: 0.2rem; }
+        fieldset.post-field { border: 0; padding: 0; margin: 0 0 1rem; }
+        fieldset.post-field legend { font-weight: 600; padding: 0; margin-bottom: 0.5rem; }
+      `}</style>
+      <div id="post-config" hidden>{JSON.stringify(POST_CONFIG)}</div>
       <form id="post-form" noValidate>
         <Field id="pf-company" label="Company name" required>
           <input id="pf-company" name="company" type="text" autoComplete="organization" required aria-describedby="pf-company-err" />
@@ -60,8 +79,27 @@ export default function Post() {
         <Field id="pf-notes" label="Anything else (optional)">
           <textarea id="pf-notes" name="notes" rows={3} aria-describedby="pf-notes-err" />
         </Field>
+        <fieldset className="post-field">
+          <legend>Listing type</legend>
+          <div className="tier-choice">
+            <label>
+              <input type="radio" name="tier" value="free" defaultChecked />
+              <span>
+                <b>Standard — free.</b>
+                <span className="tier-note">Reviewed and listed on the board like every role here.</span>
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="tier" value="featured" />
+              <span>
+                <b>Featured — <span id="tier-price-label">{POST_CONFIG.featuredPriceLabel.replace('days', '\u00A0days')}</span>.</b>
+                <span className="tier-note">Pinned to the top of the board with the Featured badge for 30 days. The same human review applies; it starts at the top once it passes.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
         <div className="post-actions">
-          <button type="submit" className="btn-inline btn-inline-primary">Open email draft</button>
+          <button type="submit" id="post-submit" className="btn-inline btn-inline-primary">Open email draft</button>
           <button type="button" id="post-copy" className="btn-inline">Copy draft text</button>
         </div>
         <p id="post-status" className="meta" role="status" aria-live="polite"></p>
@@ -72,6 +110,7 @@ export default function Post() {
           <li>The apply link is opened and checked the same way every listing on the board is checked, and the check is dated.</li>
           <li>Only engineering roles are listed — sales, recruiting, product and support titles never make the board.</li>
           <li>If it fits, the role appears on the next dataset pass with its own verification trail. If it doesn’t, you get a reply saying why.</li>
+          <li>Featured listings take the same checks, then sit pinned at the top of the board with the Featured badge for 30 days.</li>
         </ul>
       </section>
       <p className="nav">
