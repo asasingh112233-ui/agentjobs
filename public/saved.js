@@ -289,24 +289,6 @@
     return 'Mid / Core';
   }
 
-  var linkStatusMap = null;
-  function classifyLinkStatus(status) {
-    if (status === null || status === undefined || status === '') return 'unknown';
-    if (typeof status === 'string' && /^timeout\b/i.test(status.trim())) return 'dead';
-    var code = typeof status === 'number' ? status : (/^\d{3}$/.test(String(status).trim()) ? Number(status) : NaN);
-    if (Number.isInteger(code)) {
-      if (code >= 200 && code < 400) return 'ok';
-      if (code === 404 || code === 410 || (code >= 500 && code < 600)) return 'dead';
-      return 'unknown';
-    }
-    return 'unknown';
-  }
-  function isDeadLink(job) {
-    if (!linkStatusMap) return false;
-    var entry = linkStatusMap[job.applyUrl] || linkStatusMap[job.sourceUrl] || null;
-    return Boolean(entry && typeof entry === 'object' && 'status' in entry && classifyLinkStatus(entry.status) === 'dead');
-  }
-
   /* Agent-view parity with the redesigned home (public/home-v3.js
    * ajIsAgentRole): a saved search recorded in the AI-agent view must count
    * and run over the same subset here. Keep the patterns in sync. */
@@ -347,7 +329,8 @@
     if (!job) return false;
     if (job.status === 'closed') return false;
     if (job.expiresAt && new Date(job.expiresAt) <= new Date()) return false;
-    if (isDeadLink(job)) return false;
+    /* Link health is NOT part of the search: Run shows every matching
+     * role regardless of the link check, so the saved count must too. */
     if (params.get('saved') === '1' && readSavedIds().indexOf(job.id) === -1) return false;
     var mode = params.get('mode') || '';
     if (mode && job.workMode !== mode) return false;
@@ -905,19 +888,6 @@
     }
   });
 
-  function loadLinkStatus() {
-    return fetch('/data/link_status.json', { cache: 'no-store' })
-      .then(function (r) {
-        if (!r || !r.ok) throw new Error('HTTP');
-        return r.json();
-      })
-      .then(function (payload) {
-        if (!payload || typeof payload !== 'object' || Array.isArray(payload) || Array.isArray(payload.jobs)) return;
-        linkStatusMap = payload;
-      })
-      .catch(function () {});
-  }
-
   renderSavedSearches();
   renderRecentlyViewed();
   var jobsPromise = fetch('/data/jobs.json', { cache: 'no-store' })
@@ -931,7 +901,7 @@
       jobsLoaded = true;
       render();
     });
-  Promise.all([jobsPromise, loadLinkStatus()]).then(function () {
+  jobsPromise.then(function () {
     if (jobsLoaded) {
       renderSavedSearches();
       renderRecentlyViewed();

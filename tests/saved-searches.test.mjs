@@ -257,4 +257,19 @@ describe('saved search roundtrip: view, salary and listed-salary parity', () => 
     const w = await homeWithHash('#/?salary=200&listed=1');
     expect(shownCount(w)).toBe(2);
   });
+
+  it('a dead-link job still counts, so the saved count matches Run', async () => {
+    // The link check is not part of the search: the redesigned home's board
+    // shows every matching role whatever link_status says, so /saved must
+    // count them too or "matching roles now" drifts below what Run shows.
+    const saved = await loadSavedDom({
+      searches: [entry('sv-dead', '#/?view=agent')],
+      jobs: rtData,
+      linkStatus: { 'https://example.com/r4': { status: 404 } },
+    });
+    expect(savedMatches(saved.window, 'sv-dead')).toContain('4'); // r1-r4 counted; r4's 404 apply link does not drop it
+    expect(savedHref(saved.window, 'sv-dead')).toBe('/#/?view=agent');
+    const w = await homeWithHash('#/?view=agent');
+    expect(shownCount(w)).toBe(4);
+  });
 });
