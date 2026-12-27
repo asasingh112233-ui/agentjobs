@@ -28,5 +28,25 @@
   "publishedTotal": 4598,
   "preservedOld": 2671,
   "restoredOldVerificationFields": 50
+ },
+ {
+  "runAt": "2026-12-27T18:29:42Z",
+  "type": "amendment",
+  "reason": "The Dec 27 'correction' log entry recorded counts mid-rebuild (4,598/2,671) before the 10 dropped parent roles were restored; final actual: 4,608 published / 2,681 preserved parent roles / 1,927 confirmed-2xx new.",
+  "publishedTotal": 4608,
+  "preservedOld": 2681,
+  "publishedNewVerified": 1927,
+  "quarantinedPending": 1046
+ },
+ {
+  "runAt": "2026-12-27T18:29:42Z",
+  "type": "id-contract-fix",
+  "reason": "Dot CI audit: 1,439 new ids were raw URLs (jobs.ashbyhq.com/..., jobs.lever.co/...), breaking the /jobs/[slug] prerender (TypeError undefined.company). Regenerated deterministically as <provider-token>-<sha1(canonical-url)[:16]>; prior 2,681 ids untouched; ingest now emits URL-safe ids for all new rows.",
+  "idsRegenerated": 1439,
+  "pendingIdsRegenerated": 31,
+  "platforms": {
+   "jobs.ashbyhq.com": 1372,
+   "jobs.lever.co": 67
+  }
  }
 ]

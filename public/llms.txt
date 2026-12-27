@@ -5,7 +5,7 @@
 Every role here is for engineers building AI agents, evals, and tool-use infrastructure. Coverage and verification dates are published in the dataset and through the MCP server.
 
 
-2681 roles across 82 companies (669 fully remote)
+4608 roles across 490 companies (1380 fully remote)
 ## Pages
 
 - [Home: the full job list with filters](https://agent-jobs.pages.dev/)

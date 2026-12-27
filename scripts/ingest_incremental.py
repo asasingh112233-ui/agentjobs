@@ -33,12 +33,15 @@ link returns a final 2xx (200-299 except 202) at ingest time; anything else
 is quarantined in data/ingest_pending.json with evidence and rechecked on
 later runs (>=48h apart, small per-run cap, max 5 attempts then
 data/ingest_dead.json). "Verified" always means a live, tested apply link.
+Role ids follow a URL-safe route-id contract (provider token + native id, or
+token + sha1 of the canonical URL when the board has no native id): never a
+raw URL, never a slash or percent sign (Dec 27 2026 fix, Dot CI audit).
 
 Usage:
   python3 scripts/ingest_incremental.py [--budget 1000] [--max-insert 300]
         [--enrich 1500] [--concurrency 20] [--dry-run]
 """
-import json, os, re, sys, time, datetime, socket, urllib.parse, urllib.request, urllib.error, concurrent.futures as cf
+import json, os, re, sys, time, datetime, socket, hashlib, urllib.parse, urllib.request, urllib.error, concurrent.futures as cf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ingest_ats import clean, pretty, seniority, work_mode, lever_jobs, ashby_jobs, smart_jobs, UA
@@ -190,6 +193,20 @@ def verify_batch(urls, conc):
         for u, st in zip(urls, ex.map(verify_apply, urls)):
             out[u] = st
     return out
+
+def canonical_slug(name):
+    """Company-page slug (lib/companies.mjs companySlug). One display name per slug."""
+    s = str(name or '').lower().replace('&', ' and ')
+    s = ''.join(ch if ch.isalnum() else '-' for ch in s)
+    return s.strip('-')
+
+
+def urlsafe_id(tok, url):
+    """Deterministic URL-safe id: provider token + 16 hex chars of sha1 of the
+    canonical URL. Route-id contract: ids never contain '/', '%' or spaces."""
+    h = hashlib.sha1(str(norm_url(url)).encode()).hexdigest()[:16]
+    tok = re.sub(r"[^A-Za-z0-9_-]", "-", str(tok))[:40].strip("-") or "src"
+    return "%s-%s" % (tok, h)
 
 def main():
     a = sys.argv[1:]
@@ -346,6 +363,9 @@ def main():
     # run. Anything else (202/3xx/403/429/404/timeout) is quarantined in
     # data/ingest_pending.json with its evidence and rechecked on later
     # runs; it is never published unverified.
+    company_by_slug = {}
+    for _j in jobs:
+        company_by_slug.setdefault(canonical_slug(_j.get("company", "")), _j.get("company", ""))
     link_status = verify_batch([r["applyUrl"] for r in capped], link_conc)
     taken_ids = {str(j.get("id", "")) for j in jobs}
     built = []
@@ -363,6 +383,11 @@ def main():
         if not j["id"] or not j["applyUrl"] or not j["title"]: continue
         if j["id"] in taken_ids: continue
         taken_ids.add(j["id"])
+        # Company-name canonicalization: two display names must never map to one
+        # company page. Adopt the name the live board already uses for this slug.
+        _slug = canonical_slug(j["company"])
+        if _slug in company_by_slug and company_by_slug[_slug] != j["company"]:
+            j["company"] = company_by_slug[_slug]
         built.append((r, j))
     new_jobs, quarantined_now = [], []
     for r, j in built:
