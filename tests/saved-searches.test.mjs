@@ -75,6 +75,12 @@ const fixtureJobs = [
     status: 'open', expiresAt: '2099-01-01', applyUrl: 'https://example.com/j7', sourceUrl: 'https://example.com/j7',
     verifiedAt: '2026-12-20', sourceName: 'Ashby', employmentType: 'Full-time',
   },
+  {
+    id: 'j8', title: 'Senior Backend Engineer', company: 'Delta', location: 'Remote', workMode: 'Remote',
+    seniority: 'Senior', salary: '', tags: [], summary: 'Build APIs',
+    status: 'open', expiresAt: '2099-01-01', applyUrl: 'https://example.com/j8', sourceUrl: 'https://example.com/j8',
+    verifiedAt: '2026-12-20', sourceName: 'Ashby', employmentType: 'Full-time',
+  },
 ];
 
 const fixtureData = { ...fullData, jobs: fixtureJobs };
@@ -163,5 +169,92 @@ describe('saved searches markup and mobile styling', () => {
     expect(v2Css).toMatch(/\.aj-static \.saved-search-actions \.btn-inline \{[^}]*min-height: 44px/);
     expect(v2Css).toContain('overflow-wrap: anywhere');
     expect(v2Css).toMatch(/\.saved-search-rename-input \{[^}]*min-height: 44px/);
+  });
+});
+
+
+const rtJobs = [
+  { id: 'r1', title: 'Senior Agent Engineer', company: 'Acme', location: 'Remote', workMode: 'Remote',
+    seniority: 'Senior', salary: '$180k-$220k', tags: ['agents', 'evals'], summary: 'Build agent evals',
+    status: 'open', expiresAt: '2099-01-01', applyUrl: 'https://example.com/r1', sourceUrl: 'https://example.com/r1',
+    verifiedAt: '2026-12-20', sourceName: 'Ashby', employmentType: 'Full-time' },
+  { id: 'r2', title: 'Agent Engineer', company: 'Acme', location: 'Remote', workMode: 'Remote',
+    seniority: 'Mid / Core', salary: '', tags: ['agents'], summary: 'Build agents',
+    status: 'open', expiresAt: '2099-01-01', applyUrl: 'https://example.com/r2', sourceUrl: 'https://example.com/r2',
+    verifiedAt: '2026-12-20', sourceName: 'Ashby', employmentType: 'Full-time' },
+  { id: 'r3', title: 'Senior Evals Engineer', company: 'Beta', location: 'London', workMode: 'Hybrid',
+    seniority: 'Senior', salary: '$200k-$250k', tags: ['evals'], summary: 'Own evals',
+    status: 'open', expiresAt: '2099-01-01', applyUrl: 'https://example.com/r3', sourceUrl: 'https://example.com/r3',
+    verifiedAt: '2026-12-20', sourceName: 'Lever', employmentType: 'Full-time' },
+  { id: 'r4', title: 'Senior Platform Engineer', company: 'Gamma', location: 'Berlin', workMode: 'Remote',
+    seniority: 'Senior', salary: '$120k-$150k', tags: ['infra'], summary: 'Build platform',
+    status: 'open', expiresAt: '2099-01-01', applyUrl: 'https://example.com/r4', sourceUrl: 'https://example.com/r4',
+    verifiedAt: '2026-12-20', sourceName: 'Ashby', employmentType: 'Full-time' },
+  { id: 'r5', title: 'Senior Backend Engineer', company: 'Delta', location: 'Remote', workMode: 'Remote',
+    seniority: 'Senior', salary: '', tags: [], summary: 'Build APIs',
+    status: 'open', expiresAt: '2099-01-01', applyUrl: 'https://example.com/r5', sourceUrl: 'https://example.com/r5',
+    verifiedAt: '2026-12-20', sourceName: 'Ashby', employmentType: 'Full-time' },
+];
+const rtData = { ...fullData, jobs: rtJobs };
+
+describe('saved search roundtrip: view, salary and listed-salary parity', () => {
+  const entry = (id, hash) => ({ id, name: hash, hash, summary: hash, createdAt: '2026-12-27T13:00:00.000Z' });
+
+  async function homeWithHash(hash) {
+    const dom = new JSDOM(readFileSync('out/index.html', 'utf-8'), { url: SITE + '/' + hash, runScripts: 'outside-only' });
+    const { window } = dom;
+    window.matchMedia = () => ({ matches: false });
+    window.scrollTo = () => {};
+    window.HTMLElement.prototype.scrollIntoView = () => {};
+    window.fetch = async (u) => {
+      const path = String(u || '');
+      if (path.includes('topics.json')) return { ok: true, status: 200, json: async () => [] };
+      if (path.includes('company-logos.json')) return { ok: true, status: 200, json: async () => ({}) };
+      if (path.includes('link_status.json')) return { ok: true, status: 200, json: async () => ({}) };
+      return { ok: true, status: 200, json: async () => rtData };
+    };
+    window.eval(readFileSync('public/home-v3.js', 'utf-8'));
+    await new Promise((r) => setTimeout(r, 60));
+    return dom.window;
+  }
+
+  const shownCount = (w) => Number(w.document.querySelector('[data-shown]').textContent);
+  const savedMatches = (w, id) => w.document.querySelector('[data-search-id="' + id + '"] .saved-search-matches').textContent;
+  const savedHref = (w, id) => w.document.querySelector('[data-search-id="' + id + '"] .saved-search-run').getAttribute('href');
+
+  it('a search saved from the full board runs in the full board, and the saved count matches', async () => {
+    const w = await homeWithHash('#/?q=evals&view=all');
+    expect(shownCount(w)).toBe(2); // r1 (evals tag) + r3 (evals title); r2/r4/r5 have none
+    w.document.querySelector('[data-save-search]').click();
+    const stored = JSON.parse(w.localStorage.getItem(SEARCHES_KEY));
+    expect(stored[0].hash).toBe('#/?q=evals&view=all');
+
+    const saved = await loadSavedDom({ searches: [stored[0]], jobs: rtData, linkStatus: {} });
+    expect(savedMatches(saved.window, stored[0].id)).toContain('2');
+    expect(savedHref(saved.window, stored[0].id)).toBe('/#/?q=evals&view=all');
+  });
+
+  it('a legacy search without a view counts and runs the whole board', async () => {
+    const saved = await loadSavedDom({ searches: [entry('sv-legacy', '#/?q=evals')], jobs: rtData, linkStatus: {} });
+    expect(savedMatches(saved.window, 'sv-legacy')).toContain('2');
+    expect(savedHref(saved.window, 'sv-legacy')).toBe('/#/?q=evals&view=all');
+  });
+
+  it('an agent-view search stays inside the agent subset on both sides', async () => {
+    const saved = await loadSavedDom({ searches: [entry('sv-agent', '#/?view=agent')], jobs: rtData, linkStatus: {} });
+    expect(savedMatches(saved.window, 'sv-agent')).toContain('4'); // r1-r4 agent-classified; r5 is not
+    expect(savedHref(saved.window, 'sv-agent')).toBe('/#/?view=agent');
+    const w = await homeWithHash('#/?view=agent');
+    expect(shownCount(w)).toBe(4);
+  });
+
+  it('the salary tier and the listed-salary box count the same roles the run shows', async () => {
+    const listedOnly = await loadSavedDom({ searches: [entry('sv-sal', '#/?salary=200&listed=1')], jobs: rtData, linkStatus: {} });
+    expect(savedMatches(listedOnly.window, 'sv-sal')).toContain('2'); // r1 tops $220k, r3 $250k; blank salaries drop
+    expect(savedHref(listedOnly.window, 'sv-sal')).toBe('/#/?salary=200&listed=1&view=all'); // legacy hash defaults to the full board
+    const withUnlisted = await loadSavedDom({ searches: [entry('sv-sal2', '#/?salary=200')], jobs: rtData, linkStatus: {} });
+    expect(savedMatches(withUnlisted.window, 'sv-sal2')).toContain('4'); // r2 and r5 (unlisted) stay in
+    const w = await homeWithHash('#/?salary=200&listed=1');
+    expect(shownCount(w)).toBe(2);
   });
 });

@@ -37,9 +37,15 @@ describe('search synonym parity', () => {
     expect(payload.result.isError).toBeFalsy();
   });
 
-  it('mcp.js and saved.js are wired to the synonym expansion', () => {
+  it('mcp.js keeps the synonym expansion; saved.js matches the redesigned home verbatim', () => {
     expect(mcpScript).toContain("expandSearchTerms(args.role");
     expect(mcpScript).toContain('termGroups.every((group) => group.some');
-    expect(savedScript).toContain("haystack.indexOf(grp[x]) !== -1");
+    // Saved-search counts must equal what Run search shows on the redesigned
+    // home: the same whole-query substring over title, company and tags
+    // (summary only when the hash carries deep=1). The old board's synonym
+    // expansion never ran on the redesigned home, so keeping it here made
+    // /saved counts diverge from the run they point at.
+    expect(savedScript).toContain("if (haystack.indexOf(q) === -1) return false;");
+    expect(savedScript).not.toContain("SYNONYM_GROUPS");
   });
 });

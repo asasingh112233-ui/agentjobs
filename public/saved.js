@@ -242,6 +242,14 @@
   }
 
   var FX_TO_USD = { '$': 1, '€': 1.1, '£': 1.3, '₹': 0.012 };
+  function salaryBandTopK(s) {
+    var m = String(s || '').match(/^\$(?:US\$)?([\d,.]+)(K)?\s*-\s*\$(?:US\$)?([\d,.]+)(K)?$/i);
+    if (!m) return null;
+    var v = parseFloat(String(m[3]).replace(/,/g, ''));
+    if (!isFinite(v)) return null;
+    return m[4] ? v : v / 1000;
+  }
+
   function salaryMinK(s) {
     if (!s) return null;
     var m = String(s).match(/^\s*([€£$₹])\s*([\d.,]+)\s*(k|K|m|M)?/);
@@ -299,6 +307,42 @@
     return Boolean(entry && typeof entry === 'object' && 'status' in entry && classifyLinkStatus(entry.status) === 'dead');
   }
 
+  /* Agent-view parity with the redesigned home (public/home-v3.js
+   * ajIsAgentRole): a saved search recorded in the AI-agent view must count
+   * and run over the same subset here. Keep the patterns in sync. */
+  var AGENT_VIEW_TITLE_RE = new RegExp([
+    '\\bagentic\\b', '\\bagents?\\b', 'multi[- ]agent',
+    '\\bmcp\\b', 'model context protocol',
+    '\\bevals?\\b', '\\bevaluations?\\b',
+    '\\bllms?\\b', 'large language models?', 'llmops', '\\bllm\\s?ops\\b',
+    '\\bprompt\\b',
+    'generative ai', '\\bgenai\\b', '\\bgen\\s?ai\\b',
+    'ai engineer', 'ai infra', 'ai infrastructure', 'ai platform', 'ai research',
+    'ai scientist', 'applied ai', 'ai safety', 'ai alignment', 'ai tooling',
+    'ai systems', 'ai solutions?', 'ai training', 'ai automation', 'ai/ml',
+    '[,(]\\s*ai(/ml)?\\s*$',
+    'gpu (infra|infrastructure|cluster|fleet|serving)',
+    '\\bchatgpt\\b', '\\bgpt-?\\d', '\\bgpt\\b', '\bclaude\\b', '\bgemini\\b',
+    '\bcopilot\\b', '\bopenai\\b', '\banthropic\\b', 'sagemaker', '\bbedrock\\b',
+    'vertex\\s?ai', 'hugging ?face', 'together ai', '\bfireworks ai\\b',
+    'machine learning', '\\bml\\b', 'ml engineer', 'mlops', 'deep learning',
+    '\\binference\\b',
+    'fine[- ]?tun', 'rlhf', 'post[- ]?train', 'pre[- ]?train',
+    '\\brag\\b', 'retrieval[- ]augmented', '\\bembeddings?\\b', 'vector (database|search|store)',
+    'research engineer', 'research scientist', 'research software engineer',
+    'computer vision',
+    '\\bnlp\\b', 'natural language processing',
+    'model (serving|deployment|optimization|training|quality|hosting)',
+  ].join('|'), 'i');
+  var AGENT_VIEW_TAG_RE = /agent|mcp|eval|llm|\brag\b|prompt|inference|retriev|generative|machine learn|deep learn|\bnlp\b|vision|embedd|infra/i;
+  function inAgentView(job) {
+    if (!job) return false;
+    if (AGENT_VIEW_TITLE_RE.test(String(job.title || ''))) return true;
+    var tags = Array.isArray(job.tags) ? job.tags : [];
+    for (var ti = 0; ti < tags.length; ti++) if (AGENT_VIEW_TAG_RE.test(String(tags[ti] || ''))) return true;
+    return false;
+  }
+
   function jobMatchesSavedSearch(job, params) {
     if (!job) return false;
     if (job.status === 'closed') return false;
@@ -311,47 +355,35 @@
     if (sen && jobSeniority(job) !== sen) return false;
     var company = params.get('company') || '';
     if (company && job.company !== company) return false;
-    var loc = params.get('loc') || '';
-    if (loc && job.location !== loc) return false;
+    var view = params.get('view') || '';
+    if (view === 'agent' && !inAgentView(job)) return false;
+    var loc = params.get('loc') || params.get('place') || '';
+    if (loc && String(job.location || '').toLowerCase().indexOf(String(loc).toLowerCase()) === -1) return false;
     var category = params.get('category') || '';
     if (category && topicsForJob(job).indexOf(category) === -1) return false;
-    var salTier = +(params.get('sal') || 0);
-    var includeUnlisted = params.get('unsal') !== '0';
-    var mn = salaryMinK(job.salary);
+    var salTier = +(params.get('sal') || params.get('salary') || 0);
+    /* The redesigned home serializes the unlisted-salary box as listed=1; the
+     * legacy board used unsal=0. Honor both so a saved count always matches
+     * what Run search shows. */
+    var includeUnlisted = params.get('unsal') !== '0' && params.get('listed') !== '1';
+    /* Same salary reading as the redesigned home's bandTop: only "$a - $b"
+     * ranges have a top; anything else counts as unlisted there, so it must
+     * here too, and the listed-only box drops blank salaries exactly as the
+     * home does. */
+    var top = salaryBandTopK(job.salary);
     if (salTier) {
-      if (mn === null) { if (!includeUnlisted) return false; }
-      else if (mn < salTier) return false;
+      if (top === null) { if (!includeUnlisted) return false; }
+      else if (top < salTier) return false;
     }
+    if (!includeUnlisted && String(job.salary || '').trim() === '') return false;
     var q = String(params.get('q') || '').trim().toLowerCase();
     if (q) {
-      var haystack = [job.title, job.company, job.location, job.workMode, jobSeniority(job), job.salary, job.summary]
-        .concat(job.tags || []).join(' ').toLowerCase();
-      var terms = q.split(/\s+/).filter(Boolean);
-      // Synonym parity with the board search: each term matches its group too.
-      var SYNONYM_GROUPS = [
-        ['agent', 'agents', 'agentic'],
-        ['llm', 'llms', 'language model', 'language models', 'large language model', 'large language models'],
-        ['rag', 'retrieval', 'retrieval augmented', 'retrieval augmented generation'],
-        ['eval', 'evals', 'evaluation', 'evaluations'],
-        ['mcp', 'model context protocol'],
-        ['ml', 'machine learning'],
-        ['k8s', 'kubernetes']
-      ];
-      for (var i = 0; i < terms.length; i++) {
-        var hit = haystack.indexOf(terms[i]) !== -1;
-        if (!hit) {
-          for (var g = 0; g < SYNONYM_GROUPS.length; g++) {
-            var grp = SYNONYM_GROUPS[g];
-            if (grp.indexOf(terms[i]) !== -1) {
-              for (var x = 0; x < grp.length; x++) {
-                if (haystack.indexOf(grp[x]) !== -1) { hit = true; break; }
-              }
-              if (hit) break;
-            }
-          }
-        }
-        if (!hit) return false;
-      }
+      /* Same haystack as the redesigned home's search: title, company and
+       * tags, extended to the summary only when the hash carries deep=1 (the
+       * "search full job descriptions" toggle). Multi-term queries are ANDed. */
+      var haystack = [job.title, job.company, (Array.isArray(job.tags) ? job.tags.join(' ') : '')]
+        .concat(params.get('deep') === '1' ? [job.summary] : []).join(' ').toLowerCase();
+      if (haystack.indexOf(q) === -1) return false;
     }
     return true;
   }
@@ -376,6 +408,17 @@
       ? ' <button type="button" class="saved-search-undo" data-undo-search="' + esc(undoKind) + '">Undo</button>'
       : '');
     searchesStatusEl.hidden = false;
+  }
+
+  /* A search saved before the view was serialized counted the whole board;
+   * its Run link goes to the same view so count and run always agree. */
+  function runHref(hash) {
+    var h = String(hash || '#/');
+    if (h.indexOf('#/?') === 0) {
+      var p = new URLSearchParams(h.slice(3));
+      if (!p.get('view')) { p.set('view', 'all'); h = '#/?' + p.toString(); }
+    }
+    return '/' + h;
   }
 
   function renderSavedSearches(focusId) {
@@ -434,7 +477,7 @@
           '<p class="saved-search-matches' + matchesClass + '">' + matches + '</p>' +
         '</div>' +
         '<div class="saved-search-actions">' +
-          '<a class="btn-inline btn-inline-primary saved-search-run" href="/' + esc(s.hash) + '">Run search</a>' +
+          '<a class="btn-inline btn-inline-primary saved-search-run" href="' + esc(runHref(s.hash)) + '">Run search</a>' +
           '<button type="button" class="btn-inline" data-rename-search="' + esc(s.id) + '" aria-label="Rename saved search ' + esc(s.name) + '">Rename</button>' +
           '<button type="button" class="btn-inline saved-search-delete" data-delete-search="' + esc(s.id) + '" aria-label="Delete saved search ' + esc(s.name) + '">Delete</button>' +
         '</div>' +

@@ -464,6 +464,10 @@ function ajRankStable(jobs) {
     if (state.place) p.set('place', state.place);
     if (state.salary > 0) p.set('salary', String(state.salary));
     if (!state.unsal) p.set('listed', '1');
+    /* The view is part of the search: a query saved from the full board must
+     * not silently run inside the AI-agent subset (or the other way round). */
+    if (state.view === 'agent' || state.view === 'all') p.set('view', state.view);
+    if (state.deep) p.set('deep', '1');
     var qs = p.toString();
     return qs ? '#/?' + qs : '#/';
   }
@@ -508,6 +512,8 @@ function ajRankStable(jobs) {
     var pl = p.get('place'); if (pl) state.place = pl;
     var sal = parseInt(p.get('salary') || '0', 10); if (sal > 0) state.salary = sal;
     if (p.get('listed') === '1') state.unsal = false;
+    var vw = p.get('view'); if (vw === 'agent' || vw === 'all') state.view = vw;
+    if (p.get('deep') === '1') state.deep = true;
     return true;
   }
   function toggleMenu() {
