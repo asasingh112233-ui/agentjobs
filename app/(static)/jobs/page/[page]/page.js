@@ -1,10 +1,10 @@
 import styles from '@/components/JobDiscovery.module.css';
-import { SITE } from '../../../../lib/data';
-import { jobPath } from '../../../../lib/job-discovery';
-import { CITIES, jobsForCity } from '../../../../lib/cities';
-import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../../../lib/topic-pages';
-import { esc, escAttr } from '../../../../lib/htmlutil';
-import { buildJobListLd } from '../../../../lib/job-ld';
+import { SITE } from '../../../../../lib/data';
+import { jobPath } from '../../../../../lib/job-discovery';
+import { CITIES, jobsForCity } from '../../../../../lib/cities';
+import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../../../../lib/topic-pages';
+import { esc, escAttr } from '../../../../../lib/htmlutil';
+import { buildJobListLd } from '../../../../../lib/job-ld';
 import { OPEN_SORTED, PAGES, PER_PAGE } from '../../sorted-jobs';
 
 const n = OPEN_SORTED.length;

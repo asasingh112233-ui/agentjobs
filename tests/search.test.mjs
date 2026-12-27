@@ -70,6 +70,11 @@ describe('search on the redesigned home', () => {
     deep.checked = true;
     deep.dispatchEvent(new w.Event('change', { bubbles: true }));
     await tick(w);
+    // The summary-match guarantee is about matching, not about the default
+    // agent view: switch to All so the probe can be any role with a
+    // distinctive summary, whichever one the dataset order puts first.
+    const allSeg = w.document.querySelector('[data-view="all"]');
+    if (allSeg) { allSeg.click(); await tick(w); }
     const only = domData.jobs.find((j) => {
       const surface = [j.title, j.company, (j.tags || []).join(' ')].join(' ').toLowerCase();
       const tokens = [...new Set(String(j.summary || '').toLowerCase().match(/[a-z]{5,}/g) || [])];

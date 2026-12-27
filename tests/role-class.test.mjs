@@ -124,8 +124,9 @@ describe('shipped homepage (when built)', () => {
 
   itBuilt('badges the no-JS featured cards, which are all hand-verified seed roles', () => {
     const badges = home.match(/class="badge"/g) || [];
-    // 24 featured cards + 1 real-case panel in the about section (item 8), also a hand-verified seed.
-    expect(badges.length).toBe(25);
+    // 24 featured cards + 10 Top 10 strip cards (audit item 2) + 1 real-case
+    // panel in the about section (item 8), all hand-verified seed roles.
+    expect(badges.length).toBe(35);
     const cards = home.slice(home.indexOf('data-cards'));
     const ids = [...cards.matchAll(/data-id="([^"]+)"/g)].map((m) => m[1]);
     expect(ids.length).toBe(24);

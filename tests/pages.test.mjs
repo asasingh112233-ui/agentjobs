@@ -19,7 +19,7 @@ describe('static pages render with real content', () => {
   it('home page: title, nav CTA and the request-based Featured wording', () => {
     const html = readFileSync('out/index.html', 'utf-8');
     expect(html).toContain('<title>');
-    expect(html).toContain('/#/post');
+    expect(html).toContain('href="/post"');
     expect(html).toContain('Featured Placements');
     expect(html).toContain('Verified at the Source');
   });

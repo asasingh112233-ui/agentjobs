@@ -155,9 +155,12 @@ describe('/weekly top-10 edition', () => {
     // The redesigned home carries the weekly hook as the hero's in-page "This
     // Week's Top 10" button (visual parity with the approved preview); /weekly
     // itself stays discoverable through the sitemap and other pages.
-    const homeTop10 = homeDoc.querySelector('[data-nav-new]');
-    expect(homeTop10, 'hero top-10 button').toBeTruthy();
+    // Audit item 2: the hero "This Week's Top 10" is now a real link to the
+    // curated strip (#top10); data-nav-new stays as the "See what's new" sort.
+    const homeTop10 = homeDoc.querySelector('a[href="#top10"]');
+    expect(homeTop10, 'hero top-10 link to the curated strip').toBeTruthy();
     expect(/Top 10/i.test(homeTop10.textContent)).toBe(true);
+    expect(homeDoc.querySelector('[data-nav-new]'), 'see-what-is-new control stays').toBeTruthy();
     expect(sitemap).toContain('<loc>https://agent-jobs.pages.dev/weekly</loc>');
 
     expect(v2Css).toMatch(/\.weekly-picks\s*\{[^}]*display\s*:\s*grid/);
