@@ -1,1 +1,32 @@
-[{"runAt": "2026-12-27T17:27:01Z", "budget": 1200, "polled": 835, "errors": 365, "errorKinds": {}, "fetched": 835, "rejected": 91234, "dupes": 2886, "new": 2988, "removed": 0, "net": 2988, "total": 5249, "enrichSkipped": 20, "seconds": 52.6}]
+[
+ {
+  "runAt": "2026-12-27T17:27:01Z",
+  "budget": 1200,
+  "polled": 835,
+  "errors": 365,
+  "errorKinds": {},
+  "fetched": 835,
+  "rejected": 91234,
+  "dupes": 2886,
+  "new": 2988,
+  "removed": 0,
+  "net": 2988,
+  "total": 5249,
+  "enrichSkipped": 20,
+  "seconds": 52.6
+ },
+ {
+  "runAt": "2026-12-27T17:59:10Z",
+  "type": "correction",
+  "reason": "Dot audit of commit 18ed4f7: the link classifier counted 202/3xx as ok, so non-verified roles were stamped verified.",
+  "newByIdBefore": 2995,
+  "newCanonicalUrls": 2973,
+  "publishedNewVerified": 1927,
+  "quarantinedPending": 1046,
+  "droppedDuplicateIds": 0,
+  "droppedOldCollisions": 11,
+  "publishedTotal": 4598,
+  "preservedOld": 2671,
+  "restoredOldVerificationFields": 50
+ }
+]

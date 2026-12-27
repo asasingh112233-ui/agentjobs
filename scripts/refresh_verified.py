@@ -8,7 +8,8 @@ then:
   - backfills firstSeenAt (= the pre-existing verifiedAt) once, so posting
     dates stay stable while verification refreshes daily,
   - stamps verifiedAt = today's UTC date on every role whose apply URL
-    returned 2xx/3xx in the latest check, EXCEPT the roles featured in the
+    returned a final 2xx (200-299 except 202; a 202 or unresolved 3xx is
+    nonfinal and never counts) in the latest check, EXCEPT the roles featured in the
     still-current /weekly edition (their dates are pinned to the edition day
     so the committed data/weekly.json stays exactly rebuildable),
   - appends today's UTC date to verificationHistory (newest first, distinct,
@@ -98,8 +99,10 @@ def classify(entry):
         code = int(str(status).strip()[:3])
     except (TypeError, ValueError, AttributeError):
         return "unknown"
-    if 200 <= code < 400:
+    if 200 <= code < 300 and code != 202:
         return "ok"
+    if code == 202 or 300 <= code < 400:
+        return "nonfinal"
     if code in (404, 410) or 500 <= code < 600:
         return "dead"
     return "unknown"

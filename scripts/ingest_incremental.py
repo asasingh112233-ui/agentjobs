@@ -28,14 +28,17 @@ Per run it:
   6. prints one machine-readable summary line.
 
 Run order in the daily loop: ingest_incremental.py -> check_apply_links.py
--> refresh_verified.py (the last two stamp verifiedAt only on links that
-really returned 2xx/3xx, so "verified" always means a live apply link).
+-> refresh_verified.py. A candidate is published only after its own apply
+link returns a final 2xx (200-299 except 202) at ingest time; anything else
+is quarantined in data/ingest_pending.json with evidence and rechecked on
+later runs (>=48h apart, small per-run cap, max 5 attempts then
+data/ingest_dead.json). "Verified" always means a live, tested apply link.
 
 Usage:
   python3 scripts/ingest_incremental.py [--budget 1000] [--max-insert 300]
         [--enrich 1500] [--concurrency 20] [--dry-run]
 """
-import json, os, re, sys, time, datetime, urllib.request, urllib.error, concurrent.futures as cf
+import json, os, re, sys, time, datetime, socket, urllib.request, urllib.error, concurrent.futures as cf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ingest_ats import clean, pretty, seniority, work_mode, lever_jobs, ashby_jobs, smart_jobs, UA
@@ -48,6 +51,8 @@ NOW = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"
 SOURCES = os.path.join(HERE, "data", "ingest_sources.json")
 MEMBERSHIP = os.path.join(HERE, "data", "ingest_membership.json")
 LOG = os.path.join(HERE, "data", "ingest_log.json")
+PENDING = os.path.join(HERE, "data", "ingest_pending.json")
+DEADQ = os.path.join(HERE, "data", "ingest_dead.json")
 SEED_LAST_VERIFIED = "2026-12-10"  # hand-verified seed cutoff (source_summary.py)
 
 CTRL = re.compile(r"[\x00-\x1f\x7f]")
@@ -140,11 +145,39 @@ def key_of(j):
             (j.get("location") or "").strip().lower())
 
 
+VERIFY_UA = UA + " AgentJobsLinkCheck/1.0"
+
+def verify_apply(url, timeout=10):
+    """One polite GET. Returns the int HTTP status, or a short error string."""
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": VERIFY_UA, "Accept": "*/*"}, method="GET")
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status
+    except urllib.error.HTTPError as exc:
+        return exc.code
+    except (socket.timeout, TimeoutError):
+        return "timeout"
+    except Exception as exc:
+        return "error: %s" % type(exc).__name__
+
+def verified_code(status):
+    """Verified = a final 2xx. 202 is nonfinal; 3xx/4xx/5xx/errors never are."""
+    return isinstance(status, int) and 200 <= status < 300 and status != 202
+
+def verify_batch(urls, conc):
+    urls = list(urls)
+    out = {}
+    with cf.ThreadPoolExecutor(max_workers=conc) as ex:
+        for u, st in zip(urls, ex.map(verify_apply, urls)):
+            out[u] = st
+    return out
+
 def main():
     a = sys.argv[1:]
     def opt(flag, default):
         return int(a[a.index(flag) + 1]) if flag in a else default
     budget, max_insert, enrich, conc = opt("--budget", 1000), opt("--max-insert", 300), opt("--enrich", 1500), opt("--concurrency", 20)
+    recheck_n, link_conc = opt("--recheck", 150), opt("--link-conc", 16)
     dry = "--dry-run" in a
     t0 = time.time()
 
@@ -155,6 +188,38 @@ def main():
     except (OSError, ValueError): membership = {}
     try: log = json.load(open(LOG))
     except (OSError, ValueError): log = []
+    try: pending = json.load(open(PENDING))
+    except (OSError, ValueError): pending = []
+    try: deadq = json.load(open(DEADQ))
+    except (OSError, ValueError): deadq = []
+
+    # Bounded recheck of quarantined candidates: rate-limit friendly (small
+    # per-run cap, >=48h between attempts, max 5 attempts then dead-letter).
+    now = datetime.datetime.now(datetime.timezone.utc)
+    now_s = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    due = [q for q in pending if str(q.get("nextRecheckAt", "")) <= now_s][:recheck_n]
+    promoted, dead_entries = [], []
+    if due:
+        statuses = verify_batch([q["job"]["applyUrl"] for q in due], link_conc)
+        keep = []
+        for q in due:
+            st = statuses.get(q["job"]["applyUrl"])
+            if verified_code(st):
+                j = dict(q["job"]); j["verifiedAt"] = TODAY; j["verificationHistory"] = [TODAY]
+                promoted.append(j)
+            else:
+                q["attempts"] = int(q.get("attempts", 0)) + 1
+                q["lastStatus"] = st if isinstance(st, int) else str(st)[:60]
+                q["lastCheckedAt"] = NOW
+                if q["attempts"] >= 5:
+                    dead_entries.append(q)
+                else:
+                    q["nextRecheckAt"] = (now + datetime.timedelta(hours=48)).strftime("%Y-%m-%dT%H:%M:%SZ")
+                    keep.append(q)
+        due_ids = {id(q) for q in due}
+        pending = [q for q in pending if id(q) not in due_ids] + keep
+        deadq = (deadq + dead_entries)[-2000:]
+    jobs = jobs + promoted
 
     # Map every existing job to its registry source by longest id prefix.
     by_token = {}
@@ -257,7 +322,13 @@ def main():
         except Exception:
             return None
 
-    new_jobs = []
+    # Pre-publication apply-link gate (Dec 27 2026, Dot audit): a candidate is
+    # published only after its own apply link returns a final 2xx in this
+    # run. Anything else (202/3xx/403/429/404/timeout) is quarantined in
+    # data/ingest_pending.json with its evidence and rechecked on later
+    # runs; it is never published unverified.
+    link_status = verify_batch([r["applyUrl"] for r in capped], link_conc)
+    built = []
     for r in capped:
         tok = reg[r["_src"]]["token"]
         summary = r.get("summary")
@@ -267,10 +338,23 @@ def main():
              "employmentType": r.get("employmentType") or "Full-time", "salary": sanitize(r.get("salary") or "", 100),
              "seniority": r.get("seniority") or "", "tags": [], "summary": sanitize(summary or "", 400),
              "applyUrl": safe_url(r["applyUrl"]), "sourceUrl": safe_url(r["applyUrl"]),
-             "sourceName": r["sourceName"], "verifiedAt": TODAY, "featured": False,
-             "firstSeenAt": TODAY, "verificationHistory": [TODAY]}
+             "sourceName": r["sourceName"], "verifiedAt": "", "featured": False,
+             "firstSeenAt": TODAY, "verificationHistory": []}
         if not j["applyUrl"] or not j["title"]: continue
-        new_jobs.append(j)
+        built.append((r, j))
+    new_jobs, quarantined_now = [], []
+    for r, j in built:
+        st = link_status.get(r["applyUrl"])
+        if verified_code(st):
+            j["verifiedAt"] = TODAY; j["verificationHistory"] = [TODAY]
+            new_jobs.append(j)
+        else:
+            q = dict(j); q["verifiedAt"] = ""; q["verificationHistory"] = []
+            quarantined_now.append({"job": q, "firstSeenAt": TODAY,
+                "lastStatus": st if isinstance(st, int) else str(st)[:60], "lastCheckedAt": NOW,
+                "attempts": 0,
+                "nextRecheckAt": (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=48)).strftime("%Y-%m-%dT%H:%M:%SZ")})
+    pending.extend(quarantined_now)
 
     # Removal: source-absence on two consecutive successful polls.
     removed = []
@@ -297,7 +381,7 @@ def main():
         for f in ("applyUrl", "sourceUrl", "companyUrl"):
             if j.get(f) and not safe_url(j[f]): j[f] = ""
 
-    net = len(new_jobs) - len(removed)
+    net = len(new_jobs) + len(promoted) - len(removed)
     data["jobs"] = merged
     data["updatedAt"] = TODAY
     data["lastVerifiedAt"] = NOW
@@ -307,6 +391,9 @@ def main():
              "errorKinds": {},
              "fetched": fetched, "rejected": rejected, "dupes": dupes, "new": len(new_jobs),
              "removed": len(removed), "net": net, "total": len(merged), "enrichSkipped": enrich_skipped,
+             "linkOk": len(new_jobs), "linkQuarantined": len(quarantined_now),
+             "pendingRechecked": len(due), "promotedFromPending": len(promoted),
+             "deadLettered": len(dead_entries), "pendingTotal": len(pending),
              "seconds": round(time.time() - t0, 1)}
     log.append(entry); log[:] = log[-60:]
 
@@ -314,14 +401,14 @@ def main():
         print(json.dumps(entry))
         return
     for path, payload in ((os.path.join(HERE, "data", "jobs.json"), data), (SOURCES, list(reg.values())),
-                          (MEMBERSHIP, membership), (LOG, log)):
+                          (MEMBERSHIP, membership), (LOG, log), (PENDING, pending), (DEADQ, deadq)):
         tmp = path + ".tmp"
         with open(tmp, "w") as f:
             json.dump(payload, f, separators=(",", ":") if path.endswith("jobs.json") else None)
             f.write("\n")
         os.replace(tmp, path)
-    print("INGEST %s polled=%d ok=%d err=%d rejected=%d dupes=%d new=%d removed=%d net=%d total=%d" %
-          (TODAY, len(selected), fetched, len(errors), rejected, dupes, len(new_jobs), len(removed), net, len(merged)))
+    print("INGEST %s polled=%d ok=%d err=%d rejected=%d dupes=%d new=%d(verified) quarantined=%d promoted=%d deadLettered=%d removed=%d net=%d total=%d" %
+          (TODAY, len(selected), fetched, len(errors), rejected, dupes, len(new_jobs), len(quarantined_now), len(promoted), len(dead_entries), len(removed), net, len(merged)))
 
 
 if __name__ == "__main__":
