@@ -357,7 +357,7 @@ export default function Home() {
       <p className="lede">Direct ATS roles building agents, evals, and tool-use infrastructure. Free to browse, free to post, every apply link checked.</p>
       <div className="hero-cta">
         <button className="btn btn-dark" data-nav-view="all">Browse {SSR_TOTAL.toLocaleString('en-US')} Open Roles</button>
-        <button className="linkbtn linkbtn-hero" data-nav-new="1">This Week&rsquo;s Top 10 <ArrowIcon /></button>
+        <button className="linkbtn linkbtn-hero" data-nav-new="1">This Week&rsquo;s Top 10</button>
         <a className="btn btn-line" href="https://agent-jobs.pages.dev/#/post" target="_blank" rel="noopener noreferrer">Post a Role Free <ArrowIcon /></a>
       </div>
     </div>
@@ -477,7 +477,7 @@ export default function Home() {
       <div style={{ marginBottom: 96 }}>
         <div className="sec-head" style={{ marginBottom: 24 }}>
           <span className="kicker">Fresh drops</span>
-          <button className="linkbtn" data-nav-new="1">See what&rsquo;s new &rarr;</button>
+          <button className="linkbtn" data-nav-new="1">See what&rsquo;s new</button>
         </div>
         <div className="fresh">
           {SSR_FRESH.map((j) => (
