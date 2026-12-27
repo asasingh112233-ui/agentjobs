@@ -8,6 +8,16 @@
 (function () {
   'use strict';
 
+  /* Legacy deep links: /#/post used to route to the old in-board post form.
+   * The form now lives on its own page, so hand the URL over and keep every
+   * old share working. */
+  try {
+    if (/^#\/post/.test(window.location.hash)) {
+      window.location.replace('/post');
+      return;
+    }
+  } catch (e) {}
+
   /* ROLE-CLASS:CANON-BEGIN */
 const AJ_SEED_LAST_VERIFIED = '2026-12-10';
 
@@ -208,11 +218,18 @@ function ajRankStable(jobs) {
       return false;
     });
     if (state.mode) { var mk = state.mode.toLowerCase().replace(/[^a-z]/g, ''); list = list.filter(function (j) { return modeKey(j) === mk; }); }
-    if (state.sen) list = list.filter(function (j) { return String(j.seniority || '') === state.sen; });
+    if (state.sen) list = list.filter(function (j) { if (state.sen === '__none') return !String(j.seniority || '').trim(); return String(j.seniority || '') === state.sen; });
     if (state.topic) list = list.filter(function (j) { return topicSlugs(j).indexOf(state.topic) !== -1; });
     if (state.company) list = list.filter(function (j) { return String(j.company || '').trim() === state.company; });
     if (state.place) list = list.filter(function (j) { return String(j.location || '').toLowerCase().indexOf(state.place.toLowerCase()) !== -1; });
-    if (state.salary > 0) list = list.filter(function (j) { var t = bandTop(j.salary); return t !== null && t / 1000 >= state.salary; });
+    if (state.salary > 0) list = list.filter(function (j) {
+      var t = bandTop(j.salary);
+      /* The unlisted-salary box means what it says at every threshold, not
+       * just at Any: checked, a role with no listed salary stays in (its card
+       * already says “Salary unlisted”); unchecked, only listed bands count. */
+      if (t === null) return state.unsal;
+      return t / 1000 >= state.salary;
+    });
     if (!state.unsal) list = list.filter(function (j) { return String(j.salary || '').trim() !== ''; });
     return sorted(list);
   }
@@ -428,6 +445,84 @@ function ajRankStable(jobs) {
     }
   }
 
+  /* Saved searches share the localStorage contract the /saved page already
+   * reads: agentjobs_saved_searches_v1, entries {id, name, hash, summary,
+   * createdAt}. The hash params match the legacy board (q, mode, sen,
+   * category, company, place, salary, listed) so a search saved here runs
+   * from /saved unchanged. */
+  var SEARCHES_KEY = 'agentjobs_saved_searches_v1';
+  function savedClear() { return { view: 'saved', q: '', mode: '', sen: '', topic: '', company: '', place: '', salary: 0, unsal: true, shown: PAGE }; }
+  function readSearches() { try { var raw = JSON.parse(localStorage.getItem(SEARCHES_KEY) || '[]'); return Array.isArray(raw) ? raw : []; } catch (e) { return []; } }
+  function writeSearches(list) { try { localStorage.setItem(SEARCHES_KEY, JSON.stringify(list)); } catch (e) {} }
+  function searchHash() {
+    var p = new URLSearchParams();
+    if (state.q) p.set('q', state.q);
+    if (state.mode) p.set('mode', state.mode);
+    if (state.sen && state.sen !== '__none') p.set('sen', state.sen);
+    if (state.topic) p.set('category', state.topic);
+    if (state.company) p.set('company', state.company);
+    if (state.place) p.set('place', state.place);
+    if (state.salary > 0) p.set('salary', String(state.salary));
+    if (!state.unsal) p.set('listed', '1');
+    var qs = p.toString();
+    return qs ? '#/?' + qs : '#/';
+  }
+  function searchSummary() {
+    var bits = [];
+    if (state.q) bits.push('"' + state.q + '"');
+    if (state.company) bits.push('at ' + state.company);
+    if (state.mode) bits.push(state.mode.toLowerCase());
+    if (state.topic) bits.push(state.topic);
+    if (state.sen && state.sen !== '__none') bits.push(state.sen);
+    if (state.salary > 0) bits.push('$' + state.salary + 'k+');
+    if (state.place) bits.push(state.place);
+    if (!state.unsal) bits.push('listed salary only');
+    return bits.length ? bits.join(' \u00b7 ') : 'All roles';
+  }
+  function saveSearch() {
+    var hash = searchHash();
+    var list = readSearches();
+    for (var i = 0; i < list.length; i++) if (String(list[i].hash || '') === hash) { toast('This search is already saved \u00b7 find it on the Saved page'); return; }
+    var summary = searchSummary();
+    list.unshift({
+      id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: summary.slice(0, 40),
+      hash: hash,
+      summary: summary,
+      createdAt: new Date().toISOString(),
+    });
+    writeSearches(list);
+    toast('Search saved \u00b7 rename or delete it on the Saved page');
+  }
+  /* Restoring a saved search lands on /#/?q=... — apply it before the first
+   * render, and the same filters survive a reload. */
+  function applyHashFilters() {
+    var h = window.location.hash || '';
+    if (h.indexOf('#/?') !== 0) return false;
+    var p = new URLSearchParams(h.slice(3));
+    var q = p.get('q'); if (q) state.q = q;
+    var mode = p.get('mode'); if (mode) state.mode = mode;
+    var sen = p.get('sen'); if (sen) state.sen = sen;
+    var cat = p.get('category'); if (cat) state.topic = cat;
+    var co = p.get('company'); if (co) state.company = co;
+    var pl = p.get('place'); if (pl) state.place = pl;
+    var sal = parseInt(p.get('salary') || '0', 10); if (sal > 0) state.salary = sal;
+    if (p.get('listed') === '1') state.unsal = false;
+    return true;
+  }
+  function toggleMenu() {
+    var hdr = document.querySelector('.hdr');
+    var burger = document.querySelector('[data-menu-toggle]');
+    if (!hdr || !burger) return;
+    var open = hdr.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function closeMenu() {
+    var hdr = document.querySelector('.hdr');
+    var burger = document.querySelector('[data-menu-toggle]');
+    if (hdr && hdr.classList.contains('open')) { hdr.classList.remove('open'); if (burger) burger.setAttribute('aria-expanded', 'false'); }
+  }
+
   function wire() {
     dlg = $('[data-detail-dlg]');
     cardsEl = $('[data-cards]');
@@ -439,7 +534,7 @@ function ajRankStable(jobs) {
     }
     document.addEventListener('click', function (e) {
       var t = e.target;
-      var el = t && t.closest ? t.closest('[data-details],[data-star],[data-view],[data-mode],[data-sen],[data-nav-view],[data-nav-remote],[data-nav-saved],[data-nav-new],[data-more],[data-reset],[data-toast-x],[data-dlg-x]') : null;
+      var el = t && t.closest ? t.closest('[data-details],[data-star],[data-view],[data-mode],[data-sen],[data-nav-view],[data-nav-remote],[data-nav-saved],[data-nav-new],[data-more],[data-reset],[data-toast-x],[data-dlg-x],[data-save-search],[data-menu-toggle]') : null;
       if (!el) return;
       if (el.hasAttribute('data-details')) { openDetails(el.getAttribute('data-details')); return; }
       if (el.hasAttribute('data-dlg-x')) { closeDetails(); return; }
@@ -460,13 +555,15 @@ function ajRankStable(jobs) {
         }
         return;
       }
-      if (el.hasAttribute('data-view')) { setFilters({ view: el.getAttribute('data-view'), shown: PAGE }); return; }
+      if (el.hasAttribute('data-view')) { var segView = el.getAttribute('data-view'); setFilters(segView === 'saved' ? savedClear() : { view: segView, shown: PAGE }); return; }
       if (el.hasAttribute('data-mode')) { setFilters({ mode: el.getAttribute('data-mode'), shown: PAGE }); return; }
       if (el.hasAttribute('data-sen')) { setFilters({ sen: el.getAttribute('data-sen'), shown: PAGE }); return; }
       if (el.hasAttribute('data-nav-view')) { setFilters({ view: 'all', mode: '', shown: PAGE }, true); return; }
       if (el.hasAttribute('data-nav-remote')) { setFilters({ view: 'all', mode: 'Remote', shown: PAGE }, true); return; }
-      if (el.hasAttribute('data-nav-saved')) { setFilters({ view: 'saved', shown: PAGE }, true); return; }
+      if (el.hasAttribute('data-nav-saved')) { setFilters(savedClear(), true); return; }
       if (el.hasAttribute('data-nav-new')) { setFilters({ view: 'all', sort: 'new', shown: PAGE }, true); return; }
+      if (el.hasAttribute('data-save-search')) { saveSearch(); return; }
+      if (el.hasAttribute('data-menu-toggle')) { toggleMenu(); return; }
       if (el.hasAttribute('data-more')) { state.shown += PAGE; renderList(); return; }
       if (el.hasAttribute('data-reset')) {
         state = { view: state.view, q: '', mode: '', sen: '', topic: '', company: '', place: '', salary: 0, unsal: true, sort: state.sort, deep: false, shown: PAGE };
@@ -497,6 +594,11 @@ function ajRankStable(jobs) {
       if (state.deep && !JD_MAP) loadJdIndex(function () { renderList(); });
       updateJdStatus();
     });
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var inNav = t && t.closest ? t.closest('.hdr .nav button, .hdr .nav a') : null;
+      if (inNav && !inNav.hasAttribute('data-menu-toggle')) closeMenu();
+    }, true);
     document.addEventListener('keydown', function (e) {
       if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable) {
         e.preventDefault();
@@ -583,6 +685,7 @@ function ajRankStable(jobs) {
     el.textContent = 'Off \u2014 searching titles, companies and tags.';
   }
   (function boot() {
+    var hadHash = applyHashFilters();
     Promise.all([
       fetch('/data/jobs.json').then(function (r) { return r.json(); }),
       fetch('/data/company-logos.json').then(function (r) { return r.json(); }),
@@ -593,6 +696,7 @@ function ajRankStable(jobs) {
       JOBS._meta = jd;
       JOBS.forEach(function (j, i) { IDX.set(String(j.id), i); });
       wire();
+      if (hadHash) syncControls();
       recomputeLiveLabels();
       rebuildScreen();
       renderList();

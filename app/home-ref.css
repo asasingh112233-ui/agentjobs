@@ -8,3 +8,13 @@
 
 /* Fo additions: keyboard focus visibility, invisible in static renders. */
 .card:focus-within,.tile:focus-within{outline:2px solid var(--teal);outline-offset:2px}
+/* Mobile navigation: the header nav collapses behind a Menu toggle. */
+.nav-burger{display:none;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;border:1px solid var(--line-2);border-radius:999px;background:transparent;color:var(--ink);font-family:var(--sans);font-size:14px;font-weight:500;cursor:pointer}
+.nav-burger:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.foot-dir{margin-top:10px}
+@media (width<=560px){
+  .hdr .nav-burger{display:inline-flex}
+  .hdr .nav{position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line-2);flex-direction:column;align-items:flex-start;gap:10px;padding:14px 20px 18px;display:none;z-index:60}
+  .hdr.open .nav{display:flex}
+  .hdr.open .navlink.hide-sm{display:inline-flex}
+}

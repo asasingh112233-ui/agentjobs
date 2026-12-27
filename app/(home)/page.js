@@ -107,6 +107,21 @@ const SSR_FRESH = [...SSR_JOBS]
   .sort((a, b) => String(b.firstSeenAt || b.verifiedAt || '').localeCompare(String(a.firstSeenAt || a.verifiedAt || '')))
   .slice(0, 3);
 
+/* This week's Top 10: a transparent, deterministic curation, not an editorial
+ * pick and not the newest ten. Eligible = hand-verified seed roles only; rank =
+ * most dated re-checks first, then newest verifiedAt, then id for stability.
+ * Nothing is invented: every field below comes straight from the dataset. */
+const SSR_HAND_JOBS = SSR_JOBS.filter((j) => ajIsHandVerified(j));
+const SSR_TOP10 = [...SSR_HAND_JOBS]
+  .sort((a, b) =>
+    (b.verificationHistory || []).length - (a.verificationHistory || []).length ||
+    String(b.verifiedAt || '').localeCompare(String(a.verifiedAt || '')) ||
+    String(a.id || '').localeCompare(String(b.id || '')))
+  .slice(0, 10);
+const SSR_TOP10_MIN_CHECKS = SSR_TOP10.length
+  ? Math.min(...SSR_TOP10.map((j) => (j.verificationHistory || []).length))
+  : 0;
+
 const COMPANY_OPTIONS = [...new Set(SSR_JOBS.map((j) => String(j.company || '').trim()).filter(Boolean))]
   .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
 const SSR_TOPIC_LINKS = ['agent-systems', 'evals', 'mcp-engineer', 'voice', 'models', 'developer-tools', 'infrastructure', 'applied-ai']
@@ -344,14 +359,15 @@ export default function Home() {
       <span className="brand-mark">AJ</span>
       <span><b>AgentJobs</b><small>by @AIAgentUseCase</small></span>
     </a>
-    <nav className="nav" aria-label="Main">
+    <nav className="nav" id="main-nav" aria-label="Main">
       <button className="navlink hide-sm" data-nav-view="all">Browse Jobs</button>
       <button className="navlink hide-sm" data-nav-remote="1">Remote Jobs</button>
       <button className="navlink hide-sm" data-nav-saved="1">Saved</button>
       <a href="/saved" className="sr-only" tabIndex={-1} aria-hidden="true">Saved jobs page</a>
       <a className="navlink-sm" href="#about">About</a>
-      <a className="btn btn-dark btn-sm" href="https://agent-jobs.pages.dev/#/post" target="_blank" rel="noopener noreferrer" style={{ marginLeft: 8 }}>Post a Role</a>
+      <a className="btn btn-dark btn-sm" href="/post" style={{ marginLeft: 8 }}>Post a Role</a>
     </nav>
+    <button className="nav-burger" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle="1">Menu</button>
   </div>
 </header>
 <main id="main" tabIndex={-1}>
@@ -361,8 +377,8 @@ export default function Home() {
       <p className="lede">Direct ATS roles building agents, evals, and tool-use infrastructure. Free to browse, free to post, every apply link checked.</p>
       <div className="hero-cta">
         <button className="btn btn-dark" data-nav-view="all">Browse {SSR_TOTAL.toLocaleString('en-US')} Open Roles</button>
-        <button className="linkbtn linkbtn-hero" data-nav-new="1">This Week&rsquo;s Top 10</button>
-        <a className="btn btn-line" href="https://agent-jobs.pages.dev/#/post" target="_blank" rel="noopener noreferrer">Post a Role Free <ArrowIcon /></a>
+        <a className="linkbtn linkbtn-hero" href="#top10">This Week&rsquo;s Top 10</a>
+        <a className="btn btn-line" href="/post">Post a Role Free</a>
       </div>
     </div>
     <div className="stage"><img srcSet="/hero-hands-1280.webp 1280w, /hero-hands.webp 2560w" sizes="(max-width: 760px) 124vw, min(100vw, 1640px)" width="2560" height="1280" alt="Two hands holding a tablet showing the AgentJobs board" fetchPriority="high" src="/hero-hands.webp" /><ScreenUI /></div>
@@ -476,6 +492,19 @@ export default function Home() {
   </section>
   <section className="block" id="jobs" aria-labelledby="jobs-title">
     <div className="wrap">
+      <div id="top10" style={{ marginBottom: 96 }}>
+        <div className="sec-head" style={{ marginBottom: 24 }}>
+          <span className="kicker">This week&rsquo;s Top 10</span>
+        </div>
+        <p className="lede" style={{ maxWidth: 720, marginBottom: 24 }}>
+          {SSR_TOP10.length >= 10
+            ? `Ten hand-verified roles with the deepest re-check trails: every apply link checked at least ${SSR_TOP10_MIN_CHECKS} times, newest verified first. Curated from the live dataset, no paid placement.`
+            : `Only ${SSR_TOP10.length} hand-verified role${SSR_TOP10.length === 1 ? '' : 's'} has deep enough re-check trails right now. A shorter, real list beats a padded one.`}
+        </p>
+        <div className="cards" data-top10="1">
+          {SSR_TOP10.map((j) => <JobCard key={String(j.id || '')} j={j} saved={false} />)}
+        </div>
+      </div>
       <div style={{ marginBottom: 96 }}>
         <div className="sec-head" style={{ marginBottom: 24 }}>
           <span className="kicker">Fresh drops</span>
@@ -524,7 +553,7 @@ export default function Home() {
           </div>
           <div className="filter-group" role="group" aria-label="Seniority">
             <span className="lbl">Seniority</span>
-            {[['', 'All Levels'], ['Mid / Core', 'Mid / Core'], ['Senior', 'Senior'], ['Staff & Lead', 'Staff & Lead']].map(([v, label]) => (
+            {[['', 'All Levels'], ['__none', 'Not listed'], ['Entry', 'Entry'], ['Internship', 'Internship'], ['Mid / Core', 'Mid / Core'], ['Senior', 'Senior'], ['Staff & Lead', 'Staff & Lead'], ['Director & above', 'Director & above']].map(([v, label]) => (
               <button className="chip" aria-pressed={v === '' ? 'true' : 'false'} data-sen={v} key={label}>{label === 'Staff & Lead' ? 'Staff & Lead' : label}</button>
             ))}
           </div>
@@ -572,6 +601,7 @@ export default function Home() {
       </div>
       <div className="result-meta" aria-live="polite">
         <span>Showing <b data-shown="1">{SSR_AGENT_N}</b> of {SSR_TOTAL.toLocaleString('en-US')} roles</span>
+        <button type="button" className="linkbtn" data-save-search="1">Save this search</button>
         <span className="mono" style={{ fontSize: 12 }}>Dataset verified {SSR_UPDATED}</span>
       </div>
       <h3 className="featured-title">Featured Placements</h3>
@@ -639,11 +669,11 @@ export default function Home() {
       <div className="curator">
         <div>
           <h2 className="sec-title" id="curator-title">For Curators &amp; Hiring Teams</h2>
-          <p>Submit a job via the <a href="https://agent-jobs.pages.dev/#/post" target="_blank" rel="noopener noreferrer">submission form</a>, DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer">@AIAgentUseCase</a> on X, or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
+          <p>Submit a job via the <a href="/post">submission form</a>, DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer">@AIAgentUseCase</a> on X, or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
           <p style={{ fontSize: 15 }}>Featured placements, partnerships, or acquisition inquiries: DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer">@AIAgentUseCase</a> on X or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
         </div>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          <a className="btn btn-light" href="https://agent-jobs.pages.dev/#/post" target="_blank" rel="noopener noreferrer">List your open roles <ArrowIcon /></a>
+          <a className="btn btn-light" href="/post">List your open roles</a>
         </div>
       </div>
     </div>
@@ -653,6 +683,7 @@ export default function Home() {
   <div className="browse">
     <div>Browse by topic: <span dangerouslySetInnerHTML={{ __html: SSR_TOPIC_LINKS }} /></div>
     <div>Browse by place: {SSR_PLACE_LINKS ? <span dangerouslySetInnerHTML={{ __html: SSR_PLACE_LINKS }} /> : null}</div>
+    <div className="foot-dir">Explore: <a href="/jobs/">Full ledger (every role)</a> · <a href="/companies/">Companies</a> · <a href="/regions/">Regions</a> · <a href="/salaries">Salaries</a> · <a href="/how-we-verify">How we verify</a> · <a href="/mcp">MCP server</a> · <a href="/resume-checker">Resume checker</a> · <a href="/job-alerts">Job alerts</a> · <a href="/saved">Saved &amp; tracker</a> · <a href="/weekly">Weekly digest</a> · <a href="/guides/">Guides</a></div>
   </div>
   <div className="bottom">
     <span>AgentJobs by <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer">@AIAgentUseCase</a></span>
