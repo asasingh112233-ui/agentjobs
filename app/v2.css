@@ -695,3 +695,19 @@ a,button,input,select,textarea {touch-action:manipulation}
   .aj-home #list .ledger-row {animation:aj-in .3s ease-out both;animation-delay:calc(var(--i,0)*34ms)}
 }
 @keyframes aj-in {from {opacity:0;transform:translateY(4px)} to {opacity:1;transform:none}}
+
+/* Post-a-role form (/post): one column, labels above inputs, inline errors. */
+.post-field { margin: 0 0 18px; }
+.post-field label { display: block; font-weight: 600; margin-bottom: 6px; }
+.post-field input, .post-field select, .post-field textarea {
+  width: 100%; max-width: 560px; min-height: 44px; padding: 9px 12px;
+  border: 1px solid var(--border, #c9c4bb); border-radius: var(--r-sm, 8px);
+  background: var(--surface-2, #fff); color: var(--text, #141414); font: inherit; font-size: 1rem;
+}
+.post-field textarea { min-height: 96px; resize: vertical; }
+.post-field input:focus-visible, .post-field select:focus-visible, .post-field textarea:focus-visible { outline: 2px solid var(--live, #2fae74); outline-offset: 1px; }
+.post-field input[aria-invalid="true"], .post-field select[aria-invalid="true"] { border-color: var(--live, #b3261e); }
+.post-hint { color: var(--ink-3, #6b675f); font-size: 0.85rem; margin: 6px 0 0; }
+.post-err { color: var(--live, #b3261e); font-size: 0.88rem; margin: 6px 0 0; }
+.post-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 10px; }
+.post-actions .btn-inline { min-height: 44px; }

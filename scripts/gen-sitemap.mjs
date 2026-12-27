@@ -45,6 +45,7 @@ const topicJobs = (slug) => {
 const urls = [
   { loc: SITE + '/', lastmod: latestAll },
   { loc: SITE + '/jobs/', lastmod: latestAll },
+  ...Array.from({ length: Math.max(0, Math.ceil(jobs.length / 100) - 1) }, (_, i) => ({ loc: SITE + '/jobs/page/' + (i + 2), lastmod: latestAll })),
   { loc: SITE + '/jobs/remote/', lastmod: latestRoleDate(jobs.filter((j) => j.workMode === 'Remote'), latestAll) },
   ...TOPIC_SLUGS.map((s) => ({ loc: SITE + '/jobs/' + s + '/', lastmod: latestRoleDate(topicJobs(s), today) })),
   { loc: SITE + '/jobs/200k/', lastmod: latestRoleDate(jobs.filter((j) => j.salary && /(?:[$€£₹]|CA\$|US\$|SGD)\s*\d/.test(j.salary)), latestAll) },
@@ -58,7 +59,7 @@ const urls = [
   { loc: SITE + '/new', lastmod: today },
   { loc: SITE + '/walkin/', lastmod: today },
   ...CITIES.map((c) => ({ loc: SITE + '/jobs/' + c.slug + '/', lastmod: latestRoleDate(jobs.filter((j) => c.match.test(String(j.location || ''))), today) })),
-  ...['saved', 'weekly', 'api', 'mcp', 'resume-checker', 'job-alerts', 'salaries', 'about', 'contact'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
+  ...['saved', 'post', 'weekly', 'api', 'mcp', 'resume-checker', 'job-alerts', 'salaries', 'about', 'contact'].map((page) => ({ loc: SITE + '/' + page, lastmod: today })),
   { loc: SITE + '/privacy', lastmod: today },
   { loc: SITE + '/terms', lastmod: today },
   // Role pages always carry their own verified/updated date (or no lastmod),

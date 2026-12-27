@@ -1,6 +1,7 @@
 import styles from '@/components/JobDiscovery.module.css';
 import { SITE } from '../../../lib/data';
 import { openJobs, jobPath } from '../../../lib/job-discovery';
+import { OPEN_SORTED, PAGES, PER_PAGE } from './sorted-jobs';
 import { CITIES, jobsForCity } from '../../../lib/cities';
 import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../../lib/topic-pages';
 import { esc, escAttr } from '../../../lib/htmlutil';
@@ -47,7 +48,7 @@ export const metadata = {
   },
 };
 
-const shown = openJobs.slice(0, 100);
+const shown = OPEN_SORTED.slice(0, PER_PAGE);
 const list = shown.map((job) => {
   const title = '<a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a>';
   const bits = [esc(job.company), esc(job.location)];
@@ -79,10 +80,11 @@ const BODY =
   + '<a href="#14d" data-days="14">' + freshCounts[1] + ' in 14 days</a> \u00b7 '
   + '<a href="#30d" data-days="30">' + freshCounts[2] + ' in 30 days</a> \u00b7 '
   + '<a href="#" data-days="0">All newest</a> <span id="freshcount" class="meta"></span></p>\n'
-+ '<p class="meta">Showing the 100 newest of ' + n + ' roles. Full dataset: <a href="/data/jobs.json">open JSON</a>.</p>\n'
++ '<p class="meta">Page 1 of ' + PAGES + ' \u00b7 roles 1-' + shown.length + ' of ' + n + ' roles, newest first. Full dataset: <a href="/data/jobs.json">open JSON</a>.</p>\n'
   + '<ul class="' + styles.list + '">\n' + list + '\n</ul>\n'
+  + '<p class="nav" id="pager"><a href="/jobs/page/2">Older roles \u2192</a> \u00b7 Page 1 of ' + PAGES + '</p>\n'
   + '<hr />\n'
-  + '<p class="nav"><a href="' + SITE + '/">AgentJobs home</a> \u00b7 <a href="' + SITE + '/#/post">Post a Role</a> \u00b7 '
+  + '<p class="nav"><a href="' + SITE + '/">AgentJobs home</a> \u00b7 <a href="' + SITE + '/post">Post a Role</a> \u00b7 '
   + '<a href="https://x.com/AIAgentUseCase" rel="noopener noreferrer">@AIAgentUseCase</a></p>\n';
 
 export default function JobsIndex() {
