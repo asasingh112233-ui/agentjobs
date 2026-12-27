@@ -1,4 +1,3 @@
-import Script from 'next/script';
 import { SITE } from '../../../lib/data';
 
 export const metadata = {
@@ -81,7 +80,7 @@ export default function Post() {
       </p>
       <p className="nav"><a href="/jobs/">Browse all roles</a></p>
       <noscript><p className="meta">Enable JavaScript to use the form — or email the details to asasingh112233@fo.wajo.ai.</p></noscript>
-      <Script src="/post-form.js" strategy="afterInteractive" />
+      <script src="/post-form.js" defer />
     </main>
   );
 }
