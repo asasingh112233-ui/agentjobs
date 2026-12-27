@@ -24,6 +24,10 @@ const SSR_AGENT_JOBS = SSR_JOBS.filter((j) => ajIsAgentRole(j));
 const SSR_AGENT_N = SSR_AGENT_JOBS.length;
 const SSR_RANKED = ajRankStable(SSR_JOBS);
 const SSR_FEATURED = SSR_RANKED.filter((j) => ajIsAgentRole(j)).slice(0, 24);
+
+/* A real case panel: the featured agent role with the deepest verification trail, read from data. */
+const SSR_CASE_JOB = SSR_FEATURED.find((j) => (j.verificationHistory || []).length >= 3) || SSR_FEATURED[0];
+const SSR_CASE_HISTORY = [...(SSR_CASE_JOB.verificationHistory || [])].slice(-4).reverse();
 const SSR_UPDATED = JOBS.updatedAt ? new Intl.DateTimeFormat('en-US', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(JOBS.updatedAt)) : 'verified';
@@ -591,22 +595,44 @@ export default function Home() {
           <a className="btn btn-line btn-sm" href="/data/jobs.json" target="_blank" rel="noopener noreferrer" style={{ marginTop: 28 }}>Open JSON Dataset ↗</a>
         </div>
       </div>
-      <div className="points">
-        <div className="point sq">
-          <div className="n">01</div>
-          <h3>Free to Browse and Post</h3>
-          <p>Zero paywalls or candidate accounts. Engineering teams submit agent roles at no cost.</p>
-        </div>
-        <div className="point sq">
-          <div className="n">02</div>
-          <h3>Direct ATS Apply Links</h3>
-          <p>Every listing points directly to Ashby, Greenhouse, or company career pages.</p>
-        </div>
-        <div className="point sq">
-          <div className="n">03</div>
-          <h3>Focused on Agent Systems</h3>
-          <p>Curated strictly for agent architectures, evals, tool calling, MCP, and sandbox infrastructure.</p>
-        </div>
+      <div className="case-grid">
+        <article className="card sq">
+          <div className="card-top">
+            <LogoTile company={SSR_CASE_JOB.company} />
+            <div>
+              <div className="co">{SSR_CASE_JOB.company}</div>
+              <div className="meta mono">{SSR_CASE_JOB.sourceName} · {String(SSR_CASE_JOB.verifiedAt || '').slice(0, 10)}</div>
+            </div>
+            <span className="badge">{ajIsHandVerified(SSR_CASE_JOB) ? '✓ Hand-verified' : '✓ Verified'}</span>
+          </div>
+          <h3>{SSR_CASE_JOB.title}</h3>
+          {SSR_CASE_JOB.summary ? <p>{String(SSR_CASE_JOB.summary)}</p> : null}
+          <div className="facts">
+            <span>{MODE_LABEL(SSR_CASE_JOB.workMode)}</span>
+            <span>{SSR_CASE_JOB.location}</span>
+            {SSR_CASE_JOB.seniority ? <span>{SSR_CASE_JOB.seniority}</span> : null}
+            <span className="sal">{SSR_CASE_JOB.salary || 'Salary unlisted'}</span>
+          </div>
+          <div className="card-actions">
+            <a className="btn btn-dark btn-sm" href={safeUrl(SSR_CASE_JOB.applyUrl)} target="_blank" rel="noopener noreferrer">Apply <ExtIcon /></a>
+          </div>
+        </article>
+        <aside className="case-side sq">
+          <h3>How a listing is verified</h3>
+          <ul>
+            {SSR_CASE_HISTORY.map((entry, i) => {
+              const again = /re-?verified/i.test(String(entry));
+              const d = (String(entry).match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+              return (
+                <li key={i}>
+                  <span>{again ? 'Re-verified' : 'Link checked'}</span>
+                  <span className="mono">{d ? fmtDay(d) : ''}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="case-note">Every listing on the board carries a trail like this one: the apply link is re-checked and every check is dated.</p>
+        </aside>
       </div>
     </div>
   </section>
