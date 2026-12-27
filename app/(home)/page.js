@@ -169,31 +169,31 @@ const StarIcon = ({ filled }) => (
 function JobCard({ j, saved }) {
   const hand = ajIsHandVerified(j);
   return (
-    <article className="card sq" data-id={esc(String(j.id || ''))}>
+    <article className="card sq" data-id={String(j.id || '')}>
       <div className="card-top">
         <LogoTile company={j.company} />
         <div>
-          <div className="co">{esc(j.company)}</div>
-          <div className="meta mono">{esc(j.sourceName)} · {esc(String(j.verifiedAt || '').slice(0, 10))}</div>
+          <div className="co">{j.company}</div>
+          <div className="meta mono">{j.sourceName} · {String(j.verifiedAt || '').slice(0, 10)}</div>
         </div>
         <span className="badge">{hand ? '✓ Hand-verified' : '✓ Verified'}</span>
       </div>
-      <h3>{esc(j.title)}</h3>
-      {j.summary ? <p>{esc(String(j.summary))}</p> : null}
+      <h3>{j.title}</h3>
+      {j.summary ? <p>{String(j.summary)}</p> : null}
       {Array.isArray(j.tags) && j.tags.length > 0 ? (
         <div className="tags">
-          {j.tags.map((t, i) => <span className={'tag t' + (i % 3)} key={i}>{esc(String(t))}</span>)}
+          {j.tags.map((t, i) => <span className={'tag t' + (i % 3)} key={i}>{String(t)}</span>)}
         </div>
       ) : null}
       <div className="facts">
         <span>{MODE_LABEL(j.workMode)}</span>
-        <span>{esc(j.location)}</span>
-        {j.seniority ? <span>{esc(j.seniority)}</span> : null}
-        <span className="sal">{esc(j.salary || 'Salary unlisted')}</span>
+        <span>{j.location}</span>
+        {j.seniority ? <span>{j.seniority}</span> : null}
+        <span className="sal">{j.salary || 'Salary unlisted'}</span>
       </div>
       <div className="card-actions">
-        <button className="star" aria-pressed={saved ? 'true' : 'false'} aria-label={(saved ? 'Unsave ' : 'Save ') + j.title} data-star={esc(String(j.id || ''))}><StarIcon filled={!!saved} /></button>
-        <button className="btn btn-line btn-sm" data-details={esc(String(j.id || ''))}>Details</button>
+        <button className="star" aria-pressed={saved ? 'true' : 'false'} aria-label={(saved ? 'Unsave ' : 'Save ') + j.title} data-star={String(j.id || '')}><StarIcon filled={!!saved} /></button>
+        <button className="btn btn-line btn-sm" data-details={String(j.id || '')}>Details</button>
         <a className="btn btn-dark btn-sm" href={safeUrl(j.applyUrl)} target="_blank" rel="noopener noreferrer">Apply <ExtIcon /></a>
       </div>
     </article>
@@ -244,10 +244,10 @@ function ScreenUI() {
                         style={{ border: '1px solid ' + (ci === 0 && ji === 0 ? '#141414' : '#e8e4dc'), borderRadius: 12, padding: 14, background: '#fff', boxShadow: ci === 0 && ji === 0 ? '0 6px 16px -10px rgba(0,0,0,.4)' : 'none', transition: 'border-color .2s' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                           <LogoTile company={j.company} size="sm" />
-                          <span style={{ fontWeight: 500, fontSize: 14 }}>{esc(j.company)}</span>
+                          <span style={{ fontWeight: 500, fontSize: 14 }}>{j.company}</span>
                         </div>
-                        <div style={{ fontSize: 14, lineHeight: 1.5, marginTop: 10, height: 42, overflow: 'hidden' }}>{esc(j.title)}</div>
-                        <div className="mono" style={{ fontSize: 11.5, color: '#66625b', marginTop: 8 }}>{esc(j.salary || 'Salary unlisted')}</div>
+                        <div style={{ fontSize: 14, lineHeight: 1.5, marginTop: 10, height: 42, overflow: 'hidden' }}>{j.title}</div>
+                        <div className="mono" style={{ fontSize: 11.5, color: '#66625b', marginTop: 8 }}>{j.salary || 'Salary unlisted'}</div>
                       </div>
                     ))}
                   </div>
@@ -261,22 +261,22 @@ function ScreenUI() {
             <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
               <span style={{ transform: 'scale(1.25)', transformOrigin: 'left center', marginRight: 10 }}><LogoTile company={first.company} /></span>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 17, lineHeight: 1.5 }}>{esc(first.company)}</div>
-                <div style={{ fontSize: 13, color: '#66625b' }}>{esc(first.sourceName)} · {MODE_LABEL(first.workMode)}</div>
+                <div style={{ fontWeight: 600, fontSize: 17, lineHeight: 1.5 }}>{first.company}</div>
+                <div style={{ fontSize: 13, color: '#66625b' }}>{first.sourceName} · {MODE_LABEL(first.workMode)}</div>
               </div>
               <span style={{ marginLeft: 'auto', background: '#141414', color: '#fff', borderRadius: 999, padding: '7px 16px', fontSize: 13 }}>Apply</span>
             </div>
-            <div style={{ fontSize: 20, fontWeight: 500, lineHeight: 1.4, letterSpacing: '-0.01em' }}>{esc(first.title)}</div>
+            <div style={{ fontSize: 20, fontWeight: 500, lineHeight: 1.4, letterSpacing: '-0.01em' }}>{first.title}</div>
             <div style={{ background: '#dfeaf7', borderRadius: 12, padding: '12px 14px', fontSize: 14, color: '#1f3550', display: 'flex', gap: 10 }}>
               <span style={{ fontSize: 16 }}>✓</span>
-              <span>Apply link checked on <b style={{ fontWeight: 600 }}>{fmtDay(first.verifiedAt)}</b>, straight to {esc(first.sourceName)}</span>
+              <span>Apply link checked on <b style={{ fontWeight: 600 }}>{fmtDay(first.verifiedAt)}</b>, straight to {first.sourceName}</span>
             </div>
             {Array.isArray(first.tags) && first.tags.length > 0 ? (
               <div>
                 <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 10 }}>Stack</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                   {first.tags.slice(0, 5).map((t, i) => (
-                    <span key={i} className="mono" style={{ fontSize: 12, padding: '4px 9px', borderRadius: 7, background: ['#e3f1ef', '#ece7f2', '#f1ebe0'][i % 3] }}>{esc(String(t))}</span>
+                    <span key={i} className="mono" style={{ fontSize: 12, padding: '4px 9px', borderRadius: 7, background: ['#e3f1ef', '#ece7f2', '#f1ebe0'][i % 3] }}>{String(t)}</span>
                   ))}
                 </div>
               </div>
@@ -292,7 +292,7 @@ function ScreenUI() {
                       <span style={{ width: 8, height: 8, borderRadius: 9, background: re ? '#cfe7d9' : '#2fae74' }} />
                       {re ? 'Re-verified' : 'Link checked'}
                     </span>
-                    <span style={{ color: '#6b675f' }}>{esc(fmtDay(s.match(/\d{4}-\d{2}-\d{2}/) ? s.match(/\d{4}-\d{2}-\d{2}/)[0] : s) || s)}</span>
+                    <span style={{ color: '#6b675f' }}>{fmtDay(s.match(/\d{4}-\d{2}-\d{2}/) ? s.match(/\d{4}-\d{2}-\d{2}/)[0] : s) || s}</span>
                   </div>
                 );
               })}
@@ -400,7 +400,7 @@ export default function Home() {
                 const oTxt = b.o >= 9 ? b.o + '%' : '';
                 return (
                   <div role="listitem" key={b.name} aria-label={b.name + ': ' + b.n + ' roles, ' + b.r + '% remote, ' + b.h + '% hybrid, ' + b.o + '% on-site'} style={{ display: 'contents' }}>
-                    <div className="bar-label">{esc(b.name)}<small>{b.n} roles</small></div>
+                    <div className="bar-label">{b.name}<small>{b.n} roles</small></div>
                     <div className="bar" aria-hidden="true">
                       <span className={'r' + (b.r >= 12 ? '' : ' e')} data-b={String(b.r)} style={{ flexBasis: '0%' }}>{rTxt}</span>
                       <span className={'h' + (b.h >= 9 ? '' : ' e')} data-b={String(b.h)} style={{ flexBasis: '0%' }}>{hTxt}</span>
@@ -462,7 +462,7 @@ export default function Home() {
                 return (
                   <li key={t}>
                     <span className="rl-n">{t + 1}</span>
-                    <span>{esc(cat ? cat.label : x.slug)}</span>
+                    <span>{cat ? cat.label : x.slug}</span>
                     <span className="mono">{Math.round(x.all)}% · {Math.round(x.rem)}%</span>
                   </li>
                 );
@@ -482,9 +482,9 @@ export default function Home() {
         </div>
         <div className="fresh">
           {SSR_FRESH.map((j) => (
-            <button className="tile sq" key={String(j.id || '')} data-details={esc(String(j.id || ''))}>
+            <button className="tile sq" key={String(j.id || '')} data-details={String(j.id || '')}>
               <LogoTile company={j.company} />
-              <span><b>{esc(j.title)}</b><small>{esc(j.company)} · {MODE_LABEL(j.workMode)}</small></span>
+              <span><b>{j.title}</b><small>{j.company} · {MODE_LABEL(j.workMode)}</small></span>
             </button>
           ))}
         </div>
@@ -533,21 +533,21 @@ export default function Home() {
             <span>Category</span>
             <select data-topic="1" defaultValue="">
               <option value="">All categories</option>
-              {TOPIC_CATALOG.map((t) => <option key={t.slug} value={t.slug}>{esc(t.label)}</option>)}
+              {TOPIC_CATALOG.map((t) => <option key={t.slug} value={t.slug}>{t.label}</option>)}
             </select>
           </label>
           <label className="field">
             <span>Company</span>
             <select data-company="1" defaultValue="">
               <option value="">All Companies</option>
-              {COMPANY_OPTIONS.map((c) => <option key={c}>{esc(c)}</option>)}
+              {COMPANY_OPTIONS.map((c) => <option key={c}>{c}</option>)}
             </select>
           </label>
           <label className="field">
             <span>Location</span>
             <select data-place="1" defaultValue="">
               <option value="">All Locations</option>
-              {CITIES.map((c) => <option key={c.slug}>{esc(c.name)}</option>)}
+              {CITIES.map((c) => <option key={c.slug}>{c.name}</option>)}
             </select>
           </label>
           <label className="field">
