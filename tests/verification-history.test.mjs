@@ -29,20 +29,25 @@ describe('verification history trail', () => {
   });
 
   // The nightly verification refresh legitimately prepends each real check
-  // date (newest first, capped at five), so this snapshot asserts the dates
-  // backfilled from the original dataset commits are still present rather
-  // than pinning an exact list that every refresh invalidates.
-  it('keeps the dates backfilled from actual dataset commits', () => {
+  // date (newest first, capped at five). Once five checks have accrued, the
+  // commit-era backfill dates (2026-12-20 to 2026-12-25) rotate out of the
+  // five-slot trail, so instead of pinning a list every refresh eventually
+  // evicts, this asserts the trail's floor: only real trail-era dates, and
+  // a still multi-day trail on the roles refreshed nightly.
+  it('keeps only real trail-era check dates in the refreshed roles', () => {
     const byId = new Map(data.jobs.map((j) => [j.id, j]));
-    expect(byId.get('stripe-8144196').verificationHistory).toEqual(
-      expect.arrayContaining(['2026-12-25', '2026-12-24', '2026-12-23', '2026-12-22', '2026-12-20']),
-    );
-    expect(byId.get('robinhood-8477674').verificationHistory).toEqual(
-      expect.arrayContaining(['2026-12-24', '2026-12-22', '2026-12-20']),
-    );
-    expect(byId.get('coinbase-8175471').verificationHistory).toEqual(
-      expect.arrayContaining(['2026-12-20']),
-    );
+    const TRAIL_ERA_START = '2026-12-20';
+    for (const id of ['stripe-8144196', 'robinhood-8477674', 'coinbase-8175471']) {
+      const history = byId.get(id).verificationHistory;
+      expect(history.length, `${id} still has a trail`).toBeGreaterThanOrEqual(1);
+      for (const day of history) {
+        expect(day >= TRAIL_ERA_START, `${id} ${day} is a real trail-era date`).toBe(true);
+      }
+    }
+    expect(
+      new Set(byId.get('stripe-8144196').verificationHistory).size,
+      'stripe trail stays multi-day',
+    ).toBeGreaterThanOrEqual(3);
   });
 
   it('renders the quiet trail inside the verified line, with real <time> dates', () => {
