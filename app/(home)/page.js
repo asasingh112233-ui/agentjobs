@@ -358,7 +358,7 @@ export default function Home() {
       <p className="lede">Direct ATS roles building agents, evals, and tool-use infrastructure. Free to browse, free to post, every apply link checked.</p>
       <div className="hero-cta">
         <button className="btn btn-dark" data-nav-view="all">Browse {SSR_TOTAL.toLocaleString('en-US')} Open Roles</button>
-        <button className="btn btn-line" data-nav-new="1">This Week&rsquo;s Top 10 <ArrowIcon /></button>
+        <button className="linkbtn linkbtn-hero" data-nav-new="1">This Week&rsquo;s Top 10 <ArrowIcon /></button>
         <a className="btn btn-line" href="https://agent-jobs.pages.dev/#/post" target="_blank" rel="noopener noreferrer">Post a Role Free <ArrowIcon /></a>
       </div>
     </div>
