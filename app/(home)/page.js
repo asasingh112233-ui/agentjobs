@@ -354,7 +354,7 @@ export default function Home() {
 <main id="main" tabIndex={-1}>
   <section className="hero" id="top">
     <div className="wrap hero-copy">
-      <h1>AI &amp; <span style={{ whiteSpace: 'nowrap' }}>Engineering Jobs,</span> <span className="serif">Verified at the Source</span></h1>
+      <h1>AI &amp; <span style={{ whiteSpace: 'nowrap' }}>Engineering Jobs,</span> Verified at the Source</h1>
       <p className="lede">Direct ATS roles building agents, evals, and tool-use infrastructure. Free to browse, free to post, every apply link checked.</p>
       <div className="hero-cta">
         <button className="btn btn-dark" data-nav-view="all">Browse {SSR_TOTAL.toLocaleString('en-US')} Open Roles</button>
