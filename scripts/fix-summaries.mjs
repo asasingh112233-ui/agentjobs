@@ -93,8 +93,11 @@ for (const job of data.jobs) {
   const key = job.company + '\u0000' + firstSentence(stripHeaders(s));
   if ((firstSentenceGroups.get(key) || 0) < 3) continue;
   const words = titleWords(job.title);
-  const lower = s.toLowerCase();
-  const mentionsRole = words.some((w) => new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(lower));
+  // Role words must appear OUTSIDE the shared first sentence: that sentence is
+  // proven company copy, and generic words it contains ("platform",
+  // "infrastructure", the company name) otherwise keep real boilerplate alive.
+  const lowerRest = s.toLowerCase().replace(firstSentence(stripHeaders(s)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), '');
+  const mentionsRole = words.some((w) => new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(lowerRest));
   if (mentionsRole) continue;
   job.summary = '';
   sentenceCleared++;
