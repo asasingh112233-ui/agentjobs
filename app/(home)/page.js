@@ -352,6 +352,7 @@ export default function Home() {
 <div hidden itemScope itemtype="https://schema.org/WebSite"><meta itemProp="name" content="AgentJobs" /><meta itemProp="alternateName" content={HOME_TITLE} /><meta itemProp="url" content="https://agent-jobs.pages.dev/" /></div>
 <div hidden itemScope itemtype="https://schema.org/Organization"><meta itemProp="name" content="AgentJobs" /><meta itemProp="url" content="https://agent-jobs.pages.dev/" /><meta itemProp="logo" content="https://agent-jobs.pages.dev/og-image.png" /><meta itemProp="sameAs" content="https://x.com/AIAgentUseCase" /><meta itemProp="sameAs" content="https://github.com/asasingh112233-ui" /></div>
 {HOME_LIST_LD ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_LIST_LD).replace(/</g, '\\u003c') }} /> : null}
+<link rel="stylesheet" href="/atlas/atlas.css" />
 <a href="#main" className="sr-only focus:not-sr-only" style={{ position: 'absolute', left: 16, top: 16, zIndex: 100 }}>Skip to main content</a>
 <header className="hdr">
   <div className="wrap hdr-in">
@@ -490,6 +491,7 @@ export default function Home() {
       </div>
     </div>
   </section>
+  <section data-agentjobs-atlas="" data-atlas-source="/data/jobs.json" data-role-base="/jobs/"></section>
   <section className="block" id="jobs" aria-labelledby="jobs-title">
     <div className="wrap">
       <div id="top10" style={{ marginBottom: 96 }}>

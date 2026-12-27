@@ -1,0 +1,58 @@
+/* Original AgentJobs hiring atlas; scoped to avoid board-wide side effects. */
+.aj-atlas{--atlas-bg:#f6f4ee;--atlas-ink:#141414;--atlas-muted:#514f48;--atlas-rule:#d7d9ce;--atlas-accent:#1d7f88;--atlas-dark:#09575b;--atlas-paper:#fffefa;box-sizing:border-box;margin:0;background:var(--atlas-bg);color:var(--atlas-ink);padding:clamp(38px,6.5vw,88px) 0;isolation:isolate;font-family:var(--sans,system-ui,sans-serif)}
+.aj-atlas *, .aj-atlas *:before,.aj-atlas *:after{box-sizing:border-box}
+.aj-atlas [hidden]{display:none!important}
+.aj-atlas-wrap{width:min(1200px,100% - 48px);margin-inline:auto}
+.aj-atlas-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,420px);gap:24px;align-items:end;padding-bottom:22px;border-bottom:1px solid var(--atlas-rule)}
+.aj-atlas-heading h2{margin:0;font:300 clamp(40px,5vw,64px)/1.05 var(--serif,"Georgia",serif);letter-spacing:normal}
+.aj-atlas-heading p{margin:0;color:var(--atlas-muted);font-size:17px;line-height:1.5}
+.aj-atlas-status{font-size:13px;color:var(--atlas-muted);margin:13px 0 20px;font-family:var(--mono,ui-monospace,monospace)}
+.aj-atlas-body{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:24px;align-items:start}
+.aj-atlas-instrument{border:1px solid var(--atlas-rule);background:#eef2e9;padding:18px 20px 14px;min-width:0}
+.aj-atlas-globe-header{display:flex;justify-content:space-between;gap:8px;color:#46645b;font-size:12px;line-height:1.35;font-family:var(--mono,ui-monospace,monospace)}
+.aj-atlas-canvasbox{width:min(100%,460px);aspect-ratio:1;position:relative;margin:auto}
+.aj-atlas-canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.aj-atlas-tooltip{position:absolute;pointer-events:none;z-index:2;background:#164f53;color:#fff;border:1px solid #fff;padding:6px 9px;font-size:12px;white-space:nowrap;max-width:100%;margin:0}
+.aj-atlas-controls{display:flex;justify-content:center;gap:7px;margin-top:0;flex-wrap:wrap}
+.aj-atlas button,.aj-atlas select,.aj-atlas-role-link{font:inherit;color:inherit;background:var(--atlas-paper);border:1px solid #c5cdc3;min-height:44px;border-radius:2px;cursor:pointer}
+.aj-atlas button:focus-visible,.aj-atlas a:focus-visible,.aj-atlas select:focus-visible,.aj-atlas summary:focus-visible{outline:2px solid var(--atlas-dark);outline-offset:3px}
+.aj-atlas-orient{padding:7px 12px;font-size:19px!important;min-width:44px}
+.aj-atlas-orient.aj-atlas-reset{font-size:13px!important;min-width:100px}
+.aj-atlas-map-note{font-size:13px;line-height:1.4;text-align:center;color:var(--atlas-muted);margin:12px 0 0}
+.aj-atlas-explore{min-width:0;padding:4px 0}
+.aj-atlas-coverage{display:grid;gap:5px;padding:5px 0 18px;border-bottom:1px solid var(--atlas-rule)}
+.aj-atlas-mapped{font:300 clamp(32px,4.5vw,51px)/1.1 var(--serif,Georgia,serif);color:var(--atlas-dark)}
+.aj-atlas-coverage-copy{font-size:14px;color:var(--atlas-muted)}
+.aj-atlas-place-field{margin:16px 0 10px;display:grid;gap:7px}
+.aj-atlas-place-field label{font-size:14px;font-weight:650}
+.aj-atlas-place{width:100%;padding:8px 12px;font-size:15px!important}
+.aj-atlas-countries{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.aj-atlas-country-item{min-width:0}
+.aj-atlas-country,.aj-atlas-bucket{display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;padding:9px 12px;text-align:left;font-size:14px!important;line-height:1.3}
+.aj-atlas-country strong,.aj-atlas-bucket strong{font-family:var(--mono,ui-monospace,monospace);font-size:14px;flex:none}
+.aj-atlas button[aria-pressed=true]{background:var(--atlas-dark);color:white;border-color:var(--atlas-dark)}
+.aj-atlas button:hover:not([aria-pressed=true]){background:#edf1e9;border-color:#9aafa4}
+.aj-atlas-buckets{display:grid;gap:7px;padding-top:17px;margin-top:16px;border-top:1px solid var(--atlas-rule)}
+.aj-atlas-bucket{background:transparent!important}
+.aj-atlas-bucket[aria-pressed=true]{background:var(--atlas-dark)!important}
+.aj-atlas-results{margin-top:28px;border-top:1px solid var(--atlas-rule)}
+.aj-atlas-results-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:20px 0 8px}
+.aj-atlas-results-head h3{margin:0;font:400 clamp(28px,3.4vw,38px)/1.1 var(--serif,Georgia,serif)}
+.aj-atlas-results-head p{margin:0;font-size:14px;color:var(--atlas-muted)}
+.aj-atlas-rows{border-top:1px solid var(--atlas-rule)}
+.aj-atlas-role{display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--atlas-rule);min-width:0;padding:15px 0}
+.aj-atlas-role-copy{min-width:0;overflow-wrap:anywhere}
+.aj-atlas-role h4{font-size:16px;font-weight:650;line-height:1.4;margin:0}
+.aj-atlas-role p{font-size:13px;color:var(--atlas-muted);line-height:1.4;margin:4px 0 0}
+.aj-atlas-role-link,.aj-atlas-more,.aj-atlas-retry{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:8px 13px;font-size:14px!important;text-decoration:none}
+.aj-atlas-role-link{color:var(--atlas-dark);flex-shrink:0}
+.aj-atlas-more{margin-top:14px}
+.aj-atlas-method{color:var(--atlas-muted);font-size:13px;line-height:1.5;margin-top:24px;padding-top:14px;border-top:1px solid var(--atlas-rule)}
+.aj-atlas-method summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
+.aj-atlas-method p{max-width:76ch;margin:6px 0}
+.aj-atlas-fallback{padding:16px 0}
+.aj-atlas-fallback p{color:var(--atlas-muted)}
+@media(max-width:900px){.aj-atlas-body{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}.aj-atlas-countries{grid-template-columns:1fr}}
+@media(max-width:700px){.aj-atlas-wrap{width:calc(100% - 32px)}.aj-atlas-heading,.aj-atlas-body{grid-template-columns:1fr;gap:14px}.aj-atlas-heading{padding-bottom:16px}.aj-atlas-heading p{font-size:15px}.aj-atlas-instrument{padding:12px 10px}.aj-atlas-countries{grid-template-columns:1fr 1fr}.aj-atlas-results{margin-top:22px}.aj-atlas-results-head{align-items:flex-start;flex-direction:column}.aj-atlas-role{gap:12px}.aj-atlas-role-link{padding:8px 10px}.aj-atlas-globe-header span:last-child{text-align:right}}
+@media(max-width:360px){.aj-atlas-wrap{width:calc(100% - 24px)}.aj-atlas-country{padding:9px 8px}.aj-atlas-role h4{font-size:15px}.aj-atlas-role-link{font-size:13px!important}.aj-atlas-globe-header{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.aj-atlas *, .aj-atlas *::before, .aj-atlas *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

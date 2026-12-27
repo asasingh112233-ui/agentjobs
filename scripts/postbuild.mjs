@@ -42,7 +42,7 @@ if (existsSync('data/jd-index.json')) {
 
 // Which page gets which real script once the framework is gone.
 const PAGE_SCRIPTS = {
-  'index.html': ['/home-v3.js'],
+  'index.html': ['/home-v3.js', '/atlas/atlas.mjs'],
   'mcp.html': ['/mcp-guide.js'],
   'telegram.html': ['https://telegram.org/js/telegram-web-app.js', '/telegram-app.js'],
   'job-alerts.html': ['/job-alerts.js'],
@@ -92,7 +92,7 @@ for (const file of htmlFiles) {
     );
     if (missing.length) {
       const tags = missing
-        .map((s) => (s.startsWith('http') ? `<script src="${s}"></script>` : `<script defer src="${s}"></script>`))
+        .map((s) => (s.startsWith('http') ? `<script src="${s}"></script>` : s.endsWith('.mjs') ? `<script type="module" src="${s}"></script>` : `<script defer src="${s}"></script>`))
         .join('\n  ');
       html = html.replace('</body>', `  ${tags}\n</body>`);
     }
