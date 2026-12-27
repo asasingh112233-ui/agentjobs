@@ -26,7 +26,7 @@ const SSR_RANKED = ajRankStable(SSR_JOBS);
 const SSR_FEATURED = SSR_RANKED.filter((j) => ajIsAgentRole(j)).slice(0, 24);
 
 /* A real case panel: the featured agent role with the deepest verification trail, read from data. */
-const SSR_CASE_JOB = SSR_FEATURED.find((j) => (j.verificationHistory || []).length >= 3) || SSR_FEATURED[0];
+const SSR_CASE_JOB = SSR_FEATURED.find((j) => ajIsHandVerified(j) && (j.verificationHistory || []).length >= 3) || SSR_FEATURED.find((j) => ajIsHandVerified(j)) || SSR_FEATURED[0];
 const SSR_CASE_HISTORY = [...(SSR_CASE_JOB.verificationHistory || [])].slice(-4).reverse();
 const SSR_UPDATED = JOBS.updatedAt ? new Intl.DateTimeFormat('en-US', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
