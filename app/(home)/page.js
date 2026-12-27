@@ -369,10 +369,8 @@ export default function Home() {
   </section>
   <div className="stats">
     <div className="wrap stats-in">
-      <div className="stat-nums">
-        <div className="stat"><b>{SSR_TOTAL.toLocaleString('en-US')}</b><span>open roles</span></div>
-        <div className="stat"><b>{SSR_COMPANIES_N}</b><span>companies</span></div>
-        <div className="stat"><b>{SSR_REMOTE_N}</b><span>remote</span></div>
+      <div className="stat-line">
+        <b>{SSR_TOTAL.toLocaleString('en-US')}</b> open roles, counted from the hiring pages of {SSR_COMPANIES_N} companies.
       </div>
       <div className="live mono">
         <span className="dot" aria-hidden="true" />

@@ -49,13 +49,10 @@ describe('dataset integrity (what ships)', () => {
       return !dates.some((d) => d.slice(0, 10) < new Date().toISOString().slice(0, 10));
     });
     const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const nums = home.slice(home.indexOf('stat-nums'), home.indexOf('live mono'));
-    const got = [...nums.matchAll(/<b>([\d,]+)<\/b><span>([^<]+)<\/span>/g)].map((m) => [m[2], Number(m[1].replace(/,/g, ''))]);
-    expect(Object.fromEntries(got)).toEqual({
-      'open roles': live.length,
-      companies: new Set(live.map((j) => j.company)).size,
-      remote: live.filter((j) => (j.workMode || '').toLowerCase().replace(/[^a-z]/g, '') === 'remote').length,
-    });
+    const seg = home.slice(home.indexOf('stat-line'), home.indexOf('live mono'));
+    expect(seg, 'headline count').toContain(fmt(live.length));
+    expect(seg, 'company count').toContain(String(new Set(live.map((j) => j.company)).size));
+    expect(seg, 'provenance').toContain('counted from the hiring pages');
     expect(home).toContain(fmt(live.length));
   });
 
