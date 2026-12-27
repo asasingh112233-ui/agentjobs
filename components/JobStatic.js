@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { JOBS, SITE } from '../lib/data';
 import { esc, escAttr, atsLabel, safeUrl, safeId } from '../lib/htmlutil';
 import { cityForLocation } from '../lib/cities';
@@ -10,6 +11,17 @@ import { usdRange, bandMid, fmtK, marketStats } from '../lib/salary-stats.mjs';
 // Market context for job pages that carry a posted band: computed once from the
 // same dataset the site renders (open roles only), never invented. A
 // same-seniority pool is preferred when it holds at least 30 posted bands.
+// Role Fit eligibility: regenerated from data/jobs.json on every build by
+// scripts/role-fit-eligible.cjs (engine lives in /public/role-fit.js). Missing
+// manifest (fresh clone, npm run dev) degrades gracefully to the general checker.
+const ROLE_FIT_ELIGIBLE = (() => {
+  try {
+    const raw = readFileSync(join(process.cwd(), 'data', 'role-fit-eligible.json'), 'utf8');
+    const ids = JSON.parse(raw);
+    return Array.isArray(ids) ? new Set(ids) : null;
+  } catch (_) { return null; }
+})();
+
 const OPEN_JOBS = JOBS.jobs.filter((j) => j.status !== 'closed');
 const MARKET_ALL = marketStats(OPEN_JOBS);
 const MARKET_LEVELS = Object.fromEntries(
@@ -139,6 +151,9 @@ export default function JobStatic({ slug }) {
     + (applyHref
       ? '<a class="btn" href="' + escAttr(applyHref) + '" data-apply-slug="' + escAttr(safeId(job.id)) + '" data-apply-company="' + escAttr(job.company) + '" rel="noopener noreferrer">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</a>'
       : '<span class="btn">Apply at ' + esc(atsLabel(job.applyUrl, job.company)) + '</span>') + '\n'
+    + (ROLE_FIT_ELIGIBLE && ROLE_FIT_ELIGIBLE.has(String(job.id || ''))
+      ? '<p class="nav"><a href="' + SITE + '/resume-checker?role=' + encodeURIComponent(String(job.id || '')) + '">Compare your resume with this role</a></p>\n'
+      : '<p class="nav"><a href="' + SITE + '/resume-checker">General resume checker</a></p>\n')
     + '<p class="verified">Verified ' + esc(verifiedDay) + (historyTrail ? ' \u00b7' + historyTrail : '') + ' \u00b7 ' + (sourceHref ? '<a href="' + escAttr(sourceHref) + '" rel="noopener noreferrer">Original posting</a>' : 'Original posting') + '</p>\n'
     + '<hr />\n' + nav;
 

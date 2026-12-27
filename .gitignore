@@ -5,3 +5,5 @@ out/
 
 .wrangler/
 __pycache__/
+.role-fit-eligible.json
+data/role-fit-eligible.json

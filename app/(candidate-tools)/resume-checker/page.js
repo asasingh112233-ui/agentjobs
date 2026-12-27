@@ -29,6 +29,7 @@ export const metadata = {
 export default function ResumeChecker() {
   return (
     <main className={styles.tools}>
+      <div id="resume-generic">
       <p className="nav"><a href="/">AgentJobs</a> · <a href="/jobs/">All roles</a></p>
       <h1>AI agent engineering resume checker</h1>
       <p>See where your resume signals MCP, evals, tool calling, RAG and agent frameworks. Your resume stays in this browser.</p>
@@ -45,7 +46,11 @@ export default function ResumeChecker() {
         <ul id="resume-signals" className={styles.signals}></ul>
       </section>
       <p className="nav"><a href="/jobs/">Browse agent engineering roles</a> · <a href="/mcp">Use AgentJobs with MCP</a></p>
+      </div>
+      <section id="role-fit" hidden></section>
+      <link rel="stylesheet" href="/role-fit.css" />
       <script src="/resume-checker.js" defer />
+      <script src="/role-fit.js" defer />
     </main>
   );
 }

@@ -42,7 +42,7 @@ if (existsSync('data/jd-index.json')) {
 
 // Which page gets which real script once the framework is gone.
 const PAGE_SCRIPTS = {
-  'index.html': ['/home-v3.js', '/atlas/atlas.mjs'],
+  'index.html': ['/home-v3.js', '/role-fit.js', '/atlas/atlas.mjs'],
   'mcp.html': ['/mcp-guide.js'],
   'telegram.html': ['https://telegram.org/js/telegram-web-app.js', '/telegram-app.js'],
   'job-alerts.html': ['/job-alerts.js'],

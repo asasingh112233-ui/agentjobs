@@ -303,6 +303,9 @@ function ajRankStable(jobs) {
       + '<div class="card-actions">'
       + '<button class="star" aria-pressed="' + (saved.has(String(j.id)) ? 'true' : 'false') + '" aria-label="' + (saved.has(String(j.id)) ? 'Unsave ' : 'Save ') + esc(j.title) + '" data-star="' + esc(String(j.id)) + '" data-in-dialog="1">' + STAR(saved.has(String(j.id))) + '</button>'
       + '<a class="btn btn-dark" href="' + esc(safeUrl(j.applyUrl)) + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(j.sourceName) + ' ' + EXT + '</a>'
+      + (window.AgentJobsRoleFit && window.AgentJobsRoleFit.hasTerms(j)
+        ? '<a class="btn btn-line" href="/resume-checker?role=' + encodeURIComponent(String(j.id)) + '">Compare resume</a>'
+        : '<a class="btn btn-line" href="/resume-checker">General resume check</a>')
       + '</div>';
   }
   var dlg = null;
