@@ -40,7 +40,7 @@ def seniority(title):
     return ""
 
 # Brand-exact display names: title-casing a slug mangles brands like n8n.
-PRETTY = {"n8n": "n8n", "openai": "OpenAI", "mui": "MUI", "e2b": "e2b", "huggingface": "Hugging Face", "boschgroup": "Bosch Group", "hmgroup": "HM Group", "metgroup": "Met Group"}
+PRETTY = {"n8n": "n8n", "openai": "OpenAI", "mui": "MUI", "e2b": "e2b", "huggingface": "Hugging Face", "boschgroup": "Bosch Group", "hmgroup": "HM Group", "metgroup": "Met Group", "coreweave": "CoreWeave", "ziprecruiter": "ZipRecruiter", "physicalintelligence": "Physical Intelligence", "gitlab": "GitLab", "buzzfeed": "BuzzFeed", "fivetran": "Fivetran", "freshworks": "Freshworks", "netskope": "Netskope"}
 
 def pretty(slug):
     if slug in PRETTY: return PRETTY[slug]
@@ -55,13 +55,14 @@ def work_mode(title, loc, remote_flag=False):
 GREENHOUSE = """stripe doordash robinhood coinbase nubank wayfair clip flexport plaid dropbox
 reddit2 23andme duolingo twilio lyft pinterest airbnb databricks anthropic coupang cloudflare mongodb
 rippling carvana elastic figma squarespace binance sofi axiom awin gradle scout24 seesaw b12 emarketer
-broadlume genius netflix plaid zetwerk""".split()
+broadlume genius netflix plaid zetwerk instacart roblox brex doximity intercom buzzfeed verkada nuro
+ziprecruiter twitch asana gitlab datadog starburst fivetran coreweave figure netskope monzo""".split()
 LEVER = """netflix box palantir cred groww zepto meesho jupiter-money zetwerk slice zeta khatabook
 moco breathe""".split()
 ASHBY = """openai n8n MUI linear perplexity together langchain groq huggingface bentoml
-stainless oreilly""".split()
+stainless oreilly benchling airbyte snowflake anyscale physicalintelligence vanta warp""".split()
 WORKABLE = """bayutdubizzle broadlume mytutor wallapop postman"""
-SMART = """ServiceNow wework Bosch BoschGroup Coface HMGroup HoYoverse metgroup sgs"""
+SMART = """ServiceNow wework Bosch BoschGroup Coface HMGroup HoYoverse metgroup sgs canva swiggy freshworks"""
 
 def gh_jobs(slug):
     d = get(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true")
@@ -137,8 +138,27 @@ def smart_jobs(slug):
             "sourceName": "SmartRecruiters", "verifiedAt": TODAY, "featured": False})
     return res
 
+def workable_jobs(slug):
+    d = get(f"https://apply.workable.com/api/v1/widget/accounts/{slug}?details=true")
+    out = []
+    for j in d.get("jobs", []):
+        loc = j.get("location", {})
+        locname = ", ".join(x for x in [loc.get("city"), loc.get("country")] if x) or (loc.get("name") or "")
+        url = j.get("url") or f"https://{slug}.applytojob.com/apply/{j.get('shortlink','')}"
+        out.append({
+            "id": f"{slug.lower()}-{j.get('id')}", "title": j.get("title", ""), "company": pretty(slug),
+            "companyUrl": "", "location": locname,
+            "workMode": work_mode(j.get("title", ""), locname, bool(loc.get("telecommuting"))),
+            "employmentType": {"full_time": "Full-time", "part_time": "Part-time", "contractor": "Contract", "intern": "Internship", "temporary": "Contract", "other": "Full-time"}.get((j.get("type") or "").lower(), "Full-time"),
+            "salary": "", "seniority": seniority(j.get("title", "")),
+            "tags": [], "summary": "",
+            "applyUrl": url, "sourceUrl": url,
+            "sourceName": "Workable", "verifiedAt": TODAY, "featured": False})
+    return out
+
 PROVIDERS = [("greenhouse", GREENHOUSE, gh_jobs), ("lever", LEVER, lever_jobs),
-             ("ashby", ASHBY, ashby_jobs), ("smartrecruiters", SMART.split(), smart_jobs)]
+             ("ashby", ASHBY, ashby_jobs), ("smartrecruiters", SMART.split(), smart_jobs),
+             ("workable", WORKABLE.split(), workable_jobs)]
 
 def main(limit_per_board=400):
     counts, new_jobs = {}, []
@@ -185,8 +205,8 @@ def main(limit_per_board=400):
         seen.add(nu); seen_keys.add(key); merged.append(j)
     totals = {name: c[1] for name, c in counts.items()}
     parts = []
-    label = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "smartrecruiters": "SmartRecruiters"}
-    for name in ("greenhouse", "lever", "ashby", "smartrecruiters"):
+    label = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "smartrecruiters": "SmartRecruiters", "workable": "Workable"}
+    for name in ("greenhouse", "lever", "ashby", "smartrecruiters", "workable"):
         b, n = counts[name]
         if b: parts.append(f"{label[name]} ({b} boards, {n} roles)")
     # Store titles/locations with collapsed whitespace so card labels, dedupe keys
