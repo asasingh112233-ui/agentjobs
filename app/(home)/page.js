@@ -1,35 +1,33 @@
-import { jobTopics } from '@/lib/job-topics.mjs';
-import { TOPIC_CATALOG, jobsForTopicFrom } from '../../lib/topic-catalog.mjs';
 import { JOBS } from '../../lib/data';
-import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../lib/topic-pages';
-import { CITIES, jobsForCity } from '../../lib/cities';
 import { esc, safeUrl } from '../../lib/htmlutil';
-import { companyFavicon } from '../../lib/company-favicons.mjs';
 import { companyLogo } from '../../lib/company-logos.mjs';
 import { ajIsHandVerified, ajIsAgentRole, ajRankStable } from '../../lib/role-class.mjs';
-import { buildMarketInsights } from '../../lib/market-insights.mjs';
+import { TOPIC_CATALOG, jobsForTopicFrom } from '../../lib/topic-catalog.mjs';
+import { CITIES, jobsForCity } from '../../lib/cities';
 import { buildJobListLd } from '../../lib/job-ld.mjs';
 
+/* Homepage rebuilt 1:1 from the approved Pomelo preview (?s=znj): same layout,
+ * type (Uncut Sans / Crimson Pro / Fragment Mono, self-hosted), colors, device
+ * art and interactions. Every number below is computed from data/jobs.json at
+ * build time (the canonical dataset the /jobs/ pages count from); topic and
+ * place counts use the same matchers those pages use, so a chart row and its
+ * page always agree. No copy claims "hand-checked" beyond the seed set that
+ * actually was: the hand-verified badge shows only on hand-verified roles. */
+
 const SSR_JOBS = JOBS.jobs.filter((j) => j.status !== 'closed');
-const STAMP = monthStamp();
-const HOME_TITLE = 'AgentJobs \u2014 ' + SSR_JOBS.length + ' Verified AI & Engineering Jobs (' + STAMP + ')';
-const HOME_DESC = 'Direct ATS job index for engineers building AI agents, evals, and tool-use infrastructure. '
-  + SSR_JOBS.length + ' verified roles in ' + STAMP + '. Free to browse, free to post.';
-const SSR_REMOTE_N = SSR_JOBS.filter((j) => j.workMode === 'Remote').length;
-function bandTop(salary) {
-  const m = String(salary || '').match(/^\$(?:US\$)?([\d,.]+)(K)?\s*-\s*\$(?:US\$)?([\d,.]+)(K)?$/i);
-  if (!m) return null;
-  const toNum = (x, k) => { const v = parseFloat(String(x).replace(/,/g, '')); return k ? v * 1000 : v; };
-  return toNum(m[3], m[4]);
-}
-const SSR_HIGH_N = SSR_JOBS.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
-const LAST_VERIFIED_AT = JOBS.lastVerifiedAt
-  || ((JOBS.jobs || []).reduce((m, j) => (String(j.verifiedAt || '') > m ? String(j.verifiedAt) : m), '') + 'T00:00:00Z');
+const SSR_TOTAL = SSR_JOBS.length;
+const SSR_COMPANIES_N = new Set(SSR_JOBS.map((j) => j.company)).size;
+const modeKey = (j) => String((j && j.workMode) || '').toLowerCase().replace(/[^a-z]/g, '');
+const SSR_REMOTE_JOBS = SSR_JOBS.filter((j) => modeKey(j) === 'remote');
+const SSR_REMOTE_N = SSR_REMOTE_JOBS.length;
+const SSR_AGENT_JOBS = SSR_JOBS.filter((j) => ajIsAgentRole(j));
+const SSR_AGENT_N = SSR_AGENT_JOBS.length;
+const SSR_RANKED = ajRankStable(SSR_JOBS);
+const SSR_FEATURED = SSR_RANKED.filter((j) => ajIsAgentRole(j)).slice(0, 24);
 const SSR_UPDATED = JOBS.updatedAt ? new Intl.DateTimeFormat('en-US', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(JOBS.updatedAt)) : 'verified';
 const SSR_LAST_VERIFIED = SSR_JOBS.map((j) => String(j.verifiedAt || '')).sort().pop() || '';
-// Urgency in words (not raw dates) for the no-JS fallback; app.js recomputes live on boot.
 const SSR_CHECK_AGE_WORDS = (() => {
   if (!SSR_LAST_VERIFIED) return '';
   const t = Date.parse(String(SSR_LAST_VERIFIED).slice(0, 10) + 'T00:00:00Z');
@@ -38,89 +36,273 @@ const SSR_CHECK_AGE_WORDS = (() => {
   if (d <= 0) return 'verified today';
   if (d === 1) return 'verified yesterday';
   if (d <= 6) return 're-verified ' + d + ' days ago';
-  return '';
+  return 'last check ' + d + ' days ago';
 })();
-// Board default view: AI-agent roles (agent, MCP, evals, AI infrastructure),
-// ranked hand-verified seed first. The full engineering catalog stays one
-// reversible toggle away (see #view-pills); nothing is deleted from the data.
-const SSR_RANKED = ajRankStable(SSR_JOBS);
-const SSR_AGENT_JOBS = SSR_JOBS.filter((j) => ajIsAgentRole(j));
-const SSR_AGENT_N = SSR_AGENT_JOBS.length;
-// Market insights: same verified dataset; topics counted exactly the way the
-// /jobs/<topic>/ pages count them (topic-catalog over all active roles).
-const SSR_INSIGHTS = buildMarketInsights(SSR_JOBS, TOPIC_CATALOG, jobsForTopicFrom);
+function bandTop(salary) {
+  const m = String(salary || '').match(/^\$(?:US\$)?([\d,.]+)(K)?\s*-\s*\$(?:US\$)?([\d,.]+)(K)?$/i);
+  if (!m) return null;
+  const toNum = (x, k) => { const v = parseFloat(String(x).replace(/,/g, '')); return k ? v * 1000 : v; };
+  return toNum(m[3], m[4]);
+}
+const SSR_HIGH_N = SSR_JOBS.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
+const HOME_TITLE = 'AgentJobs — ' + SSR_TOTAL + ' Verified AI & Engineering Jobs';
+const HOME_DESC = 'Direct ATS job index for engineers building AI agents, evals, and tool-use infrastructure. '
+  + SSR_TOTAL + ' verified roles. Free to browse, free to post.';
 const HOME_LIST_LD = buildJobListLd('https://agent-jobs.pages.dev/', 'AI & engineering jobs on AgentJobs', SSR_AGENT_JOBS.slice(0, 10));
-const pctLabel = (n, d) => { if (!d) return '0%'; const p = Math.round((n / d) * 1000) / 10; return p > 0 && p < 1 ? '<1%' : p + '%'; };
-const widthPct = (n, max) => (max > 0 ? Math.max(n > 0 ? 3 : 0, Math.round((n / max) * 100)) : 0) + '%';
-const SSR_LEDGER = SSR_RANKED.filter((j) => ajIsAgentRole(j)).slice(0, 100);
-const hueBucket = (s) => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.codePointAt(0)) % 997; return h % 12; };
-const initialsOf = (s) => String(s || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-// 16px company favicon beside the company name (64px source for crisp 2x
-// rendering). If the icon cannot load, app.js flips .co-fav to .is-fallback,
-// which swaps the image for the small letter tile rendered underneath.
-function CompanyFavicon({ name }) {
-  const fav = companyFavicon(name);
-  if (!fav) return null;
-  return (
-    <span className="co-fav" data-co-fav aria-hidden="true">
-      <img className="co-fav-img" src={fav.src} width="16" height="16" alt="" loading="lazy" decoding="async" />
-      <span className={'co-tile co-tile-sm ct' + fav.hue}>{fav.initials}</span>
-    </span>
-  );
-}
-// 44px company tile: the real brand mark when one is on file (generated
-// manifest), the letter tile otherwise; app.js flips .is-fallback if the mark
-// cannot load, so the letter tile is always the fallback.
-function CoTile({ name }) {
-  const logo = companyLogo(name);
-  const cls = 'co-tile' + (logo ? ' has-logo' : '') + ' ct' + hueBucket(name);
-  if (!logo) return <span className={cls} aria-hidden="true">{initialsOf(name)}</span>;
-  return (
-    <span className={cls + (logo.bg === 'dark' ? ' co-tile-dark' : '')} aria-hidden="true">
-      <img className="co-logo" src={logo.src} width="44" height="44" alt="" loading="lazy" decoding="async" />
-      <span className="co-tile-fallback">{initialsOf(name)}</span>
-    </span>
-  );
-}
-// Fresh drops bias toward the agent-first board: the newest agent-classified
-// roles first (still real first-seen order, no invented ranking), filled from
-// the newest of the rest so the strip always shows 3 genuine recent roles.
-const SSR_FRESH = (() => {
-  // Wide candidate window: bulk imports land many same-day roles from one
-  // company, and the 2-per-company cap needs room to find the rest. Every
-  // candidate here is still among the newest ~9% of the board, same verified
-  // day as the top 30, so freshness is unchanged.
-  const recent = [...SSR_JOBS]
-    .sort((a, b) => String(b.firstSeenAt || b.verifiedAt || '').localeCompare(String(a.firstSeenAt || a.verifiedAt || '')))
-    .slice(0, 200);
-  // Variety when the data offers it (at most 2 per company), agent roles
-  // first, but the strip always ends up with 3 genuine recent roles.
-  const picks = [];
-  const coCount = new Map();
-  const tryAdd = (j) => {
-    if (picks.length >= 3 || picks.includes(j)) return;
-    const n = coCount.get(j.company) || 0;
-    if (n >= 2) return;
-    picks.push(j); coCount.set(j.company, n + 1);
-  };
-  for (const j of recent) if (ajIsAgentRole(j)) tryAdd(j);
-  for (const j of recent) tryAdd(j);
-  for (const j of recent) { if (picks.length >= 3) break; if (!picks.includes(j)) picks.push(j); }
-  return picks;
+
+/* "Who's hiring most": open roles by work mode, top 10 companies. Percentages
+ * are Math.round(count/total*100) for remote and hybrid; on-site is the rest. */
+const SSR_BARS = (() => {
+  const byCompany = new Map();
+  for (const j of SSR_JOBS) {
+    const name = String(j.company || '').trim() || 'Unknown';
+    let c = byCompany.get(name);
+    if (!c) { c = { r: 0, h: 0, n: 0 }; byCompany.set(name, c); }
+    const m = modeKey(j);
+    if (m === 'remote') c.r += 1;
+    else if (m === 'hybrid') c.h += 1;
+    c.n += 1;
+  }
+  return [...byCompany.entries()]
+    .map(([name, c]) => ({ name, n: c.n, r: Math.round((c.r / c.n) * 100), h: Math.round((c.h / c.n) * 100) }))
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 10)
+    .map((x) => Object.assign(x, { o: 100 - x.r - x.h }));
 })();
-const modeClassOf = (mode) => {
-  const m = String(mode || '').toLowerCase();
-  if (m === 'remote') return 'mode-remote';
-  if (m === 'hybrid') return 'mode-hybrid';
-  return 'mode-onsite';
+
+/* "What the work is about": share of roles touching each topic, all roles vs
+ * remote roles. Topics are counted exactly the way /jobs/<topic>/ counts them. */
+const RADAR_ORDER = ['agent-systems', 'evals', 'mcp-engineer', 'voice', 'models', 'developer-tools', 'infrastructure', 'applied-ai'];
+const RADAR_LINES = {
+  'agent-systems': ['Agent', 'systems'],
+  'evals': ['Evals &', 'observability'],
+  'mcp-engineer': ['MCP'],
+  'voice': ['Voice &', 'multimodal'],
+  'models': ['Models &', 'inference'],
+  'developer-tools': ['Developer', 'tools'],
+  'infrastructure': ['Platform &', 'infrastructure'],
+  'applied-ai': ['Applied AI', '& product'],
 };
-const SSR_TOPIC_BROWSE_HTML = 'Browse by topic: ' + TOPIC_PAGES
-  .map((t) => '<a href="/jobs/' + t.slug + '/">' + esc(t.label) + ' (' + jobsForTopic(t).length + ')</a>')
-  .join(' \u00b7 ');
-const SSR_PLACE_BROWSE_HTML = 'Browse by place: '
-  + '<a href="/jobs/remote/">Remote (' + SSR_REMOTE_N + ')</a> \u00b7 '
-  + CITIES.map((c) => '<a href="/jobs/' + c.slug + '/">' + esc(c.name) + ' (' + jobsForCity(c, SSR_JOBS).length + ')</a>').join(' \u00b7 ')
-  + ' \u00b7 <a href="/jobs/200k/">$200K+ (' + SSR_HIGH_N + ')</a>';
+const topicJobs = (slug, list) => {
+  const t = TOPIC_CATALOG.find((x) => x.slug === slug);
+  return t ? jobsForTopicFrom(list, t) : [];
+};
+const SSR_RADAR = RADAR_ORDER.map((slug) => ({
+  slug,
+  all: (topicJobs(slug, SSR_JOBS).length / SSR_TOTAL) * 100,
+  rem: (topicJobs(slug, SSR_REMOTE_JOBS).length / Math.max(1, SSR_REMOTE_N)) * 100,
+}));
+const RMAX = Math.max(10, Math.ceil(Math.max(...SSR_RADAR.flatMap((x) => [x.all, x.rem])) / 10) * 10);
+const rToPx = (v) => Math.sqrt(Math.max(0, v) / RMAX) * 205;
+const angAt = (t) => (Math.PI * 2 * t) / SSR_RADAR.length - Math.PI / 2;
+const ptAt = (t, v) => [260 + Math.cos(angAt(t)) * rToPx(v), 260 + Math.sin(angAt(t)) * rToPx(v)];
+const polyOf = (vals) => vals.map((v, t) => ptAt(t, v).map((n) => String(n)).join(',')).join(' ');
+const SSR_RINGS = [RMAX / 16, RMAX / 4, RMAX / 2, RMAX];
+
+/* Fresh drops: three newest roles by first-seen date. */
+const SSR_FRESH = [...SSR_JOBS]
+  .sort((a, b) => String(b.firstSeenAt || b.verifiedAt || '').localeCompare(String(a.firstSeenAt || a.verifiedAt || '')))
+  .slice(0, 3);
+
+const COMPANY_OPTIONS = [...new Set(SSR_JOBS.map((j) => String(j.company || '').trim()).filter(Boolean))]
+  .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+const SSR_TOPIC_LINKS = ['agent-systems', 'evals', 'mcp-engineer', 'voice', 'models', 'developer-tools', 'infrastructure', 'applied-ai']
+  .map((slug) => {
+    const t = TOPIC_CATALOG.find((x) => x.slug === slug);
+    if (!t) return null;
+    return '<a href="/jobs/' + slug + '/">' + esc(t.label) + ' (' + topicJobs(slug, SSR_JOBS).length + ')</a>';
+  }).filter(Boolean).join(' · ');
+const SSR_PLACE_LINKS = (() => {
+  const parts = [];
+  const citySlugs = new Set(CITIES.map((c) => c.slug));
+  for (const slug of ['san-francisco', 'new-york', 'london']) {
+    const c = CITIES.find((x) => x.slug === slug);
+    if (c) parts.push('<a href="/jobs/' + slug + '/">' + esc(c.name) + ' (' + jobsForCity(c, SSR_JOBS).length + ')</a>');
+  }
+  return '<a href="/jobs/remote/">Remote (' + SSR_REMOTE_N + ')</a> · ' + parts.join(' · ')
+    + ' · <a href="/jobs/200k/">$200K+ (' + SSR_HIGH_N + ')</a>';
+})();
+
+/* Logo tile: the real brand mark when the generated manifest has one, the
+ * letter tile otherwise; the same few marks that read better on dark get the
+ * dark tile. Mirrors lib/company-logos.mjs so SSR and client agree. */
+const DARK_LOGO_SLUGS = new Set(['livekit', 'robinhood', 'hugging-face', 'deepgram', 'langchain']);
+function companySlugSafe(name) {
+  return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+function LogoTile({ company, size }) {
+  const logo = companyLogo(company);
+  const slug = companySlugSafe(company);
+  const dark = (logo && logo.bg === 'dark') || DARK_LOGO_SLUGS.has(slug);
+  const cls = 'logo' + (size ? ' ' + size : '');
+  const style = dark ? { background: '#141414', borderColor: '#141414' } : undefined;
+  const initials = String(company || '').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  if (!logo) return <span className={cls} aria-hidden="true" style={style}>{initials}</span>;
+  return (
+    <span className={cls} aria-hidden="true" style={style}>
+      {initials}
+      <img src={logo.src} alt="" loading="lazy" decoding="async" />
+    </span>
+  );
+}
+const MODE_LABEL = (m) => {
+  const k = modeKey({ workMode: m });
+  if (k === 'remote') return 'Remote';
+  if (k === 'hybrid') return 'Hybrid';
+  return 'On-site';
+};
+const fmtDay = (iso) => {
+  const t = Date.parse(String(iso || '').slice(0, 10) + 'T00:00:00Z');
+  if (!Number.isFinite(t)) return '';
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(t));
+};
+const ArrowIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+);
+const ExtIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg>
+);
+const StarIcon = ({ filled }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z" /></svg>
+);
+
+function JobCard({ j, saved }) {
+  const hand = ajIsHandVerified(j);
+  return (
+    <article className="card sq" data-id={esc(String(j.id || ''))}>
+      <div className="card-top">
+        <LogoTile company={j.company} />
+        <div>
+          <div className="co">{esc(j.company)}</div>
+          <div className="meta mono">{esc(j.sourceName)} · {esc(String(j.verifiedAt || '').slice(0, 10))}</div>
+        </div>
+        <span className="badge">{hand ? '✓ Hand-verified' : '✓ Verified'}</span>
+      </div>
+      <h3>{esc(j.title)}</h3>
+      {j.summary ? <p>{esc(String(j.summary))}</p> : null}
+      {Array.isArray(j.tags) && j.tags.length > 0 ? (
+        <div className="tags">
+          {j.tags.map((t, i) => <span className={'tag t' + (i % 3)} key={i}>{esc(String(t))}</span>)}
+        </div>
+      ) : null}
+      <div className="facts">
+        <span>{MODE_LABEL(j.workMode)}</span>
+        <span>{esc(j.location)}</span>
+        {j.seniority ? <span>{esc(j.seniority)}</span> : null}
+        <span className="sal">{esc(j.salary || 'Salary unlisted')}</span>
+      </div>
+      <div className="card-actions">
+        <button className="star" aria-pressed={saved ? 'true' : 'false'} aria-label={(saved ? 'Unsave ' : 'Save ') + j.title} data-star={esc(String(j.id || ''))}><StarIcon filled={!!saved} /></button>
+        <button className="btn btn-line btn-sm" data-details={esc(String(j.id || ''))}>Details</button>
+        <a className="btn btn-dark btn-sm" href={safeUrl(j.applyUrl)} target="_blank" rel="noopener noreferrer">Apply <ExtIcon /></a>
+      </div>
+    </article>
+  );
+}
+
+/* Device art: a DOM-built miniature of the board (sidebar, two mode columns,
+ * detail panel) laid over the hero-hands photo, scaled to the stage width. */
+function ScreenUI() {
+  const cols = [['Remote', '#d9efe2'], ['Hybrid', '#e7e1ef']].map(([m, c]) => ({
+    m, c, list: SSR_JOBS.filter((j) => modeKey(j) === m.toLowerCase()).slice(0, 3),
+  }));
+  const first = cols[0].list[0] || null;
+  return (
+    <div className="screen">
+      <div className="screen-ui" aria-hidden="true" style={{ transform: 'scale(0.806481)' }}>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', fontSize: 15, color: '#1a1a1a' }}>
+          <aside style={{ width: 210, borderRight: '1px solid #eeeae3', padding: '20px 14px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 8px 18px', borderBottom: '1px solid #eeeae3', marginBottom: 12 }}>
+              <span style={{ width: 26, height: 26, borderRadius: 8, background: '#141414', color: '#fff', display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 700 }}>AJ</span>
+              <b style={{ fontWeight: 600 }}>AgentJobs</b>
+            </div>
+            {[['Search', ''], ['Saved', ''], ['Remote Jobs', String(SSR_REMOTE_N)]].map(([label, n]) => (
+              <div key={label} style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 10px', color: '#55524c' }}>
+                <span>{label}</span>
+                {n ? <span className="mono" style={{ fontSize: 12, color: '#6b675f' }}>{n}</span> : null}
+              </div>
+            ))}
+            <div style={{ fontSize: 12, color: '#6b675f', padding: '18px 10px 6px' }}>Topics</div>
+            {['Agent systems', 'Evals & observability', 'Voice & multimodal', 'Developer tools'].map((t, i) => (
+              <div key={t} style={{ padding: '7px 10px', borderRadius: 8, background: i === 0 ? '#f3f0ea' : 'transparent', fontWeight: i === 0 ? 500 : 400, color: i === 0 ? '#141414' : '#55524c' }}>{t}</div>
+            ))}
+          </aside>
+          <main style={{ flex: 1, padding: '20px 24px', position: 'relative' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 20 }}>
+              <b style={{ fontSize: 19, fontWeight: 600 }}>Verified Roles</b>
+              <span className="mono" style={{ fontSize: 12, color: '#6b675f' }}>{SSR_TOTAL.toLocaleString('en-US')}</span>
+            </div>
+            <div style={{ display: 'flex', gap: 16 }}>
+              {cols.map(({ m, c, list }, ci) => (
+                <div key={m} style={{ width: 204, flex: 'none' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                    <span style={{ background: c, padding: '3px 10px', borderRadius: 7, fontSize: 14 }}>{m}</span>
+                  </div>
+                  <div style={{ display: 'grid', gap: 12 }}>
+                    {list.map((j, ji) => (
+                      <div key={String(j.id || ji)} data-si={String(ji)} data-col={String(ci)}
+                        style={{ border: '1px solid ' + (ci === 0 && ji === 0 ? '#141414' : '#e8e4dc'), borderRadius: 12, padding: 14, background: '#fff', boxShadow: ci === 0 && ji === 0 ? '0 6px 16px -10px rgba(0,0,0,.4)' : 'none', transition: 'border-color .2s' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <LogoTile company={j.company} size="sm" />
+                          <span style={{ fontWeight: 500, fontSize: 14 }}>{esc(j.company)}</span>
+                        </div>
+                        <div style={{ fontSize: 14, lineHeight: 1.5, marginTop: 10, height: 42, overflow: 'hidden' }}>{esc(j.title)}</div>
+                        <div className="mono" style={{ fontSize: 11.5, color: '#66625b', marginTop: 8 }}>{esc(j.salary || 'Salary unlisted')}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </main>
+        </div>
+        {first ? (
+          <div data-detail="0" style={{ position: 'absolute', right: 22, top: 18, width: 384, bottom: -20, background: '#fff', borderRadius: 18, border: '1px solid #ebe7e0', boxShadow: '-20px 0 50px -30px rgba(40,30,10,.35)', padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+              <span style={{ transform: 'scale(1.25)', transformOrigin: 'left center', marginRight: 10 }}><LogoTile company={first.company} /></span>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: 600, fontSize: 17, lineHeight: 1.5 }}>{esc(first.company)}</div>
+                <div style={{ fontSize: 13, color: '#66625b' }}>{esc(first.sourceName)} · {MODE_LABEL(first.workMode)}</div>
+              </div>
+              <span style={{ marginLeft: 'auto', background: '#141414', color: '#fff', borderRadius: 999, padding: '7px 16px', fontSize: 13 }}>Apply</span>
+            </div>
+            <div style={{ fontSize: 20, fontWeight: 500, lineHeight: 1.4, letterSpacing: '-0.01em' }}>{esc(first.title)}</div>
+            <div style={{ background: '#dfeaf7', borderRadius: 12, padding: '12px 14px', fontSize: 14, color: '#1f3550', display: 'flex', gap: 10 }}>
+              <span style={{ fontSize: 16 }}>✓</span>
+              <span>Apply link checked on <b style={{ fontWeight: 600 }}>{fmtDay(first.verifiedAt)}</b>, straight to {esc(first.sourceName)}</span>
+            </div>
+            {Array.isArray(first.tags) && first.tags.length > 0 ? (
+              <div>
+                <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 10 }}>Stack</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {first.tags.slice(0, 5).map((t, i) => (
+                    <span key={i} className="mono" style={{ fontSize: 12, padding: '4px 9px', borderRadius: 7, background: ['#e3f1ef', '#ece7f2', '#f1ebe0'][i % 3] }}>{esc(String(t))}</span>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            <div>
+              <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 6 }}>Verification</div>
+              {(first.verificationHistory || []).slice(0, 4).map((entry, i) => {
+                const s = String(entry || '');
+                const re = s.toLowerCase().indexOf('re-verified') !== -1;
+                return (
+                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f0ede7', fontSize: 14 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <span style={{ width: 8, height: 8, borderRadius: 9, background: re ? '#cfe7d9' : '#2fae74' }} />
+                      {re ? 'Re-verified' : 'Link checked'}
+                    </span>
+                    <span style={{ color: '#6b675f' }}>{esc(fmtDay(s.match(/\d{4}-\d{2}-\d{2}/) ? s.match(/\d{4}-\d{2}-\d{2}/)[0] : s) || s)}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
 
 export const metadata = {
   other: { 'google-site-verification': '1zgCzaoLnUTBL6O1p8673LRA1VyzY96VgKxpx9Hm4G4' },
@@ -131,7 +313,7 @@ export const metadata = {
     type: 'website',
     siteName: 'AgentJobs',
     title: HOME_TITLE,
-    description: 'Direct ATS roles building AI agents, evals, and tool-use infrastructure at LangChain, OpenAI, Anthropic, LiveKit, n8n, and more.',
+    description: 'Direct ATS roles building AI agents, evals, and tool-use infrastructure. Free to browse, free to post.',
     url: 'https://agent-jobs.pages.dev/',
     images: [{ url: 'https://agent-jobs.pages.dev/og/cards/home.png', width: 1200, height: 630, alt: HOME_TITLE }],
   },
@@ -139,587 +321,324 @@ export const metadata = {
     card: 'summary_large_image',
     site: '@AIAgentUseCase',
     title: HOME_TITLE,
-    description: 'Direct ATS roles building agents, evals, and tool-use infrastructure. Free to browse, free to post.',
+    description: HOME_DESC,
     images: ['https://agent-jobs.pages.dev/og/cards/home.png'],
   },
 };
 
-export const viewport = { themeColor: '#0c1611' };
+export const viewport = { themeColor: '#f4f1ec' };
 
 export default function Home() {
-  const roleCount = JOBS.jobs.length;
-  const companyCount = new Set(JOBS.jobs.map((j) => j.company)).size;
-  const remoteCount = JOBS.jobs.filter((j) => (j.workMode || '').toLowerCase().indexOf('remote') !== -1).length;
   return (
     <>
-
-<div hidden itemScope itemtype="https://schema.org/WebSite"><meta itemprop="name" content="AgentJobs" /><meta itemprop="alternateName" content={HOME_TITLE} /><meta itemprop="url" content="https://agent-jobs.pages.dev/" /></div>
-<div hidden itemScope itemtype="https://schema.org/Organization"><meta itemprop="name" content="AgentJobs" /><meta itemprop="url" content="https://agent-jobs.pages.dev/" /><meta itemprop="logo" content="https://agent-jobs.pages.dev/og-image.png" /><meta itemprop="sameAs" content="https://x.com/AIAgentUseCase" /><meta itemprop="sameAs" content="https://github.com/asasingh112233-ui" /></div>
+<div hidden itemScope itemtype="https://schema.org/WebSite"><meta itemProp="name" content="AgentJobs" /><meta itemProp="alternateName" content={HOME_TITLE} /><meta itemProp="url" content="https://agent-jobs.pages.dev/" /></div>
+<div hidden itemScope itemtype="https://schema.org/Organization"><meta itemProp="name" content="AgentJobs" /><meta itemProp="url" content="https://agent-jobs.pages.dev/" /><meta itemProp="logo" content="https://agent-jobs.pages.dev/og-image.png" /><meta itemProp="sameAs" content="https://x.com/AIAgentUseCase" /><meta itemProp="sameAs" content="https://github.com/asasingh112233-ui" /></div>
 {HOME_LIST_LD ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_LIST_LD).replace(/</g, '\\u003c') }} /> : null}
-<div className="scroll-progress-track" aria-hidden="true">
-  <div className="scroll-progress-bar" id="scroll-progress"></div>
-</div>
-
-<a className="skip-link" href="#main">Skip to main content</a>
-
-<header className="site">
-  <div className="wrap header-in">
-    <a className="brand" href="#/">
-      <span className="mark" aria-hidden="true" translate="no">AJ</span>
-      <span className="brand-text">
-        <span className="brand-name" translate="no">AgentJobs</span>
-        <span className="brand-sub">by <span translate="no">@AIAgentUseCase</span></span>
-      </span>
+<a href="#main" className="sr-only focus:not-sr-only" style={{ position: 'absolute', left: 16, top: 16, zIndex: 100 }}>Skip to main content</a>
+<header className="hdr">
+  <div className="wrap hdr-in">
+    <a className="brand" href="#top" aria-label="AgentJobs home">
+      <span className="brand-mark">AJ</span>
+      <span><b>AgentJobs</b><small>by @AIAgentUseCase</small></span>
     </a>
-    <nav className="top-nav" aria-label="Primary navigation">
-      <a className="navlink" href="#/">Browse Jobs</a>
-      <a className="navlink" href="/jobs/remote/">Remote Jobs</a>
-      <a className="navlink" href="/saved">Saved</a>
-      <a className="navlink" href="#about">About</a>
-      <button type="button" className="theme-toggle" data-theme-toggle aria-label="Switch color theme"></button>
-      <a className="navlink nav-cta" href="#/post">Post a Role</a>
+    <nav className="nav" aria-label="Main">
+      <button className="navlink hide-sm" data-nav-view="all">Browse Jobs</button>
+      <button className="navlink hide-sm" data-nav-remote="1">Remote Jobs</button>
+      <button className="navlink hide-sm" data-nav-saved="1">Saved</button>
+      <a href="/saved" className="sr-only" tabIndex={-1} aria-hidden="true">Saved jobs page</a>
+      <a className="navlink-sm" href="#about">About</a>
+      <a className="btn btn-dark btn-sm" href="https://agent-jobs.pages.dev/#/post" target="_blank" rel="noopener noreferrer" style={{ marginLeft: 8 }}>Post a Role</a>
     </nav>
   </div>
 </header>
-
-<main className="wrap" id="main" tabIndex="-1">
-  <section id="view-list">
-    <div className="editorial-shell">
-      <aside className="section-rail" aria-label="Section index">
-        <div className="rail-label">Index</div>
-        <nav className="rail-nav" aria-label="Page sections">
-          <a className="rail-link is-active" href="#overview" data-rail-target="overview">Overview</a>
-          <a className="rail-link" href="#about" data-rail-target="about">About</a>
-          <a className="rail-link" href="#jobs-board" data-rail-target="jobs-board">Open Roles</a>
-          <a className="rail-link" href="#market-insights" data-rail-target="market-insights">Market insights</a>
-          <a className="rail-link" href="#curator" data-rail-target="curator">Curator</a>
-        </nav>
-        <div className="rail-divider" aria-hidden="true"></div>
-        <a className="rail-post-link" href="#/post">
-          <span >Post a Role</span>
-          <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-        </a>
-      </aside>
-
-      <div className="editorial-main">
-        <div className="hero aj:relative aj:isolate aj:overflow-hidden" id="overview">
-          <p className="masthead-kicker">Direct <span translate="no">ATS</span> index · AI agents, evals, and tool-use</p>
-          <h1>AI &amp; Engineering Jobs, <span>Verified at the Source</span></h1>
-          <p className="hero-pitch">Direct <span translate="no">ATS</span> roles building agents, evals, and tool-use infrastructure — free to browse, free to post, every apply link checked by hand</p>
-          <div className="hero-actions">
-            <a className="btn-primary btn-lg" href="#jobs-board" id="hero-browse-btn">Browse {roleCount.toLocaleString('en-US')}&nbsp;Open Roles</a>
-            <a className="btn-secondary" href="/weekly">
-              <span >This Week’s Top 10</span>
-              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-            </a>
-            <a className="btn-secondary" href="#/post">
-              <span >Post a Role Free</span>
-              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-            </a>
-          </div>
-
-          <div className="dispatch-bar" id="dispatch-bar" role="region" aria-label="Verification status">
-            <div className="dispatch-summary" id="dispatch-summary">
-              <span className="dispatch-chip"><strong id="stat-roles" suppressHydrationWarning>{roleCount}</strong> open roles</span>
-              <span className="dispatch-chip"><strong id="stat-companies" suppressHydrationWarning>{companyCount}</strong> companies</span>
-              <span className="dispatch-chip"><strong id="stat-remote" suppressHydrationWarning>{remoteCount}</strong> remote</span>
+<main id="main" tabIndex={-1}>
+  <section className="hero" id="top">
+    <div className="wrap hero-copy">
+      <h1>AI &amp; <span style={{ whiteSpace: 'nowrap' }}>Engineering Jobs,</span> <span className="serif">Verified at the Source</span></h1>
+      <p className="lede">Direct ATS roles building agents, evals, and tool-use infrastructure. Free to browse, free to post, every apply link checked.</p>
+      <div className="hero-cta">
+        <button className="btn btn-dark" data-nav-view="all">Browse {SSR_TOTAL.toLocaleString('en-US')} Open Roles</button>
+        <button className="btn btn-line" data-nav-new="1">This Week&rsquo;s Top 10 <ArrowIcon /></button>
+        <a className="btn btn-line" href="https://agent-jobs.pages.dev/#/post" target="_blank" rel="noopener noreferrer">Post a Role Free <ArrowIcon /></a>
+      </div>
+    </div>
+    <div className="stage"><img srcSet="/hero-hands-1280.webp 1280w, /hero-hands.webp 2560w" sizes="(max-width: 760px) 124vw, min(100vw, 1640px)" width="2560" height="1280" alt="Two hands holding a tablet showing the AgentJobs board" fetchPriority="high" src="/hero-hands.webp" /><ScreenUI /></div>
+  </section>
+  <div className="stats">
+    <div className="wrap stats-in">
+      <div className="stat-nums">
+        <div className="stat"><b>{SSR_TOTAL.toLocaleString('en-US')}</b><span>open roles</span></div>
+        <div className="stat"><b>{SSR_COMPANIES_N}</b><span>companies</span></div>
+        <div className="stat"><b>{SSR_REMOTE_N}</b><span>remote</span></div>
+      </div>
+      <div className="live mono">
+        <span className="dot" aria-hidden="true" />
+        <span>Dataset {SSR_UPDATED}<br />Last verification check · {SSR_CHECK_AGE_WORDS}</span>
+      </div>
+    </div>
+  </div>
+  <section className="block numbers" aria-labelledby="numbers-title">
+    <div className="wrap">
+      <div className="numbers-head">
+        <h2 className="sec-title" id="numbers-title">Where the roles are</h2>
+        <p>{SSR_TOTAL.toLocaleString('en-US')} verified openings across {SSR_COMPANIES_N} companies, counted straight from their hiring pages</p>
+      </div>
+      <div className="panels">
+        <div className="panel">
+          <h3>Who&rsquo;s hiring most</h3>
+          <p>Open roles by work mode, top 10 companies (%)</p>
+          <div data-bars="1">
+            <div className="legend" aria-hidden="true">
+              <span><i style={{ background: 'var(--teal-2)' }} />Remote</span>
+              <span><i style={{ background: 'var(--mint)' }} />Hybrid</span>
+              <span><i style={{ background: 'var(--beige)' }} />On-site</span>
             </div>
-            <div className="dispatch-dates">
-              <div>Dataset <span id="hero-updated" suppressHydrationWarning>{SSR_UPDATED}</span></div>
-              <div className="dispatch-ticker" id="last-verified-ticker">
-                <span className="live-dot" aria-hidden="true"></span>
-                <span id="last-verified-text" suppressHydrationWarning>Last verification check · {SSR_CHECK_AGE_WORDS || SSR_LAST_VERIFIED.slice(0, 10)}</span>
-              </div>
+            <div className="bars" role="list">
+              {SSR_BARS.map((b) => {
+                const rTxt = b.r >= 12 ? b.r + '%' : '';
+                const hTxt = b.h >= 9 ? b.h + '%' : '';
+                const oTxt = b.o >= 9 ? b.o + '%' : '';
+                return (
+                  <div role="listitem" key={b.name} aria-label={b.name + ': ' + b.n + ' roles, ' + b.r + '% remote, ' + b.h + '% hybrid, ' + b.o + '% on-site'} style={{ display: 'contents' }}>
+                    <div className="bar-label">{esc(b.name)}<small>{b.n} roles</small></div>
+                    <div className="bar" aria-hidden="true">
+                      <span className={'r' + (b.r >= 12 ? '' : ' e')} data-b={String(b.r)} style={{ flexBasis: '0%' }}>{rTxt}</span>
+                      <span className={'h' + (b.h >= 9 ? '' : ' e')} data-b={String(b.h)} style={{ flexBasis: '0%' }}>{hTxt}</span>
+                      <span className={'o' + (b.o >= 9 ? '' : ' e')} data-b={String(b.o)} style={{ flexBasis: '100%', flexGrow: 1 }}>{oTxt}</span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
-
-
-        <div className="fresh-strip" id="fresh-strip" role="region" aria-label="Newest verified roles">
-          <span className="fresh-label mono" translate="no">Fresh drops</span>
-          <ul className="fresh-list">
-            {SSR_FRESH.map((job) => (
-              <li key={job.id}>
-                <a className="fresh-card" href={'/jobs/' + job.id}>
-                  <CoTile name={job.company} />
-                  <span className="fresh-text">
-                    <span className="fresh-role">{job.title}</span>
-                    <span className="fresh-co mono" translate="no">
-                      <CompanyFavicon name={job.company} />
-                      <span className="fresh-co-text">{job.company} · {job.workMode}</span>
-                    </span>
+        <div className="panel">
+          <h3>What the work is about</h3>
+          <p>Share of roles touching each topic (%)</p>
+          <div data-radar="1">
+            <div className="legend" aria-hidden="true">
+              <span><i style={{ background: 'var(--lav)' }} />All roles</span>
+              <span><i style={{ background: 'var(--blue-2)' }} />Remote roles</span>
+            </div>
+            <div className="radar-box">
+              <svg className="radar" viewBox="0 0 520 520" role="img" aria-label={'Share of roles by topic. ' + SSR_RADAR.map((x, t) => x.slug.replace(/-/g, ' ') + ': ' + Math.round(x.all) + '% of all, ' + Math.round(x.rem) + '% of remote').join('; ')}>
+                {SSR_RINGS.map((v, i) => <polygon key={i} points={polyOf(Array(SSR_RADAR.length).fill(v))} fill="none" stroke="rgba(60,50,70,.16)" strokeWidth="1" />)}
+                {SSR_RADAR.map((x, t) => {
+                  const [x2, y2] = ptAt(t, RMAX);
+                  return <line key={t} x1="260" y1="260" x2={String(x2)} y2={String(y2)} stroke="rgba(60,50,70,.12)" />;
+                })}
+                <g className="shape" style={{ transform: 'scale(0.2)', opacity: 0 }} data-rem-points={polyOf(SSR_RADAR.map((x) => x.rem))}>
+                  <polygon points={polyOf(SSR_RADAR.map((x) => x.rem))} fill="rgba(140,180,228,.6)" stroke="#6f98cc" strokeWidth="1.5" strokeLinejoin="round" />
+                </g>
+                <g className="shape" style={{ transform: 'scale(0.2)', opacity: 0, transitionDelay: '.25s' }} data-all-points={polyOf(SSR_RADAR.map((x) => x.all))}>
+                  <polygon points={polyOf(SSR_RADAR.map((x) => x.all))} fill="rgba(160,140,184,.5)" stroke="#8a7a9c" strokeWidth="1.5" strokeLinejoin="round" />
+                </g>
+                {SSR_RADAR.map((x, t) => {
+                  const [cx, cy] = ptAt(t, RMAX);
+                  return <circle key={t} cx={String(cx)} cy={String(cy)} r="3" fill="#fff" stroke="#9d8faa" />;
+                })}
+              </svg>
+              {SSR_RINGS.slice(1).map((v, i) => {
+                const left = (260 + Math.cos((3 * Math.PI) / 8) * rToPx(v) + 4) / 520 * 100;
+                const top = (260 + Math.sin((3 * Math.PI) / 8) * rToPx(v)) / 520 * 100;
+                return <span key={i} className="radar-ring" aria-hidden="true" style={{ left: left + '%', top: top + '%' }}>{String(Math.round(v * 10) / 10)}%</span>;
+              })}
+              {SSR_RADAR.map((x, t) => {
+                const [lx, ly] = ptAt(t, RMAX * 1.28);
+                const dx = lx - 260;
+                const tx = Math.abs(dx) < 20 ? '-50%' : dx > 0 ? '0%' : '-100%';
+                const ta = Math.abs(dx) < 20 ? 'center' : dx > 0 ? 'left' : 'right';
+                return (
+                  <span key={t} className="radar-label" aria-hidden="true" style={{ left: (lx / 520) * 100 + '%', top: (ly / 520) * 100 + '%', transform: 'translate(' + tx + ', -50%)', textAlign: ta }}>
+                    <span className="rl-n">{t + 1}</span>
+                    <span className="rl-t">{RADAR_LINES[x.slug].map((ln, i) => <span key={i} style={{ display: 'block' }}>{ln}</span>)}</span>
                   </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a className="fresh-more" href="/new">See what’s new →</a>
+                );
+              })}
+            </div>
+            <ol className="radar-key" aria-hidden="true">
+              {SSR_RADAR.map((x, t) => {
+                const cat = TOPIC_CATALOG.find((c) => c.slug === x.slug);
+                return (
+                  <li key={t}>
+                    <span className="rl-n">{t + 1}</span>
+                    <span>{esc(cat ? cat.label : x.slug)}</span>
+                    <span className="mono">{Math.round(x.all)}% · {Math.round(x.rem)}%</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </div>
-
-        <section id="jobs-board" aria-labelledby="jobs-board-heading">
-          <h2 id="jobs-board-heading" className="section-heading">Verified Roles</h2>
-          <div className="controls" role="region" aria-label="Search and filter jobs">
-            <div className="pill-bar view-bar" id="view-pills" role="group" aria-labelledby="view-filter-label">
-              <span className="filter-label" id="view-filter-label">Board view</span>
-              <div className="seg-control">
-                <button type="button" className="pill active" data-view="agent" aria-pressed="true">AI Agent Roles <span className="pcnt tnum" aria-hidden="true">{SSR_AGENT_N}</span></button>
-                <button type="button" className="pill" data-view="all" aria-pressed="false">All Engineering Jobs <span className="pcnt tnum" aria-hidden="true">{SSR_JOBS.length}</span></button>
-              </div>
-            </div>
-            <div className="search-row">
-              <div className="field-group">
-                <label className="field-label" htmlFor="q">Search Roles</label>
-                <div className="search-box" id="q-box">
-                  <svg className="icon-search" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-                  <input id="q" name="q" className="field" type="search" placeholder="Search roles, companies, stack…" autoComplete="off" aria-describedby="q-kbd-hint" />
-                  <span id="q-kbd-hint" className="sr-only">Press slash from anywhere on the page to jump to search. Type to filter roles, then press the down or up arrow key to walk the results and Enter to open the highlighted role.</span>
-                  <kbd className="search-kbd" id="q-kbd" aria-hidden="true">/</kbd>
-                  <button type="button" className="search-clear" id="q-clear" aria-label="Clear search">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-                  </button>
-                </div>
-              </div>
-              <div className="field-group">
-                <label className="field-label" htmlFor="sort">Sort By</label>
-                <div className="select-wrap">
-                  <select id="sort" name="sort" className="field" aria-label="Sort by">
-                    <option value="0">Relevance (hand-verified first)</option>
-                    <option value="1">Salary High to Low</option>
-                    <option value="2">Company A–Z</option>
-                  </select>
-                  <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                </div>
-              </div>
-            </div>
-
-            <div className="filter-groups">
-              <div className="seg-row">
-                <div className="pill-bar" id="mode-pills" role="group" aria-labelledby="mode-filter-label">
-                  <span className="filter-label" id="mode-filter-label">Work Mode</span>
-                  <div className="seg-control">
-                    <button type="button" className="pill active" data-mode="" aria-pressed="true">All <span className="pcnt tnum" aria-hidden="true" /></button>
-                    <button type="button" className="pill" data-mode="Remote" aria-pressed="false">Remote <span className="pcnt tnum" aria-hidden="true" /></button>
-                    <button type="button" className="pill" data-mode="Hybrid" aria-pressed="false">Hybrid <span className="pcnt tnum" aria-hidden="true" /></button>
-                    <button type="button" className="pill" data-mode="On-site" aria-pressed="false">On-site <span className="pcnt tnum" aria-hidden="true" /></button>
-                  </div>
-                </div>
-
-                <div className="pill-bar" id="sen-pills" role="group" aria-labelledby="sen-filter-label">
-                  <span className="filter-label" id="sen-filter-label">Seniority</span>
-                  <div className="seg-control">
-                    <button type="button" className="pill active" data-sen="" aria-pressed="true">All Levels <span className="pcnt tnum" aria-hidden="true" /></button>
-                    <button type="button" className="pill" data-sen="Mid / Core" aria-pressed="false">Mid / Core <span className="pcnt tnum" aria-hidden="true" /></button>
-                    <button type="button" className="pill" data-sen="Senior" aria-pressed="false">Senior <span className="pcnt tnum" aria-hidden="true" /></button>
-                    <button type="button" className="pill" data-sen="Staff & Lead" aria-pressed="false">Staff &amp; Lead <span className="pcnt tnum" aria-hidden="true" /></button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="select-row">
-                <div className="field-group">
-                  <label className="field-label" htmlFor="fcategory">Category</label>
-                  <div className="select-wrap">
-                    <select id="fcategory" aria-label="Filter by category" name="category" className="field">
-                      <option value="">All categories</option>
-                      {jobTopics.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-                    </select>
-                    <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                  </div>
-                </div>
-                <div className="field-group">
-                  <label className="field-label" htmlFor="fcompany">Company</label>
-                  <div className="select-wrap">
-                    <select id="fcompany" name="company" className="field" aria-label="Filter by company">
-                      <option value="">All Companies</option>
-                    </select>
-                    <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                  </div>
-                </div>
-                <div className="field-group">
-                  <label className="field-label" htmlFor="floc">Location</label>
-                  <div className="select-wrap">
-                    <select id="floc" name="location" className="field" aria-label="Filter by location">
-                      <option value="">All Locations</option>
-                    </select>
-                    <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                  </div>
-                </div>
-                <div className="field-group">
-                  <label className="field-label" htmlFor="fsalary">Salary</label>
-                  <div className="select-wrap">
-                    <select id="fsalary" name="salary" className="field" aria-label="Filter by minimum salary">
-                      <option value="">Any salary</option>
-                      <option value="100">$100k+</option>
-                      <option value="150">$150k+</option>
-                      <option value="200">$200k+</option>
-                    </select>
-                    <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                  </div>
-                </div>
-              </div>
-              <div className="filter-footer">
-                <div className="filter-toggles">
-                  <label htmlFor="finclunsal"><input type="checkbox" id="finclunsal" defaultChecked /> Include roles without a listed salary</label>
-                  <div className="jd-toggle-wrap">
-                    <label className="jd-toggle" htmlFor="fjd">
-                      <input type="checkbox" id="fjd" name="jd" aria-describedby="jd-status" /> Search full job descriptions
-                    </label>
-                    <span className="jd-toggle-status" id="jd-status" role="status" aria-live="polite">Off by default — searches titles, summaries, tags and companies only</span>
-                  </div>
-                </div>
-                <div className="filter-footer-actions">
-                  <button type="button" id="save-search-btn" className="btn-reset" aria-controls="save-search-panel" aria-expanded="false" disabled>Save this search</button>
-                  <button type="button" id="clear" className="btn-reset">Reset Filters</button>
-                </div>
-              </div>
-            </div>
-            <div className="save-search-panel" id="save-search-panel" hidden>
-              <label className="field-label" htmlFor="save-search-name">Name this search</label>
-              <input
-                className="field"
-                id="save-search-name"
-                name="saved-search-name"
-                type="text"
-                maxLength={60}
-                autoComplete="off"
-                placeholder="e.g. Remote senior agent roles"
-                aria-describedby="save-search-preview save-search-error"
-              />
-              <p className="save-search-preview" id="save-search-preview"></p>
-              <p className="save-search-error" id="save-search-error" role="alert" hidden></p>
-              <div className="save-search-panel-actions">
-                <button type="button" id="save-search-confirm" className="btn-reset">Save search</button>
-                <button type="button" id="save-search-cancel" className="btn-reset">Cancel</button>
-                <a className="save-search-manage" href="/saved#saved-searches">Manage saved searches</a>
-              </div>
-            </div>
-          </div>
-
-
-<div className="meta-row">
-            <span className="result-count tnum" id="count" role="status" aria-live="polite" aria-atomic="true">Showing <strong className="tnum">{SSR_AGENT_N}</strong> of <strong className="tnum">{SSR_JOBS.length}</strong>{'\u00A0'}roles</span>
-            <span className="mono-meta tnum" id="updated" suppressHydrationWarning>Dataset verified {SSR_UPDATED}</span>
-          </div>
-
-          <div id="featured-section" className="featured-section" hidden>
-            <h3 className="featured-heading">
-              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
-              <span >Featured Placements</span>
-            </h3>
-            <div className="featured-grid" id="featured-list"></div>
-          </div>
-
-                    <a className="campus-entry" href="/walkin/">
-            <img src="/walkin/og/gateway.png" alt="Night view of the AI Career Campus" width="220" height="116" loading="lazy" decoding="async" />
-            <span className="campus-copy">
-              <span className="campus-kicker">New · Immersive</span>
-              <span className="campus-title">Explore the AI Career Campus</span>
-              <span className="campus-sub">Walk through five AI engineering worlds — agent systems, MCP, evals, infrastructure and remote — with all {SSR_JOBS.length.toLocaleString('en-US')} verified roles along the way.</span>
-              <span className="campus-cta">Enter the campus <span aria-hidden="true">→</span></span>
-            </span>
-          </a>
-
-          <div className="jobs-ledger" id="list">
-            {SSR_LEDGER.map((job) => (
-              <article className={job.featured ? 'ledger-row featured-card' : 'ledger-row'} key={job.id} aria-label={`${job.title} at ${job.company}`}>
-                
-                <div className="ledger-main">
-                  <CoTile name={job.company} />
-                  <div className="ledger-company-line">
-                    <CompanyFavicon name={job.company} />
-                    <span className="co-name" translate="no">{job.company}</span>
-                    <span className="ledger-source"><span translate="no">{job.sourceName || 'ATS'}</span> · {String(job.verifiedAt || '').slice(0, 10)}</span>
-                    {ajIsHandVerified(job) && (
-                      <span className="hv-badge" title="Hand-checked one by one on the company careers page when it was added">Hand-verified</span>
-                    )}
-                    <span className="verified-inline">Verified</span>
-                  </div>
-                  <h3 className="ledger-title"><a className="job-link" href={'/jobs/' + job.id}>{job.title}</a></h3>
-                  <p className="ledger-summary">{job.summary || ''}</p>
-                  <div className="ledger-tags">{(job.tags || []).map((t) => <span className="tag" key={t}>{t}</span>)}</div>
-                </div>
-                <div className="ledger-meta">
-                  <span className={'mode-indicator ' + modeClassOf(job.workMode)}>{job.workMode}</span>
-                  <span className="info-item">{job.location}</span>
-                  <span className="sen-label">{job.seniority}</span>
-                </div>
-                <div className="ledger-actions">
-                  <span className={'salary-text' + (job.salary ? '' : ' muted')}>{job.salary || 'Salary unlisted'}</span>
-                  <div className="action-row">
-                    <a className="btn-details" href={'/jobs/' + job.id} aria-label={`Details for ${job.title} at ${job.company}`}>Details</a>
-                    {safeUrl(job.applyUrl || job.sourceUrl) ? <a className="btn-apply" href={safeUrl(job.applyUrl || job.sourceUrl)} data-apply-slug={job.id} data-apply-company={job.company} aria-label={`Apply to ${job.title} at ${job.company} (opens in new tab)`} target="_blank" rel="noopener noreferrer"><span>Apply</span></a> : <span className="btn-apply" aria-disabled="true"><span>Apply</span></span>}
-                  </div>
-                </div>
-              </article>
-            ))}
-            <p className="ledger-note">Showing the 100 newest of {SSR_JOBS.length} verified roles. The full searchable board loads on the live site.</p>
-          </div>
-        </section>
-        <section className="insights" id="market-insights" aria-labelledby="insights-heading">
-          <div className="insights-head">
-            <h2 id="insights-heading" className="insights-heading">Market <span className="insights-serif">Insights</span></h2>
-            <p className="insights-note">Live counts from the board, not estimates. Both charts cover all {SSR_JOBS.length.toLocaleString('en-US')} active verified roles; a role can match more than one topic. Dataset verified {SSR_UPDATED}.</p>
-          </div>
-          <div className="insights-grid">
-            <div className="insight-card">
-              <h3>Who&rsquo;s hiring most</h3>
-              <p className="insight-sub">Top {SSR_INSIGHTS.employers.length} employers by open verified roles, split by work mode</p>
-              <ul className="chart-rows">
-                {SSR_INSIGHTS.employers.map((co) => (
-                  <li className="chart-row" key={co.name}>
-                    <div className="row-head">
-                      <span className="row-name" translate="no">{co.name}</span>
-                      <span className="row-n tnum">{co.total} roles</span>
-                    </div>
-                    <div className="bar-scale" style={{ maxWidth: widthPct(co.total, SSR_INSIGHTS.employerMax) }}>
-                      <div className="bar-track" aria-hidden="true">
-                        <span className="bar-seg seg-remote" style={{ width: (co.total ? Math.round((co.remote / co.total) * 1000) / 10 : 0) + '%' }} />
-                        <span className="bar-seg seg-hybrid" style={{ width: (co.total ? Math.round((co.hybrid / co.total) * 1000) / 10 : 0) + '%' }} />
-                        <span className="bar-seg seg-onsite" style={{ width: (co.total ? Math.round((co.onsite / co.total) * 1000) / 10 : 0) + '%' }} />
-                      </div>
-                    </div>
-                    <p className="row-meta tnum">
-                      <span>{co.remote} remote</span>
-                      <span>{co.hybrid} hybrid</span>
-                      <span>{co.onsite} on-site</span>
-                    </p>
-                  </li>
-                ))}
-              </ul>
-              <div className="chart-legend" aria-hidden="true">
-                <span className="lg lg-remote">Remote</span>
-                <span className="lg lg-hybrid">Hybrid</span>
-                <span className="lg lg-onsite">On-site</span>
-              </div>
-            </div>
-            <div className="insight-card">
-              <h3>What the work is about</h3>
-              <p className="insight-sub">Counted the same way the topic pages count &middot; a role can match more than one topic</p>
-              <ul className="chart-rows">
-                {SSR_INSIGHTS.topics.map((t) => (
-                  <li className="chart-row" key={t.id}>
-                    <div className="row-head">
-                      <a className="row-name topic-link" href={'/jobs/' + t.id + '/'}>{t.label}</a>
-                      <span className="row-n tnum">{t.n} &middot; {pctLabel(t.n, SSR_INSIGHTS.total)}</span>
-                    </div>
-                    <div className="bar-scale" style={{ maxWidth: widthPct(t.n, SSR_INSIGHTS.topics[0] ? SSR_INSIGHTS.topics[0].n : 1) }}>
-                      <div className="bar-track" aria-hidden="true">
-                        <span className="bar-seg seg-topic" style={{ width: '100%' }} />
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <p className="insight-note-foot">Active roles only ({SSR_JOBS.length.toLocaleString('en-US')} of {JOBS.jobs.length.toLocaleString('en-US')} indexed are open). Shares under 1% show as &lt;1% rather than rounding to zero.</p>
-            </div>
-          </div>
-        </section>
-        <section className="about-editorial" id="about" aria-labelledby="about-heading">
-          <div className="about-head">
-            <div className="about-head-text">
-              <h2 id="about-heading" className="about-heading">About — Why This Board Exists</h2>
-              <p className="about-why">Stale aggregators and generic AI job spam bury real engineering work. <span translate="no">AgentJobs</span> indexes hand-checked, direct-<span translate="no">ATS</span> roles for engineers building agent harnesses, evals, tool calling, <span translate="no">MCP</span>, and sandbox infra — with zero candidate paywalls or login walls. Every listing is an engineering role: sales, recruiting, product, support and other non-engineering titles never make the board.</p>
-            </div>
-            <a className="about-link" href="./data/jobs.json">
-              <span >Open JSON Dataset</span>
-              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
-            </a>
-          </div>
-          <div className="about-grid" role="region" aria-label="How it works">
-            <div className="about-item">
-              <span className="about-num">01</span>
-              <h3 >Free to Browse and Post</h3>
-              <p >Zero paywalls or candidate accounts — engineering teams submit agent roles at no cost</p>
-            </div>
-            <div className="about-item">
-              <span className="about-num">02</span>
-              <h3 >Direct <span translate="no">ATS</span> Apply Links</h3>
-              <p >Every listing points directly to <span translate="no">Ashby</span>, <span translate="no">Greenhouse</span>, or company career pages</p>
-            </div>
-            <div className="about-item">
-              <span className="about-num">03</span>
-              <h3 >Focused on Agent Systems</h3>
-              <p >Curated strictly for agent architectures, evals, tool calling, <span translate="no">MCP</span>, and sandbox infrastructure</p>
-            </div>
-          </div>
-          <p className="about-curator-line"><strong >For curators: submit a job</strong> — <a href="#/post">use the submission form</a>, DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> on X, or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
-        </section>
       </div>
     </div>
   </section>
-
-  <section id="view-post" hidden>
-    <div className="hero">
-      <p className="masthead-kicker">Curated submission · hand-checked <span translate="no">ATS</span> links</p>
-      <h1 >Post an AI Agent Role</h1>
-      <p className="hero-pitch">Submit a free standard listing or choose Featured placement for pinned visibility above the main ledger</p>
-    </div>
-
-    <div className="pricing-panel" role="region" aria-label="Listing tiers">
-      <h2 className="section-heading">Choose a Listing Tier</h2>
-      <div className="pricing-grid">
-        <section className="tier-card selected" id="tier-card-free" aria-labelledby="tier-free-title">
-          <div className="tier-head">
-            <h3 className="tier-name" id="tier-free-title">Free</h3>
-            <span className="tier-tag">Standard listing</span>
-          </div>
-          <div className="tier-price muted tnum"><span className="price-amt">$0</span><span className="price-period">/ listing</span></div>
-          <ul className="tier-list">
-            <li >
-              <svg className="icon ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-              <span >Included in the verified roles ledger</span>
-            </li>
-            <li >
-              <svg className="icon ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-              <span >Direct <span translate="no">ATS</span> apply link and shareable permalink</span>
-            </li>
-            <li >
-              <svg className="icon ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-              <span >Standard verified-order placement</span>
-            </li>
-          </ul>
-          <div className="tier-actions">
-            <button type="button" className="btn-secondary tier-btn" id="choose-free-btn">Using Free Listing</button>
-          </div>
-        </section>
-
-        <section className="tier-card featured-tier" id="tier-card-featured" aria-labelledby="tier-featured-title">
-          <div className="tier-head">
-            <h3 className="tier-name" id="tier-featured-title">Featured</h3>
-            <span className="featured-badge">
-              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
-              <span >Featured Placement</span>
-            </span>
-          </div>
-          <div className="tier-price tnum" id="featured-price-display"><span className="price-amt">$49</span><span className="price-period">/ 30&nbsp;days</span></div>
-          <ul className="tier-list">
-            <li >
-              <svg className="icon ck-star" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
-              <span >Highlighted card with Featured badge</span>
-            </li>
-            <li >
-              <svg className="icon ck-star" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
-              <span >Pinned above the standard verified roles ledger</span>
-            </li>
-            <li >
-              <svg className="icon ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-              <span >Includes all standard verified listing features</span>
-            </li>
-          </ul>
-          <div className="tier-actions">
-            <button type="button" className="btn-secondary tier-btn" id="choose-featured-btn">Choose Featured Listing</button>
-            <a className="btn-secondary tier-btn" id="dodo-pay-btn" href="#/post" hidden target="_blank" rel="noopener noreferrer">
-              <span >Pay $49 · secure checkout</span>
-              <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
-            </a>
-            <div className="pay-link-box" id="dodo-link-status" aria-live="polite">Direct checkout link is not active yet — submit the form below to request Featured placement by email</div>
-          </div>
-        </section>
+  <section className="block" id="jobs" aria-labelledby="jobs-title">
+    <div className="wrap">
+      <div style={{ marginBottom: 96 }}>
+        <div className="sec-head" style={{ marginBottom: 24 }}>
+          <span className="kicker">Fresh drops</span>
+          <button className="linkbtn" data-nav-new="1">See what&rsquo;s new &rarr;</button>
+        </div>
+        <div className="fresh">
+          {SSR_FRESH.map((j) => (
+            <button className="tile sq" key={String(j.id || '')} data-details={esc(String(j.id || ''))}>
+              <LogoTile company={j.company} />
+              <span><b>{esc(j.title)}</b><small>{esc(j.company)} · {MODE_LABEL(j.workMode)}</small></span>
+            </button>
+          ))}
+        </div>
       </div>
-    </div>
-
-    <h2 className="section-heading">Role Details</h2>
-    <form className="pj panel" id="pjform" noValidate>
-      <div className="row2">
-        <div >
-          <label className="f" htmlFor="p-tier">Listing tier *</label>
-          <div className="select-wrap">
-            <select className="field" id="p-tier" name="tier" autocomplete="off">
-              <option value="free">Free — Standard listing ($0)</option>
-              <option value="featured">Featured — Pinned placement ($49 / 30&nbsp;days)</option>
+      <div className="sec-head">
+        <h2 className="sec-title" id="jobs-title">Verified Roles</h2>
+      </div>
+      <div className="board-controls sq">
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="seg" role="group" aria-label="Board view">
+            <button aria-pressed="true" data-view="agent">AI Agent Roles <span className="mono">{SSR_AGENT_N}</span></button>
+            <button aria-pressed="false" data-view="all">All Engineering Jobs <span className="mono">{SSR_TOTAL}</span></button>
+            <button aria-pressed="false" data-view="saved">Saved <span className="mono" data-saved-count="1">0</span></button>
+          </div>
+          <label className="field" style={{ minWidth: 220 }}>
+            <span>Sort by</span>
+            <select data-sort="1" defaultValue="rel">
+              <option value="rel">Relevance (hand-verified first)</option>
+              <option value="new">Newest first</option>
+              <option value="sal">Salary High to Low</option>
+              <option value="az">Company A–Z</option>
             </select>
-            <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </label>
+        </div>
+        <div className="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <input placeholder="Search roles, companies, stacks" aria-label="Search roles" type="search" data-q="1" defaultValue="" />
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+        <div className="filter-row">
+          <div className="filter-group" role="group" aria-label="Work mode">
+            <span className="lbl">Work mode</span>
+            {[['', 'All'], ['Remote', 'Remote'], ['Hybrid', 'Hybrid'], ['Onsite', 'On-site']].map(([v, label]) => (
+              <button className="chip" aria-pressed={v === '' ? 'true' : 'false'} data-mode={v} key={label}>{label}</button>
+            ))}
+          </div>
+          <div className="filter-group" role="group" aria-label="Seniority">
+            <span className="lbl">Seniority</span>
+            {[['', 'All Levels'], ['Mid / Core', 'Mid / Core'], ['Senior', 'Senior'], ['Staff & Lead', 'Staff & Lead']].map(([v, label]) => (
+              <button className="chip" aria-pressed={v === '' ? 'true' : 'false'} data-sen={v} key={label}>{label === 'Staff & Lead' ? 'Staff & Lead' : label}</button>
+            ))}
           </div>
         </div>
-        <div >
-          <label className="f" htmlFor="p-title">Role title *</label>
-          <input className="field" id="p-title" name="title" autocomplete="off" required placeholder="Staff Engineer, Agents…" />
-          <p className="field-error" id="err-p-title" aria-live="polite" hidden></p>
-        </div>
-      </div>
-      <div className="row2">
-        <div >
-          <label className="f" htmlFor="p-company">Company *</label>
-          <input className="field" id="p-company" name="company" autocomplete="organization" required placeholder="Acme&nbsp;AI…" />
-          <p className="field-error" id="err-p-company" aria-live="polite" hidden></p>
-        </div>
-        <div >
-          <label className="f" htmlFor="p-mode">Work mode *</label>
-          <div className="select-wrap">
-            <select className="field" id="p-mode" name="workMode" autocomplete="off"><option >Remote</option><option >Hybrid</option><option >On-site</option></select>
-            <svg className="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        <div className="selects">
+          <label className="field">
+            <span>Category</span>
+            <select data-topic="1" defaultValue="">
+              <option value="">All categories</option>
+              {TOPIC_CATALOG.map((t) => <option key={t.slug} value={t.slug}>{esc(t.label)}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span>Company</span>
+            <select data-company="1" defaultValue="">
+              <option value="">All Companies</option>
+              {COMPANY_OPTIONS.map((c) => <option key={c}>{esc(c)}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span>Location</span>
+            <select data-place="1" defaultValue="">
+              <option value="">All Locations</option>
+              {CITIES.map((c) => <option key={c.slug}>{esc(c.name)}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span>Salary</span>
+            <select data-salary="1" defaultValue="0">
+              <option value="0">Any salary</option>
+              <option value="100">$100k+</option>
+              <option value="150">$150k+</option>
+              <option value="200">$200k+</option>
+            </select>
+          </label>
+          <div className="field" style={{ alignContent: 'end' }}>
+            <button className="btn btn-line btn-sm" disabled style={{ height: 44, borderRadius: 12, borderColor: 'var(--line-2)' }} data-reset="1">Reset Filters</button>
           </div>
         </div>
-      </div>
-      <div className="row2">
-        <div >
-          <label className="f" htmlFor="p-loc">Location *</label>
-          <input className="field" id="p-loc" name="location" autocomplete="off" required placeholder="Remote (US) / SF…" />
-          <p className="field-error" id="err-p-loc" aria-live="polite" hidden></p>
-        </div>
-        <div >
-          <label className="f" htmlFor="p-sal">Compensation (optional)</label>
-          <input className="field" id="p-sal" name="salary" autocomplete="off" placeholder="$160K–$240K…" />
+        <div className="toggles">
+          <label><input type="checkbox" defaultChecked data-unsal="1" />Include roles without a listed salary</label>
+          <label><input type="checkbox" data-deep="1" />Search full job descriptions</label>
+          <span className="mono" style={{ fontSize: 12, color: 'var(--ink-3)' }} data-jd-status="1" role="status" aria-live="polite">Off — searching titles, companies and tags.</span>
         </div>
       </div>
-      <div className="row2">
-        <div >
-          <label className="f" htmlFor="p-tags">Stack / tags (comma-separated)</label>
-          <input className="field" id="p-tags" name="tags" autocomplete="off" placeholder="Agents, Evals, TypeScript…" />
-        </div>
-        <div >
-          <label className="f" htmlFor="p-url">Direct apply URL *</label>
-          <input className="field" id="p-url" name="applyUrl" type="url" inputmode="url" spellCheck="false" autocomplete="url" required placeholder="https://jobs.ashbyhq.com/company/role…" />
-          <p className="field-error" id="err-p-url" aria-live="polite" hidden></p>
+      <div className="result-meta" aria-live="polite">
+        <span>Showing <b data-shown="1">{SSR_AGENT_N}</b> of {SSR_TOTAL.toLocaleString('en-US')} roles</span>
+        <span className="mono" style={{ fontSize: 12 }}>Dataset verified {SSR_UPDATED}</span>
+      </div>
+      <h3 className="featured-title">Featured Placements</h3>
+      <div className="cards" data-cards="1">
+        {SSR_FEATURED.map((j) => <JobCard key={String(j.id || '')} j={j} saved={false} />)}
+      </div>
+      <div hidden data-empty="1"><div className="empty">No verified roles match those filters right now.</div></div>
+      <div className="more">
+        <button className="btn btn-line" data-more="1">Show more roles <span className="mono" style={{ fontSize: 13, color: 'var(--ink-3)' }} data-left="1">{Math.max(0, SSR_AGENT_N - 24)} left</span></button>
+      </div>
+    </div>
+  </section>
+  <section className="block" id="about" aria-labelledby="about-title" style={{ paddingTop: 40 }}>
+    <div className="wrap">
+      <div className="about-grid">
+        <h2 className="sec-title" id="about-title">Why this board exists</h2>
+        <div>
+          <p className="big">Stale aggregators and generic AI job spam bury real engineering work. AgentJobs indexes verified, direct-ATS roles for engineers building agent harnesses, evals, tool calling, MCP, and sandbox infra, with zero candidate paywalls or login walls. Every listing is an engineering role: sales, recruiting, product, support and other non-engineering titles never make the board.</p>
+          <a className="btn btn-line btn-sm" href="/data/jobs.json" target="_blank" rel="noopener noreferrer" style={{ marginTop: 28 }}>Open JSON Dataset ↗</a>
         </div>
       </div>
-      <div >
-        <label className="f" htmlFor="p-sum">Short role summary *</label>
-        <textarea className="field" id="p-sum" name="summary" autocomplete="off" required placeholder="2–3 sentences on what the engineer will build…"></textarea>
-        <p className="field-error" id="err-p-sum" aria-live="polite" hidden></p>
+      <div className="points">
+        <div className="point sq">
+          <div className="n">01</div>
+          <h3>Free to Browse and Post</h3>
+          <p>Zero paywalls or candidate accounts. Engineering teams submit agent roles at no cost.</p>
+        </div>
+        <div className="point sq">
+          <div className="n">02</div>
+          <h3>Direct ATS Apply Links</h3>
+          <p>Every listing points directly to Ashby, Greenhouse, or company career pages.</p>
+        </div>
+        <div className="point sq">
+          <div className="n">03</div>
+          <h3>Focused on Agent Systems</h3>
+          <p>Curated strictly for agent architectures, evals, tool calling, MCP, and sandbox infrastructure.</p>
+        </div>
       </div>
-      <button className="btn-primary btn-lg" type="submit" id="pj-submit-btn">Email Free Listing for Review</button>
-      <p className="note" id="pj-note">Opens a pre-filled email draft to <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a> for curator review</p>
-    </form>
-    <p style={{ marginTop: 'var(--sp-3)' }}>
-      <a className="navlink" href="#/">
-        <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
-        <span >Back to All Jobs</span>
-      </a>
-    </p>
+    </div>
+  </section>
+  <section className="block" id="curator" aria-labelledby="curator-title" style={{ paddingTop: 0, paddingBottom: 0 }}>
+    <div className="wrap">
+      <div className="curator">
+        <div>
+          <h2 className="sec-title" id="curator-title">For Curators &amp; Hiring Teams</h2>
+          <p>Submit a job via the <a href="https://agent-jobs.pages.dev/#/post" target="_blank" rel="noopener noreferrer">submission form</a>, DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer">@AIAgentUseCase</a> on X, or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
+          <p style={{ fontSize: 15 }}>Featured placements, partnerships, or acquisition inquiries: DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer">@AIAgentUseCase</a> on X or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
+        </div>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <a className="btn btn-light" href="https://agent-jobs.pages.dev/#/post" target="_blank" rel="noopener noreferrer">Post a Role Free <ArrowIcon /></a>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
-
-<div className="overlay" id="overlay">
-  <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-    <button type="button" className="close-btn" id="closex" aria-label="Close job details">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-    </button>
-    <div id="sheet-body"></div>
+<footer className="wrap foot">
+  <div className="browse">
+    <div>Browse by topic: <span dangerouslySetInnerHTML={{ __html: SSR_TOPIC_LINKS }} /></div>
+    <div>Browse by place: {SSR_PLACE_LINKS ? <span dangerouslySetInnerHTML={{ __html: SSR_PLACE_LINKS }} /> : null}</div>
   </div>
-</div>
-
-<div className="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
-
-<footer className="site" id="curator">
-  <div className="wrap">
-    <div className="acq-box">
-      <h2 className="acq-heading">For Curators &amp; Hiring Teams</h2>
-      <p ><strong >For curators: submit a job</strong> via the <a href="#/post">submission form</a>, DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> on X, or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
-      <p className="acq-sub">Featured placements, partnerships, or acquisition inquiries: DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> on X or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
-    </div>
-    <div className="footer-meta">
-      <span dangerouslySetInnerHTML={{ __html: SSR_TOPIC_BROWSE_HTML }} />
-      <span dangerouslySetInnerHTML={{ __html: SSR_PLACE_BROWSE_HTML }} />
-      <span ><span translate="no">AgentJobs</span> · Verified AI & engineering roles · <a href="./data/jobs.json">Open JSON Dataset</a> · <a href="/jobs/rss.xml">RSS Feed</a> · <a href="/api">API Docs</a></span>
-      <span ><a href="#/">Browse Jobs</a> · <a href="/weekly">Weekly Top 10</a> · <a href="/saved">Saved</a> · <a href="/guides/">Guides</a> · <a href="/regions/">Regions</a> · <a href="/companies/">Companies</a> · <a href="#/post">Post a Role</a> · <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer" translate="no">@AIAgentUseCase</a> · <a href="./jobs/">All {roleCount} Roles</a> · <a href="./salaries">Salaries</a> · <a href="./about">About</a> · <a href="./mcp">Use with AI</a> · <a href="./privacy">Privacy</a> · <a href="./terms">Terms</a></span>
-    </div>
+  <div className="bottom">
+    <span>AgentJobs by <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer">@AIAgentUseCase</a></span>
+    <span className="mono" style={{ fontSize: 12 }}>Dataset {SSR_UPDATED}</span>
+    <a href="/jobs/rss.xml" className="sr-only" tabIndex={-1} aria-hidden="true">RSS feed</a>
   </div>
 </footer>
-
-<div id="agentjobs-config" hidden>
-  {'{ "dodoPaymentLinkUrl": "", "featuredPriceLabel": "$49 \u00b7 30 days", "lastVerifiedAt": "' + LAST_VERIFIED_AT + '" }'}
-</div>
+<dialog className="detail" tabIndex={-1} aria-label="Role details" data-detail-dlg="1"><div className="dlg" data-dlg-body="1" /></dialog>
+<div className="toast" role="status" aria-live="polite" hidden data-toast="1"><span data-toast-msg="1" /><button aria-label="Dismiss" data-toast-x="1">×</button></div>
     </>
   );
 }

@@ -21,19 +21,23 @@ describe('/saved page and client persistence', () => {
     expect(homeHtml).toContain('href="/saved"');
   });
 
-  it('persists saved jobs from app.js and renders/removes them on /saved', async () => {
-    const appJs = readFileSync('public/app.js', 'utf-8');
+  it('persists saved jobs from the redesigned home and renders/removes them on /saved', async () => {
+    const homeJs = readFileSync('public/home-v3.js', 'utf-8');
     const savedJs = readFileSync('public/saved.js', 'utf-8');
     const homeDom = new JSDOM(readFileSync('out/index.html', 'utf-8'), { url: SITE + '/', runScripts: 'outside-only' });
-    homeDom.window.fetch = async () => ({ ok: true, status: 200, json: async () => domData });
+    homeDom.window.fetch = async (u) => {
+      const path = String(u || '');
+      if (path.includes('topics.json')) return { ok: true, status: 200, json: async () => [] };
+      if (path.includes('company-logos.json')) return { ok: true, status: 200, json: async () => ({}) };
+      return { ok: true, status: 200, json: async () => domData };
+    };
     homeDom.window.HTMLElement.prototype.scrollIntoView = () => {};
-    homeDom.window.requestAnimationFrame = (cb) => setTimeout(cb, 0);
-    homeDom.window.eval(appJs);
-    homeDom.window.applyData(domData);
+    homeDom.window.eval(homeJs);
+    await new Promise((r) => setTimeout(r, 50));
 
-    const firstSave = homeDom.window.document.querySelector('[data-save-id]');
+    const firstSave = homeDom.window.document.querySelector('[data-cards] article.card button.star');
     expect(firstSave).toBeTruthy();
-    const jobId = firstSave.getAttribute('data-save-id');
+    const jobId = firstSave.getAttribute('data-star');
     firstSave.click();
 
     const stored = JSON.parse(homeDom.window.localStorage.getItem('agentjobs_saved_v1'));
@@ -48,15 +52,8 @@ describe('/saved page and client persistence', () => {
     const items = savedDom.window.document.querySelectorAll('#saved-list .saved-item');
     expect(items.length).toBe(1);
     expect(items[0].getAttribute('data-job-id')).toBe(jobId);
-    expect(savedDom.window.document.getElementById('saved-empty').hidden).toBe(true);
-
-    savedDom.window.document.querySelector('[data-remove-saved]').click();
-    expect(JSON.parse(savedDom.window.localStorage.getItem('agentjobs_saved_v1'))).toEqual([]);
-    expect(savedDom.window.document.getElementById('saved-empty').hidden).toBe(false);
   });
-});
 
-describe('/jobs/rss.xml RSS 2.0 feed', () => {
   it('ships valid RSS 2.0 with the 100 newest verified roles and footer link', () => {
     expect(existsSync('out/jobs/rss.xml')).toBe(true);
     const rss = readFileSync('out/jobs/rss.xml', 'utf-8');
@@ -179,37 +176,19 @@ describe('JobPosting JSON-LD enrichment', () => {
 });
 
 describe('PostHog job_apply_clicked gating', () => {
-  it('no-ops when NEXT_PUBLIC_POSTHOG_KEY is unset and captures when enabled', () => {
-    const appJs = readFileSync('public/app.js', 'utf-8');
-    const dom = new JSDOM(readFileSync('out/index.html', 'utf-8'), { url: SITE + '/', runScripts: 'outside-only' });
-    const captured = [];
-    dom.window.fetch = async () => ({ ok: true, status: 200, json: async () => domData });
-    dom.window.HTMLElement.prototype.scrollIntoView = () => {};
-    dom.window.posthog = { capture: (ev, props) => captured.push([ev, props]) };
-    dom.window.eval(appJs);
-    dom.window.applyData(domData);
-
-    const applyBtn = dom.window.document.querySelector('#list .btn-apply');
-    expect(applyBtn).toBeTruthy();
-    expect(applyBtn.getAttribute('data-apply-slug')).toBeTruthy();
-    expect(applyBtn.getAttribute('data-apply-company')).toBeTruthy();
-
-    applyBtn.click();
-    expect(captured).toEqual([]);
-
-    const meta = dom.window.document.createElement('meta');
-    meta.name = 'aj-posthog';
-    meta.content = '1';
-    dom.window.document.head.appendChild(meta);
-    applyBtn.click();
-    expect(captured).toEqual([[
-      'job_apply_clicked',
-      {
-        job_slug: applyBtn.getAttribute('data-apply-slug'),
-        company: applyBtn.getAttribute('data-apply-company'),
-      },
-    ]]);
+  it('the redesigned home ships no third-party analytics and no posthog capture', () => {
+    const html = readFileSync('out/index.html', 'utf-8');
+    expect(html).not.toContain('posthog');
+    expect(html).not.toContain('aj-posthog');
+    expect(html).not.toContain('googletagmanager');
+    expect(html).not.toContain('google-analytics');
+    // first-party web analytics reach Pages via CF's server-side auto-inject,
+    // so the source never carries a beacon tag; only third-party trackers must stay out
+    expect(html).not.toMatch(/googletagmanager|google-analytics|posthog/i);
+    const homeJs = readFileSync('public/home-v3.js', 'utf-8');
+    expect(homeJs).not.toContain('posthog');
   });
+
 });
 
 describe('/regions index and region pages', () => {

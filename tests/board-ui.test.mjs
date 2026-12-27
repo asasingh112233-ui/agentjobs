@@ -3,44 +3,50 @@ import { JSDOM } from 'jsdom';
 import { expect, it } from 'vitest';
 
 const html = readFileSync('out/index.html', 'utf8');
-const app = readFileSync('out/app.js', 'utf8');
+const app = readFileSync('public/home-v3.js', 'utf8');
 const data = JSON.parse(readFileSync('out/data/jobs.json', 'utf8'));
 
-// Exercise the shipped script, including the discovery filters added at export.
+// The redesigned home server-renders its first cards, so the board is usable
+// before any script or fetch resolves. These tests exercise the shipped
+// script across both reduced-motion settings.
 it.each([true, false])('keeps the board usable while counts load (reduced motion %s)', async (reduce) => {
   const { window } = new JSDOM(html, {
-    url: 'https://agent-jobs.pages.dev/#/?view=all',
+    url: 'https://agent-jobs.pages.dev/',
     runScripts: 'outside-only',
     pretendToBeVisual: true,
   });
   const { document } = window;
-  const jobs = data.jobs.slice(0, 3).map((job, i) => ({ ...job, featured: i === 0 }));
-  const list = document.querySelector('#list');
+  const jobs = data.jobs.filter((j) => j.status !== 'closed').slice(0, 30).map((job, i) => ({ ...job, featured: i === 0 }));
+  const cards = document.querySelector('[data-cards]');
   try {
     window.matchMedia = (query) => ({ matches: reduce && query.includes('reduced-motion') });
     window.scrollTo = () => {};
-    window.fetch = async () => ({ ok: true, json: async () => ({ ...data, jobs }) });
+    window.HTMLElement.prototype.scrollIntoView = () => {};
+    window.fetch = async (url) => {
+      const u = String(url || '');
+      if (u.includes('company-logos.json')) return { ok: true, status: 200, json: async () => ({}) };
+      if (u.includes('topics.json')) return { ok: true, status: 200, json: async () => [] };
+      return { ok: true, status: 200, json: async () => ({ ...data, jobs }) };
+    };
+
+    // Before any script runs, SSR cards are already on the page with real links.
+    const ssrCards = cards.querySelectorAll('article.card');
+    expect(ssrCards.length).toBeGreaterThan(0);
+    const applyLink = ssrCards[0].querySelector('a[target="_blank"]');
+    expect(applyLink && /^https?:\/\//.test(applyLink.getAttribute('href') || '')).toBe(true);
+
     window.eval(app);
-    expect(list.getAttribute('aria-busy')).toBe('true');
-    expect(list.querySelector('.job-link').getAttribute('href')).toMatch(/^\/jobs\//);
-    expect(document.querySelectorAll('.pcnt:empty')).toHaveLength(8);
+    await new Promise((resolve) => setTimeout(resolve, 30));
 
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(list.getAttribute('aria-busy')).toBe('false');
-    expect(document.querySelectorAll('.pcnt:empty')).toHaveLength(0);
-    expect(document.querySelector('#stat-roles').textContent).toBe(String(jobs.length));
-    expect(Boolean(document.querySelector('#stat-roles .count-roll'))).toBe(!reduce);
-    expect(document.querySelectorAll('.featured-card .border-trail[aria-hidden="true"]')).toHaveLength(1);
-    expect(list.querySelectorAll('.ledger-row')).toHaveLength(jobs.length - 1);
-
-    expect(document.querySelectorAll('.top-nav a[href="/jobs/remote/"]')).toHaveLength(1);
-    expect(document.querySelectorAll('#fcategory')).toHaveLength(1);
-    const category = document.querySelector('#fcategory');
-    category.selectedIndex = 1;
-    category.dispatchEvent(new window.Event('change'));
-    expect(window.location.hash).toContain('category=' + category.value);
-    document.querySelector('#clear').click();
-    expect(category.value).toBe('');
+    // Once data lands, the client renders from the payload and the count line updates.
+    const hydrated = cards.querySelectorAll('article.card');
+    expect(hydrated.length).toBeGreaterThan(0);
+    expect(hydrated[0].getAttribute('data-id')).toBeTruthy();
+    expect(hydrated[0].querySelector('a[target="_blank"]').getAttribute('href')).toMatch(/^https?:\/\//);
+    const shownEl = document.querySelector('[data-shown]');
+    expect(shownEl && shownEl.textContent).toBeTruthy();
+    expect(hydrated[0].querySelector('.co').textContent.length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('[data-nav-saved]')).toHaveLength(1);
   } finally {
     window.close();
   }

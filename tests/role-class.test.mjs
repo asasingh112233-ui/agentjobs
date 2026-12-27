@@ -13,10 +13,12 @@ function canonBlock(text) {
 }
 
 describe('role classification (shared canonical block)', () => {
-  it('is byte-identical in lib/ and in public/app.js (no drift)', () => {
+  it('is byte-identical in lib/, public/app.js and public/home-v3.js (no drift)', () => {
     const lib = canonBlock(readFileSync('lib/role-class.mjs', 'utf-8'));
     const app = canonBlock(readFileSync('public/app.js', 'utf-8'));
     expect(app).toBe(lib);
+    const home = canonBlock(readFileSync('public/home-v3.js', 'utf-8'));
+    expect(home).toBe(lib);
   });
 
   it('uses the same seed cutoff the shipped sourceSummary is built from', () => {
@@ -108,28 +110,33 @@ describe('shipped homepage (when built)', () => {
   const home = hasBuild ? readFileSync('out/index.html', 'utf-8') : '';
 
   itBuilt('defaults to the AI-agent view with a reversible toggle', () => {
-    expect(home).toContain('id="view-pills"');
-    expect(home).toMatch(/data-view="agent" aria-pressed="true"/);
-    expect(home).toMatch(/data-view="all" aria-pressed="false"/);
+    expect(home).toContain('role="group" aria-label="Board view"');
+    expect(home).toMatch(/aria-pressed="true"[^>]*data-view="agent"|data-view="agent"[^>]*aria-pressed="true"/);
+    expect(home).toMatch(/aria-pressed="false"[^>]*data-view="all"|data-view="all"[^>]*aria-pressed="false"/);
     expect(home).toContain('All Engineering Jobs');
   });
 
   itBuilt('shows the default view count, not the full count, in the result line', () => {
     const agentN = jobs.filter(ajIsAgentRole).length;
-    expect(home).toContain(`Showing <strong class="tnum">${agentN}</strong> of <strong class="tnum">${jobs.length}</strong>`);
+    expect(home).toContain(`<b data-shown="1">${agentN}</b>`);
+    expect(home).not.toContain(`<b data-shown="1">${jobs.length}</b>`);
   });
 
-  itBuilt('badges exactly the hand-verified seed roles in the no-JS ledger', () => {
-    const badges = home.match(/class="hv-badge"/g) || [];
-    expect(badges.length).toBe(jobs.filter(ajIsHandVerified).length);
-  });
-
-  itBuilt('renders the no-JS ledger ranked with the hand-verified seed first', () => {
-    const ledger = home.slice(home.indexOf('id="list"'));
-    const ids = [...ledger.matchAll(/\/jobs\/([a-z0-9-]+)"/g)].map((m) => m[1]);
-    const first48 = ids.slice(0, jobs.filter(ajIsHandVerified).length);
+  itBuilt('badges the no-JS featured cards, which are all hand-verified seed roles', () => {
+    const badges = home.match(/class="badge"/g) || [];
+    expect(badges.length).toBe(24);
+    const cards = home.slice(home.indexOf('data-cards'));
+    const ids = [...cards.matchAll(/data-id="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids.length).toBe(24);
     const hvIds = new Set(jobs.filter(ajIsHandVerified).map((j) => j.id));
-    expect(first48.every((id) => hvIds.has(id)), 'first rows are all hand-verified').toBe(true);
+    expect(ids.every((id) => hvIds.has(id)), 'every featured card is a hand-verified seed').toBe(true);
+  });
+
+  itBuilt('renders the no-JS featured set ranked with the hand-verified seed first', () => {
+    const cards = home.slice(home.indexOf('data-cards'));
+    const ids = [...cards.matchAll(/data-id="([^"]+)"/g)].map((m) => m[1]);
+    const hvIds = new Set(jobs.filter(ajIsHandVerified).map((j) => j.id));
+    expect(hvIds.has(ids[0]), 'first featured card is hand-verified').toBe(true);
   });
 
   itBuilt('keeps the reversible filter wording and sort labels truthful', () => {

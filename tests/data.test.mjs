@@ -48,15 +48,15 @@ describe('dataset integrity (what ships)', () => {
       const dates = [j.expiresAt, j.closedAt].filter(Boolean);
       return !dates.some((d) => d.slice(0, 10) < new Date().toISOString().slice(0, 10));
     });
-    const want = {
-      'stat-roles': String(live.length),
-      'stat-companies': String(new Set(live.map((j) => j.company)).size),
-      'stat-remote': String(live.filter((j) => j.workMode === 'Remote').length),
-    };
-    for (const [id, value] of Object.entries(want)) {
-      const m = home.match(new RegExp(`id="${id}"[^>]*>([^<]*)<`));
-      expect(m && m[1], id).toBe(value);
-    }
+    const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const nums = home.slice(home.indexOf('stat-nums'), home.indexOf('live mono'));
+    const got = [...nums.matchAll(/<b>([\d,]+)<\/b><span>([^<]+)<\/span>/g)].map((m) => [m[2], Number(m[1].replace(/,/g, ''))]);
+    expect(Object.fromEntries(got)).toEqual({
+      'open roles': live.length,
+      companies: new Set(live.map((j) => j.company)).size,
+      remote: live.filter((j) => (j.workMode || '').toLowerCase().replace(/[^a-z]/g, '') === 'remote').length,
+    });
+    expect(home).toContain(fmt(live.length));
   });
 
   it('keeps llms.txt counts in lockstep with the dataset', () => {

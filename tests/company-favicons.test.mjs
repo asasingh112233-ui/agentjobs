@@ -53,109 +53,52 @@ describe('company favicons: cached 64px PNGs, ~16px mark, letter-avatar fallback
     expect(html).not.toContain('google.com/s2');
   });
 
-  it('server-renders the 16px icon (64px source for 2x) beside company names on fresh cards and ledger rows', () => {
+  it('home logo tiles server-render from the own-origin logo manifest, with initials fallback text underneath', () => {
     const doc = new JSDOM(readFileSync('out/index.html', 'utf-8')).window.document;
-    const fresh = [...doc.querySelectorAll('a.fresh-card')];
-    expect(fresh.length).toBeGreaterThan(0);
-    for (const card of fresh) {
-      const fav = card.querySelector('.fresh-co .co-fav');
-      expect(fav, 'fresh card favicon').toBeTruthy();
-      const img = fav.querySelector('img.co-fav-img');
-      expect(img.getAttribute('src')).toMatch(/^\/favicons\/[a-z0-9-]+\.png$/);
-      expect(img.getAttribute('width')).toBe('16');
-      expect(img.getAttribute('height')).toBe('16');
-      expect(img.getAttribute('alt')).toBe('');
-      expect(img.getAttribute('loading')).toBe('lazy');
-      expect(img.getAttribute('decoding')).toBe('async');
-      expect(existsSync('out' + img.getAttribute('src'))).toBe(true);
-      expect(fav.querySelector('.co-tile.co-tile-sm')?.textContent.length).toBeGreaterThan(0);
-      expect(card.querySelector('.fresh-co-text')?.textContent).toContain('·');
-    }
-    const rows = [...doc.querySelectorAll('#list article.ledger-row')];
-    expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) {
-      const line = row.querySelector('.ledger-company-line');
-      const fav = line.querySelector('.co-fav');
-      const name = line.querySelector('.co-name');
-      expect(fav, 'ledger row favicon').toBeTruthy();
-      expect(fav.compareDocumentPosition(name) & doc.defaultView.Node.DOCUMENT_POSITION_FOLLOWING, 'favicon before company name').toBeTruthy();
-      const img = fav.querySelector('img.co-fav-img');
-      const slug = companySlug(name.textContent);
-      expect(img.getAttribute('src')).toBe(`/favicons/${slug}.png`);
-      expect(img.getAttribute('width')).toBe('16');
-      expect(img.getAttribute('height')).toBe('16');
-      expect(fav.querySelector('.co-tile.co-tile-sm')?.textContent).toBe(initialsOf(name.textContent));
+    const tiles = [...doc.querySelectorAll('.cards article.card .logo')];
+    expect(tiles.length).toBeGreaterThan(0);
+    for (const tile of tiles) {
+      expect(tile.getAttribute('aria-hidden')).toBe('true');
+      expect(tile.textContent.length).toBeGreaterThan(0);
+      const img = tile.querySelector('img');
+      if (img) {
+        // both /logos/*.svg and /favicons/*.png are own-origin marks from the
+        // generated manifest; external hosts never appear
+        expect(img.getAttribute('src')).toMatch(/^\/(logos|favicons)\/[a-z0-9-]+\.(svg|png)$/);
+        expect(img.getAttribute('alt')).toBe('');
+        expect(img.getAttribute('loading')).toBe('lazy');
+        expect(existsSync('out' + img.getAttribute('src'))).toBe(true);
+      }
     }
   });
 
-  it('gives the small mark 16px display sizing, 2x-ready source and a CSS fallback state', () => {
-    expect(homeCss).toMatch(/\.co-fav\s*\{[^}]*width:\s*16px[^}]*height:\s*16px/);
-    expect(homeCss).toMatch(/\.co-fav-img\s*\{[^}]*width:\s*16px[^}]*height:\s*16px/);
-    expect(homeCss).toMatch(/\.co-fav\.is-fallback\s+\.co-fav-img\s*\{[^}]*display:\s*none/);
-    expect(homeCss).toMatch(/\.co-fav\.is-fallback\s+\.co-tile\.co-tile-sm\s*\{[^}]*display:\s*inline-grid/);
-    expect(homeCss).toMatch(/\.fresh-co\s*\{[^}]*display:\s*flex/);
-  });
-
-  it('client-rendered featured and ledger cards carry the favicon and the slug logic matches lib/companies', () => {
+  it('keeps every home mark own-origin (no external logo hosts, no legacy co-fav class)', () => {
     const html = readFileSync('out/index.html', 'utf-8');
-    const dom = new JSDOM(html, { url: 'https://agent-jobs.pages.dev/#/?view=all', runScripts: 'outside-only' });
-    const { window } = dom;
-    const domData = { ...data, jobs: [{ ...data.jobs[0], featured: true }, ...data.jobs.slice(1, 12)] };
-    window.fetch = async () => ({ ok: true, status: 200, json: async () => domData });
-    window.HTMLElement.prototype.scrollIntoView = () => {};
-    window.requestAnimationFrame = (cb) => { cb(); return 1; };
-    window.cancelAnimationFrame = () => {};
-    window.eval(appJs);
-    window.applyData(domData);
-
-    for (const name of companies) {
-      expect(window.companyFaviconSlug(name), name).toBe(companySlug(name));
-    }
-    expect(window.companyFaviconSlug('AT&T Labs')).toBe(companySlug('AT&T Labs'));
-    expect(window.companyFaviconSlug('  ')).toBe('');
-
-    const doc = window.document;
-    const featured = doc.querySelector('#featured-list article.featured-card');
-    expect(featured).toBeTruthy();
-    const fLine = featured.querySelector('.ledger-company-line');
-    expect(fLine.querySelector('.co-fav')?.compareDocumentPosition(fLine.querySelector('.co-filter-btn')) & window.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(fLine.querySelector('img.co-fav-img')?.getAttribute('src')).toMatch(/^\/favicons\/[a-z0-9-]+\.png$/);
-    const row = doc.querySelector('#list article.ledger-row');
-    expect(row).toBeTruthy();
-    expect(row.querySelector('.ledger-company-line .co-fav img.co-fav-img')?.getAttribute('width')).toBe('16');
-    expect(row.querySelector('.co-fav .co-tile.co-tile-sm')).toBeTruthy();
+    expect(html).not.toContain('co-fav');
+    expect(html).not.toMatch(/<img[^>]+src="https?:\/\//);
+    expect(html).not.toMatch(/srcset="https?:\/\//);
   });
 
-  it('swaps the icon for the letter-avatar fallback when an image fails to load', () => {
+  it('renders initials under every logo image so a failed load still shows a readable tile', () => {
     const html = readFileSync('out/index.html', 'utf-8');
-    const dom = new JSDOM(html, { url: 'https://agent-jobs.pages.dev/#/?view=all', runScripts: 'outside-only' });
-    const { window } = dom;
-    const doc = window.document;
-    // Mark the above-the-fold SSR icon as a failed load (as a real browser would
-    // report it: complete but naturalWidth 0) before app.js runs.
-    const ssrImg = doc.querySelector('a.fresh-card .co-fav-img');
-    Object.defineProperty(ssrImg, 'complete', { configurable: true, value: true });
-    Object.defineProperty(ssrImg, 'naturalWidth', { configurable: true, value: 0 });
-    window.fetch = async () => ({ ok: true, status: 200, json: async () => data });
-    window.HTMLElement.prototype.scrollIntoView = () => {};
-    window.eval(appJs);
-
-    // SSR icons that were already broken before app.js ran are swept at boot.
-    const ssrFav = doc.querySelector('a.fresh-card .co-fav');
-    expect(ssrFav.classList.contains('is-fallback')).toBe(true);
-    // Still-loading / healthy icons are left alone by the sweep.
-    const healthyFav = doc.querySelectorAll('a.fresh-card .co-fav')[1];
-    expect(healthyFav.classList.contains('is-fallback')).toBe(false);
-
-    // Icons rendered later fall back through the capture-phase error listener
-    // (error events do not bubble; CSP forbids inline onerror handlers).
-    window.applyData({ ...data, jobs: data.jobs.slice(0, 8) });
-    const fav = doc.querySelector('#list article.ledger-row .co-fav');
-    const img = fav.querySelector('img.co-fav-img');
-    fav.classList.remove('is-fallback');
-    img.dispatchEvent(new window.Event('error'));
-    expect(fav.classList.contains('is-fallback')).toBe(true);
-    expect(fav.querySelector('.co-tile.co-tile-sm').textContent.length).toBeGreaterThan(0);
-    expect(readFileSync('public/_headers', 'utf-8')).not.toMatch(/script-src[^;\n]*unsafe-inline/);
+    const doc = new JSDOM(html).window.document;
+    const tiles = [...doc.querySelectorAll('.logo')];
+    expect(tiles.length).toBeGreaterThan(0);
+    for (const tile of tiles) expect(tile.textContent.trim().length).toBeGreaterThan(0);
+    const css = readFileSync('app/home-ref.css', 'utf-8');
+    expect(css).toMatch(/\.logo\{[^}]*position:relative/);
+    expect(css).toMatch(/\.logo img\{[^}]*position:absolute/);
   });
-});
+});  it('the slug logic home-v3.js uses matches lib/companies, and dark-bg marks match the manifest', () => {
+    const homeJs = readFileSync('public/home-v3.js', 'utf-8');
+    expect(homeJs).toMatch(/function slugOf\(name\)/);
+    expect(homeJs).toContain("DARK_LOGO_SLUGS");
+    // evaluate the shipped slugOf and compare against lib/companies.mjs
+    const src = homeJs.match(/function slugOf\(name\) \{ return [^}]+\}/)[0];
+    const slugOf = new Function(src + ' return slugOf;')();
+    for (const name of ['AT&T Labs', '  ', "O'Reilly Media", 'AI & Co']) {
+      expect(slugOf(name)).toBe(companySlug(name));
+    }
+  });
+
+;

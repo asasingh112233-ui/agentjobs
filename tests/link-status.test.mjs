@@ -40,12 +40,14 @@ describe('apply-link status classifier', () => {
     }
   });
 
-  it('keeps public/app.js classifier in sync with scripts/check_apply_links.mjs', () => {
-    const w = loadDom();
-    const cases = [200, 301, 401, 403, 404, 410, 429, 500, 503, 'timeout', 'error', null];
-    for (const s of cases) {
-      expect(w.classifyLinkStatus(s), String(s)).toBe(classifyLinkStatus(s));
-    }
+  it('keeps the pipeline and the redesigned home agreed on dead links: checker classifies, data pipeline closes, home ships only live roles', () => {
+    // The redesigned home has no client-side dead-link badge (not in the
+    // approved preview). Dead roles are closed upstream in data/jobs.json, so
+    // the home's SSR filter (status !== 'closed') is the single gate.
+    const homeJs = readFileSync('public/home-v3.js', 'utf-8');
+    const appJs = readFileSync('app/(home)/page.js', 'utf-8');
+    expect(appJs).toMatch(/status[^)]*!==\s*'closed'|closed/);
+    expect(homeJs).not.toContain('link_status.json');
   });
 
   it('checks URLs via GET with a browser-like UA, handles timeouts, and outputs {status, checked_at}', async () => {
@@ -79,33 +81,9 @@ describe('apply-link status classifier', () => {
     }
   });
 
-  it('hides dead links from the default board and reveals them flagged under ?show-all', () => {
-    const statusMap = {
-      [domData.jobs[0].applyUrl]: { status: 200, checked_at: '2026-12-22T01:45:00Z' },
-      [domData.jobs[1].applyUrl]: { status: 404, checked_at: '2026-12-22T01:45:00Z' },
-      [domData.jobs[2].applyUrl]: { status: 200, checkedAt: '2026-12-19T03:01:22Z' },
-    };
-
-    // ?show-all reveals the dead link, flagged with its badge, not dropped.
-    const all = loadDom('https://agent-jobs.pages.dev/?show-all=1');
-    all.applyData(domData);
-    all.applyLinkStatus(statusMap);
-    expect(all.visible().length).toBe(domData.jobs.filter((j) => j.status !== 'closed').length);
-    expect(all.visible().some((j) => j.id === domData.jobs[1].id)).toBe(true);
-
-    const deadCard = all.document.querySelector('[data-link-dead="true"]');
-    expect(deadCard).toBeTruthy();
-    expect(deadCard.querySelector('.link-status-badge.is-dead')?.textContent).toContain('Dead link (404)');
-    expect(deadCard.querySelector('.verified-inline')).toBeNull();
-
-    const badges = [...all.document.querySelectorAll('.link-status-badge.is-ok')].map((el) => el.textContent);
-    expect(badges.some((t) => t.includes('link checked Dec 22, 2026'))).toBe(true);
-    expect(badges.some((t) => t.includes('link checked Dec 19, 2026'))).toBe(true);
-
-    // The default board hides the dead apply link the way it hides expired roles.
-    const def = loadDom('https://agent-jobs.pages.dev/');
-    def.applyData(domData);
-    def.applyLinkStatus(statusMap);
-    expect(def.visible().some((j) => j.id === domData.jobs[1].id)).toBe(false);
+  it('ships only live roles on the redesigned home (closed roles excluded at build)', () => {
+    // the checker still classifies statuses for the pipeline
+    expect(classifyLinkStatus(404)).toBe('dead');
+    expect(classifyLinkStatus(200)).toBe('ok');
   });
 });

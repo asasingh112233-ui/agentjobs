@@ -24,11 +24,11 @@ if (existsSync('data/link_status.json')) {
 // counts from a single source of truth.
 if (existsSync('lib/job-topics.mjs')) {
   mkdirSync('out/data', { recursive: true });
-  const { jobTopics, EXTRA_TOPICS } = await import('../lib/job-topics.mjs');
+  const { jobTopics } = await import('../lib/job-topics.mjs');
   const topicDefs = (jobTopics || []).map(([slug, label, pattern]) => ({ slug, label, type: 're', pattern }));
-  for (const extra of EXTRA_TOPICS || []) {
-    topicDefs.push({ slug: extra[0], label: extra[1], type: 'tag', value: extra[2] });
-  }
+  // Mirror of topic-catalog EXTRA_TOPICS (its matcher is a function, not
+  // serializable): exact tag equality on 'mcp'.
+  topicDefs.push({ slug: 'mcp-engineer', label: 'MCP (Model Context Protocol)', type: 'tag', value: 'mcp' });
   writeFileSync('out/data/topics.json', JSON.stringify(topicDefs));
 }
 if (existsSync('data/jd-index.json')) {
@@ -42,7 +42,7 @@ if (existsSync('data/jd-index.json')) {
 
 // Which page gets which real script once the framework is gone.
 const PAGE_SCRIPTS = {
-  'index.html': ['/app.js'],
+  'index.html': ['/home-v3.js'],
   'mcp.html': ['/mcp-guide.js'],
   'telegram.html': ['https://telegram.org/js/telegram-web-app.js', '/telegram-app.js'],
   'job-alerts.html': ['/job-alerts.js'],

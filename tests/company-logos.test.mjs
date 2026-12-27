@@ -43,7 +43,9 @@ describe('company logos: real brand marks with letter-tile fallback', () => {
   it('SSR and the dynamic list share one map; the letter tile is the fallback everywhere', () => {
     const page = readFileSync('app/(home)/page.js', 'utf-8');
     expect(page).toMatch(/from '\.\.\/\.\.\/lib\/company-logos\.mjs'/);
-    expect((page.match(/<CoTile name=\{job\.company\} \/>/g) || []).length).toBe(2);
+    expect((page.match(/<LogoTile company=\{(j|first)\.company\}[^/]*\/>/g) || []).length).toBeGreaterThanOrEqual(2);
+    const homeJs = readFileSync('public/home-v3.js', 'utf-8');
+    expect(homeJs).toMatch(/company-logos\.json/);
     const appJs = readFileSync('public/app.js', 'utf-8');
     expect(appJs).toMatch(/company-logos\.json/);
     expect(readFileSync('public/data/company-logos.json', 'utf-8')).toBe(readFileSync('app/data/company-logos.json', 'utf-8'));
