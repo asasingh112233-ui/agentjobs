@@ -19,6 +19,18 @@ if (existsSync('data/link_status.json')) {
   mkdirSync('out/data', { recursive: true });
   writeFileSync('out/data/link_status.json', JSON.stringify(JSON.parse(readFileSync('data/link_status.json', 'utf8'))));
 }
+// Topic matchers for the homepage client: generated from lib/job-topics.mjs
+// (plus the MCP extra matcher) so the client filter agrees with /jobs/<topic>/
+// counts from a single source of truth.
+if (existsSync('lib/job-topics.mjs')) {
+  mkdirSync('out/data', { recursive: true });
+  const { jobTopics, EXTRA_TOPICS } = await import('../lib/job-topics.mjs');
+  const topicDefs = (jobTopics || []).map(([slug, label, pattern]) => ({ slug, label, type: 're', pattern }));
+  for (const extra of EXTRA_TOPICS || []) {
+    topicDefs.push({ slug: extra[0], label: extra[1], type: 'tag', value: extra[2] });
+  }
+  writeFileSync('out/data/topics.json', JSON.stringify(topicDefs));
+}
 if (existsSync('data/jd-index.json')) {
   mkdirSync('out/data', { recursive: true });
   copyFileSync('data/jd-index.json', 'out/data/jd-index.json');
@@ -156,10 +168,13 @@ for (const group of ['companies', 'regions', 'guides']) {
   }
 }
 // Company renames (Dec 2026): preserve SEO equity on the old slugs.
+// Placed at the TOP of the rules list: Pages applies redirects first-match,
+// and these paths match no asset, so head position is safest against any
+// rule-count truncation.
 const COMPANY_RENAMES = [['boschgroup', 'bosch-group'], ['hmgroup', 'hm-group'], ['metgroup', 'met-group']];
 for (const [from, to] of COMPANY_RENAMES) {
   if (existsSync('out/companies/' + to + '.html') && !existsSync('out/companies/' + from + '.html')) {
-    redirectLines.push('/companies/' + from + ' /companies/' + to + '  308');
+    redirectLines.unshift('/companies/' + from + ' /companies/' + to + '  308');
   }
 }
 writeFileSync('out/_redirects', redirectLines.join('\n') + '\n');
