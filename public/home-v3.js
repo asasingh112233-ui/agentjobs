@@ -329,6 +329,10 @@ function ajRankStable(jobs) {
   function syncControls() {
     $$('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false'); });
     $$('[data-sen]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-sen') === state.sen ? 'true' : 'false'); });
+    $$('[data-quick]').forEach(function (b) {
+      var kv = (b.getAttribute('data-quick') || '').split(':');
+      b.setAttribute('aria-pressed', String(state[kv[0]]) === kv[1] ? 'true' : 'false');
+    });
     var q = $('[data-q]'); if (q && q.value !== state.q) q.value = state.q;
     var sort = $('[data-sort]'); if (sort) sort.value = state.sort;
     var topic = $('[data-topic]'); if (topic) topic.value = state.topic;
@@ -543,7 +547,7 @@ function ajRankStable(jobs) {
     }
     document.addEventListener('click', function (e) {
       var t = e.target;
-      var el = t && t.closest ? t.closest('[data-details],[data-star],[data-view],[data-mode],[data-sen],[data-nav-view],[data-nav-remote],[data-nav-saved],[data-nav-new],[data-more],[data-reset],[data-toast-x],[data-dlg-x],[data-save-search],[data-menu-toggle]') : null;
+      var el = t && t.closest ? t.closest('[data-details],[data-star],[data-view],[data-mode],[data-sen],[data-quick],[data-nav-view],[data-nav-remote],[data-nav-saved],[data-nav-new],[data-more],[data-reset],[data-toast-x],[data-dlg-x],[data-save-search],[data-menu-toggle]') : null;
       if (!el) return;
       if (el.hasAttribute('data-details')) { openDetails(el.getAttribute('data-details')); return; }
       if (el.hasAttribute('data-dlg-x')) { closeDetails(); return; }
@@ -567,6 +571,13 @@ function ajRankStable(jobs) {
       if (el.hasAttribute('data-view')) { var segView = el.getAttribute('data-view'); setFilters(segView === 'saved' ? savedClear() : { view: segView, shown: PAGE }); return; }
       if (el.hasAttribute('data-mode')) { setFilters({ mode: el.getAttribute('data-mode'), shown: PAGE }); return; }
       if (el.hasAttribute('data-sen')) { setFilters({ sen: el.getAttribute('data-sen'), shown: PAGE }); return; }
+      if (el.hasAttribute('data-quick')) {
+        var kv = el.getAttribute('data-quick').split(':');
+        var patch = { view: 'agent', shown: PAGE };
+        patch[kv[0]] = kv[0] === 'salary' ? (Number(kv[1]) || 0) : kv[1];
+        setFilters(patch, true);
+        return;
+      }
       if (el.hasAttribute('data-nav-view')) { setFilters({ view: 'all', mode: '', shown: PAGE }, true); return; }
       if (el.hasAttribute('data-nav-remote')) { setFilters({ view: 'all', mode: 'Remote', shown: PAGE }, true); return; }
       if (el.hasAttribute('data-nav-saved')) { setFilters(savedClear(), true); return; }

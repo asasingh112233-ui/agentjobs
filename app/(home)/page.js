@@ -1,4 +1,5 @@
-import { JOBS } from '../../lib/data';
+import { JOBS, SITE } from '../../lib/data';
+import { jobTopics } from '../../lib/job-topics.mjs';
 import { esc, safeUrl } from '../../lib/htmlutil';
 import { companyLogo } from '../../lib/company-logos.mjs';
 import { ajIsHandVerified, ajIsAgentRole, ajRankStable } from '../../lib/role-class.mjs';
@@ -112,6 +113,25 @@ const SSR_FRESH = [...SSR_JOBS]
  * most dated re-checks first, then newest verifiedAt, then id for stability.
  * Nothing is invented: every field below comes straight from the dataset. */
 const SSR_HAND_JOBS = SSR_JOBS.filter((j) => ajIsHandVerified(j));
+
+/* Quick-filter chips: counts derived here from the same jobs.json the page
+ * ships with, with the exact rules the client board applies (agent view,
+ * topic regex over title+tags, MCP = exact tag, seniority equality). The
+ * client applies them against the same data, so chip counts always match. */
+const QUICK_BASE = SSR_JOBS.filter((j) => ajIsAgentRole(j));
+const quickTopicN = (slug) => QUICK_BASE.filter((j) => {
+  if (slug === 'mcp-engineer') return (j.tags || []).some((t) => String(t).toLowerCase() === 'mcp');
+  const def = jobTopics.find(([sid]) => sid === slug);
+  if (!def) return false;
+  const hay = [String(j.title || '')].concat(Array.isArray(j.tags) ? j.tags.map(String) : []).join(' ');
+  try { return new RegExp(def[2], 'i').test(hay); } catch (_) { return false; }
+}).length;
+const QUICK_CHIPS = [
+  { label: 'Remote', attr: 'mode:Remote', n: QUICK_BASE.filter((j) => String(j.workMode || '').toLowerCase().replace(/[^a-z]/g, '') === 'remote').length },
+  { label: 'Evals', attr: 'topic:evals', n: quickTopicN('evals') },
+  { label: 'Senior', attr: 'sen:Senior', n: QUICK_BASE.filter((j) => String(j.seniority || '') === 'Senior').length },
+  { label: 'MCP', attr: 'topic:mcp-engineer', n: quickTopicN('mcp-engineer') },
+].filter((c) => c.n >= 5);
 const SSR_TOP10 = [...SSR_HAND_JOBS]
   .sort((a, b) =>
     (b.verificationHistory || []).length - (a.verificationHistory || []).length ||
@@ -395,6 +415,16 @@ export default function Home() {
       </div>
     </div>
   </div>
+  <section className="block" aria-label="Find, check and track" style={{ paddingTop: 0 }}>
+    <div className="wrap">
+      <p className="lede" style={{ maxWidth: 780, marginBottom: 12 }}>
+        <b>Find</b> with the quick filters on the board below, <b>check</b> your resume against any single role in the <a href="/resume-checker">resume checker</a>, and <b>track</b> applications in <a href="/saved">Saved &amp; tracker</a> — all free, no account.
+      </p>
+      <p className="mono" style={{ fontSize: 13, color: 'var(--ink-3)', margin: 0 }}>
+        Read-only MCP: <code style={{ userSelect: 'all' }}>{SITE}/mcp</code> · point Claude, ChatGPT or Cursor at it (<a className="linkbtn" href="/mcp">full guide</a>)
+      </p>
+    </div>
+  </section>
   <section className="block numbers" aria-labelledby="numbers-title">
     <div className="wrap">
       <div className="numbers-head">
@@ -523,6 +553,14 @@ export default function Home() {
       </div>
       <div className="sec-head">
         <h2 className="sec-title" id="jobs-title">Verified Roles</h2>
+      </div>
+      <div className="filter-group" role="group" aria-label="Quick filters" style={{ marginBottom: 16 }}>
+        <span className="lbl">Quick filters</span>
+        {QUICK_CHIPS.map((c) => (
+          <button className="chip" aria-pressed="false" data-quick={c.attr} key={c.attr}>
+            {c.label} <span className="mono">{c.n}</span>
+          </button>
+        ))}
       </div>
       <div className="board-controls sq">
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
