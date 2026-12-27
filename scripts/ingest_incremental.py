@@ -38,7 +38,7 @@ Usage:
   python3 scripts/ingest_incremental.py [--budget 1000] [--max-insert 300]
         [--enrich 1500] [--concurrency 20] [--dry-run]
 """
-import json, os, re, sys, time, datetime, socket, urllib.request, urllib.error, concurrent.futures as cf
+import json, os, re, sys, time, datetime, socket, urllib.parse, urllib.request, urllib.error, concurrent.futures as cf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ingest_ats import clean, pretty, seniority, work_mode, lever_jobs, ashby_jobs, smart_jobs, UA
@@ -57,6 +57,25 @@ SEED_LAST_VERIFIED = "2026-12-10"  # hand-verified seed cutoff (source_summary.p
 
 CTRL = re.compile(r"[\x00-\x1f\x7f]")
 ANGLE = re.compile(r"[<>]")
+
+
+def safe_id(raw):
+    """Slug-safe id: lowercase, [a-z0-9-] only. The /jobs/[slug] route is a single
+    segment, so an id must never contain a slash or % (a slash id breaks the id
+    lookup at render time and crashes the whole build)."""
+    s = re.sub(r"[^a-z0-9-]+", "-", str(raw).lower()).strip("-")
+    return s[:120].rstrip("-")
+
+
+def derive_id(u):
+    """Fallback id from an apply URL: drop scheme+host, join path segments with '-'
+    (jobs.lever.co/palantir/<uuid> -> palantir-<uuid>). Keeps the {token}-{atsId}
+    shape so source_of() membership mapping keeps working."""
+    try:
+        path = urllib.parse.urlparse(u).path.strip("/")
+    except Exception:
+        path = str(u)
+    return safe_id(path)
 
 
 def sanitize(v, n=200):
@@ -328,11 +347,12 @@ def main():
     # data/ingest_pending.json with its evidence and rechecked on later
     # runs; it is never published unverified.
     link_status = verify_batch([r["applyUrl"] for r in capped], link_conc)
+    taken_ids = {str(j.get("id", "")) for j in jobs}
     built = []
     for r in capped:
         tok = reg[r["_src"]]["token"]
         summary = r.get("summary")
-        j = {"id": f'{tok}-{r["atsId"]}' if r.get("atsId") else norm_url(r["applyUrl"]).replace("https://", "")[:120],
+        j = {"id": safe_id(f'{tok}-{r["atsId"]}' if r.get("atsId") else derive_id(r["applyUrl"])),
              "title": sanitize(r["title"]), "company": pretty(tok), "companyUrl": "",
              "location": sanitize(r.get("location") or ""), "workMode": r.get("workMode") or "Onsite",
              "employmentType": r.get("employmentType") or "Full-time", "salary": sanitize(r.get("salary") or "", 100),
@@ -340,7 +360,9 @@ def main():
              "applyUrl": safe_url(r["applyUrl"]), "sourceUrl": safe_url(r["applyUrl"]),
              "sourceName": r["sourceName"], "verifiedAt": "", "featured": False,
              "firstSeenAt": TODAY, "verificationHistory": []}
-        if not j["applyUrl"] or not j["title"]: continue
+        if not j["id"] or not j["applyUrl"] or not j["title"]: continue
+        if j["id"] in taken_ids: continue
+        taken_ids.add(j["id"])
         built.append((r, j))
     new_jobs, quarantined_now = [], []
     for r, j in built:

@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { notFound } from 'next/navigation';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { JOBS, SITE } from '../lib/data';
@@ -75,6 +76,7 @@ export async function generateJobMetadata({ params }) {
 export default function JobStatic({ slug }) {
   const jobs = JOBS.jobs;
   const i = jobs.findIndex((j) => j.id === slug);
+  if (i === -1) notFound();
   const job = jobs[i];
   const total = jobs.length;
   const prevId = i > 0 ? safeId(jobs[i - 1].id) : null;
