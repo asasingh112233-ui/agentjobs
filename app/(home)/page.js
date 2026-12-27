@@ -643,7 +643,7 @@ export default function Home() {
           <p style={{ fontSize: 15 }}>Featured placements, partnerships, or acquisition inquiries: DM <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer">@AIAgentUseCase</a> on X or email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a>.</p>
         </div>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          <a className="btn btn-light" href="https://agent-jobs.pages.dev/#/post" target="_blank" rel="noopener noreferrer">Post a Role Free <ArrowIcon /></a>
+          <a className="btn btn-light" href="https://agent-jobs.pages.dev/#/post" target="_blank" rel="noopener noreferrer">List your open roles <ArrowIcon /></a>
         </div>
       </div>
     </div>
