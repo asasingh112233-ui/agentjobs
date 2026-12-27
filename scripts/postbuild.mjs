@@ -157,28 +157,46 @@ for (const group of ['companies', 'regions', 'guides']) {
 }
 
 // _redirects: the extensionless job URLs are canonical; each .html form 308s to it.
+// Cloudflare Pages caps _redirects at 2,100 rules total (2,000 static + 100
+// dynamic). With 2,600+ job pages the .html rules alone would blow past the
+// cap and silently drop the tail, so the budget is spent deliberately:
+// renames, privacy/terms and the small group rules are kept whole, and the
+// job .html rules are capped to the newest roles first (the freshest jobs
+// carry the freshest inbound links; an unredirected .html twin is only a
+// duplicate-content 200, never a broken page).
+const REDIRECT_CAP = 2090;
 const JOB_FILES = readdirSync('out/jobs').filter((f) => f.endsWith('.html'));
-const redirectLines = JOB_FILES.map((f) => '/jobs/' + f + ' /jobs/' + f.slice(0, -5) + '  308');
-redirectLines.push('/privacy.html /privacy  308', '/terms.html /terms  308');
+const verifiedAtById = new Map(JSON.parse(readFileSync('data/jobs.json', 'utf8')).jobs.map((j) => [j.id, j.verifiedAt ?? '']));
+const fixedRules = [];
+const jobRules = JOB_FILES.map((f) => '/jobs/' + f + ' /jobs/' + f.slice(0, -5) + '  308');
+fixedRules.push('/privacy.html /privacy  308', '/terms.html /terms  308');
 for (const group of ['companies', 'regions', 'guides']) {
   if (existsSync('out/' + group)) {
     for (const f of readdirSync('out/' + group).filter((f) => f.endsWith('.html') && f !== 'index.html')) {
-      redirectLines.push('/' + group + '/' + f + ' /' + group + '/' + f.slice(0, -5) + '  308');
+      fixedRules.push('/' + group + '/' + f + ' /' + group + '/' + f.slice(0, -5) + '  308');
     }
   }
 }
 // Company renames (Dec 2026): preserve SEO equity on the old slugs.
-// Placed at the TOP of the rules list: Pages applies redirects first-match,
-// and these paths match no asset, so head position is safest against any
-// rule-count truncation.
+// Kept at the TOP of the rules list: Pages applies redirects first-match,
+// and these paths match no asset.
 const COMPANY_RENAMES = [['boschgroup', 'bosch-group'], ['hmgroup', 'hm-group'], ['metgroup', 'met-group']];
 for (const [from, to] of COMPANY_RENAMES) {
   if (existsSync('out/companies/' + to + '.html') && !existsSync('out/companies/' + from + '.html')) {
-    redirectLines.unshift('/companies/' + from + ' /companies/' + to + '  308');
+    fixedRules.unshift('/companies/' + from + ' /companies/' + to + '  308');
   }
 }
+const jobMeta = jobRules.map((line) => {
+  const id = line.split(' ')[0].slice(6, -5);
+  return { line, id, verifiedAt: verifiedAtById.get(id) ?? '' };
+});
+// Newest first; id ascending as the tiebreak so the cap cut is deterministic
+// even when thousands of roles share one verifiedAt date.
+jobMeta.sort((a, b) => b.verifiedAt.localeCompare(a.verifiedAt) || a.id.localeCompare(b.id));
+const jobBudget = Math.max(0, REDIRECT_CAP - fixedRules.length);
+const redirectLines = [...fixedRules, ...jobMeta.slice(0, jobBudget).map((m) => m.line)];
 writeFileSync('out/_redirects', redirectLines.join('\n') + '\n');
-console.log('redirects: ' + redirectLines.length + ' lines');
+console.log('redirects: ' + redirectLines.length + ' lines (cap ' + REDIRECT_CAP + '; kept newest ' + Math.min(jobRules.length, jobBudget) + ' of ' + jobRules.length + ' job .html rules)');
 
 // Inline scripts that survive the zero-runtime strip get a CSP hash, so
 // script-src never needs 'unsafe-inline'.

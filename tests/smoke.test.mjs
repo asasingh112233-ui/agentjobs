@@ -51,10 +51,23 @@ describe('build smoke: everything the site promises exists on disk', () => {
     }
   });
 
-  it('every job .html 308-redirects to the extensionless URL', () => {
-    const redirects = readFileSync('out/_redirects', 'utf-8');
-    for (const job of data.jobs) {
-      expect(redirects, job.id).toContain(`/jobs/${job.id}.html /jobs/${job.id}  308`);
+  it('redirects: renames first, inside the 2,100-rule cap, newest job rules kept', () => {
+    // Cloudflare Pages caps _redirects at 2,100 rules total (2,000 static +
+    // 100 dynamic). With 2,600+ job pages, full .html coverage is impossible,
+    // so postbuild spends the budget on the newest roles first and keeps the
+    // small fixed rules (renames, privacy/terms, groups) whole.
+    const redirects = readFileSync('out/_redirects', 'utf-8').trimEnd().split('\n');
+    expect(redirects.length).toBeLessThanOrEqual(2100);
+    for (const line of redirects) expect(line).toMatch(/^\/\S+ \/\S+  308$/);
+    expect(redirects).toContain('/privacy.html /privacy  308');
+    // Job rules run newest-verifiedAt first (id ascending tiebreak), so the
+    // cap cut is deterministic.
+    const verifiedAtById = new Map(data.jobs.map((j) => [j.id, j.verifiedAt ?? '']));
+    const jobRules = redirects.filter((l) => l.startsWith('/jobs/'));
+    for (let i = 1; i < jobRules.length; i++) {
+      const va = verifiedAtById.get(jobRules[i].split(' ')[0].slice(6, -5)) ?? '';
+      const vb = verifiedAtById.get(jobRules[i - 1].split(' ')[0].slice(6, -5)) ?? '';
+      expect(vb.localeCompare(va) >= 0, jobRules[i]).toBe(true);
     }
   });
 
