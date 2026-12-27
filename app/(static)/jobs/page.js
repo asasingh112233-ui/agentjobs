@@ -4,6 +4,7 @@ import { openJobs, jobPath } from '../../../lib/job-discovery';
 import { CITIES, jobsForCity } from '../../../lib/cities';
 import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../../lib/topic-pages';
 import { esc, escAttr } from '../../../lib/htmlutil';
+import { buildJobListLd } from '../../../lib/job-ld';
 
 const n = openJobs.length;
 const stamp = monthStamp();
@@ -85,8 +86,10 @@ const BODY =
   + '<a href="https://x.com/AIAgentUseCase" rel="noopener noreferrer">@AIAgentUseCase</a></p>\n';
 
 export default function JobsIndex() {
+  const listLd = buildJobListLd(SITE + '/jobs/', 'All open roles on AgentJobs', openJobs);
   return (
     <main>
+      {listLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd).replace(/</g, '\\u003c') }} /> : null}
       <div dangerouslySetInnerHTML={{ __html: BODY }} />
       <script src="/freshness.js" defer />
     </main>

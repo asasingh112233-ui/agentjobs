@@ -3,6 +3,7 @@ import { openJobs, jobPath } from '../lib/job-discovery';
 import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../lib/topic-pages';
 import { CITIES, jobsForCity } from '../lib/cities';
 import { esc, escAttr } from '../lib/htmlutil';
+import { buildJobListLd } from '../lib/job-ld.mjs';
 
 export function generateTopicMetadata(topic) {
   const n = jobsForTopic(topic).length;
@@ -37,6 +38,7 @@ export default function TopicStatic({ topic }) {
     .map((t) => '<a href="/jobs/' + t.slug + '/">' + esc(t.label) + ' (' + jobsForTopic(t).length + ')</a>')
     .join(' \u00b7 ');
   const remoteN = openJobs.filter((j) => j.workMode === 'Remote').length;
+  const listLd = buildJobListLd(SITE + '/jobs/' + topic.slug + '/', topic.label + ' jobs on AgentJobs', jobs);
   const cityLinks = CITIES.map((c) => '<a href="/jobs/' + c.slug + '/">' + esc(c.name) + ' (' + jobsForCity(c, openJobs).length + ')</a>')
     .concat(['<a href="/jobs/remote/">Remote (' + remoteN + ')</a>'])
     .join(' \u00b7 ');
@@ -53,6 +55,7 @@ export default function TopicStatic({ topic }) {
     + '<p class="nav">By place: ' + cityLinks + '</p>\n';
   return (
     <main>
+      {listLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd).replace(/</g, '\\u003c') }} /> : null}
       <div dangerouslySetInnerHTML={{ __html: body }} />
     </main>
   );

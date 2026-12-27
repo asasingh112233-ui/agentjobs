@@ -155,6 +155,13 @@ for (const group of ['companies', 'regions', 'guides']) {
     }
   }
 }
+// Company renames (Dec 2026): preserve SEO equity on the old slugs.
+const COMPANY_RENAMES = [['boschgroup', 'bosch-group'], ['hmgroup', 'hm-group'], ['metgroup', 'met-group']];
+for (const [from, to] of COMPANY_RENAMES) {
+  if (existsSync('out/companies/' + to + '.html') && !existsSync('out/companies/' + from + '.html')) {
+    redirectLines.push('/companies/' + from + ' /companies/' + to + '  308');
+  }
+}
 writeFileSync('out/_redirects', redirectLines.join('\n') + '\n');
 console.log('redirects: ' + redirectLines.length + ' lines');
 

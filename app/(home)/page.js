@@ -8,6 +8,7 @@ import { companyFavicon } from '../../lib/company-favicons.mjs';
 import { companyLogo } from '../../lib/company-logos.mjs';
 import { ajIsHandVerified, ajIsAgentRole, ajRankStable } from '../../lib/role-class.mjs';
 import { buildMarketInsights } from '../../lib/market-insights.mjs';
+import { buildJobListLd } from '../../lib/job-ld.mjs';
 
 const SSR_JOBS = JOBS.jobs.filter((j) => j.status !== 'closed');
 const STAMP = monthStamp();
@@ -48,6 +49,7 @@ const SSR_AGENT_N = SSR_AGENT_JOBS.length;
 // Market insights: same verified dataset; topics counted exactly the way the
 // /jobs/<topic>/ pages count them (topic-catalog over all active roles).
 const SSR_INSIGHTS = buildMarketInsights(SSR_JOBS, TOPIC_CATALOG, jobsForTopicFrom);
+const HOME_LIST_LD = buildJobListLd('https://agent-jobs.pages.dev/', 'AI & engineering jobs on AgentJobs', SSR_AGENT_JOBS.slice(0, 10));
 const pctLabel = (n, d) => { if (!d) return '0%'; const p = Math.round((n / d) * 1000) / 10; return p > 0 && p < 1 ? '<1%' : p + '%'; };
 const widthPct = (n, max) => (max > 0 ? Math.max(n > 0 ? 3 : 0, Math.round((n / max) * 100)) : 0) + '%';
 const SSR_LEDGER = SSR_RANKED.filter((j) => ajIsAgentRole(j)).slice(0, 100);
@@ -153,6 +155,7 @@ export default function Home() {
 
 <div hidden itemScope itemtype="https://schema.org/WebSite"><meta itemprop="name" content="AgentJobs" /><meta itemprop="alternateName" content={HOME_TITLE} /><meta itemprop="url" content="https://agent-jobs.pages.dev/" /></div>
 <div hidden itemScope itemtype="https://schema.org/Organization"><meta itemprop="name" content="AgentJobs" /><meta itemprop="url" content="https://agent-jobs.pages.dev/" /><meta itemprop="logo" content="https://agent-jobs.pages.dev/og-image.png" /><meta itemprop="sameAs" content="https://x.com/AIAgentUseCase" /><meta itemprop="sameAs" content="https://github.com/asasingh112233-ui" /></div>
+{HOME_LIST_LD ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_LIST_LD).replace(/</g, '\\u003c') }} /> : null}
 <div className="scroll-progress-track" aria-hidden="true">
   <div className="scroll-progress-bar" id="scroll-progress"></div>
 </div>
