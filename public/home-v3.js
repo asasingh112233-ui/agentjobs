@@ -335,15 +335,14 @@ function ajRankStable(jobs) {
       var t = Date.parse(last.slice(0, 10) + 'T00:00:00Z');
       if (!isNaN(t)) {
         var d = Math.floor((Date.now() - t) / 86400000);
-        if (d <= 0) words = 'verified today';
-        else if (d === 1) words = 'verified yesterday';
-        else if (d <= 6) words = 're-verified ' + d + ' days ago';
-        else words = 'last check ' + d + ' days ago';
+        if (d <= 0) words = 'today';
+        else if (d === 1) words = 'yesterday';
+        else words = d + ' days ago';
       }
     }
     var stamp = updated ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(updated)) : '';
     var live = $('.live.mono span:last-child');
-    if (live && stamp && words) live.innerHTML = 'Dataset ' + esc(stamp) + '<br>Last verification check \u00b7 ' + esc(words);
+    if (live && stamp && words) live.innerHTML = 'Dataset ' + esc(stamp) + '<br>Last verification check ran ' + esc(words) + '.';
     var rm = $('.result-meta .mono');
     if (rm && stamp) rm.textContent = 'Dataset verified ' + stamp;
   }

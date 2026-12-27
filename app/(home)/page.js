@@ -33,10 +33,9 @@ const SSR_CHECK_AGE_WORDS = (() => {
   const t = Date.parse(String(SSR_LAST_VERIFIED).slice(0, 10) + 'T00:00:00Z');
   if (!Number.isFinite(t)) return '';
   const d = Math.floor((Date.now() - t) / 86400000);
-  if (d <= 0) return 'verified today';
-  if (d === 1) return 'verified yesterday';
-  if (d <= 6) return 're-verified ' + d + ' days ago';
-  return 'last check ' + d + ' days ago';
+  if (d <= 0) return 'today';
+  if (d === 1) return 'yesterday';
+  return d + ' days ago';
 })();
 function bandTop(salary) {
   const m = String(salary || '').match(/^\$(?:US\$)?([\d,.]+)(K)?\s*-\s*\$(?:US\$)?([\d,.]+)(K)?$/i);
@@ -373,7 +372,7 @@ export default function Home() {
       </div>
       <div className="live mono">
         <span className="dot" aria-hidden="true" />
-        <span>Dataset {SSR_UPDATED}<br />Last verification check · {SSR_CHECK_AGE_WORDS}</span>
+        <span>Dataset {SSR_UPDATED}<br />Last verification check ran {SSR_CHECK_AGE_WORDS}.</span>
       </div>
     </div>
   </div>
