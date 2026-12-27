@@ -9,7 +9,7 @@ const readOnly = { readOnlyHint: true, openWorldHint: false };
 const tools = [
   {
     name: 'search_roles',
-    description: 'Find verified AI agent jobs. Role searches titles, tags and summaries. Salary minimum uses the published annual USD lower bound and excludes unlisted and non-USD pay.',
+    description: 'Find verified AI agent jobs. Role searches titles, tags and summaries, with typo tolerance and a didYouMean suggestion when an exact search finds nothing. Salary minimum uses the published annual USD lower bound and excludes unlisted and non-USD pay.',
     annotations: readOnly,
     inputSchema: {
       type: 'object', additionalProperties: false,
@@ -52,21 +52,77 @@ function roleRecord(job, origin) {
   return { ...job, url: new URL('/jobs/' + job.id, origin).href };
 }
 
+// Bounded Levenshtein with row-min early exit; returns max + 1 when further apart.
+function editDistance(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = new Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    const curr = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const d = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      curr.push(d);
+      if (d < rowMin) rowMin = d;
+    }
+    if (rowMin > max) return max + 1;
+    prev = curr;
+  }
+  return prev[b.length];
+}
+
 function searchRoles(args, origin) {
   // Term-groups share the board's synonym map: "ml" also matches "machine learning".
   const termGroups = expandSearchTerms(args.role?.trim().toLowerCase().split(/\s+/) ?? []);
-  const matches = openRoles.filter((job) => {
+  const queryTerms = args.role?.trim().toLowerCase().split(/\s+/) ?? [];
+  const passesFilters = (job) => {
     if (args.work_mode && job.workMode.toLowerCase() !== args.work_mode) return false;
     if (args.seniority && job.seniority.toLowerCase() !== args.seniority) return false;
     if (args.salary_min !== undefined) {
       const lowerBound = usdLowerBound(job.salary);
       if (lowerBound === null || lowerBound < args.salary_min) return false;
     }
+    return true;
+  };
+  let matches = openRoles.filter((job) => {
+    if (!passesFilters(job)) return false;
     const searchable = [job.title, ...job.tags, job.summary].join(' ').toLowerCase();
     return termGroups.every((group) => group.some((term) => searchable.includes(term)));
   });
+  let didYouMean;
+  if (!matches.length) {
+    // Typo tolerance, mirroring the board's did-you-mean: when exact search
+    // finds nothing, retry with bounded Levenshtein matching (distance 1, or 2
+    // for terms of 9+ chars) against title and tag tokens. Runs only on the
+    // zero-hit path, so normal queries pay nothing.
+    const best = new Map();
+    matches = openRoles.filter((job) => {
+      if (!passesFilters(job)) return false;
+      const tokens = new Set((job.title + ' ' + job.tags.join(' ')).toLowerCase().match(/[a-z0-9+#.]{4,}/g));
+      return termGroups.every((group, gi) => {
+        const orig = queryTerms[gi] ?? '';
+        for (const term of group) {
+          if (term.length < 4) continue;
+          const max = term.length >= 9 ? 2 : 1;
+          for (const token of tokens) {
+            if (Math.abs(token.length - term.length) > max) continue;
+            if (editDistance(term, token, max) > max) continue;
+            if (!best.has(orig)) best.set(orig, token);
+            return true;
+          }
+        }
+        return false;
+      });
+    });
+    if (matches.length) {
+      const corrected = queryTerms.map((t) => best.get(t) ?? t).join(' ');
+      if (corrected !== queryTerms.join(' ')) didYouMean = corrected;
+    }
+  }
   matches.sort((a, b) => b.verifiedAt.localeCompare(a.verifiedAt) || a.id.localeCompare(b.id));
-  return { total: matches.length, roles: matches.slice(0, args.limit ?? 10).map((job) => roleRecord(job, origin)) };
+  const payload = { total: matches.length, roles: matches.slice(0, args.limit ?? 10).map((job) => roleRecord(job, origin)) };
+  if (didYouMean) payload.didYouMean = didYouMean;
+  return payload;
 }
 
 function stats() {
