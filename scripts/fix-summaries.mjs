@@ -65,5 +65,40 @@ for (const job of data.jobs) {
   boilerCleared++;
 }
 
+// Third pass: repeated first-sentence boilerplate the identical-text rule
+// missed. When a posting's summary is truncated by the 400-char cut, each
+// copy differs in its tail, so identical-key counting never fires. A role
+// summary whose (header-stripped) first sentence is identical to at least two
+// other roles at the same company is company copy, not role copy. Clear it
+// unless the text mentions the role's own title words, matched on word
+// boundaries (so a plural "engineers" inside boilerplate does not keep an
+// "Engineer" role's boilerplate alive). Still no invented copy: the summary
+// goes empty and the role page links to the original posting.
+const stripHeaders = (t) => String(t).replace(/^(who we are|about (us|the company)|our mission)\b[:,]?\s*/i, '');
+const firstSentence = (t) => {
+  const m = String(t).match(/^(.{10,400}?[.!?])(\s|$)/s);
+  return (m ? m[1] : String(t)).toLowerCase().replace(/\s+/g, ' ').trim();
+};
+const firstSentenceGroups = new Map();
+for (const job of data.jobs) {
+  const s = String(job.summary || '').trim();
+  if (!s) continue;
+  const key = job.company + '\u0000' + firstSentence(stripHeaders(s));
+  firstSentenceGroups.set(key, (firstSentenceGroups.get(key) || 0) + 1);
+}
+let sentenceCleared = 0;
+for (const job of data.jobs) {
+  const s = String(job.summary || '').trim();
+  if (!s) continue;
+  const key = job.company + '\u0000' + firstSentence(stripHeaders(s));
+  if ((firstSentenceGroups.get(key) || 0) < 3) continue;
+  const words = titleWords(job.title);
+  const lower = s.toLowerCase();
+  const mentionsRole = words.some((w) => new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(lower));
+  if (mentionsRole) continue;
+  job.summary = '';
+  sentenceCleared++;
+}
+
 if (!dry) writeFileSync(path, JSON.stringify(data) + '\n');
-console.log('summaries: html-sanitized ' + htmlFixed + ', boilerplate cleared ' + boilerCleared + (dry ? ' (dry run, nothing written)' : ' (written)'));
+console.log('summaries: html-sanitized ' + htmlFixed + ', boilerplate cleared ' + boilerCleared + ', repeated-first-sentence cleared ' + sentenceCleared + (dry ? ' (dry run, nothing written)' : ' (written)'));
