@@ -67,40 +67,56 @@ for (const job of data.jobs) {
 
 // Third pass: repeated first-sentence boilerplate the identical-text rule
 // missed. When a posting's summary is truncated by the 400-char cut, each
-// copy differs in its tail, so identical-key counting never fires. A role
-// summary whose (header-stripped) first sentence is identical to at least two
-// other roles at the same company is company copy, not role copy. Clear it
-// unless the text mentions the role's own title words, matched on word
-// boundaries (so a plural "engineers" inside boilerplate does not keep an
-// "Engineer" role's boilerplate alive). Still no invented copy: the summary
-// goes empty and the role page links to the original posting.
+// copy differs in its tail, so identical-key counting never fires. Two
+// evidence tests, no invented copy, no heuristic on tone:
+//   1. A (header-stripped) first sentence shared by 3+ roles at the same
+//      company is company copy.
+//   2. Inside such a group, a member's text AFTER that sentence is also
+//      company copy when the members' tails share one longest common prefix
+//      covering >=80% of that member's tail: role-specific tails diverge
+//      early, boilerplate tails are the same text cut at different points.
+// The summary goes empty and the role page links to the original posting.
 const stripHeaders = (t) => String(t).replace(/^(who we are|about (us|the company)|our mission)\b[:,]?\s*/i, '');
 const firstSentence = (t) => {
   const m = String(t).match(/^(.{10,400}?[.!?])(\s|$)/s);
   return (m ? m[1] : String(t)).toLowerCase().replace(/\s+/g, ' ').trim();
 };
-const firstSentenceGroups = new Map();
+const collapse = (t) => String(t).toLowerCase().replace(/\s+/g, ' ').trim();
+const firstSentenceGroups = new Map(); // key -> count
+const groupMembers = new Map(); // key -> [{ job, tail }]
 for (const job of data.jobs) {
   const s = String(job.summary || '').trim();
   if (!s) continue;
-  const key = job.company + '\u0000' + firstSentence(stripHeaders(s));
+  const fsc = firstSentence(stripHeaders(s));
+  const key = job.company + '\u0000' + fsc;
   firstSentenceGroups.set(key, (firstSentenceGroups.get(key) || 0) + 1);
+  const low = collapse(s);
+  let tail = low;
+  if (fsc) {
+    const idx = low.indexOf(fsc);
+    if (idx >= 0) tail = low.slice(idx + fsc.length).trim();
+  }
+  if (!groupMembers.has(key)) groupMembers.set(key, []);
+  groupMembers.get(key).push({ job, tail });
 }
 let sentenceCleared = 0;
-for (const job of data.jobs) {
-  const s = String(job.summary || '').trim();
-  if (!s) continue;
-  const key = job.company + '\u0000' + firstSentence(stripHeaders(s));
+const byCompany = {};
+for (const [key, members] of groupMembers) {
   if ((firstSentenceGroups.get(key) || 0) < 3) continue;
-  const words = titleWords(job.title);
-  // Role words must appear OUTSIDE the shared first sentence: that sentence is
-  // proven company copy, and generic words it contains ("platform",
-  // "infrastructure", the company name) otherwise keep real boilerplate alive.
-  const lowerRest = s.toLowerCase().replace(firstSentence(stripHeaders(s)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), '');
-  const mentionsRole = words.some((w) => new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(lowerRest));
-  if (mentionsRole) continue;
-  job.summary = '';
-  sentenceCleared++;
+  const shortest = members.reduce((a, b) => (b.tail.length < a.tail.length ? b : a), members[0]);
+  let lcp = 0;
+  for (let i = 0; i < shortest.tail.length; i++) {
+    const ch = shortest.tail[i];
+    if (members.every((m) => m.tail[i] === ch)) lcp++;
+    else break;
+  }
+  for (const m of members) {
+    if (shortest.tail.length > 0 && lcp >= 0.8 * m.tail.length) {
+      m.job.summary = '';
+      sentenceCleared++;
+      byCompany[m.job.company || '(none)'] = (byCompany[m.job.company || '(none)'] || 0) + 1;
+    }
+  }
 }
 
 if (!dry) writeFileSync(path, JSON.stringify(data) + '\n');
