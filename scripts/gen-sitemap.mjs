@@ -19,7 +19,7 @@ const REGIONS = topRegions(jobs);
 const latestAll = latestRoleDate(jobs, today);
 
 // Keep in sync with TOPIC_PAGES in lib/topic-pages.mjs.
-const TOPIC_SLUGS = ['evals', 'infrastructure', 'developer-tools', 'agent-systems', 'models', 'voice', 'applied-ai', 'mcp-engineer'];
+const TOPIC_SLUGS = ['evals', 'infrastructure', 'developer-tools', 'agent-systems', 'models', 'voice', 'applied-ai', 'mcp-engineer', 'rag'];
 const CITIES = [
   { slug: 'san-francisco', match: /\bsan francisco\b/i },
   { slug: 'new-york', match: /\bnew york\b|\bnyc\b|\bbrooklyn\b|\bmanhattan\b/i },

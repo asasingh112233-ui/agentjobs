@@ -11,6 +11,17 @@ function longDate(iso) {
   return MONTHS[m - 1] + ' ' + d + ', ' + y;
 }
 
+function daysAgoLabel(iso) {
+  const d = String(iso || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  const then = Date.parse(d + 'T00:00:00Z');
+  if (!Number.isFinite(then)) return '';
+  const days = Math.max(0, Math.floor((Date.now() - then) / 86400000));
+  if (days === 0) return 'today';
+  if (days === 1) return 'yesterday';
+  return days + ' days ago';
+}
+
 export function generateStaticParams() {
   return companiesAll().map((c) => ({ slug: c.slug }));
 }
@@ -45,8 +56,10 @@ export default function CompanyPage({ params }) {
     return '<li><a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a> \u2014 '
       + esc(job.location) + salary + '</li>';
   }).join('\n');
+  const relVerified = daysAgoLabel(trust.latest);
   const verifiedLabel = trust.latest
-    ? '<time datetime="' + escAttr(trust.latest) + '">' + esc(longDate(trust.latest)) + '</time>'
+    ? '<time datetime="' + escAttr(trust.latest) + '" title="' + escAttr(longDate(trust.latest)) + '">'
+      + esc(relVerified || longDate(trust.latest)) + '</time>'
     : '<span>not yet checked</span>';
   const trustRow = '<div class="company-trust" role="group" aria-label="Company verification summary">'
     + '<span class="company-trust-item company-trust-open" data-trust="open-roles">'
