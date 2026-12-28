@@ -39,13 +39,26 @@ export default function Post() {
         pins it to the top of the board with the Featured badge for 30 days.
       </p>
       <style>{`
-        .tier-choice { display: grid; gap: 0.5rem; }
-        .tier-choice label { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.65rem 0.85rem; border: 1px solid var(--border, #ddd8cb); border-radius: 10px; cursor: pointer; }
-        .tier-choice label:has(input:checked) { border-color: var(--ink, #333); background: var(--surface-2, #f4f4f1); }
-        .tier-choice input { margin-top: 0.15em; }
-        .tier-note { display: block; color: var(--muted, #555); font-size: 0.875rem; margin-top: 0.2rem; }
-        fieldset.post-field { border: 0; padding: 0; margin: 0 0 1rem; }
-        fieldset.post-field legend { font-weight: 600; padding: 0; margin-bottom: 0.5rem; }
+        .tier-choice { display: grid; gap: 10px; }
+        @media (min-width: 660px) { .tier-choice { grid-template-columns: 1fr 1fr; } }
+        .tier-choice label {
+          display: flex; gap: 12px; align-items: flex-start;
+          padding: 12px 14px; border: 1px solid var(--border, #28453a); border-radius: 10px;
+          background: var(--surface-1, #12211a); cursor: pointer;
+        }
+        .tier-choice label:hover { border-color: var(--border-strong, #5e8474); }
+        .tier-choice label:has(input:checked) { border-color: var(--live, #83e5bc); background: var(--live-soft, #17352a); }
+        .tier-choice label:has(input:focus-visible) { outline: 2px solid var(--live, #83e5bc); outline-offset: 2px; }
+        /* Native radios stay a normal 18px control: the shared .post-field input
+           sizing (width 100% / min-height 44px) is for text fields, not choices. */
+        .tier-choice input {
+          width: 18px; height: 18px; max-width: 18px; min-height: 0; padding: 0;
+          flex: 0 0 18px; margin: 2px 0 0; accent-color: var(--live, #83e5bc);
+        }
+        .tier-copy { flex: 1 1 auto; min-width: 0; }
+        .tier-note { display: block; color: var(--muted, #93ab9f); font-size: 0.85rem; line-height: 1.45; margin-top: 3px; }
+        fieldset.post-field { border: 0; padding: 0; margin: 0 0 18px; }
+        fieldset.post-field legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
       `}</style>
       <div id="post-config" hidden>{JSON.stringify(POST_CONFIG)}</div>
       <form id="post-form" noValidate>
@@ -84,14 +97,14 @@ export default function Post() {
           <div className="tier-choice">
             <label>
               <input type="radio" name="tier" value="free" defaultChecked />
-              <span>
+              <span className="tier-copy">
                 <b>Standard — free.</b>
                 <span className="tier-note">Reviewed and listed on the board like every role here.</span>
               </span>
             </label>
             <label>
               <input type="radio" name="tier" value="featured" />
-              <span>
+              <span className="tier-copy">
                 <b>Featured — <span id="tier-price-label">{POST_CONFIG.featuredPriceLabel.replace('days', '\u00A0days')}</span>.</b>
                 <span className="tier-note">Pinned to the top of the board with the Featured badge for 30 days. The same human review applies; it starts at the top once it passes.</span>
               </span>
