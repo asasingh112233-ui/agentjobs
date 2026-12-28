@@ -31,6 +31,6 @@ describe('topic OG share images', () => {
         expect(html).toContain('property="og:image:height" content="630"');
       }
     }
-    expect(hashes.size).toBe(8);
+    expect(hashes.size).toBe(TOPIC_CATALOG.length);
   });
 });
