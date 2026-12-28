@@ -14,6 +14,15 @@ function longDate(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   return MONTHS[m - 1] + ' ' + d + ', ' + y;
 }
+
+// Mirrors the page's daysAgoLabel: the chip shows how fresh the check is.
+function relDays(iso) {
+  const then = Date.parse(String(iso).slice(0, 10) + 'T00:00:00Z');
+  const days = Math.max(0, Math.floor((Date.now() - then) / 86400000));
+  if (days === 0) return 'today';
+  if (days === 1) return 'yesterday';
+  return days + ' days ago';
+}
 function text(el) {
   return String(el?.textContent || '').replace(/\s+/g, ' ').trim();
 }
@@ -57,8 +66,9 @@ describe('company page trust row', () => {
       expect(text(dateCell), `${name}: last verified label`).toContain('last verified');
       const time = dateCell.querySelector('time');
       expect(time?.getAttribute('datetime'), `${name}: datetime`).toBe(latest);
-      expect(time?.textContent, `${name}: visible date`).toBe(longDate(latest));
-      expect(text(dateCell), `${name}: phrase`).toBe('last verified ' + longDate(latest));
+      expect(time?.getAttribute('title'), `${name}: tooltip date`).toBe(longDate(latest));
+      expect(time?.textContent, `${name}: visible date`).toBe(relDays(latest));
+      expect(text(dateCell), `${name}: phrase`).toBe('last verified ' + relDays(latest));
     }
   });
 

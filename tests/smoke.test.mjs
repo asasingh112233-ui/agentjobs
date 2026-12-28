@@ -32,11 +32,12 @@ describe('build smoke: everything the site promises exists on disk', () => {
     }
     // + /post (audit item 1) and one ledger pagination page per extra 100
     // roles (audit item 6).
-    expect(urls.length).toBe(live.length + 25 + companies.length + 2 + 2 + regions.length + 7 + 1 + (Math.ceil(live.length / 100) - 1));
+    expect(urls.length).toBe(live.length + 25 + companies.length + 2 + 2 + regions.length + 8 + 1 + // 8 topic pages: 7 taxonomy + rag
+       (Math.ceil(live.length / 100) - 1));
     for (const job of live) {
       expect(urls, job.id).toContain(`https://agent-jobs.pages.dev/jobs/${job.id}`);
     }
-    for (const page of ['/jobs/', '/jobs/remote/', '/jobs/evals/', '/jobs/200k/', '/jobs/san-francisco/', '/walkin/', '/api', '/mcp', '/privacy', '/post', '/jobs/page/2', '/jobs/page/23']) {
+    for (const page of ['/jobs/', '/jobs/remote/', '/jobs/evals/', '/jobs/rag/', '/jobs/200k/', '/jobs/san-francisco/', '/walkin/', '/api', '/mcp', '/privacy', '/post', '/jobs/page/2', '/jobs/page/23']) {
       expect(urls, page).toContain(`https://agent-jobs.pages.dev${page}`);
     }
     expect(urls.some((u) => u.endsWith('/404.html'))).toBe(false);

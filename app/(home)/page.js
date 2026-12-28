@@ -727,6 +727,7 @@ export default function Home() {
   </div>
   <div className="bottom">
     <span>AgentJobs by <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer">@AIAgentUseCase</a></span>
+    <span><a href="https://jobboardawards.com/">Listed in the Job Board Awards directory</a></span>
     <span className="mono" style={{ fontSize: 12 }}>Dataset {SSR_UPDATED}</span>
     <a href="/jobs/rss.xml" className="sr-only" tabIndex={-1} aria-hidden="true">RSS feed</a>
     <span><a href="./refund">Refunds</a></span>

@@ -9,9 +9,9 @@ const jobs = JSON.parse(readFileSync('data/jobs.json', 'utf8')).jobs
 const manifest = JSON.parse(readFileSync('out/og/topics/manifest.json'));
 
 describe('topic OG share images', () => {
-  it('ships eight distinct 1200x630 cards with counts from the identical topic matcher', () => {
+  it('ships distinct 1200x630 cards with counts from the identical topic matcher', () => {
     expect(manifest.map(x => x.slug).sort()).toEqual(TOPIC_CATALOG.map(x => x.slug).sort());
-    expect(manifest).toHaveLength(8);
+    expect(manifest).toHaveLength(TOPIC_CATALOG.length);
     const hashes = new Set();
     for (const topic of TOPIC_CATALOG) {
       const row = manifest.find(x => x.slug === topic.slug);
@@ -31,6 +31,6 @@ describe('topic OG share images', () => {
         expect(html).toContain('property="og:image:height" content="630"');
       }
     }
-    expect(hashes.size).toBe(8);
+    expect(hashes.size).toBe(TOPIC_CATALOG.length);
   });
 });
