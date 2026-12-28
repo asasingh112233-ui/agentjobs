@@ -18,6 +18,7 @@ const design = {
   'voice': [['Voice &', 'multimodal'], 'Build beyond the text box.'],
   'applied-ai': [['Applied AI', '& product'], 'Bring AI into real products.'],
   'mcp-engineer': [['MCP', 'engineer jobs'], 'Connect agents to tools and data.'],
+  'rag': [['RAG', 'engineer jobs'], 'Ground agents in real data.'],
 };
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
