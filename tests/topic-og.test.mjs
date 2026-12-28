@@ -9,7 +9,7 @@ const jobs = JSON.parse(readFileSync('data/jobs.json', 'utf8')).jobs
 const manifest = JSON.parse(readFileSync('out/og/topics/manifest.json'));
 
 describe('topic OG share images', () => {
-  it('ships eight distinct 1200x630 cards with counts from the identical topic matcher', () => {
+  it('ships distinct 1200x630 cards with counts from the identical topic matcher', () => {
     expect(manifest.map(x => x.slug).sort()).toEqual(TOPIC_CATALOG.map(x => x.slug).sort());
     expect(manifest).toHaveLength(TOPIC_CATALOG.length);
     const hashes = new Set();

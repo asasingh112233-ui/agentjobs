@@ -81,7 +81,7 @@ for (const line of diff.split('\n')) {
 }
 const changedSet = new Set(changed);
 const allJobUrls = [...cur.keys()].filter((u) => /^https:\/\/agent-jobs\.pages\.dev\/jobs\/[^/]+$/.test(u) && !['remote', '200k'].includes(u.split('/').pop()) && !/^https:\/\/agent-jobs\.pages\.dev\/jobs\/(evals|infrastructure|developer-tools|agent-systems|models|voice|applied-ai|mcp-engineer|san-francisco|new-york|london)$/.test(u));
-const allTopicUrls = [...cur.keys()].filter((u) => /^https:\/\/agent-jobs\.pages\.dev\/jobs\/(evals|infrastructure|developer-tools|agent-systems|models|voice|applied-ai|mcp-engineer)\/$/.test(u));
+const allTopicUrls = [...cur.keys()].filter((u) => /^https:\/\/agent-jobs\.pages\.dev\/jobs\/(evals|infrastructure|developer-tools|agent-systems|models|voice|applied-ai|mcp-engineer|rag)\/$/.test(u));
 const allCompanyUrls = [...cur.keys()].filter((u) => /\/companies\/[^/]+\/$/.test(u));
 const allRegionUrls = [...cur.keys()].filter((u) => /\/regions\/[^/]+\/$/.test(u));
 const allGuideUrls = [...cur.keys()].filter((u) => /\/guides\/[^/]+\/$/.test(u));

@@ -131,7 +131,7 @@ console.log(`zero-runtime strip: ${htmlFiles.length} pages, framework scripts re
 const QUESTION_PAGES = [
   'jobs/remote', 'jobs/san-francisco', 'jobs/new-york', 'jobs/london', 'jobs/200k',
   'jobs/evals', 'jobs/infrastructure', 'jobs/developer-tools', 'jobs/agent-systems',
-  'jobs/models', 'jobs/voice', 'jobs/applied-ai', 'jobs/mcp-engineer',
+  'jobs/models', 'jobs/voice', 'jobs/applied-ai', 'jobs/mcp-engineer', 'jobs/rag',
 ];
 for (const page of QUESTION_PAGES) {
   const src = 'out/' + page + '.html';
