@@ -729,6 +729,7 @@ export default function Home() {
     <span>AgentJobs by <a href="https://x.com/AIAgentUseCase" target="_blank" rel="noopener noreferrer">@AIAgentUseCase</a></span>
     <span className="mono" style={{ fontSize: 12 }}>Dataset {SSR_UPDATED}</span>
     <a href="/jobs/rss.xml" className="sr-only" tabIndex={-1} aria-hidden="true">RSS feed</a>
+    <span><a href="./refund">Refunds</a></span>
   </div>
 </footer>
 <dialog className="detail" tabIndex={-1} aria-label="Role details" data-detail-dlg="1"><div className="dlg" data-dlg-body="1" /></dialog>

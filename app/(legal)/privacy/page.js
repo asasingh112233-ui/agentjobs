@@ -38,7 +38,7 @@ export default function Page() {
     <li >Pages load typefaces from Google Fonts, a third-party request your browser makes.</li>
   </ul>
 
-  <footer >AgentJobs · <a href="./">Verified AI agent engineering roles</a> · <a href="./terms.html">Terms</a></footer>
+  <footer >AgentJobs · <a href="./">Verified AI agent engineering roles</a> · <a href="./terms.html">Terms</a> · <a href="./refund.html">Refunds</a></footer>
 </main>
     </>
   );
