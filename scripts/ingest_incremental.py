@@ -167,7 +167,7 @@ def key_of(j):
             (j.get("location") or "").strip().lower())
 
 
-VERIFY_UA = UA + " AgentJobsLinkCheck/1.0"
+VERIFY_UA = (UA.get("User-Agent") if isinstance(UA, dict) else UA) + " AgentJobsLinkCheck/1.0"
 
 def verify_apply(url, timeout=10):
     """One polite GET. Returns the int HTTP status, or a short error string."""
@@ -224,10 +224,26 @@ def main():
     except (OSError, ValueError): membership = {}
     try: log = json.load(open(LOG))
     except (OSError, ValueError): log = []
-    try: pending = json.load(open(PENDING))
-    except (OSError, ValueError): pending = []
-    try: deadq = json.load(open(DEADQ))
-    except (OSError, ValueError): deadq = []
+    try:
+        _praw = json.load(open(PENDING))
+    except (OSError, ValueError):
+        _praw = []
+    if isinstance(_praw, dict):
+        pending_meta = {"updatedAt": _praw.get("updatedAt", ""), "note": _praw.get("note", "")}
+        pending = _praw.get("entries", [])
+    else:
+        pending_meta = None
+        pending = _praw
+    try:
+        _draw = json.load(open(DEADQ))
+    except (OSError, ValueError):
+        _draw = []
+    if isinstance(_draw, dict):
+        dead_meta = {"updatedAt": _draw.get("updatedAt", ""), "note": _draw.get("note", "")}
+        deadq = _draw.get("entries", [])
+    else:
+        dead_meta = None
+        deadq = _draw
 
     # Bounded recheck of quarantined candidates: rate-limit friendly (small
     # per-run cap, >=48h between attempts, max 5 attempts then dead-letter).
@@ -448,7 +464,9 @@ def main():
         print(json.dumps(entry))
         return
     for path, payload in ((os.path.join(HERE, "data", "jobs.json"), data), (SOURCES, list(reg.values())),
-                          (MEMBERSHIP, membership), (LOG, log), (PENDING, pending), (DEADQ, deadq)):
+                          (MEMBERSHIP, membership), (LOG, log),
+                    (PENDING, ({"updatedAt": now_s, "note": pending_meta.get("note", "") if pending_meta else "", "entries": pending} if pending_meta is not None else pending)),
+                    (DEADQ, ({"updatedAt": now_s, "note": dead_meta.get("note", "") if dead_meta else "Dead-letter queue: quarantined candidates that exhausted max 5 recheck attempts", "entries": deadq} if dead_meta is not None else deadq))):
         tmp = path + ".tmp"
         with open(tmp, "w") as f:
             json.dump(payload, f, separators=(",", ":") if path.endswith("jobs.json") else None)
