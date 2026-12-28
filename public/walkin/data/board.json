@@ -1,31 +1,31 @@
 {
- "updatedAt": "2026-12-27",
- "recheckedOn": "2026-12-27",
+ "updatedAt": "2026-12-28",
+ "recheckedOn": "2026-12-28",
  "stats": {
-  "roles": 4608,
-  "companies": 490,
-  "hand": 48
+  "roles": 5003,
+  "companies": 618,
+  "hand": 47
  },
- "newThisWeek": 4560,
- "newCutoff": "2026-12-20",
+ "newThisWeek": 2745,
+ "newCutoff": "2026-12-21",
  "worlds": [
   {
    "id": "w-agents",
    "n": "WORLD 01",
    "label": "Agent systems",
    "href": "https://agent-jobs.pages.dev/jobs/agent-systems/",
-   "count": 181,
+   "count": 189,
    "salary": {
-    "count": 61,
-    "median": 285500,
+    "count": 63,
+    "median": 285000,
     "min": 50000,
     "max": 850000
    },
-   "median": 285500,
+   "median": 285000,
    "rangeLow": 50000,
    "rangeHigh": 850000,
-   "postedBands": 61,
-   "newCount": 136,
+   "postedBands": 63,
+   "newCount": 66,
    "roles": [
     {
      "id": "anthropic-staff-research-engineer-multi-agent-scaling",
@@ -51,7 +51,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/openai-ecfe655c-1369-4bcd-aae0-4a3b75fdf61b",
      "sourceUrl": "https://jobs.ashbyhq.com/openai/ecfe655c-1369-4bcd-aae0-4a3b75fdf61b",
      "applyUrl": "https://jobs.ashbyhq.com/openai/ecfe655c-1369-4bcd-aae0-4a3b75fdf61b",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
@@ -65,7 +65,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/openai-c33a5bc3-208f-4691-9c6d-8c672ea82fc8",
      "sourceUrl": "https://jobs.ashbyhq.com/openai/c33a5bc3-208f-4691-9c6d-8c672ea82fc8",
      "applyUrl": "https://jobs.ashbyhq.com/openai/c33a5bc3-208f-4691-9c6d-8c672ea82fc8",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     }
@@ -99,7 +99,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/notion-staff-software-engineer-ai-agents",
      "sourceUrl": "https://jobs.ashbyhq.com/notion/c777ed1e-e23f-4b76-bc21-039aaf06c1de",
      "applyUrl": "https://jobs.ashbyhq.com/notion/c777ed1e-e23f-4b76-bc21-039aaf06c1de/application",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-07",
      "hand": true
     },
@@ -113,7 +113,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/replit-staff-software-engineer-agent-platform",
      "sourceUrl": "https://jobs.ashbyhq.com/replit/43bd4e63-22c3-4b80-abd2-67eaf2c89790",
      "applyUrl": "https://jobs.ashbyhq.com/replit/43bd4e63-22c3-4b80-abd2-67eaf2c89790/application",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-06",
      "hand": true
     },
@@ -127,7 +127,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/cline-senior-agent-software-engineer",
      "sourceUrl": "https://cline.bot/careers?gh_jid=4330391009",
      "applyUrl": "https://cline.bot/careers?gh_jid=4330391009#app",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-07",
      "hand": true
     }
@@ -138,9 +138,9 @@
    "n": "WORLD 03",
    "label": "Evals & observability",
    "href": "https://agent-jobs.pages.dev/jobs/evals/",
-   "count": 87,
+   "count": 90,
    "salary": {
-    "count": 33,
+    "count": 34,
     "median": 240000,
     "min": 100000,
     "max": 850000
@@ -148,8 +148,8 @@
    "median": 240000,
    "rangeLow": 100000,
    "rangeHigh": 850000,
-   "postedBands": 33,
-   "newCount": 66,
+   "postedBands": 34,
+   "newCount": 27,
    "roles": [
     {
      "id": "anthropic-staff-research-engineer-multi-agent-scaling",
@@ -175,7 +175,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/openai-1441816f-6429-426e-8f6d-8e5930a818f9",
      "sourceUrl": "https://jobs.ashbyhq.com/openai/1441816f-6429-426e-8f6d-8e5930a818f9",
      "applyUrl": "https://jobs.ashbyhq.com/openai/1441816f-6429-426e-8f6d-8e5930a818f9",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     },
@@ -189,7 +189,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/openai-e1cc86e5-b56c-49c0-a4a6-8cf766c27281",
      "sourceUrl": "https://jobs.ashbyhq.com/openai/e1cc86e5-b56c-49c0-a4a6-8cf766c27281",
      "applyUrl": "https://jobs.ashbyhq.com/openai/e1cc86e5-b56c-49c0-a4a6-8cf766c27281",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     }
@@ -200,18 +200,18 @@
    "n": "WORLD 04",
    "label": "Platform & infrastructure",
    "href": "https://agent-jobs.pages.dev/jobs/infrastructure/",
-   "count": 639,
+   "count": 683,
    "salary": {
-    "count": 141,
-    "median": 282500,
+    "count": 152,
+    "median": 270750,
     "min": 50000,
     "max": 850000
    },
-   "median": 282500,
+   "median": 270750,
    "rangeLow": 50000,
    "rangeHigh": 850000,
-   "postedBands": 141,
-   "newCount": 620,
+   "postedBands": 152,
+   "newCount": 326,
    "roles": [
     {
      "id": "anthropic-staff-research-engineer-multi-agent-scaling",
@@ -237,7 +237,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d",
      "sourceUrl": "https://jobs.ashbyhq.com/openai/8f1b8c6b-b414-4026-a434-6ca32c3b3e0d",
      "applyUrl": "https://jobs.ashbyhq.com/openai/8f1b8c6b-b414-4026-a434-6ca32c3b3e0d",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
@@ -251,7 +251,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/openai-ace42c6d-8663-4b30-9337-ec70cf071d73",
      "sourceUrl": "https://jobs.ashbyhq.com/openai/ace42c6d-8663-4b30-9337-ec70cf071d73",
      "applyUrl": "https://jobs.ashbyhq.com/openai/ace42c6d-8663-4b30-9337-ec70cf071d73",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     }
@@ -262,18 +262,18 @@
    "n": "WORLD 05",
    "label": "Remote",
    "href": "https://agent-jobs.pages.dev/jobs/remote/",
-   "count": 1380,
+   "count": 1521,
    "salary": {
-    "count": 474,
-    "median": 260000,
+    "count": 525,
+    "median": 255000,
     "min": 50000,
     "max": 550000
    },
-   "median": 260000,
+   "median": 255000,
    "rangeLow": 50000,
    "rangeHigh": 550000,
-   "postedBands": 474,
-   "newCount": 1364,
+   "postedBands": 525,
+   "newCount": 1045,
    "roles": [
     {
      "id": "openai-eda0d516-94bd-4257-9679-aded0d709fba",
@@ -299,7 +299,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/openai-dd9c7c04-7181-4c65-9c6a-0e04313e3707",
      "sourceUrl": "https://jobs.ashbyhq.com/openai/dd9c7c04-7181-4c65-9c6a-0e04313e3707",
      "applyUrl": "https://jobs.ashbyhq.com/openai/dd9c7c04-7181-4c65-9c6a-0e04313e3707",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     },
@@ -313,7 +313,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/openai-9d4d2727-27f3-4a63-857c-a96466130645",
      "sourceUrl": "https://jobs.ashbyhq.com/openai/9d4d2727-27f3-4a63-857c-a96466130645",
      "applyUrl": "https://jobs.ashbyhq.com/openai/9d4d2727-27f3-4a63-857c-a96466130645",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     }
@@ -336,7 +336,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/openai-020b2aae-8be0-408c-ab49-20eefa8541af",
      "sourceUrl": "https://jobs.ashbyhq.com/openai/020b2aae-8be0-408c-ab49-20eefa8541af",
      "applyUrl": "https://jobs.ashbyhq.com/openai/020b2aae-8be0-408c-ab49-20eefa8541af",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
@@ -350,7 +350,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/openai-1441816f-6429-426e-8f6d-8e5930a818f9",
      "sourceUrl": "https://jobs.ashbyhq.com/openai/1441816f-6429-426e-8f6d-8e5930a818f9",
      "applyUrl": "https://jobs.ashbyhq.com/openai/1441816f-6429-426e-8f6d-8e5930a818f9",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     },
@@ -364,7 +364,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/openai-5ef10e09-2b3f-41de-b77c-829787302101",
      "sourceUrl": "https://jobs.ashbyhq.com/openai/5ef10e09-2b3f-41de-b77c-829787302101",
      "applyUrl": "https://jobs.ashbyhq.com/openai/5ef10e09-2b3f-41de-b77c-829787302101",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     }
@@ -421,7 +421,7 @@
   },
   {
    "name": "Databricks",
-   "count": 208,
+   "count": 209,
    "url": "https://agent-jobs.pages.dev/companies/databricks/",
    "top3": [
     {
@@ -434,8 +434,22 @@
      "url": "https://agent-jobs.pages.dev/jobs/databricks-5646855002",
      "sourceUrl": "https://databricks.com/company/careers/open-positions/job?gh_jid=5646855002",
      "applyUrl": "https://databricks.com/company/careers/open-positions/job?gh_jid=5646855002",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
+     "hand": false
+    },
+    {
+     "id": "databricks-6544364002",
+     "company": "Databricks",
+     "title": "Staff Software Engineer - Distributed Data Systems",
+     "location": "Mountain View, California",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/databricks-6544364002",
+     "sourceUrl": "https://databricks.com/company/careers/open-positions/job?gh_jid=6544364002",
+     "applyUrl": "https://databricks.com/company/careers/open-positions/job?gh_jid=6544364002",
+     "verifiedAt": "2026-12-28",
+     "firstSeenAt": "2026-12-28",
      "hand": false
     },
     {
@@ -448,21 +462,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/databricks-5646866002",
      "sourceUrl": "https://databricks.com/company/careers/open-positions/job?gh_jid=5646866002",
      "applyUrl": "https://databricks.com/company/careers/open-positions/job?gh_jid=5646866002",
-     "verifiedAt": "2026-12-27",
-     "firstSeenAt": "2026-12-27",
-     "hand": false
-    },
-    {
-     "id": "databricks-5408888002",
-     "company": "Databricks",
-     "title": "Staff Software Engineer - Backend",
-     "location": "San Francisco, California",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/databricks-5408888002",
-     "sourceUrl": "https://databricks.com/company/careers/open-positions/job?gh_jid=5408888002",
-     "applyUrl": "https://databricks.com/company/careers/open-positions/job?gh_jid=5408888002",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     }
@@ -483,7 +483,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/palantir-655f9937-a4ce-4e7d-80e2-a6659af07329",
      "sourceUrl": "https://jobs.lever.co/palantir/655f9937-a4ce-4e7d-80e2-a6659af07329",
      "applyUrl": "https://jobs.lever.co/palantir/655f9937-a4ce-4e7d-80e2-a6659af07329/apply",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
@@ -497,7 +497,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/palantir-5c4c65c5-77da-4d36-856c-4ade87631019",
      "sourceUrl": "https://jobs.lever.co/palantir/5c4c65c5-77da-4d36-856c-4ade87631019",
      "applyUrl": "https://jobs.lever.co/palantir/5c4c65c5-77da-4d36-856c-4ade87631019/apply",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
@@ -511,7 +511,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/palantir-5c7bb70c-83ea-43e7-8055-0c8f319f4333",
      "sourceUrl": "https://jobs.lever.co/palantir/5c7bb70c-83ea-43e7-8055-0c8f319f4333",
      "applyUrl": "https://jobs.lever.co/palantir/5c7bb70c-83ea-43e7-8055-0c8f319f4333/apply",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     }
@@ -519,7 +519,7 @@
   },
   {
    "name": "Elastic",
-   "count": 191,
+   "count": 190,
    "url": "https://agent-jobs.pages.dev/companies/elastic/",
    "top3": [
     {
@@ -532,7 +532,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/elastic-8285465",
      "sourceUrl": "https://jobs.elastic.co/jobs?gh_jid=8285465&gh_jid=8285465",
      "applyUrl": "https://jobs.elastic.co/jobs?gh_jid=8285465&gh_jid=8285465",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
@@ -546,21 +546,21 @@
      "url": "https://agent-jobs.pages.dev/jobs/elastic-8414777",
      "sourceUrl": "https://jobs.elastic.co/jobs?gh_jid=8414777&gh_jid=8414777",
      "applyUrl": "https://jobs.elastic.co/jobs?gh_jid=8414777&gh_jid=8414777",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
     {
-     "id": "elastic-8414873",
+     "id": "elastic-8267984",
      "company": "Elastic",
-     "title": "Sr. Solutions Architect, Enterprise East (Presales)",
+     "title": "Sr. Solutions Architect - Strategic Central/East (Presales)",
      "location": "United States",
      "salary": "",
      "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/elastic-8414873",
-     "sourceUrl": "https://jobs.elastic.co/jobs?gh_jid=8414873&gh_jid=8414873",
-     "applyUrl": "https://jobs.elastic.co/jobs?gh_jid=8414873&gh_jid=8414873",
-     "verifiedAt": "2026-12-27",
+     "url": "https://agent-jobs.pages.dev/jobs/elastic-8267984",
+     "sourceUrl": "https://jobs.elastic.co/jobs?gh_jid=8267984&gh_jid=8267984",
+     "applyUrl": "https://jobs.elastic.co/jobs?gh_jid=8267984&gh_jid=8267984",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     }
@@ -568,9 +568,23 @@
   },
   {
    "name": "Cloudflare",
-   "count": 165,
+   "count": 166,
    "url": "https://agent-jobs.pages.dev/companies/cloudflare/",
    "top3": [
+    {
+     "id": "cloudflare-7302931",
+     "company": "Cloudflare",
+     "title": "Software Engineer, Deploy at Scale",
+     "location": "Hybrid",
+     "salary": "",
+     "salMid": null,
+     "url": "https://agent-jobs.pages.dev/jobs/cloudflare-7302931",
+     "sourceUrl": "https://boards.greenhouse.io/cloudflare/jobs/7302931?gh_jid=7302931",
+     "applyUrl": "https://boards.greenhouse.io/cloudflare/jobs/7302931?gh_jid=7302931",
+     "verifiedAt": "2026-12-28",
+     "firstSeenAt": "2026-12-28",
+     "hand": false
+    },
     {
      "id": "cloudflare-7093840",
      "company": "Cloudflare",
@@ -581,7 +595,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/cloudflare-7093840",
      "sourceUrl": "https://boards.greenhouse.io/cloudflare/jobs/7093840?gh_jid=7093840",
      "applyUrl": "https://boards.greenhouse.io/cloudflare/jobs/7093840?gh_jid=7093840",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     },
@@ -595,21 +609,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/cloudflare-6578726",
      "sourceUrl": "https://boards.greenhouse.io/cloudflare/jobs/6578726?gh_jid=6578726",
      "applyUrl": "https://boards.greenhouse.io/cloudflare/jobs/6578726?gh_jid=6578726",
-     "verifiedAt": "2026-12-27",
-     "firstSeenAt": "2026-12-27",
-     "hand": false
-    },
-    {
-     "id": "cloudflare-7276690",
-     "company": "Cloudflare",
-     "title": "Senior Software Engineer, R2 Metadata",
-     "location": "Hybrid",
-     "salary": "",
-     "salMid": null,
-     "url": "https://agent-jobs.pages.dev/jobs/cloudflare-7276690",
-     "sourceUrl": "https://boards.greenhouse.io/cloudflare/jobs/7276690?gh_jid=7276690",
-     "applyUrl": "https://boards.greenhouse.io/cloudflare/jobs/7276690?gh_jid=7276690",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     }
@@ -630,7 +630,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/mongodb-6982487",
      "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=6982487",
      "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=6982487",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     },
@@ -644,7 +644,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/mongodb-7778981",
      "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=7778981",
      "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=7778981",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     },
@@ -658,7 +658,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/mongodb-7557618",
      "sourceUrl": "https://www.mongodb.com/careers/job/?gh_jid=7557618",
      "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=7557618",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     }
@@ -679,7 +679,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/stripe-7235875",
      "sourceUrl": "https://stripe.com/jobs/search?gh_jid=7235875",
      "applyUrl": "https://stripe.com/jobs/search?gh_jid=7235875",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     },
@@ -693,7 +693,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/stripe-7208537",
      "sourceUrl": "https://stripe.com/jobs/search?gh_jid=7208537",
      "applyUrl": "https://stripe.com/jobs/search?gh_jid=7208537",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     },
@@ -707,7 +707,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/stripe-7230670",
      "sourceUrl": "https://stripe.com/jobs/search?gh_jid=7230670",
      "applyUrl": "https://stripe.com/jobs/search?gh_jid=7230670",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-27",
      "hand": false
     }
@@ -715,7 +715,7 @@
   },
   {
    "name": "Coinbase",
-   "count": 85,
+   "count": 86,
    "url": "https://agent-jobs.pages.dev/companies/coinbase/",
    "top3": [
     {
@@ -728,7 +728,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/coinbase-7629141",
      "sourceUrl": "https://www.coinbase.com/careers/positions/7629141?gh_jid=7629141",
      "applyUrl": "https://www.coinbase.com/careers/positions/7629141?gh_jid=7629141",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
@@ -742,7 +742,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/coinbase-7964410",
      "sourceUrl": "https://www.coinbase.com/careers/positions/7964410?gh_jid=7964410",
      "applyUrl": "https://www.coinbase.com/careers/positions/7964410?gh_jid=7964410",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
@@ -756,7 +756,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/coinbase-7991691",
      "sourceUrl": "https://www.coinbase.com/careers/positions/7991691?gh_jid=7991691",
      "applyUrl": "https://www.coinbase.com/careers/positions/7991691?gh_jid=7991691",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     }
@@ -777,7 +777,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/robinhood-8177444",
      "sourceUrl": "https://boards.greenhouse.io/robinhood/jobs/8177444?t=gh_src=&gh_jid=8177444",
      "applyUrl": "https://boards.greenhouse.io/robinhood/jobs/8177444?t=gh_src=&gh_jid=8177444",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
@@ -791,7 +791,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/robinhood-8498950",
      "sourceUrl": "https://boards.greenhouse.io/robinhood/jobs/8498950?t=gh_src=&gh_jid=8498950",
      "applyUrl": "https://boards.greenhouse.io/robinhood/jobs/8498950?t=gh_src=&gh_jid=8498950",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
@@ -805,7 +805,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/robinhood-8302246",
      "sourceUrl": "https://boards.greenhouse.io/robinhood/jobs/8302246?t=gh_src=&gh_jid=8302246",
      "applyUrl": "https://boards.greenhouse.io/robinhood/jobs/8302246?t=gh_src=&gh_jid=8302246",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     }
@@ -875,7 +875,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/perplexity-849874fd-ccb4-4d7e-8551-29c5a418e2c7",
      "sourceUrl": "https://jobs.ashbyhq.com/perplexity/849874fd-ccb4-4d7e-8551-29c5a418e2c7",
      "applyUrl": "https://jobs.ashbyhq.com/perplexity/849874fd-ccb4-4d7e-8551-29c5a418e2c7",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
@@ -889,7 +889,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/perplexity-9f00b1f1-f32c-40ec-a513-bed3a3c6da8d",
      "sourceUrl": "https://jobs.ashbyhq.com/perplexity/9f00b1f1-f32c-40ec-a513-bed3a3c6da8d",
      "applyUrl": "https://jobs.ashbyhq.com/perplexity/9f00b1f1-f32c-40ec-a513-bed3a3c6da8d",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     },
@@ -903,7 +903,7 @@
      "url": "https://agent-jobs.pages.dev/jobs/perplexity-a2c00e70-8d38-441a-8633-ff1dbfbc94ee",
      "sourceUrl": "https://jobs.ashbyhq.com/perplexity/a2c00e70-8d38-441a-8633-ff1dbfbc94ee",
      "applyUrl": "https://jobs.ashbyhq.com/perplexity/a2c00e70-8d38-441a-8633-ff1dbfbc94ee",
-     "verifiedAt": "2026-12-27",
+     "verifiedAt": "2026-12-28",
      "firstSeenAt": "2026-12-20",
      "hand": false
     }
@@ -939,7 +939,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/openai-software-engineer-cloud-agents",
    "sourceUrl": "https://jobs.ashbyhq.com/openai/f6278b60-dd42-4aa8-a3cd-c105f75ae8ae",
    "applyUrl": "https://jobs.ashbyhq.com/openai/f6278b60-dd42-4aa8-a3cd-c105f75ae8ae/application",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-06",
    "hand": true,
    "workMode": "Hybrid",
@@ -956,7 +956,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/harvey-staff-software-engineer-agents",
    "sourceUrl": "https://jobs.ashbyhq.com/harvey/fc038666-be6f-4365-be8d-fb46e520473d",
    "applyUrl": "https://jobs.ashbyhq.com/harvey/fc038666-be6f-4365-be8d-fb46e520473d/application",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-06",
    "hand": true,
    "workMode": "Hybrid",
@@ -973,7 +973,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/notion-staff-software-engineer-ai-agents",
    "sourceUrl": "https://jobs.ashbyhq.com/notion/c777ed1e-e23f-4b76-bc21-039aaf06c1de",
    "applyUrl": "https://jobs.ashbyhq.com/notion/c777ed1e-e23f-4b76-bc21-039aaf06c1de/application",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-07",
    "hand": true,
    "workMode": "Hybrid",
@@ -990,7 +990,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/replit-staff-software-engineer-agent-platform",
    "sourceUrl": "https://jobs.ashbyhq.com/replit/43bd4e63-22c3-4b80-abd2-67eaf2c89790",
    "applyUrl": "https://jobs.ashbyhq.com/replit/43bd4e63-22c3-4b80-abd2-67eaf2c89790/application",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-06",
    "hand": true,
    "workMode": "Hybrid",
@@ -1007,7 +1007,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/n8n-staff-platform-engineer-agentic-engineering",
    "sourceUrl": "https://jobs.ashbyhq.com/n8n/24ad7d68-fac9-476c-b9fa-3410d73a6d7d",
    "applyUrl": "https://jobs.ashbyhq.com/n8n/24ad7d68-fac9-476c-b9fa-3410d73a6d7d/application",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-06",
    "hand": true,
    "workMode": "Remote",
@@ -1024,7 +1024,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/cartesia-researcher-evals-sf",
    "sourceUrl": "https://jobs.ashbyhq.com/cartesia/53fb0b93-d49d-47c7-a679-35ee76b007c5",
    "applyUrl": "https://jobs.ashbyhq.com/cartesia/53fb0b93-d49d-47c7-a679-35ee76b007c5/application",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-06",
    "hand": true,
    "workMode": "On-site",
@@ -1041,7 +1041,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/perplexity-mts-answer-quality-evals",
    "sourceUrl": "https://jobs.ashbyhq.com/Perplexity/7755eb0a-0f51-4286-b75e-591e44c741bc",
    "applyUrl": "https://jobs.ashbyhq.com/Perplexity/7755eb0a-0f51-4286-b75e-591e44c741bc/application",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-07",
    "hand": true,
    "workMode": "Hybrid",
@@ -1058,7 +1058,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/firecrawl-research-engineer-evals",
    "sourceUrl": "https://jobs.ashbyhq.com/firecrawl/25092c0e-9a32-4191-af79-050738213704",
    "applyUrl": "https://jobs.ashbyhq.com/firecrawl/25092c0e-9a32-4191-af79-050738213704/application",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-06",
    "hand": true,
    "workMode": "Hybrid",
@@ -1075,7 +1075,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/openai-f763c6b3-5167-4a67-b691-4c3fa2c44156",
    "sourceUrl": "https://jobs.ashbyhq.com/openai/f763c6b3-5167-4a67-b691-4c3fa2c44156",
    "applyUrl": "https://jobs.ashbyhq.com/openai/f763c6b3-5167-4a67-b691-4c3fa2c44156",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-20",
    "hand": false,
    "workMode": "Onsite",
@@ -1092,7 +1092,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/openai-8f1b8c6b-b414-4026-a434-6ca32c3b3e0d",
    "sourceUrl": "https://jobs.ashbyhq.com/openai/8f1b8c6b-b414-4026-a434-6ca32c3b3e0d",
    "applyUrl": "https://jobs.ashbyhq.com/openai/8f1b8c6b-b414-4026-a434-6ca32c3b3e0d",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-20",
    "hand": false,
    "workMode": "Remote",
@@ -1109,7 +1109,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/dropbox-8469714",
    "sourceUrl": "https://jobs.dropbox.com/listing/8469714?gh_jid=8469714",
    "applyUrl": "https://jobs.dropbox.com/listing/8469714?gh_jid=8469714",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-20",
    "hand": false,
    "workMode": "Remote",
@@ -1126,7 +1126,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/linear-12f8f208-0b9c-4569-bb3d-41c8a197029e",
    "sourceUrl": "https://jobs.ashbyhq.com/linear/12f8f208-0b9c-4569-bb3d-41c8a197029e",
    "applyUrl": "https://jobs.ashbyhq.com/linear/12f8f208-0b9c-4569-bb3d-41c8a197029e",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-20",
    "hand": false,
    "workMode": "Remote",
@@ -1143,7 +1143,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/deepgram-research-staff-llms-remote",
    "sourceUrl": "https://jobs.ashbyhq.com/Deepgram/39c2b79b-0269-4711-9354-be5ccf747a98",
    "applyUrl": "https://jobs.ashbyhq.com/Deepgram/39c2b79b-0269-4711-9354-be5ccf747a98/application",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-06",
    "hand": true,
    "workMode": "Remote",
@@ -1160,7 +1160,7 @@
    "url": "https://agent-jobs.pages.dev/jobs/livekit-software-engineer-agents",
    "sourceUrl": "https://jobs.ashbyhq.com/livekit/1757f49e-7e19-4c45-85f7-e4637dff66fb",
    "applyUrl": "https://jobs.ashbyhq.com/livekit/1757f49e-7e19-4c45-85f7-e4637dff66fb/application",
-   "verifiedAt": "2026-12-27",
+   "verifiedAt": "2026-12-28",
    "firstSeenAt": "2026-12-06",
    "hand": true,
    "workMode": "Remote",
