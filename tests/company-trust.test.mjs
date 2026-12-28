@@ -14,6 +14,16 @@ function longDate(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   return MONTHS[m - 1] + ' ' + d + ', ' + y;
 }
+function daysAgoLabel(iso) {
+  const d = String(iso || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  const then = Date.parse(d + 'T00:00:00Z');
+  if (!Number.isFinite(then)) return '';
+  const days = Math.max(0, Math.floor((Date.now() - then) / 86400000));
+  if (days === 0) return 'today';
+  if (days === 1) return 'yesterday';
+  return days + ' days ago';
+}
 function text(el) {
   return String(el?.textContent || '').replace(/\s+/g, ' ').trim();
 }
@@ -57,8 +67,9 @@ describe('company page trust row', () => {
       expect(text(dateCell), `${name}: last verified label`).toContain('last verified');
       const time = dateCell.querySelector('time');
       expect(time?.getAttribute('datetime'), `${name}: datetime`).toBe(latest);
-      expect(time?.textContent, `${name}: visible date`).toBe(longDate(latest));
-      expect(text(dateCell), `${name}: phrase`).toBe('last verified ' + longDate(latest));
+      const relVerified = daysAgoLabel(latest);
+      expect(time?.textContent, `${name}: visible date`).toBe(relVerified || longDate(latest));
+      expect(text(dateCell), `${name}: phrase`).toBe('last verified ' + (relVerified || longDate(latest)));
     }
   });
 
