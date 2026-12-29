@@ -96,6 +96,19 @@ body.aj-static .theme-toggle-float { display: none; }
 .post-steps-list li { margin: 7px 0; color: #33332f; font-size: .95rem; line-height: 1.5; }
 .post-grid { display: grid; gap: 28px; }
 @media (min-width: 960px) { .post-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; } }
+
+/* Corrective pass (root QA on 6f1d24a): the shared .aj-static container (v2.css, 900px) was
+   capping the 1080px post grid, and .aj-static h1 (v2.css, font-weight 730) was outranking
+   .post-title, so the headline computed as system-ui instead of Crimson Pro. Scoped to
+   .post-page only; other pages keep their own layout and type. */
+@media (min-width: 960px) {
+  body.aj-static:has(.post-page) { max-width: 1184px; padding: 32px 24px; }
+  .post-page .post-wrap { max-width: 1080px; }
+  .post-page .post-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; }
+}
+.post-page .tier-note { font-weight: 400; }
+.post-page .post-title { font-family: "Crimson Pro", Georgia, serif; font-size: clamp(40px, 7.5vw, 62px); font-weight: 600; letter-spacing: -0.01em; }
+.post-page .nav a { color: #1a1a1a; }
 .post-field { margin: 0 0 18px; }
 .post-page .post-field label { display: block; font-weight: 600; margin-bottom: 6px; color: #1a1a1a; }
 .post-page .post-field input, .post-page .post-field select, .post-page .post-field textarea {
