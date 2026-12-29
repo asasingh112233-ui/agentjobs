@@ -47,6 +47,7 @@ def pretty(slug):
     return re.sub(r"[-_]+", " ", slug).title().strip()
 
 def work_mode(title, loc, remote_flag=False):
+    if "(hybrid)" in (title or "").lower(): return "Hybrid"
     hay = f"{title} {loc or ''}".lower()
     if remote_flag or "remote" in hay: return "Remote"
     if "hybrid" in hay: return "Hybrid"

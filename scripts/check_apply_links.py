@@ -72,6 +72,12 @@ def main():
         }
 
     out = {}
+    # Hand-recorded closed entries (roles removed after official ATS-API
+    # confirmation) are evidence, not link checks: carry them through every
+    # re-check run, camelCase checkedAt only.
+    for _u, _e in previous.items():
+        if _e.get("status") == "closed" and isinstance(_e.get("checkedAt"), str):
+            out[_u] = _e
     with ThreadPoolExecutor(max_workers=concurrency) as pool:
         for url, entry in pool.map(run, urls):
             out[url] = entry

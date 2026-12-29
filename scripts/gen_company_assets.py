@@ -41,7 +41,7 @@ def bg_color(name, step=0.0):
     r, g, b = colorsys.hls_to_rgb(h, l, s)
     return (int(r*255), int(g*255), int(b*255))
 
-def make_tile(path, name, size, font_size, used):
+def make_tile(path, name, size, font_size, used, used_hashes=None):
     ini, hue = initials(name), hue_hash(name)
     step, k = 0.0, 0
     while (ini, hue, round(step, 3)) in used:
@@ -49,15 +49,28 @@ def make_tile(path, name, size, font_size, used):
         step = 0.05 * (k if k % 2 else -k)
         if k > 40:
             step = k * 0.001
-    used.add((ini, hue, round(step, 3)))
-    img = Image.new('RGB', (size, size), bg_color(name, step))
-    d = ImageDraw.Draw(img)
-    f = ImageFont.truetype(FONTS + 'DejaVuSans-Bold.ttf', font_size)
-    box = d.textbbox((0, 0), ini, font=f)
-    w, h = box[2] - box[0], box[3] - box[1]
-    d.text(((size - w) / 2 - box[0], (size - h) / 2 - box[1]), ini, font=f, fill=CREAM)
-    img = img.convert('P', palette=Image.ADAPTIVE, colors=4)
-    img.save(path, optimize=True)
+    while True:
+        used.add((ini, hue, round(step, 3)))
+        img = Image.new('RGB', (size, size), bg_color(name, step))
+        d = ImageDraw.Draw(img)
+        f = ImageFont.truetype(FONTS + 'DejaVuSans-Bold.ttf', font_size)
+        box = d.textbbox((0, 0), ini, font=f)
+        w, h = box[2] - box[0], box[3] - box[1]
+        d.text(((size - w) / 2 - box[0], (size - h) / 2 - box[1]), ini, font=f, fill=CREAM)
+        img = img.convert('P', palette=Image.ADAPTIVE, colors=4)
+        import hashlib
+        import io as _io
+        buf = _io.BytesIO()
+        img.save(buf, 'PNG', optimize=True)
+        digest = hashlib.sha1(buf.getvalue()).hexdigest()
+        if used_hashes is None or digest not in used_hashes:
+            if used_hashes is not None:
+                used_hashes.add(digest)
+            with open(path, 'wb') as fh:
+                fh.write(buf.getvalue())
+            return
+        k += 1
+        step = 0.05 * (k if k % 2 else -k) + 0.001 * k
 
 def main():
     doc = json.load(open(os.path.join(ROOT, 'data', 'jobs.json')))
@@ -83,11 +96,17 @@ def main():
     if orphans:
         print('note: orphan favicon files (left untouched):', sorted(orphans))
 
+    import hashlib
     used = set()
+    used_hashes = set()
+    for f in os.listdir(fav_dir):
+        if f.endswith('.png'):
+            with open(os.path.join(fav_dir, f), 'rb') as fh:
+                used_hashes.add(hashlib.sha1(fh.read()).hexdigest())
     made_fav = 0
     fav_missing = [n for n in names if slugify(n) not in existing_fav_slugs]
     for n in fav_missing:
-        make_tile(os.path.join(fav_dir, slugify(n) + '.png'), n, 64, 30, used)
+        make_tile(os.path.join(fav_dir, slugify(n) + '.png'), n, 64, 30, used, used_hashes)
         made_fav += 1
     for n in names:
         domains.setdefault(n, '')
@@ -112,7 +131,7 @@ def main():
     logo_missing = [n for n in names if slugify(n) not in manifest]
     for n in logo_missing:
         s = slugify(n)
-        make_tile(os.path.join(ROOT, 'public', 'logos', s + '.png'), n, 128, 56, used)
+        make_tile(os.path.join(ROOT, 'public', 'logos', s + '.png'), n, 128, 56, used, used_hashes)
         manifest[s] = {'src': '/logos/' + s + '.png', 'kind': 'png',
                        'source': 'generated letter tile (initials + brand hue)'}
         log.append({'company': n, 'source': 'generated letter tile', 'fetchedAt': '2026-12-28'})

@@ -283,10 +283,11 @@ def main():
     # --- counts: every shipped number is generated from the jobs array ---
     shipped = json.load(open(os.path.join(OUT, "data", "jobs.json"), encoding="utf-8"))
     src = shipped.get("sourceSummary", "")
-    m_src = re.search(r"(\d+) verified open roles across (\d+) companies: (\d+) hand-verified "
+    m_src = re.search(r"(\d+) listed open roles across (\d+) companies: (\d+) hand-verified "
                       r"AI agent engineering roles plus open roles ingested live from company ATS boards "
-                      r"\(Greenhouse (\d+), Ashby (\d+), Lever (\d+), SmartRecruiters (\d+)\) "
-                      r"and re-checked (\d{4}-\d{2}-\d{2})", src)
+                      r"\(Greenhouse (\d+), Ashby (\d+), Lever (\d+), SmartRecruiters (\d+)\)"
+                      r"(?:; (\d+) of (\d+) apply links returned HTTP 200 at last check \((\d{4}-\d{2}-\d{2})\)\.)?"
+                      r"(?: and re-checked (\d{4}-\d{2}-\d{2})\.)?", src)
     if not m_src:
         fail("shipped sourceSummary lost the canonical wording")
     else:
@@ -303,7 +304,10 @@ def main():
         for label, got in zip(ATS_SOURCES, m_src.groups()[3:7]):
             if int(got) != s_ats[label]:
                 fail("shipped sourceSummary %s ingested count %s != %d" % (label, got, s_ats[label]))
-        if m_src.group(8) != max(j["verifiedAt"] for j in s_jobs)[:10]:
+        if m_src.group(8) is not None and int(m_src.group(9)) != sum(1 for j in s_jobs if j.get("applyUrl")):
+            fail("shipped sourceSummary link total drifts from the array")
+        rechecked = m_src.group(10) or m_src.group(11)
+        if not rechecked or rechecked < max(j["verifiedAt"] for j in s_jobs)[:10]:
             fail("shipped sourceSummary re-checked date drifts from the array")
     today = time.strftime("%Y-%m-%d")
 

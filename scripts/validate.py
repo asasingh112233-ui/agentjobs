@@ -99,14 +99,17 @@ def main():
 
     # --- sourceSummary must agree with the data it summarizes ---
     src = data.get("sourceSummary", "")
-    m = re.search(r"(\d+) verified open roles across (\d+) companies: (\d+) hand-verified "
+    m = re.search(r"(\d+) listed open roles across (\d+) companies: (\d+) hand-verified "
                   r"AI agent engineering roles plus open roles ingested live from company ATS boards "
-                  r"\(Greenhouse (\d+), Ashby (\d+), Lever (\d+), SmartRecruiters (\d+)\) "
-                  r"and re-checked (\d{4}-\d{2}-\d{2})", src)
+                  r"\(Greenhouse (\d+), Ashby (\d+), Lever (\d+), SmartRecruiters (\d+)\)"
+                  r"(?:; (\d+) of (\d+) apply links returned HTTP 200 at last check \((\d{4}-\d{2}-\d{2})\)\.)?"
+                  r"(?: and re-checked (\d{4}-\d{2}-\d{2})\.)?", src)
     if not m:
         fail("sourceSummary does not match the canonical wording pattern; update scripts/validate.py if the wording changed")
     else:
-        n_roles, n_companies, n_hand, n_gh, n_ashby, n_lever, n_sr, rechecked = m.groups()
+        n_roles, n_companies, n_hand, n_gh, n_ashby, n_lever, n_sr = m.group(1, 2, 3, 4, 5, 6, 7)
+        link_ok, link_total = m.group(8), m.group(9)
+        rechecked = m.group(10) or m.group(11)
         hand = hand_verified_count(jobs)
         ats = {name: sum(1 for j in jobs if j["sourceName"] == name and (j.get("firstSeenAt") or j["verifiedAt"])[:10] > SEED_LAST_VERIFIED)
                for name in ATS_SOURCES}
@@ -115,8 +118,12 @@ def main():
         check(int(n_hand) == hand, "sourceSummary hand-verified count %s != %d" % (n_hand, hand))
         for label, got in (("Greenhouse", n_gh), ("Ashby", n_ashby), ("Lever", n_lever), ("SmartRecruiters", n_sr)):
             check(int(got) == ats[label], "sourceSummary %s ingested count %s != %d" % (label, got, ats[label]))
-        check(rechecked == max(j["verifiedAt"] for j in jobs)[:10],
-              "sourceSummary re-checked date %s is not the newest verifiedAt (%s)" % (rechecked, max(j["verifiedAt"] for j in jobs)[:10]))
+        if link_ok is not None:
+            n_urls = sum(1 for j in jobs if j.get("applyUrl"))
+            check(int(link_total) == n_urls, "sourceSummary link total %s != %d apply urls" % (link_total, n_urls))
+        rechecked = rechecked or ""
+        check(bool(rechecked) and rechecked >= max(j["verifiedAt"] for j in jobs)[:10],
+              "sourceSummary check date %s is older than the newest verifiedAt (%s)" % (rechecked, max(j["verifiedAt"] for j in jobs)[:10]))
 
     # --- generated pages: pure function of the data ---
     r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "generate_pages.py"), "--check"],

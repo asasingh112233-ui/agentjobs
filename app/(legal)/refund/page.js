@@ -29,7 +29,7 @@ export default function Page() {
   <h2 >Everything else</h2>
   <p >Browsing, searching, and posting a standard (free) listing cost nothing, so there is nothing to refund on them. Nothing on this page changes your statutory rights.</p>
 
-  <footer >AgentJobs · <a href="./">Verified AI agent engineering roles</a> · <a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a></footer>
+  <footer >AgentJobs · <a href="./">AI agent engineering roles</a> · <a href="./terms.html">Terms</a> · <a href="./privacy.html">Privacy</a></footer>
 </main>
     </>
   );

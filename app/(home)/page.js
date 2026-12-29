@@ -49,7 +49,7 @@ function bandTop(salary) {
   return toNum(m[3], m[4]);
 }
 const SSR_HIGH_N = SSR_JOBS.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
-const HOME_TITLE = 'AgentJobs — ' + SSR_TOTAL + ' Verified AI & Engineering Jobs';
+const HOME_TITLE = 'AgentJobs — ' + SSR_TOTAL + ' AI & Engineering Jobs';
 const HOME_DESC = 'Direct ATS job index for engineers building AI agents, evals, and tool-use infrastructure. '
   + SSR_TOTAL + ' verified roles. Free to browse, free to post.';
 const HOME_LIST_LD = buildJobListLd('https://agent-jobs.pages.dev/', 'AI & engineering jobs on AgentJobs', SSR_AGENT_JOBS.slice(0, 10));
@@ -214,7 +214,7 @@ function JobCard({ j, saved }) {
           <div className="co">{j.company}</div>
           <div className="meta mono">{j.sourceName} · {String(j.verifiedAt || '').slice(0, 10)}</div>
         </div>
-        <span className="badge">{hand ? '✓ Hand-verified' : '✓ Verified'}</span>
+        <span className="badge">{hand ? '✓ Hand-verified' : '✓ Listed'}</span>
       </div>
       <h3>{j.title}</h3>
       {j.summary ? <p>{String(j.summary)}</p> : null}
@@ -267,7 +267,7 @@ function ScreenUI() {
           </aside>
           <main style={{ flex: 1, padding: '20px 24px', position: 'relative' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 20 }}>
-              <b style={{ fontSize: 19, fontWeight: 600 }}>Verified Roles</b>
+              <b style={{ fontSize: 19, fontWeight: 600 }}>Listed Roles</b>
               <span className="mono" style={{ fontSize: 12, color: '#6b675f' }}>{SSR_TOTAL.toLocaleString('en-US')}</span>
             </div>
             <div style={{ display: 'flex', gap: 16 }}>
@@ -552,7 +552,7 @@ export default function Home() {
         </div>
       </div>
       <div className="sec-head">
-        <h2 className="sec-title" id="jobs-title">Verified Roles</h2>
+        <h2 className="sec-title" id="jobs-title">Listed Roles</h2>
       </div>
       <div className="filter-group" role="group" aria-label="Quick filters" style={{ marginBottom: 16 }}>
         <span className="lbl">Quick filters</span>
@@ -671,7 +671,7 @@ export default function Home() {
               <div className="co">{SSR_CASE_JOB.company}</div>
               <div className="meta mono">{SSR_CASE_JOB.sourceName} · {String(SSR_CASE_JOB.verifiedAt || '').slice(0, 10)}</div>
             </div>
-            <span className="badge">{ajIsHandVerified(SSR_CASE_JOB) ? '✓ Hand-verified' : '✓ Verified'}</span>
+            <span className="badge">{ajIsHandVerified(SSR_CASE_JOB) ? '✓ Hand-verified' : '✓ Listed'}</span>
           </div>
           <h3>{SSR_CASE_JOB.title}</h3>
           {SSR_CASE_JOB.summary ? <p>{String(SSR_CASE_JOB.summary)}</p> : null}

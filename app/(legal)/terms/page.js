@@ -37,7 +37,7 @@ export default function Page() {
   <h2 >The ledger itself</h2>
   <p >The site and the open JSON dataset are provided as-is, without warranty of any kind. The job listings' text and trademarks belong to their respective employers.</p>
 
-  <footer >AgentJobs · <a href="./">Verified AI agent engineering roles</a> · <a href="./privacy.html">Privacy</a> · <a href="./refund.html">Refunds</a></footer>
+  <footer >AgentJobs · <a href="./">AI agent engineering roles</a> · <a href="./privacy.html">Privacy</a> · <a href="./refund.html">Refunds</a></footer>
 </main>
     </>
   );

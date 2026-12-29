@@ -27,7 +27,7 @@ describe('dataset integrity (what ships)', () => {
 
   it('keeps sourceSummary in lockstep with the jobs array', () => {
     const m = data.sourceSummary.match(
-      /(\d+) verified open roles across (\d+) companies: (\d+) hand-verified AI agent engineering roles plus open roles ingested live from company ATS boards \(Greenhouse (\d+), Ashby (\d+), Lever (\d+), SmartRecruiters (\d+)\) and re-checked (\d{4}-\d{2}-\d{2})\./,
+      /(\d+) listed open roles across (\d+) companies: (\d+) hand-verified AI agent engineering roles plus open roles ingested live from company ATS boards \(Greenhouse (\d+), Ashby (\d+), Lever (\d+), SmartRecruiters (\d+)\)(?:; (\d+) of (\d+) apply links returned HTTP 200 at last check \((\d{4}-\d{2}-\d{2})\)\.)?(?: and re-checked (\d{4}-\d{2}-\d{2})\.)?/,
     );
     expect(m, 'canonical wording').toBeTruthy();
     // Keep in sync with scripts/source_summary.py (same seed cutoff, same counts).
@@ -40,7 +40,15 @@ describe('dataset integrity (what ships)', () => {
     expect(Number(m[5]), 'Ashby ingested').toBe(ats('Ashby'));
     expect(Number(m[6]), 'Lever ingested').toBe(ats('Lever'));
     expect(Number(m[7]), 'SmartRecruiters ingested').toBe(ats('SmartRecruiters'));
-    expect(m[8], 're-checked date').toBe([...new Set(jobs.map((j) => j.verifiedAt.slice(0, 10)))].sort().pop());
+    if (m[8]) {
+      const ls = JSON.parse((() => { try { return readFileSync('out/data/link_status.json', 'utf-8'); } catch { return readFileSync('data/link_status.json', 'utf-8'); } })());
+      const okCount = jobs.filter((j) => { const e = ls[j.applyUrl]; return e && typeof e.status === 'number' && e.status >= 200 && e.status < 300 && e.status !== 202; }).length;
+      expect(Number(m[8]), 'HTTP 200 apply-link count').toBe(okCount);
+      expect(Number(m[9]), 'apply-link total').toBe(jobs.filter((j) => j.applyUrl).length);
+      expect(m[10], 'last check date').toBe(Object.values(ls).map((e) => String(e.checkedAt || '').slice(0, 10)).sort().pop());
+    } else {
+      expect(m[11], 're-checked date').toBe([...new Set(jobs.map((j) => j.verifiedAt.slice(0, 10)))].sort().pop());
+    }
   });
 
   it('paints homepage stat chips from the data, not from hand', () => {
