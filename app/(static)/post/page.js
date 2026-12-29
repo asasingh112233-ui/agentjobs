@@ -75,7 +75,7 @@ body.aj-static .theme-toggle-float { display: none; }
 .post-page { color: #1a1a1a; font-family: "Uncut Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 .post-page a { color: #1a1a1a; }
 .post-hdr { border-bottom: 1px solid rgba(20,20,20,.09); background: #f4f1ec; }
-.post-hdr-in { max-width: 1184px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.post-hdr-in { max-width: 1080px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .post-brand { display: flex; gap: 10px; align-items: center; text-decoration: none; }
 .post-brand-mark { width: 34px; height: 34px; border-radius: 10px; background: #141414; color: #f4f1ec; display: inline-flex; align-items: center; justify-content: center; font: 700 13px/1 "Fragment Mono", monospace; flex: 0 0 auto; }
 .post-brand-copy b { display: block; font-size: 15px; line-height: 1.2; }
@@ -84,6 +84,7 @@ body.aj-static .theme-toggle-float { display: none; }
 .post-nav a { text-decoration: none; color: #1a1a1a; }
 .post-nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .post-wrap { max-width: 720px; margin: 0 auto; padding: 8px 20px 48px; }
+@media (min-width: 960px) { .post-wrap { max-width: 1080px; } }
 .post-title { font-family: "Crimson Pro", Georgia, "Times New Roman", serif; font-weight: 600; font-size: clamp(40px, 7.5vw, 62px); line-height: 1.02; letter-spacing: -0.01em; margin: 26px 0 10px; }
 .post-lede { font-size: 1.12rem; line-height: 1.5; margin: 0 0 6px; }
 .post-note { color: #4a4a45; font-size: .98rem; line-height: 1.5; margin: 0 0 10px; }
