@@ -63,6 +63,48 @@
   var PAID_STATUS = String(Q.get('payment_status') || Q.get('status') || '');
   var PAID_OK = PAID_STATUS === 'succeeded' || PAID_STATUS === 'paid';
 
+  /* Known hiring-system hosts: a direct posting on one of these gets a green
+     tick while typing. A careers home page (a careers/jobs path on a plain
+     company domain) gets a soft warning. Everything else stays neutral. */
+  var ATS_HOSTS = [
+    /(^|\.)ashbyhq\.com$/i,
+    /(^|\.)greenhouse\.io$/i,
+    /(^|\.)lever\.co$/i,
+    /(^|\.)workable\.com$/i,
+    /(^|\.)smartrecruiters\.com$/i
+  ];
+
+  function classifyUrl(v) {
+    var s = String(v || '').trim();
+    if (!s) return '';
+    try {
+      var u = new URL(s);
+      var host = u.hostname.toLowerCase();
+      var path = u.pathname.toLowerCase();
+      for (var i = 0; i < ATS_HOSTS.length; i++) {
+        if (ATS_HOSTS[i].test(host)) return 'ok';
+      }
+      if (/(^|\/)(careers|jobs|join)(\/|$)/.test(path) || /^careers?\./.test(host) || /^jobs?\./.test(host)) return 'warn';
+      return '';
+    } catch (e) { return ''; }
+  }
+
+  function renderUrlCheck() {
+    var el = $('pf-url-check');
+    if (!el) return;
+    var verdict = classifyUrl($('pf-url') && $('pf-url').value);
+    el.className = 'post-url-check';
+    if (verdict === 'ok') {
+      el.textContent = '\u2713 Looks like a direct ATS posting link.';
+      el.className = 'post-url-check url-ok';
+    } else if (verdict === 'warn') {
+      el.textContent = 'That looks like a careers home page. Paste the link to the actual posting.';
+      el.className = 'post-url-check url-warn';
+    } else {
+      el.textContent = '';
+    }
+  }
+
   function safeUrl(v) {
     try {
       var u = new URL(String(v || '').trim());
@@ -114,12 +156,51 @@
   function setTierUI() {
     var tier = currentTier();
     var btn = $('post-submit');
+    var note = $('post-submit-note');
     if (!btn) return;
+    var payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
     if (tier === 'featured') {
-      var payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
-      btn.textContent = (payHref && !PAID_OK) ? 'Continue to Featured checkout' : 'Email Featured Listing for Review';
+      btn.textContent = (payHref && !PAID_OK) ? 'Continue to Featured checkout' : 'Send Featured for review';
+      if (note) note.textContent = (payHref && !PAID_OK)
+        ? 'Opens the secure checkout. Come back here after paying.'
+        : 'Opens your email app. You send the email from there.';
     } else {
-      btn.textContent = 'Open email draft';
+      btn.textContent = 'Send for review';
+      if (note) note.textContent = 'Opens your email app. You send the email from there.';
+    }
+    updatePreview();
+  }
+
+  /* Location is only relevant when the role is not fully remote: the field
+     stays visible for Hybrid and On-site and folds away for Remote (any
+     typed value is kept, just hidden). */
+  function syncLocation() {
+    var wrap = $('pf-location-wrap');
+    var mode = ($('pf-mode') && $('pf-mode').value) || '';
+    if (wrap) wrap.hidden = !(mode === 'Hybrid' || mode === 'On-site');
+    updatePreview();
+  }
+
+  /* Live preview of how the listing will read on the board. */
+  function updatePreview() {
+    var d = draft();
+    function put(id, v, fallback) {
+      var el = $(id);
+      if (el) el.textContent = v || fallback;
+    }
+    put('pv-title', d.title, 'Your role title');
+    put('pv-company', d.company, 'Company');
+    put('pv-mode', d.mode, 'Work mode');
+    var pvLoc = $('pv-location');
+    if (pvLoc) {
+      pvLoc.textContent = d.location || '';
+      pvLoc.hidden = !d.location;
+    }
+    var pvTier = $('pv-tier');
+    if (pvTier) {
+      var featured = currentTier() === 'featured';
+      pvTier.textContent = featured ? 'Featured' : 'Standard';
+      pvTier.className = featured ? 'pv-featured' : '';
     }
   }
 
@@ -158,11 +239,25 @@
       + '&body=' + encodeURIComponent(bodyText(d, tier));
   }
 
+  /* After the draft is handed to the mail client the form swaps for a
+     thank-you screen: the employer can browse the board or reset the form to
+     post another role. Nothing is sent by the site at any point. */
+  function showThanks(note) {
+    var form = $('post-form');
+    var thanks = $('post-thanks');
+    var thanksNote = $('post-thanks-note');
+    if (!form || !thanks || !thanksNote) { status(note); return; }
+    thanksNote.textContent = note;
+    form.hidden = true;
+    thanks.hidden = false;
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
   function sendDraft(d, tier, note) {
     /* The visitor sends the email themselves from their own mail client —
      * the site never sends anything and says so. */
     window.location.href = mailto(d, tier);
-    status(note);
+    showThanks(note);
   }
 
   function onSubmit(e) {
@@ -172,7 +267,7 @@
     var tier = currentTier();
     if (tier === 'free') {
       sendDraft(d, tier, 'Your email app should now show the draft addressed to ' + INBOX
-        + '. Send it from there and a human will review it — nothing is listed until the apply link checks out.');
+        + '. Send it from there and a human will review it. Nothing is listed until the apply link checks out.');
       return;
     }
     var payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
@@ -189,9 +284,9 @@
     }
     if (PAID_OK) {
       sendDraft(d, tier, 'Payment confirmed' + (PAID_REF ? ' (ref ' + PAID_REF + ')' : '')
-        + '. Send the listing email from your mail client to finish — it will be marked Featured once it passes the same checks.');
+        + '. Send the listing email from your mail client to finish. It will be marked Featured once it passes the same checks.');
     } else {
-      sendDraft(d, tier, 'No direct checkout link is active yet — the draft requests Featured placement by email instead. Send it from your mail client and we will reply with the payment link.');
+      sendDraft(d, tier, 'No direct checkout link is active yet, so the draft requests Featured placement by email instead. Send it from your mail client and we will reply with the payment link.');
     }
   }
 
@@ -236,18 +331,50 @@
       sessionStorage.removeItem(STASH_KEY);
     } catch (e) {}
     status('Payment confirmed' + (PAID_REF ? ' (ref ' + PAID_REF + ')' : '')
-      + '. Your listing details are restored — send the listing email to finish, and it will be marked Featured once it passes the same checks.');
+      + '. Your listing details are restored. Send the listing email to finish, and it will be marked Featured once it passes the same checks.');
+  }
+
+  function resetForAnother() {
+    var form = $('post-form');
+    var thanks = $('post-thanks');
+    if (form && form.reset) form.reset();
+    var freeRadio = document.querySelector('input[name="tier"][value="free"]');
+    if (freeRadio) freeRadio.checked = true;
+    ['pf-company', 'pf-title', 'pf-url', 'pf-mode', 'pf-email'].forEach(function (id) { setErr(id, ''); });
+    var check = $('pf-url-check');
+    if (check) { check.textContent = ''; check.className = 'post-url-check'; }
+    if ($('post-status')) { $('post-status').textContent = ''; $('post-status').style.color = ''; }
+    if (form) form.hidden = false;
+    if (thanks) thanks.hidden = true;
+    setTierUI();
+    syncLocation();
+    renderUrlCheck();
+    var first = $('pf-company');
+    if (first) first.focus();
   }
 
   var form = $('post-form');
   if (form) form.addEventListener('submit', onSubmit);
   var copy = $('post-copy');
   if (copy) copy.addEventListener('click', onCopy);
+  var again = $('post-again');
+  if (again) again.addEventListener('click', resetForAnother);
 
   Array.prototype.forEach.call(document.querySelectorAll('input[name="tier"]'), function (r) {
     r.addEventListener('change', setTierUI);
   });
 
+  ['pf-company', 'pf-title', 'pf-location', 'pf-email', 'pf-notes'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('input', updatePreview);
+  });
+  var urlInput = $('pf-url');
+  if (urlInput) urlInput.addEventListener('input', function () { renderUrlCheck(); updatePreview(); });
+  var modeSelect = $('pf-mode');
+  if (modeSelect) modeSelect.addEventListener('change', syncLocation);
+
   restorePaidDraft();
   setTierUI();
+  syncLocation();
+  renderUrlCheck();
 })();
