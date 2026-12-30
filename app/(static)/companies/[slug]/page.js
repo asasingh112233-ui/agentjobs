@@ -2,6 +2,7 @@ import { SITE } from '../../../../lib/data';
 import { companyBySlug, companyJobs, companiesAll, companyTrust } from '../../../../lib/companies';
 import { jobPath } from '../../../../lib/job-discovery';
 import { esc, escAttr } from '../../../../lib/htmlutil';
+import { companyOrganizationLd } from '../../../../lib/company-ld.mjs';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -51,6 +52,7 @@ export default function CompanyPage({ params }) {
   }
   const jobs = companyJobs(c);
   const trust = companyTrust(jobs);
+  const organizationLd = companyOrganizationLd({ name: c.name, slug: c.slug, jobs, trust, site: SITE });
   const rows = jobs.map((job) => {
     const salary = job.salary ? ' \u00b7 ' + esc(job.salary) : '';
     return '<li><a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a> \u2014 '
@@ -78,6 +80,7 @@ export default function CompanyPage({ params }) {
     + '</div>\n';
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLp).replace(/</g, '\\u003c') }} />
       <div dangerouslySetInnerHTML={{
         __html:
           '<p class="eyebrow">AgentJobs \u00b7 Company</p>\n'
