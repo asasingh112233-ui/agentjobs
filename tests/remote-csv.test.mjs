@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  isVerifiedLinkStatus, isOpenJob, remoteVerifiedJobs, freshestCheckAt,
-  csvCell, buildRemoteJobsCsv,
+  isVerifiedLinkStatus, isOpenJob, isRemoteListedJob, remoteVerifiedJobs,
+  freshestCheckAt, csvCell, buildRemoteJobsCsv,
 } from '../lib/remote-csv.mjs';
 
 const job = (over = {}) => ({
@@ -15,12 +15,25 @@ const job = (over = {}) => ({
 const ls = (over = {}) => ({ status: '200', checkedAt: '2026-12-30T01:02:03Z', ...over });
 
 describe('verified link-status filter', () => {
-  it('accepts only final 2xx, never 202 or unknown shapes', () => {
-    for (const good of ['200', '204', ' 200 ']) expect(isVerifiedLinkStatus(good)).toBe(true);
-    for (const bad of ['202', '301', '302', '403', '404', '429', '500',
-      'timeout: read timed out', 'error: URLError', 'closed', '', undefined, null]) {
+  it('accepts only a strict recorded HTTP 200, never other statuses or shapes', () => {
+    expect(isVerifiedLinkStatus('200')).toBe(true);
+    expect(isVerifiedLinkStatus(' 200 ')).toBe(true);
+    for (const bad of ['201', '202', '204', '206', '301', '302', '403', '404', '429',
+      '500', 'timeout: read timed out', 'error: URLError', 'closed', '', undefined, null]) {
       expect(isVerifiedLinkStatus(bad)).toBe(false);
     }
+  });
+});
+
+describe('isRemoteListedJob keeps remote mode authoritative', () => {
+  it('never re-reads an explicit non-remote work mode as remote', () => {
+    expect(isRemoteListedJob(job({ workMode: 'Remote', location: 'San Francisco, CA' }))).toBe(true);
+    expect(isRemoteListedJob(job({ workMode: '', location: 'Remote (US only)' }))).toBe(true);
+    expect(isRemoteListedJob(job({ workMode: 'Onsite', location: 'Remote (US only)' }))).toBe(false);
+    expect(isRemoteListedJob(job({ workMode: 'On-site', location: 'Remote (US only)' }))).toBe(false);
+    expect(isRemoteListedJob(job({ workMode: 'Hybrid', location: 'Remote (US only)' }))).toBe(false);
+    expect(isRemoteListedJob(job({ workMode: 'Onsite', location: 'San Francisco, CA' }))).toBe(false);
+    expect(isRemoteListedJob(job({ workMode: '', location: 'San Francisco, CA' }))).toBe(false);
   });
 });
 
@@ -45,8 +58,9 @@ describe('canonical remote + verified subset', () => {
       job({ id: 'remote-timeout', applyUrl: 'u-timeout' }),
       job({ id: 'remote-no-record', applyUrl: 'u-missing' }),
       job({ id: 'remote-closed', applyUrl: 'u-closed', status: 'closed' }),
-      job({ id: 'remote-location', workMode: 'Onsite', location: 'Remote (US only)', applyUrl: 'u-loc' }),
       job({ id: 'remote-older', firstSeenAt: '2026-11-01', applyUrl: 'u-old' }),
+      job({ id: 'remote-no-date', applyUrl: 'u-nodate' }),
+      job({ id: 'remote-bad-date', applyUrl: 'u-baddate' }),
     ],
   };
   const linkStatus = {
@@ -58,14 +72,15 @@ describe('canonical remote + verified subset', () => {
     'u-202': ls({ status: '202' }),
     'u-timeout': ls({ status: 'timeout: read timed out' }),
     'u-closed': ls(),
-    'u-loc': ls(),
     'u-old': ls({ checkedAt: '2026-11-02T00:00:00Z' }),
+    'u-nodate': ls({ checkedAt: '' }),
+    'u-baddate': ls({ checkedAt: 'not-a-date' }),
   };
 
   it('keeps only remote roles with final-2xx evidence', () => {
     const rows = remoteVerifiedJobs(data.jobs, linkStatus);
     const ids = rows.map((r) => r.job.id);
-    expect(ids).toEqual(['remote-location', 'remote-ok', 'remote-older']);
+    expect(ids).toEqual(['remote-ok', 'remote-older']);
     expect(ids).not.toContain('remote-403');
     expect(ids).not.toContain('remote-202');
     expect(ids).not.toContain('remote-timeout');
@@ -74,6 +89,12 @@ describe('canonical remote + verified subset', () => {
     expect(ids).not.toContain('onsite');
     expect(ids).not.toContain('hybrid');
     expect(ids).not.toContain('onsite-spelled');
+  });
+
+  it('requires a valid checkedAt before a row counts as evidence', () => {
+    const ids = remoteVerifiedJobs(data.jobs, linkStatus).map((r) => r.job.id);
+    expect(ids).not.toContain('remote-no-date');
+    expect(ids).not.toContain('remote-bad-date');
   });
 
   it('carries the exact recorded evidence per row', () => {
@@ -85,7 +106,7 @@ describe('canonical remote + verified subset', () => {
   it('freshest date comes from the data, newest first sort', () => {
     const rows = remoteVerifiedJobs(data.jobs, linkStatus);
     expect(freshestCheckAt(rows)).toBe('2026-12-30');
-    expect(rows[0].job.id).toBe('remote-location');
+    expect(rows[0].job.id).toBe('remote-ok');
   });
 });
 
@@ -98,9 +119,14 @@ describe('csvCell', () => {
     expect(csvCell(null)).toBe('');
   });
 
-  it('neutralizes spreadsheet formula injection', () => {
-    for (const probe of ['=SUM(A1)', '+cmd|/C', '@x', '-1', '\t=2']) {
-      expect(csvCell(probe).startsWith("'")).toBe(true);
+  it('neutralizes spreadsheet formula injection, even after leading whitespace', () => {
+    // The apostrophe must be the FIRST character of the cell's own value,
+    // which inside RFC 4180 quoting means right after the opening quote.
+    const bare = (cell) => (cell.startsWith('"') && cell.endsWith('"')
+      ? cell.slice(1, -1).replace(/""/g, '"')
+      : cell);
+    for (const probe of ['=SUM(A1)', '+cmd|/C', '@x', '-1', '\t=2', ' =cmd', '\n\n@SUM', '  -1 + 2']) {
+      expect(bare(csvCell(probe)).startsWith("'")).toBe(true);
     }
     expect(csvCell('\rcmd')).toContain("'\rcmd");
     expect(csvCell('$100,000 - $175,000')).toBe('"$100,000 - $175,000"');
@@ -139,7 +165,8 @@ describe('live dataset invariants', () => {
   it('every shipped row is remote, open and carries final-2xx evidence', () => {
     expect(rows.length).toBeGreaterThan(0);
     for (const { job: j, linkStatus: s, linkCheckedAt } of rows) {
-      expect(['Remote'].includes(j.workMode) || /^remote\b/i.test(String(j.location || '').trim())).toBe(true);
+      const mode = String(j.workMode || '').trim().toLowerCase();
+      expect(mode && !mode.includes('remote') ? false : (mode === 'remote' || /^remote\b/i.test(String(j.location || '').trim()))).toBe(true);
       expect(isOpenJob(j)).toBe(true);
       expect(isVerifiedLinkStatus(s)).toBe(true);
       expect(String(linkStatus[j.applyUrl].status)).toBe(s);
@@ -150,7 +177,12 @@ describe('live dataset invariants', () => {
 
   it('every excluded remote role fails only on evidence, never on remote-ness', () => {
     const included = new Set(rows.map((r) => r.job.id));
-    const remoteOpen = (data.jobs || []).filter((j) => isOpenJob(j) && (j.workMode === 'Remote' || /^remote\b/i.test(String(j.location || '').trim())));
+    const remoteOpen = (data.jobs || []).filter((j) => {
+      if (!isOpenJob(j)) return false;
+      const mode = String(j.workMode || '').trim().toLowerCase();
+      if (mode && !mode.includes('remote')) return false;
+      return mode === 'remote' || /^remote\b/i.test(String(j.location || '').trim());
+    });
     for (const j of remoteOpen) {
       if (!included.has(j.id)) {
         const rec = linkStatus[j.applyUrl];

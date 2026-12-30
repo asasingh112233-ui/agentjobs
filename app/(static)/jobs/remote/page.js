@@ -1,15 +1,16 @@
 import { SITE } from '../../../../lib/data';
 import { openJobs, jobPath } from '../../../../lib/job-discovery';
-import { isRemoteJob, remoteVerifiedJobs, freshestCheckAt } from '../../../../lib/remote-csv.mjs';
+import { isRemoteListedJob, remoteVerifiedJobs, freshestCheckAt } from '../../../../lib/remote-csv.mjs';
 import linkStatus from '../../../../data/link_status.json';
 import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../../../lib/topic-pages';
 import { esc, escAttr } from '../../../../lib/htmlutil';
 import styles from '../../../../components/JobDiscovery.module.css';
 
 const stamp = monthStamp();
-// Canonical remote set via the board's existing remote helper, so this page
-// and the shareable CSV (/remote-ai-jobs.csv) are built from one definition.
-const jobs = openJobs.filter(isRemoteJob);
+// Canonical remote set via the board's existing remote helper (with the
+// explicit-non-remote guard), so this page and the shareable CSV
+// (/remote-ai-jobs.csv) are built from one definition.
+const jobs = openJobs.filter(isRemoteListedJob);
 const n = jobs.length;
 const verified = remoteVerifiedJobs(openJobs, linkStatus);
 const verifiedN = verified.length;
@@ -43,9 +44,9 @@ export default function RemoteJobs() {
           + '<p class="meta">' + n + ' listed role' + (n === 1 ? '' : 's') + ' hiring remotely in ' + stamp
           + '. Check each employer\u2019s location requirements before applying.</p>\n'
           + '<p class="nav"><a href="/">AgentJobs home</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/jobs/200k/">$200K+ roles</a> \u00b7 <a href="/rss.xml">Follow latest jobs by RSS</a></p>\n'
-          + (n > 0 ? '<ul class="' + styles.list + '">\n' + list + '\n</ul>\n' : '<p>No remote openings are listed right now.</p>\n')
           + '<p class="nav"><a href="/remote-ai-jobs.csv" download>Download the free remote-jobs CSV</a> \u00b7 ' + verifiedN + ' of ' + n + ' remote roles, no signup.</p>\n'
-          + '<p class="meta">CSV rows include only remote roles whose apply link returned a success (HTTP 2xx) at the last automated link check; each row records that status and date (link-checked through ' + csvCheckedThrough + '). Links can change, so always apply from the employer\u2019s own page.</p>\n'
+          + '<p class="meta">CSV rows include only remote roles whose apply link returned a success (HTTP 200) at the last automated link check; each row records that status and date (link-checked through ' + csvCheckedThrough + '). Links can change, so always apply from the employer\u2019s own page.</p>\n'
+          + (n > 0 ? '<ul class="' + styles.list + '">\n' + list + '\n</ul>\n' : '<p>No remote openings are listed right now.</p>\n')
           + '<hr />\n'
           + '<p class="nav">More by topic: ' + topicLinks + '</p>\n'
       }} />
