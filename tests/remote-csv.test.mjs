@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  isVerifiedLinkStatus, isOpenJob, isRemoteListedJob, remoteVerifiedJobs,
-  freshestCheckAt, csvCell, buildRemoteJobsCsv,
+  isVerifiedLinkStatus, isValidCheckedAt, isOpenJob, isRemoteListedJob,
+  remoteVerifiedJobs, freshestCheckAt, csvCell, buildRemoteJobsCsv,
 } from '../lib/remote-csv.mjs';
 
 const job = (over = {}) => ({
@@ -12,15 +12,39 @@ const job = (over = {}) => ({
   sourceUrl: 'https://ats.example/j1', firstSeenAt: '2026-12-02',
   status: undefined, expiresAt: undefined, ...over,
 });
-const ls = (over = {}) => ({ status: '200', checkedAt: '2026-12-30T01:02:03Z', ...over });
+const ls = (over = {}) => ({ status: 200, checkedAt: '2026-12-30T01:02:03Z', ...over });
 
 describe('verified link-status filter', () => {
-  it('accepts only a strict recorded HTTP 200, never other statuses or shapes', () => {
-    expect(isVerifiedLinkStatus('200')).toBe(true);
-    expect(isVerifiedLinkStatus(' 200 ')).toBe(true);
-    for (const bad of ['201', '202', '204', '206', '301', '302', '403', '404', '429',
-      '500', 'timeout: read timed out', 'error: URLError', 'closed', '', undefined, null]) {
+  it('accepts only an actual numeric HTTP 200, never strings or other shapes', () => {
+    expect(isVerifiedLinkStatus(200)).toBe(true);
+    for (const bad of ['200', ' 200 ', '200\n', 201, 202, 204, 206, 301, 302, 403,
+      404, 429, 500, 'timeout: read timed out', 'error: URLError', 'closed', '',
+      undefined, null, true, false, [200], { status: 200 }, Number.NaN]) {
       expect(isVerifiedLinkStatus(bad)).toBe(false);
+    }
+  });
+});
+
+describe('isValidCheckedAt accepts only strict UTC ISO check dates', () => {
+  it('accepts exact UTC ISO timestamps, with or without milliseconds', () => {
+    expect(isValidCheckedAt('2026-12-30T01:02:03Z')).toBe(true);
+    expect(isValidCheckedAt('2026-12-30T01:02:03.123Z')).toBe(true);
+    expect(isValidCheckedAt('2026-12-30T01:02:03.5Z')).toBe(true);
+  });
+
+  it('rejects offsets, locale formats, epoch numbers, whitespace and non-dates', () => {
+    for (const bad of ['2026-12-30T01:02:03+00:00', '2026-12-30T01:02:03+05:30',
+      '2026-12-30T01:02:03z', '2026-12-30 01:02:03Z', '12/30/2026 01:02:03',
+      1735500000000, ' 2026-12-30T01:02:03Z ', '2026-12-30T01:02:03Z\n',
+      'not-a-date', '', undefined, null, true, ['2026-12-30T01:02:03Z']]) {
+      expect(isValidCheckedAt(bad)).toBe(false);
+    }
+  });
+
+  it('rejects impossible calendar dates via parse and canonical round-trip', () => {
+    for (const bad of ['2026-02-30T01:02:03Z', '2026-13-01T01:02:03Z',
+      '2026-12-32T01:02:03Z', '2026-12-30T24:00:00Z', '2026-12-30T01:61:03Z']) {
+      expect(isValidCheckedAt(bad)).toBe(false);
     }
   });
 });
@@ -55,6 +79,7 @@ describe('canonical remote + verified subset', () => {
       job({ id: 'onsite-spelled', workMode: 'On-site', location: 'San Francisco, CA', applyUrl: 'u-spelled' }),
       job({ id: 'remote-403', applyUrl: 'u-403' }),
       job({ id: 'remote-202', applyUrl: 'u-202' }),
+      job({ id: 'remote-str200', applyUrl: 'u-str200' }),
       job({ id: 'remote-timeout', applyUrl: 'u-timeout' }),
       job({ id: 'remote-no-record', applyUrl: 'u-missing' }),
       job({ id: 'remote-closed', applyUrl: 'u-closed', status: 'closed' }),
@@ -68,8 +93,9 @@ describe('canonical remote + verified subset', () => {
     'u-onsite': ls(),
     'u-hybrid': ls(),
     'u-spelled': ls(),
-    'u-403': ls({ status: '403' }),
-    'u-202': ls({ status: '202' }),
+    'u-403': ls({ status: 403 }),
+    'u-202': ls({ status: 202 }),
+    'u-str200': ls({ status: '200' }),
     'u-timeout': ls({ status: 'timeout: read timed out' }),
     'u-closed': ls(),
     'u-old': ls({ checkedAt: '2026-11-02T00:00:00Z' }),
@@ -83,6 +109,7 @@ describe('canonical remote + verified subset', () => {
     expect(ids).toEqual(['remote-ok', 'remote-older']);
     expect(ids).not.toContain('remote-403');
     expect(ids).not.toContain('remote-202');
+    expect(ids).not.toContain('remote-str200');
     expect(ids).not.toContain('remote-timeout');
     expect(ids).not.toContain('remote-no-record');
     expect(ids).not.toContain('remote-closed');
@@ -168,7 +195,8 @@ describe('live dataset invariants', () => {
       const mode = String(j.workMode || '').trim().toLowerCase();
       expect(mode && !mode.includes('remote') ? false : (mode === 'remote' || /^remote\b/i.test(String(j.location || '').trim()))).toBe(true);
       expect(isOpenJob(j)).toBe(true);
-      expect(isVerifiedLinkStatus(s)).toBe(true);
+      expect(s).toBe('200');
+      expect(isVerifiedLinkStatus(linkStatus[j.applyUrl].status)).toBe(true);
       expect(String(linkStatus[j.applyUrl].status)).toBe(s);
       expect(/^\d{4}-\d{2}-\d{2}T/.test(linkCheckedAt)).toBe(true);
       expect(j.applyUrl).toMatch(/^https?:\/\//);
