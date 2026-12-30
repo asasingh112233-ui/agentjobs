@@ -10,7 +10,7 @@ const n = companies.length;
 const DEFAULT_LABEL = COMPANY_SORTS[0].label;
 
 const TITLE = 'All ' + n + ' companies hiring AI agent engineers on AgentJobs';
-const DESC = n + ' verified employers with live AI agent engineering roles, sorted by most agent roles open. '
+const DESC = n + ' listed employers with live AI agent engineering roles, sorted by most agent roles open. '
   + 'Every listing on AgentJobs is re-checked against the company\u2019s own job board before it goes up.';
 const CARD = SITE + '/og/cards/companies.png';
 
@@ -53,7 +53,7 @@ export default function CompaniesIndex() {
         __html:
           '<p class="eyebrow">AgentJobs \u00b7 Companies</p>\n'
           + '<h1>Companies hiring AI agent engineers</h1>\n'
-          + '<p class="meta">' + n + ' verified employers, each linked to its own live openings page. Counts say how many roles are open right now out of every role we have verified for that company. Sorted by ' + DEFAULT_LABEL.toLowerCase() + '.</p>\n'
+          + '<p class="meta">' + n + ' listed employers, each linked to its own live openings page. Counts say how many roles are open right now out of every role we have listed for that company. Sorted by ' + DEFAULT_LABEL.toLowerCase() + '.</p>\n'
           + '<p class="nav"><a href="/">AgentJobs home</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/salaries">Salary data</a> \u00b7 <a href="/how-we-verify/">How we verify</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
           + '<div class="sort-bar" id="companies-sort" role="group" aria-label="Sort companies" hidden>\n'
           + '<span class="sort-bar-label">Sort by</span>\n' + sortButtons + '\n'

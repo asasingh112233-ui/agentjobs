@@ -22,8 +22,8 @@ function bandTop(salary) {
 }
 const highPayN = openJobs.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
 
-const TITLE = 'All ' + n + ' verified open roles (' + stamp + ') | AgentJobs';
-const DESC = 'Every verified AI agent engineering role on AgentJobs: ' + n + ' roles in ' + stamp
+const TITLE = 'All ' + n + ' listed open roles (' + stamp + ') | AgentJobs';
+const DESC = 'Every listed AI agent engineering role on AgentJobs: ' + n + ' roles in ' + stamp
   + ' with location, salary and direct apply links, re-checked nightly.';
 const CARD = SITE + '/og/cards/jobs.png';
 
@@ -37,7 +37,7 @@ export const metadata = {
     title: TITLE,
     description: DESC,
     url: SITE + '/jobs/',
-    images: [{ url: CARD, width: 1200, height: 630, alt: 'Verified AI agent engineering roles on AgentJobs' }],
+    images: [{ url: CARD, width: 1200, height: 630, alt: 'Listed AI agent engineering roles on AgentJobs' }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -69,8 +69,8 @@ const topicLine = TOPIC_PAGES.map((t) =>
 
 const BODY =
   '<p class="eyebrow">AgentJobs \u00b7 The full ledger</p>\n'
-  + '<h1>All ' + n + ' verified AI agent engineering roles</h1>\n'
-  + '<p class="meta">Every role is verified against its original posting before it goes up. Snapshot: ' + stamp + '.</p>\n'
+  + '<h1>All ' + n + ' listed AI agent engineering roles</h1>\n'
+  + '<p class="meta">Every apply link is checked against the original posting before it goes up. Snapshot: ' + stamp + '.</p>\n'
   + '<p class="nav">Browse by place: <a href="/jobs/remote/">Remote (' + remoteN + ')</a> \u00b7 ' + cityLine
   + ' \u00b7 <a href="/regions/">Regions</a> \u00b7 <a href="/companies/">Companies</a> \u00b7 <a href="/jobs/200k/">$200K+ salary bands (' + highPayN + ')</a> \u00b7 <a href="/jobs/rss.xml">RSS</a></p>\n'
   + '<p class="nav">Browse by topic: ' + topicLine + '</p>\n'

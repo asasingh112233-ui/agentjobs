@@ -10,7 +10,7 @@ const n = jobs.length;
 
 export const metadata = {
   title: n + ' remote AI agent engineering jobs (' + stamp + ') | AgentJobs',
-  description: n + ' verified remote AI agent engineering role' + (n === 1 ? '' : 's') + ' in ' + stamp
+  description: n + ' listed remote AI agent engineering role' + (n === 1 ? '' : 's') + ' in ' + stamp
     + '. Check each employer\u2019s location requirements before applying.',
   alternates: {
     canonical: SITE + '/jobs/remote/',
@@ -33,10 +33,10 @@ export default function RemoteJobs() {
         __html:
           '<p class="eyebrow">AgentJobs \u00b7 Remote roles</p>\n'
           + '<h1>Remote AI agent engineering jobs</h1>\n'
-          + '<p class="meta">' + n + ' verified role' + (n === 1 ? '' : 's') + ' hiring remotely in ' + stamp
+          + '<p class="meta">' + n + ' listed role' + (n === 1 ? '' : 's') + ' hiring remotely in ' + stamp
           + '. Check each employer\u2019s location requirements before applying.</p>\n'
           + '<p class="nav"><a href="/">AgentJobs home</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/jobs/200k/">$200K+ roles</a> \u00b7 <a href="/rss.xml">Follow latest jobs by RSS</a></p>\n'
-          + (n > 0 ? '<ul class="' + styles.list + '">\n' + list + '\n</ul>\n' : '<p>No verified remote openings are listed right now.</p>\n')
+          + (n > 0 ? '<ul class="' + styles.list + '">\n' + list + '\n</ul>\n' : '<p>No remote openings are listed right now.</p>\n')
           + '<hr />\n'
           + '<p class="nav">More by topic: ' + topicLinks + '</p>\n'
       }} />

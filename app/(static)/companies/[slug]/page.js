@@ -31,7 +31,7 @@ export function generateMetadata({ params }) {
   if (!c) return {};
   return {
     title: c.name + ' AI agent engineering jobs (' + c.open + ' open) | AgentJobs',
-    description: c.open + ' of ' + c.total + ' verified AI agent engineering roles open at ' + c.name
+    description: c.open + ' of ' + c.total + ' listed AI agent engineering roles open at ' + c.name
       + ' right now. Every listing re-checked against the company\u2019s own job board.',
     alternates: { canonical: SITE + '/companies/' + c.slug + '/' },
     openGraph: { type: 'website', title: c.name + ' AI agent engineering jobs (' + c.open + ' open) | AgentJobs', url: SITE + '/companies/' + c.slug + '/' },
@@ -83,7 +83,7 @@ export default function CompanyPage({ params }) {
           '<p class="eyebrow">AgentJobs \u00b7 Company</p>\n'
           + '<h1>' + esc(c.name) + '</h1>\n'
           + trustRow
-          + '<p class="meta">' + trust.open + ' of ' + trust.total + ' verified AI agent engineering roles open right now'
+          + '<p class="meta">' + trust.open + ' of ' + trust.total + ' listed AI agent engineering roles open right now'
           + (trust.remote > 0 ? ' \u00b7 ' + trust.remote + ' remote' : '')
           + '.</p>\n'
           + '<p class="nav"><a href="/companies/">All companies</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/salaries">Salary data</a> \u00b7 <a href="/how-we-verify/">How we verify</a></p>\n'

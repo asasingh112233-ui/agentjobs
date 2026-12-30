@@ -7,7 +7,7 @@ const SITEMAP_URL_COUNT = (
 ).length.toLocaleString('en-US');
 
 const API_OG_TITLE = 'AgentJobs API & Data Docs';
-const API_OG_DESC = 'Verified endpoints, JSON Schema, and copy-paste curl examples for integrating AI agents with AgentJobs.';
+const API_OG_DESC = 'Live endpoints, JSON Schema, and copy-paste curl examples for integrating AI agents with AgentJobs.';
 const API_CARD = SITE + '/og/cards/api.png';
 
 export const metadata = {

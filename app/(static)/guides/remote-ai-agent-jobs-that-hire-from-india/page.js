@@ -7,7 +7,7 @@ import styles from '../guides.module.css';
 const SLUG = 'remote-ai-agent-jobs-that-hire-from-india';
 const TITLE = 'Remote AI agent roles that hire from India';
 const DESC =
-  'How to read remote eligibility honestly, what timezone overlap and contracting setups change for India-based engineers, and which verified roles in the AgentJobs ledger actually hire from India.';
+  'How to read remote eligibility honestly, what timezone overlap and contracting setups change for India-based engineers, and which listed roles in the AgentJobs ledger actually hire from India.';
 const CARD = `${SITE}/og/cards/guide-${SLUG}.png`;
 
 // All figures here are counted from the live dataset at build time; nothing
@@ -80,7 +80,7 @@ export default function RemoteFromIndiaGuide() {
       </p>
       <p>
         The numbers below are counted from our own ledger, re-checked nightly against each employer&rsquo;s own
-        job board: <strong>{OPEN.toLocaleString('en-US')} verified open roles</strong>, of which{' '}
+        job board: <strong>{OPEN.toLocaleString('en-US')} listed open roles</strong>, of which{' '}
         <strong>{REMOTE_N.toLocaleString('en-US')}</strong> post a Remote work mode and{' '}
         <strong>{INDIA_N.toLocaleString('en-US')}</strong> name an India location outright. Those India-naming
         roles sit at real companies &mdash; recent posters include {INDIA_COMPANIES.slice(0, 5).join(', ')} &mdash;
@@ -167,8 +167,8 @@ export default function RemoteFromIndiaGuide() {
           agent role specifically &mdash; typed tool contracts, evals, failure traces.
         </li>
         <li>
-          <strong>Apply inside the verified window.</strong> Every role on AgentJobs is re-verified against the
-          employer&rsquo;s own board nightly; older verified roles decay, so freshness is your edge.
+          <strong>Apply while the listing is fresh.</strong> Every role on AgentJobs is re-verified against the
+          employer&rsquo;s own board nightly; older listings age out of the fresh window, so freshness is your edge.
         </li>
         <li>
           <strong>Run the resume through the <a href="/resume-checker">resume checker</a></strong> so the
@@ -190,8 +190,8 @@ export default function RemoteFromIndiaGuide() {
       </section>
 
       <section className={styles.cta}>
-        <h2>Browse verified roles tonight</h2>
-        <p>Verified, direct-ATS engineering roles re-checked against each employer&rsquo;s own job board.</p>
+        <h2>Browse listed roles tonight</h2>
+        <p>Listed, direct-ATS engineering roles re-checked against each employer&rsquo;s own job board.</p>
         <a className="btn" href="/jobs/remote/">Browse remote roles</a>
       </section>
 

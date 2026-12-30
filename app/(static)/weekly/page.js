@@ -2,7 +2,7 @@ import { SITE } from '../../../lib/data';
 import weekly from '../../../data/weekly.json';
 
 const TITLE = 'Top 10 AI agent roles this week | AgentJobs';
-const DESC = 'The ' + weekly.editionLabel + ' edition: ten AI and agent engineering roles first seen and verified within seven days, with every title, location, pay band and date copied from the verified dataset.';
+const DESC = 'The ' + weekly.editionLabel + ' edition: ten AI and agent engineering roles first seen and verified within seven days, with every title, location, pay band and date copied from the dataset.';
 const CARD = SITE + '/og/cards/home.png';
 
 export const metadata = {
@@ -89,7 +89,7 @@ export default function Weekly() {
       <section aria-labelledby="weekly-picks-title">
         <div className="weekly-section-head">
           <h2 id="weekly-picks-title">This week’s top 10</h2>
-          <span className="weekly-section-note">Ranked by fit and freshness · every fact from the verified dataset</span>
+          <span className="weekly-section-note">Ranked by fit and freshness · every fact from the dataset</span>
         </div>
         <ol className="weekly-picks">
           {weekly.picks.map((pick) => (
@@ -133,7 +133,7 @@ export default function Weekly() {
 
       <hr />
       <p className="weekly-footnote">
-        One edition publishes each Friday. Picks are editor-ranked from roles already in the verified dataset;
+        One edition publishes each Friday. Picks are editor-ranked from roles already in the dataset;
         titles, companies, locations, pay bands, and dates are copied directly from it, never estimated. See{' '}
         <a href="/how-we-verify/">how we verify every listing</a> or browse <a href="/jobs/">all open roles</a>.
       </p>

@@ -52,8 +52,8 @@ function buildBody(page) {
   const from = (page - 1) * PER_PAGE + 1;
   const to = Math.min(page * PER_PAGE, n);
   return '<p class="eyebrow">AgentJobs · The full ledger</p>\n'
-    + '<h1>All ' + n + ' verified AI agent engineering roles</h1>\n'
-    + '<p class="meta">Every role is verified against its original posting before it goes up. Snapshot: ' + stamp + '.</p>\n'
+    + '<h1>All ' + n + ' listed AI agent engineering roles</h1>\n'
+    + '<p class="meta">Every apply link is checked against the original posting before it goes up. Snapshot: ' + stamp + '.</p>\n'
     + '<p class="nav">Browse by place: <a href="/jobs/remote/">Remote (' + remoteN + ')</a> · ' + cityLine
     + ' · <a href="/regions/">Regions</a> · <a href="/companies/">Companies</a> · <a href="/jobs/200k/">$200K+ salary bands (' + highPayN + ')</a> · <a href="/jobs/rss.xml">RSS</a></p>\n'
     + '<p class="nav">Browse by topic: ' + topicLine + '</p>\n'
@@ -78,8 +78,8 @@ export function generateMetadata({ params }) {
   const page = Number(params.page);
   const from = (page - 1) * PER_PAGE + 1;
   const to = Math.min(page * PER_PAGE, n);
-  const title = 'Verified AI agent engineering roles, page ' + page + ' of ' + PAGES + ' (' + stamp + ') | AgentJobs';
-  const desc = 'Roles ' + from + '-' + to + ' of ' + n + ' verified AI agent engineering roles on AgentJobs, newest first, direct ATS apply links.';
+  const title = 'Listed AI agent engineering roles, page ' + page + ' of ' + PAGES + ' (' + stamp + ') | AgentJobs';
+  const desc = 'Roles ' + from + '-' + to + ' of ' + n + ' listed AI agent engineering roles on AgentJobs, newest first, direct ATS apply links.';
   const url = SITE + '/jobs/page/' + page;
   return {
     title,
@@ -92,7 +92,7 @@ export function generateMetadata({ params }) {
 
 export default function JobsPage({ params }) {
   const page = Number(params.page);
-  const listLd = buildJobListLd(SITE + '/jobs/page/' + page, 'Verified AI agent engineering roles, page ' + page + ' of ' + PAGES, OPEN_SORTED.slice((page - 1) * PER_PAGE, page * PER_PAGE));
+  const listLd = buildJobListLd(SITE + '/jobs/page/' + page, 'Listed AI agent engineering roles, page ' + page + ' of ' + PAGES, OPEN_SORTED.slice((page - 1) * PER_PAGE, page * PER_PAGE));
   return (
     <main>
       {listLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd).replace(/</g, '\\u003c') }} /> : null}

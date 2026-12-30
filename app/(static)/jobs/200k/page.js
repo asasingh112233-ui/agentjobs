@@ -21,7 +21,7 @@ const n = jobs.length;
 
 export const metadata = {
   title: n + ' AI agent engineering jobs with $200K+ salary bands (' + stamp + ') | AgentJobs',
-  description: n + ' verified AI agent engineering role' + (n === 1 ? '' : 's') + ' in ' + stamp
+  description: n + ' listed AI agent engineering role' + (n === 1 ? '' : 's') + ' in ' + stamp
     + ' whose posted salary band reaches $200,000 or more at the top end. Every listing is re-checked against its original posting before it goes up.',
   alternates: { canonical: SITE + '/jobs/200k/' },
   openGraph: { type: 'website', title: n + ' AI agent engineering jobs with $200K+ salary bands (' + stamp + ') | AgentJobs', url: SITE + '/jobs/200k/' },
@@ -41,10 +41,10 @@ export default function HighPay() {
         __html:
           '<p class="eyebrow">AgentJobs \u00b7 High-comp roles</p>\n'
           + '<h1>$200K+ AI agent engineering jobs</h1>\n'
-          + '<p class="meta">' + n + ' verified role' + (n === 1 ? '' : 's') + ' in ' + stamp
+          + '<p class="meta">' + n + ' listed role' + (n === 1 ? '' : 's') + ' in ' + stamp
           + ' where the posted salary band reaches $200,000 or more at the top end. Bands are shown exactly as each employer posts them.</p>\n'
           + '<p class="nav"><a href="/">AgentJobs home</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/jobs/remote/">Remote jobs</a> \u00b7 <a href="/salaries">Full salary data</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
-          + (n > 0 ? '<ul>\n' + list + '\n</ul>\n' : '<p>No verified roles with a $200K+ band right now.</p>\n')
+          + (n > 0 ? '<ul>\n' + list + '\n</ul>\n' : '<p>No listed roles with a $200K+ band right now.</p>\n')
           + '<hr />\n'
           + '<p class="nav">More by topic: ' + topicLinks + '</p>\n'
       }} />

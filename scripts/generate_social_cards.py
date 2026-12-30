@@ -54,8 +54,8 @@ CARDS = [
     {
         "slug": "jobs",
         "eyebrow": "OPEN ROLES",
-        "title": "Verified AI agent engineering roles",
-        "subtitle": "Every role is verified against its original employer posting, with location, salary, and direct apply links.",
+        "title": "Listed AI agent engineering roles",
+        "subtitle": "Listed live from employers' own ATS boards, with location, salary, and direct apply links.",
         "url": "agent-jobs.pages.dev/jobs",
         "meta": "Remote  ·  Topic & city pages  ·  RSS & JSON",
         "motif": "list",

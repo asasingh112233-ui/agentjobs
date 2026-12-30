@@ -14,7 +14,7 @@ export async function generateMetadata({ params }) {
   if (!r) return {};
   const stamp = monthStamp();
   const title = r.count + ' AI agent engineering jobs in ' + r.name + ' (' + stamp + ') | AgentJobs';
-  const desc = r.count + ' verified AI agent engineering role' + (r.count === 1 ? '' : 's')
+  const desc = r.count + ' listed AI agent engineering role' + (r.count === 1 ? '' : 's')
     + ' hiring in ' + r.name + ' in ' + stamp + '. Every listing is re-checked against its original posting.';
   return {
     title,
@@ -56,7 +56,7 @@ export default async function RegionPage({ params }) {
         __html:
           '<p class="eyebrow">AgentJobs \u00b7 Region</p>\n'
           + '<h1>AI agent engineering jobs in ' + esc(r.name) + '</h1>\n'
-          + '<p class="meta">' + jobs.length + ' verified open role' + (jobs.length === 1 ? '' : 's')
+          + '<p class="meta">' + jobs.length + ' listed open role' + (jobs.length === 1 ? '' : 's')
           + ' across ' + r.companies + ' compan' + (r.companies === 1 ? 'y' : 'ies')
           + (r.remote > 0 ? ' \u00b7 ' + r.remote + ' remote' : '')
           + ' in ' + esc(stamp) + '.</p>\n'

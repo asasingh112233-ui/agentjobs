@@ -51,7 +51,7 @@ function bandTop(salary) {
 const SSR_HIGH_N = SSR_JOBS.filter((j) => { const t = bandTop(j.salary); return t !== null && t >= 200000; }).length;
 const HOME_TITLE = 'AgentJobs — ' + SSR_TOTAL + ' AI & Engineering Jobs';
 const HOME_DESC = 'Direct ATS job index for engineers building AI agents, evals, and tool-use infrastructure. '
-  + SSR_TOTAL + ' verified roles. Free to browse, free to post.';
+  + SSR_TOTAL + ' listed roles. Free to browse, free to post.';
 const HOME_LIST_LD = buildJobListLd('https://agent-jobs.pages.dev/', 'AI & engineering jobs on AgentJobs', SSR_AGENT_JOBS.slice(0, 10));
 
 /* "Who's hiring most": open roles by work mode, top 10 companies. Percentages
