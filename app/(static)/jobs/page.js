@@ -54,7 +54,8 @@ const list = shown.map((job) => {
   const title = '<a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a>';
   const bits = [esc(job.company), esc(job.location)];
   if (job.salary) bits.push(esc(job.salary));
-  return '<li data-v="' + escAttr(job.verifiedAt) + '">' + title + bits.join(' \u00b7 ') + '</li>';
+  const companySlug = String(job.company || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return '<li data-v="' + escAttr(job.verifiedAt) + '" data-job-id="' + escAttr(job.id) + '" data-company="' + escAttr(job.company) + '" data-company-slug="' + escAttr(companySlug) + '">' + title + bits.join(' \u00b7 ') + '</li>';
 }).join('\n');
 
 const TODAY = new Date().toISOString().slice(0, 10);

@@ -34,7 +34,8 @@ function pageList(page) {
     const title = '<a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a>';
     const bits = [esc(job.company), esc(job.location)];
     if (job.salary) bits.push(esc(job.salary));
-    return '<li data-v="' + escAttr(job.verifiedAt) + '">' + title + bits.join(' · ') + '</li>';
+    const companySlug = String(job.company || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return '<li data-v="' + escAttr(job.verifiedAt) + '" data-job-id="' + escAttr(job.id) + '" data-company="' + escAttr(job.company) + '" data-company-slug="' + escAttr(companySlug) + '">' + title + bits.join(' · ') + '</li>';
   }).join('\n');
 }
 
@@ -64,7 +65,7 @@ function buildBody(page) {
     + '<ul class="' + styles.list + '">\n' + pageList(page) + '\n</ul>\n'
     + pager(page) + '\n'
     + '<hr />\n'
-    + '<p class="nav"><a href="' + SITE + '/">AgentJobs home</a> \u00b7 <a href="' + SITE + '/post">Post a Role</a> \u00b7 '
+    + '<p class="nav"><a href="' + SITE + '/">AgentJobs home</a> · <a href="' + SITE + '/post">Post a Role</a> · '
     + '<a href="https://x.com/AIAgentUseCase" rel="noopener noreferrer">@AIAgentUseCase</a></p>\n';
 }
 

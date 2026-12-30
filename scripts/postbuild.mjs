@@ -15,6 +15,14 @@ for (const dirIndex of ['jobs', 'companies', 'regions', 'how-we-verify', 'guides
   }
 }
 
+// P3: self-host the posthog-js browser bundle at /vendor/posthog-js.js so the
+// enabled analytics path loads from 'self' (no third-party script CDN). The
+// file is only referenced by Analytics.js when config/analytics.json enables it.
+if (existsSync('node_modules/posthog-js/dist/array.js')) {
+  mkdirSync('out/vendor', { recursive: true });
+  copyFileSync('node_modules/posthog-js/dist/array.js', 'out/vendor/posthog-js.js');
+}
+
 if (existsSync('data/link_status.json')) {
   mkdirSync('out/data', { recursive: true });
   writeFileSync('out/data/link_status.json', JSON.stringify(JSON.parse(readFileSync('data/link_status.json', 'utf8'))));

@@ -1,0 +1,6 @@
+{
+  "_README": "PLACEHOLDER — Fo: replace project_token with the real PostHog project token (starts with phc_) and set enabled to true. While enabled is false, or the token is still this placeholder, no analytics script or config is rendered and the site silently no-ops.",
+  "api_host": "https://us.i.posthog.com",
+  "project_token": "phc_REPLACE_WITH_REAL_PROJECT_TOKEN",
+  "enabled": false
+}
