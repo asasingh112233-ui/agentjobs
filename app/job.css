@@ -1,4 +1,14 @@
+  /* P5: self-hosted webfonts for /jobs/, /jobs/page/[page] and job detail pages.
+     Both faces use font-display: swap so text paints immediately in fallback
+     metrics and swaps when the woff2 arrives. Only IBM Plex Sans (the primary
+     body face) is preloaded by JobsPerfHints. */
+  @font-face { font-family:'IBM Plex Sans'; src:url(/fonts/ibm-plex-sans.woff2) format('woff2'); font-weight:400 700; font-style:normal; font-display:swap; }
+  @font-face { font-family:'Newsreader'; src:url(/fonts/newsreader.woff2) format('woff2'); font-weight:200 800; font-style:normal; font-display:swap; }
   :root { --bg:#0b0d12; --ink:#edece8; --dim:rgba(237,236,232,.62); --accent:#3fb97e; --serif:'Newsreader',Georgia,serif; --sans:'IBM Plex Sans',system-ui,sans-serif; }
+  /* v2.css loads after job.css and points the shared font vars at system-ui.
+     Scope the intended job-page faces to the job templates only so no other
+     route changes; spacing, sizes and grid rules are untouched. */
+  main.aj-jobs-fonts { --font-display:'IBM Plex Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; --font-sans:'IBM Plex Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; --serif:'Newsreader',Georgia,serif; --sans:'IBM Plex Sans',system-ui,sans-serif; font-family:var(--font-sans); }
   * { box-sizing:border-box; margin:0; }
   body { background:var(--bg); color:var(--ink); font-family:var(--sans); max-width:760px; margin:0 auto; padding:40px 24px; line-height:1.6; }
   .eyebrow { color:var(--accent); font-size:12px; letter-spacing:.14em; text-transform:uppercase; }

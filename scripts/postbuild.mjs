@@ -23,6 +23,16 @@ if (existsSync('node_modules/posthog-js/dist/array.js')) {
   copyFileSync('node_modules/posthog-js/dist/array.js', 'out/vendor/posthog-js.js');
 }
 
+// P5: self-host the job-page webfonts at /fonts/*.woff2 (same-origin, allowed
+// by CSP font-src 'self'). Only the two faces referenced by app/job.css are
+// copied, so the rest of the site keeps its system-font payload.
+if (existsSync('fonts')) {
+  mkdirSync('out/fonts', { recursive: true });
+  for (const f of ['ibm-plex-sans.woff2', 'newsreader.woff2']) {
+    if (existsSync(join('fonts', f))) copyFileSync(join('fonts', f), join('out/fonts', f));
+  }
+}
+
 if (existsSync('data/link_status.json')) {
   mkdirSync('out/data', { recursive: true });
   writeFileSync('out/data/link_status.json', JSON.stringify(JSON.parse(readFileSync('data/link_status.json', 'utf8'))));

@@ -7,6 +7,7 @@ import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../../lib/topic-pages'
 import { esc, escAttr } from '../../../lib/htmlutil';
 import { buildJobListLd } from '../../../lib/job-ld';
 import { subscribeBarHtml } from '../../../lib/subscribe-bar.mjs';
+import JobsPerfHints from '../../../components/JobsPerfHints';
 
 const n = openJobs.length;
 const stamp = monthStamp();
@@ -93,7 +94,8 @@ const BODY =
 export default function JobsIndex() {
   const listLd = buildJobListLd(SITE + '/jobs/', 'All open roles on AgentJobs', openJobs);
   return (
-    <main>
+    <main className="aj-jobs-fonts">
+      <JobsPerfHints />
       {listLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd).replace(/</g, '\\u003c') }} /> : null}
       <div dangerouslySetInnerHTML={{ __html: BODY }} />
       <script src="/freshness.js" defer />

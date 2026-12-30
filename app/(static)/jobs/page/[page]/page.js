@@ -6,6 +6,7 @@ import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../../../../lib/topic-
 import { esc, escAttr } from '../../../../../lib/htmlutil';
 import { buildJobListLd } from '../../../../../lib/job-ld';
 import { subscribeBarHtml } from '../../../../../lib/subscribe-bar.mjs';
+import JobsPerfHints from '../../../../../components/JobsPerfHints';
 import { OPEN_SORTED, PAGES, PER_PAGE } from '../../sorted-jobs';
 
 const n = OPEN_SORTED.length;
@@ -97,7 +98,8 @@ export default function JobsPage({ params }) {
   const page = Number(params.page);
   const listLd = buildJobListLd(SITE + '/jobs/page/' + page, 'Listed AI agent engineering roles, page ' + page + ' of ' + PAGES, OPEN_SORTED.slice((page - 1) * PER_PAGE, page * PER_PAGE));
   return (
-    <main>
+    <main className="aj-jobs-fonts">
+      <JobsPerfHints />
       {listLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd).replace(/</g, '\\u003c') }} /> : null}
       <div dangerouslySetInnerHTML={{ __html: buildBody(page) }} />
       <script src="/subscribe.js" defer />

@@ -8,6 +8,7 @@ import { cityForLocation } from '../lib/cities';
 import { jobTopics, topicsFor } from '../lib/job-topics.mjs';
 import { buildJobPostingLd } from '../lib/job-ld.mjs';
 import { usdRange, bandMid, fmtK, marketStats } from '../lib/salary-stats.mjs';
+import JobsPerfHints from './JobsPerfHints';
 
 // Market context for job pages that carry a posted band: computed once from the
 // same dataset the site renders (open roles only), never invented. A
@@ -162,7 +163,8 @@ export default function JobStatic({ slug }) {
   const ld = buildJobPostingLd(job, SITE);
 
   return (
-    <main data-job-id={job.id} data-job-title={job.title} data-job-company={job.company}>
+    <main className="aj-jobs-fonts" data-job-id={job.id} data-job-title={job.title} data-job-company={job.company}>
+      <JobsPerfHints />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <div dangerouslySetInnerHTML={{ __html: body }} />
     </main>
