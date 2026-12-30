@@ -4,6 +4,8 @@
     "/mcp",
     "/mcp/",
     "/api/job-alerts",
+    "/api/subscribe",
+    "/api/job-alert-searches",
     "/api/dodo-webhook"
   ],
   "exclude": []

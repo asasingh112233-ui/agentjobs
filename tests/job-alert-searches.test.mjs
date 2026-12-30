@@ -103,6 +103,10 @@ describe('keyword alerts phase 1: shared D1 storage and migration', () => {
     for (const col of ['email', 'keywords', 'remote', 'specialty', 'created_at', 'last_digest_at']) {
       expect(sql).toContain(col);
     }
+    for (const file of ['public/_routes.json', 'out/_routes.json']) {
+      const routes = JSON.parse(readFileSync(file, 'utf-8'));
+      expect(routes.include, file).toContain('/api/job-alert-searches');
+    }
     const fn = readFileSync('functions/api/job-alert-searches.js', 'utf-8');
     expect(fn).toContain('env.JOB_ALERTS_DB');
     expect(fn).toContain('CREATE TABLE IF NOT EXISTS job_alert_searches');

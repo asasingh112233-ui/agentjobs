@@ -58,6 +58,13 @@ function post(body, { headers = {}, db, rawBody } = {}) {
 }
 
 describe('/api/subscribe: validation, honeypot and JOB_ALERTS_DB storage', () => {
+  it('is included in the Pages Functions route manifest', () => {
+    for (const file of ['public/_routes.json', 'out/_routes.json']) {
+      const routes = JSON.parse(readFileSync(file, 'utf-8'));
+      expect(routes.include, file).toContain('/api/subscribe');
+    }
+  });
+
   it('uses the existing JOB_ALERTS_DB D1 binding and subscriber table', () => {
     const fn = readFileSync('functions/api/subscribe.js', 'utf-8');
     expect(fn).toContain('env.JOB_ALERTS_DB');
