@@ -2,8 +2,8 @@ import { SITE } from '../../../lib/data';
 import data from '../../../data/jobs.json';
 import { esc } from '../../../lib/htmlutil';
 
-const TITLE = 'AI agent engineering salary data | AgentJobs';
-const DESC = 'Median posted pay for verified AI agent engineering roles, from the original listings. ' + data.jobs.filter((j) => j.status !== 'closed').length + ' open roles, re-checked nightly.';
+const TITLE = 'AI engineering salary data | Posted pay ranges | AgentJobs';
+const DESC = 'Compare median posted pay ranges for AI and engineering roles from original employer listings. Annual USD ranges only, where posted; no salary estimates.';
 const CARD = SITE + '/og/cards/salaries.png';
 
 export const metadata = {
@@ -89,7 +89,7 @@ const list = withPay
 export default function Salaries() {
   return (
     <main>
-      <p className="nav"><a href="/">AgentJobs</a> · <a href="/jobs/">All roles</a> · <a href="/mcp">Use with AI</a></p>
+      <p className="nav"><a href="/">AgentJobs</a> · <a href="/jobs/">All roles</a> · <a href="/jobs/remote/">Remote roles and free spreadsheet</a> · <a href="/mcp">Use with AI</a></p>
       <h1>What AI agent engineering roles pay</h1>
       <p>
         Posted pay from the original listings on AgentJobs — {overall.count} of {openJobs.length} open roles publish an annual

@@ -17,9 +17,8 @@ const verifiedN = verified.length;
 const csvCheckedThrough = freshestCheckAt(verified);
 
 export const metadata = {
-  title: n + ' remote AI agent engineering jobs (' + stamp + ') | AgentJobs',
-  description: n + ' listed remote AI agent engineering role' + (n === 1 ? '' : 's') + ' in ' + stamp
-    + '. Check each employer\u2019s location requirements before applying.',
+  title: 'Remote AI & engineering jobs | Free spreadsheet | AgentJobs',
+  description: 'Browse remote AI and engineering jobs and download a free CSV of roles whose apply links returned HTTP 200 at the last automated check. No signup.',
   alternates: {
     canonical: SITE + '/jobs/remote/',
     types: { 'application/rss+xml': SITE + '/rss.xml' },
@@ -43,7 +42,7 @@ export default function RemoteJobs() {
           + '<h1>Remote AI agent engineering jobs</h1>\n'
           + '<p class="meta">' + n + ' listed role' + (n === 1 ? '' : 's') + ' hiring remotely in ' + stamp
           + '. Check each employer\u2019s location requirements before applying.</p>\n'
-          + '<p class="nav"><a href="/">AgentJobs home</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/jobs/200k/">$200K+ roles</a> \u00b7 <a href="/rss.xml">Follow latest jobs by RSS</a></p>\n'
+          + '<p class="nav"><a href="/">AgentJobs home</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/jobs/200k/">$200K+ roles</a> \u00b7 <a href="/salaries/">Posted salary ranges</a> \u00b7 <a href="/rss.xml">Follow latest jobs by RSS</a></p>\n'
           + '<p class="nav"><a href="/remote-ai-jobs.csv" download>Download the free remote-jobs CSV</a> \u00b7 ' + verifiedN + ' of ' + n + ' remote roles, no signup.</p>\n'
           + '<p class="meta">CSV rows include only remote roles whose apply link returned a success (HTTP 200) at the last automated link check; each row records that status and date (link-checked through ' + csvCheckedThrough + '). Links can change, so always apply from the employer\u2019s own page.</p>\n'
           + (n > 0 ? '<ul class="' + styles.list + '">\n' + list + '\n</ul>\n' : '<p>No remote openings are listed right now.</p>\n')
