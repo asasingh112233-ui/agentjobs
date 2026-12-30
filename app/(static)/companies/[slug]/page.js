@@ -80,7 +80,7 @@ export default function CompanyPage({ params }) {
     + '</div>\n';
   return (
     <main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLp).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd).replace(/</g, '\\u003c') }} />
       <div dangerouslySetInnerHTML={{
         __html:
           '<p class="eyebrow">AgentJobs \u00b7 Company</p>\n'

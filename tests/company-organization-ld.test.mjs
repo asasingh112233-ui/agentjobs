@@ -45,7 +45,7 @@ describe('company page Organization JSON-LD', () => {
       if (ld.name !== name) failures.push(`${slug}: name ${ld.name} != ${name}`);
       if (ld.url !== `${SITE}/companies/${slug}/`) failures.push(`${slug}: url ${ld.url}`);
       if (!ld.description || typeof ld.description !== 'string') failures.push(`${slug}: description`);
-      for (const key of Object.keys(ld)) if (!ALLOTED.has(key)) failures.push(`${slug}: unexpected field ${key}`);
+      for (const key of Object.keys(ld)) if (!ALLOWED.has(key)) failures.push(`${slug}: unexpected field ${key}`);
 
       const logo = companyLogo(name);
       if (logo && logo.src.startsWith('/logos/')) {
