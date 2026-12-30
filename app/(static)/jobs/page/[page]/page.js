@@ -5,6 +5,7 @@ import { CITIES, jobsForCity } from '../../../../../lib/cities';
 import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../../../../lib/topic-pages';
 import { esc, escAttr } from '../../../../../lib/htmlutil';
 import { buildJobListLd } from '../../../../../lib/job-ld';
+import { subscribeBarHtml } from '../../../../../lib/subscribe-bar.mjs';
 import { OPEN_SORTED, PAGES, PER_PAGE } from '../../sorted-jobs';
 
 const n = OPEN_SORTED.length;
@@ -59,10 +60,11 @@ function buildBody(page) {
     + '<p class="nav">Browse by topic: ' + topicLine + '</p>\n'
     + '<p class="nav"><a href="/saved">Saved</a> · <a href="/mcp">MCP</a> · <a href="/resume-checker">Resume checker</a> · <a href="/job-alerts">Job alerts</a> · <a href="/salaries">Salaries</a></p>\n'
     + '<p class="meta">Page ' + page + ' of ' + PAGES + ' · roles ' + from + '-' + to + ' of ' + n + ', newest first. Full dataset: <a href="/data/jobs.json">open JSON</a>.</p>\n'
+    + subscribeBarHtml()
     + '<ul class="' + styles.list + '">\n' + pageList(page) + '\n</ul>\n'
     + pager(page) + '\n'
     + '<hr />\n'
-    + '<p class="nav"><a href="' + SITE + '/">AgentJobs home</a> · <a href="' + SITE + '/post">Post a Role</a> · '
+    + '<p class="nav"><a href="' + SITE + '/">AgentJobs home</a> \u00b7 <a href="' + SITE + '/post">Post a Role</a> \u00b7 '
     + '<a href="https://x.com/AIAgentUseCase" rel="noopener noreferrer">@AIAgentUseCase</a></p>\n';
 }
 
@@ -97,6 +99,7 @@ export default function JobsPage({ params }) {
     <main>
       {listLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd).replace(/</g, '\\u003c') }} /> : null}
       <div dangerouslySetInnerHTML={{ __html: buildBody(page) }} />
+      <script src="/subscribe.js" defer />
     </main>
   );
 }

@@ -6,6 +6,7 @@ import { CITIES, jobsForCity } from '../../../lib/cities';
 import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../../lib/topic-pages';
 import { esc, escAttr } from '../../../lib/htmlutil';
 import { buildJobListLd } from '../../../lib/job-ld';
+import { subscribeBarHtml } from '../../../lib/subscribe-bar.mjs';
 
 const n = openJobs.length;
 const stamp = monthStamp();
@@ -81,6 +82,7 @@ const BODY =
   + '<a href="#30d" data-days="30">' + freshCounts[2] + ' in 30 days</a> \u00b7 '
   + '<a href="#" data-days="0">All newest</a> <span id="freshcount" class="meta"></span></p>\n'
 + '<p class="meta">Page 1 of ' + PAGES + ' \u00b7 roles 1-' + shown.length + ' of ' + n + ' roles, newest first. Full dataset: <a href="/data/jobs.json">open JSON</a>.</p>\n'
+  + subscribeBarHtml()
   + '<ul class="' + styles.list + '">\n' + list + '\n</ul>\n'
   + '<p class="nav" id="pager"><a href="/jobs/page/2">Older roles \u2192</a> \u00b7 Page 1 of ' + PAGES + '</p>\n'
   + '<hr />\n'
@@ -94,6 +96,7 @@ export default function JobsIndex() {
       {listLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listLd).replace(/</g, '\\u003c') }} /> : null}
       <div dangerouslySetInnerHTML={{ __html: BODY }} />
       <script src="/freshness.js" defer />
+      <script src="/subscribe.js" defer />
     </main>
   );
 }

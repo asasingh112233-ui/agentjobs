@@ -21,3 +21,18 @@
 .crumbs a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .crumb-sep{margin:0 5px;opacity:.55}
 .city-more{margin:12px 0 0}
+
+/* Slim above-the-fold email capture bar on /jobs/ and paged variants. */
+.aj-subscribe{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 0 0;padding:12px 14px;border:1px solid var(--border,#28453a);border-radius:10px;background:var(--surface-1,#12211a);color:var(--text,#eef8f2);font-family:var(--sans)}
+.aj-subscribe-copy{flex:1 1 220px;margin:0;font-size:13px;line-height:1.4;color:var(--text-2,#b2c8bd)}
+.aj-subscribe-copy strong{color:var(--text,#eef8f2);font-weight:650}
+.aj-subscribe-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;flex:1 1 300px}
+.aj-subscribe input[type=email]{flex:1 1 190px;min-width:0;height:38px;padding:0 12px;border:1px solid var(--border-strong,#5e8474);border-radius:8px;background:var(--bg,#0c1611);color:var(--text,#eef8f2);font:inherit;font-size:14px}
+.aj-subscribe button{height:38px;padding:0 16px;border:1px solid transparent;border-radius:8px;background:var(--primary-bg,#a2f0cf);color:var(--primary-ink,#0b2118);font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+.aj-subscribe button:disabled{opacity:.7;cursor:wait}
+.aj-subscribe-status{flex:1 0 100%;margin:0;font-size:12px;line-height:1.4;color:var(--text-2,#b2c8bd)}
+.aj-subscribe-status:empty{display:none}
+.aj-subscribe-status[data-state=error]{color:var(--dead-fg,#ffb8a8)}
+.aj-subscribe-status[data-state=success]{color:var(--live,#83e5bc)}
+.aj-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.aj-hp{display:none}
