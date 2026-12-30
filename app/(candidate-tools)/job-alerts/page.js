@@ -1,4 +1,5 @@
 import { SITE } from '../../../lib/data';
+import { SPECIALTY_OPTIONS } from '../../../lib/job-alert-matcher.mjs';
 import styles from '../../../components/JobTools.module.css';
 
 export const metadata = {
@@ -38,6 +39,39 @@ export default function JobAlerts() {
         <p className="nav"><a href="/jobs/">Browse open roles</a> · <a href="/rss.xml">Follow new roles by RSS instead</a></p>
       </section>
       <noscript><p>Enable JavaScript to submit the signup form.</p></noscript>
+
+      <h2 id="keyword-alerts">Keyword alerts</h2>
+      <p>Save a search (keywords, plus optional remote-only and specialty) and AgentJobs will match it against newly verified roles. Keyword alerts are saved now; email digests are not being sent yet.</p>
+      <form id="keyword-alerts-form" action="/api/job-alert-searches" method="post">
+        <label htmlFor="keyword-alerts-email">Email address</label>
+        <input id="keyword-alerts-email" name="email" type="email" autoComplete="email" maxLength="254" inputMode="email" placeholder="you@example.com" required />
+        <label htmlFor="keyword-alerts-keywords">Keywords</label>
+        <input id="keyword-alerts-keywords" name="keywords" type="text" maxLength={160} placeholder="e.g. evals, Python, LLM" required />
+        <label htmlFor="keyword-alerts-specialty">Specialty (optional)</label>
+        <select id="keyword-alerts-specialty" name="specialty" defaultValue="">
+          <option value="">Any specialty</option>
+          {SPECIALTY_OPTIONS.map((option) => (
+            <option key={option.slug} value={option.slug}>{option.label}</option>
+          ))}
+        </select>
+        <label className={styles.consent}>
+          <input id="keyword-alerts-remote" type="checkbox" name="remote" />
+          <span>Remote roles only</span>
+        </label>
+        <div hidden>
+          <label htmlFor="keyword-alerts-website">Leave this blank</label>
+          <input id="keyword-alerts-website" name="website" tabIndex={-1} autoComplete="off" />
+        </div>
+        <button id="keyword-alerts-submit" type="submit">Save keyword alert</button>
+        <p id="keyword-alerts-status" className={styles.status} role="status" aria-live="polite"></p>
+      </form>
+      <section id="keyword-alerts-success" className={styles.success} hidden tabIndex={-1} aria-labelledby="keyword-alerts-success-title">
+        <h2 id="keyword-alerts-success-title">Search saved</h2>
+        <p>We saved your keyword alert for <strong id="keyword-alerts-success-email"></strong> (<span id="keyword-alerts-success-summary"></span>). New verified roles will be matched against it; email sending has not launched yet.</p>
+        <p className="nav"><a href="/jobs/">Browse open roles</a></p>
+      </section>
+      <noscript><p>Enable JavaScript to submit the keyword alert form.</p></noscript>
+
       <p className="nav">Prefer a feed? <a href="/rss.xml">Follow new roles by RSS</a>.</p>
       <script src="/job-alerts.js" defer />
     </main>
