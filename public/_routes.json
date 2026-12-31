@@ -6,7 +6,9 @@
     "/api/job-alerts",
     "/api/subscribe",
     "/api/job-alert-searches",
-    "/api/dodo-webhook"
+    "/api/dodo-webhook",
+    "/api/featured-order",
+    "/api/razorpay-webhook"
   ],
   "exclude": []
 }

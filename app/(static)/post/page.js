@@ -14,6 +14,7 @@ const MODES = ['Remote', 'Hybrid', 'On-site'];
    filled in there and here when it goes live. */
 const POST_CONFIG = {
   dodoPaymentLinkUrl: '',
+  razorpayCheckoutEnabled: false,
   featuredPriceLabel: '$49 · 30 days',
 };
 
@@ -232,7 +233,7 @@ export default function Post() {
                   <span className="tier-copy">
                     <b>Featured, <span id="tier-price-label">{POST_CONFIG.featuredPriceLabel.replace('days', '\u00A0days')}</span>.</b>
                     <span className="tier-note">Sits pinned at the top of the board with the Featured badge for 30 days. The same human review applies.</span>
-                    <span className="tier-note tier-note-pay">No online checkout yet. Send the draft and we reply with the payment link.</span>
+                    <span className="tier-note tier-note-pay">{POST_CONFIG.razorpayCheckoutEnabled ? 'Pays $49 through Razorpay\u2019s secure checkout; card details stay with Razorpay. The same human review applies before anything goes live.' : 'No online checkout yet. Send the draft and we reply with the payment link.'}</span>
                   </span>
                 </label>
               </div>

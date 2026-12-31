@@ -1,9 +1,9 @@
 /* AgentJobs employer submission form. No backend, no accounts: on submit the
  * form either composes an email draft the employer sends from their own mail
- * client (Standard listing), or routes a Featured placement through the Dodo
- * Payments checkout first and composes the same draft with the payment
- * reference attached once the buyer returns. Validation is local; nothing is
- * sent by the site and nothing is auto-published. */
+ * client (Standard listing), or routes a Featured placement through a
+ * server-created checkout (Razorpay only when the build flag enables it and
+ * the server has keys; otherwise the same email draft). Validation is local;
+ * nothing is sent by the site and nothing is auto-published. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -40,7 +40,7 @@
   }
 
   function readConfig() {
-    var cfg = { dodoPaymentLinkUrl: '', featuredPriceLabel: '$49 · 30 days' };
+    var cfg = { dodoPaymentLinkUrl: '', razorpayCheckoutEnabled: false, featuredPriceLabel: '$49 · 30 days' };
     ['post-config', 'agentjobs-config'].forEach(function (id) {
       var el = $(id);
       if (!el || !el.textContent) return;
@@ -49,6 +49,7 @@
         if (parsed && typeof parsed === 'object') {
           if (parsed.dodoPaymentLinkUrl !== undefined) cfg.dodoPaymentLinkUrl = String(parsed.dodoPaymentLinkUrl || '');
           if (parsed.featuredPriceLabel !== undefined) cfg.featuredPriceLabel = String(parsed.featuredPriceLabel || cfg.featuredPriceLabel);
+          if (parsed.razorpayCheckoutEnabled !== undefined) cfg.razorpayCheckoutEnabled = parsed.razorpayCheckoutEnabled === true;
         }
       } catch (e) {}
     });
@@ -159,10 +160,15 @@
     if (!btn) return;
     var payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
     if (tier === 'featured') {
-      btn.textContent = payHref ? 'Continue to Featured checkout' : 'Send Featured for review';
-      if (note) note.textContent = payHref
-        ? 'Opens the secure checkout. Come back here after paying.'
-        : 'Opens your email app. You send the email from there. Online checkout is not active yet, so the draft requests Featured placement by email.';
+      if (CONFIG.razorpayCheckoutEnabled) {
+        btn.textContent = 'Pay $49 for Featured';
+        if (note) note.textContent = 'Opens Razorpay\u2019s secure checkout. Card details go to Razorpay, never to this site. The listing still goes live only after the same human review.';
+      } else {
+        btn.textContent = payHref ? 'Continue to Featured checkout' : 'Send Featured for review';
+        if (note) note.textContent = payHref
+          ? 'Opens the secure checkout. Come back here after paying.'
+          : 'Opens your email app. You send the email from there. Online checkout is not active yet, so the draft requests Featured placement by email.';
+      }
     } else {
       btn.textContent = 'Send for review';
       if (note) note.textContent = 'Opens your email app. You send the email from there.';
@@ -258,7 +264,7 @@
     showThanks(note);
   }
 
-  function onSubmit(e) {
+  async function onSubmit(e) {
     e.preventDefault();
     var d = draft();
     if (!validate(d)) { status('Fix the highlighted fields and try again.', true); return; }
@@ -267,6 +273,27 @@
       sendDraft(d, tier, 'Your email app should now show the draft addressed to ' + INBOX
         + '. Send it from there and a human will review it. Nothing is listed until the apply link checks out.');
       return;
+    }
+    if (CONFIG.razorpayCheckoutEnabled) {
+      try {
+        var res = await fetch('/api/featured-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(d),
+        });
+        if (res && res.ok) {
+          var data = null;
+          try { data = await res.json(); } catch (eJson) {}
+          var dest = data && data.checkoutUrl ? String(data.checkoutUrl) : '';
+          if (/^https:\/\//i.test(dest)) {
+            try { sessionStorage.setItem(STASH_KEY, JSON.stringify(d)); } catch (eStash) {}
+            window.location.assign(dest);
+            status('Opening Razorpay\u2019s secure checkout. Come back to this page after paying and send the listing email to finish.');
+            return;
+          }
+        }
+      } catch (eFetch) {}
+      status('Online checkout is not accepting orders right now. The draft can still request Featured by email.', true);
     }
     var payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
     if (payHref) {
