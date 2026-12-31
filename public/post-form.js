@@ -123,19 +123,59 @@
     } catch (e) { return false; }
   }
 
-  /* A checkout already created for this draft is reused instead of minting a
-     second payment link, so repeated submits can never create a second
-     charge. The marker expires after 24 hours. */
-  function readOrderMarker() {
+  /* A checkout already created for a draft is tracked in sessionStorage,
+     bound to that exact draft by a fingerprint: another role never reuses
+     another role's checkout, and submitting a different role starts a fresh
+     order instead. The marker expires after 24 hours. */
+  function draftFingerprint(d) {
+    return [d.company, d.title, d.url, d.mode, d.location]
+      .map(function (v) { return String(v || '').trim().toLowerCase(); })
+      .join('|');
+  }
+
+  function readOrderMarker(fp) {
     try {
       var m = JSON.parse(sessionStorage.getItem(ORDER_KEY) || 'null');
-      if (m && m.checkoutUrl && Date.now() - Number(m.at || 0) < 86400000) return m;
+      if (m && m.checkoutUrl && m.fp === fp && Date.now() - Number(m.at || 0) < 86400000) return m;
     } catch (e) {}
     return null;
   }
 
-  function saveOrderMarker(orderRef, checkoutUrl) {
-    try { sessionStorage.setItem(ORDER_KEY, JSON.stringify({ orderRef: orderRef, checkoutUrl: checkoutUrl, at: Date.now() })); } catch (e) {}
+  function saveOrderMarker(fp, orderRef, checkoutUrl) {
+    try { sessionStorage.setItem(ORDER_KEY, JSON.stringify({ fp: fp, orderRef: orderRef, checkoutUrl: checkoutUrl, at: Date.now() })); } catch (e) {}
+  }
+
+  var orderInFlight = false;
+
+  /* Pending-verification display for a returning employer. Nothing here
+     claims a payment: status comes from the server's order record, which the
+     webhook fills only after Razorpay confirms a captured USD 49 payment. */
+  function checkPendingOrder() {
+    var d = draft();
+    var fp = draftFingerprint(d);
+    var marker = readOrderMarker(fp);
+    if (!marker || !isProviderCheckoutUrl(marker.checkoutUrl) || !marker.orderRef) return;
+    var pendingMsg = 'Featured order ' + marker.orderRef + ' is awaiting payment verification. Your draft is saved with the order, so the listing email is optional now. Nothing is published until the payment is verified and a human reviews it.';
+    var paidMsg = 'Payment received for order ' + marker.orderRef + '. It goes through the same human review before the listing goes live; the listing email is optional now since the draft is saved with the order.';
+    status(pendingMsg);
+    fetch('/api/featured-order?ref=' + encodeURIComponent(marker.orderRef))
+      .then(function (res) { return res && res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (data && data.status === 'paid') { status(paidMsg); return; }
+        showResumeLink(marker, pendingMsg);
+      })
+      .catch(function () { showResumeLink(marker, pendingMsg); });
+  }
+
+  function showResumeLink(marker, msg) {
+    status(msg);
+    var el = $('post-status');
+    if (!el) return;
+    var a = document.createElement('a');
+    a.href = marker.checkoutUrl;
+    a.textContent = 'Resume secure checkout (same order, no second charge)';
+    el.appendChild(document.createElement('br'));
+    el.appendChild(a);
   }
 
   function draft() {
@@ -193,7 +233,7 @@
         btn.textContent = payHref ? 'Continue to Featured checkout' : 'Send Featured for review';
         if (note) note.textContent = payHref
           ? 'Opens the secure checkout. Come back here after paying.'
-          : 'Opens your email app. You send the email from there. Online checkout is not active yet, so the draft requests Featured placement by email.';
+          : 'Opens your email app. You send the email from there. Online checkout is not active yet while international (USD) activation is pending, so the draft requests Featured placement by email.';
       }
     } else {
       btn.textContent = 'Send for review';
@@ -301,13 +341,19 @@
       return;
     }
     if (CONFIG.razorpayCheckoutEnabled) {
-      var marker = readOrderMarker();
+      var fp = draftFingerprint(d);
+      var marker = readOrderMarker(fp);
       if (marker && isProviderCheckoutUrl(marker.checkoutUrl)) {
         try { sessionStorage.setItem(STASH_KEY, JSON.stringify(d)); } catch (eStash0) {}
-        window.location.assign(marker.checkoutUrl);
-        status('Reopening your existing Featured checkout. It is the same $49 order, so no second payment is created. Come back after paying and send the listing email to finish.');
+        /* No automatic navigation back to the charge page: show the order's
+           verified status with a resume link instead. */
+        checkPendingOrder();
         return;
       }
+      if (orderInFlight) return;
+      orderInFlight = true;
+      var submitBtn = $('post-submit');
+      if (submitBtn) submitBtn.disabled = true;
       try {
         var res = await fetch('/api/featured-order', {
           method: 'POST',
@@ -319,14 +365,18 @@
           try { data = await res.json(); } catch (eJson) {}
           var dest = data && data.checkoutUrl ? String(data.checkoutUrl) : '';
           if (isProviderCheckoutUrl(dest)) {
-            saveOrderMarker(data && data.orderRef ? String(data.orderRef) : '', dest);
+            saveOrderMarker(fp, data && data.orderRef ? String(data.orderRef) : '', dest);
             try { sessionStorage.setItem(STASH_KEY, JSON.stringify(d)); } catch (eStash) {}
             window.location.assign(dest);
-            status('Opening Razorpay\u2019s secure checkout. Card details go to Razorpay. Come back to this page after paying and send the listing email to finish.');
+            status('Opening Razorpay\u2019s secure checkout. Card details go to Razorpay. Come back to this page after paying; the order status shows here.');
             return;
           }
         }
-      } catch (eFetch) {}
+      } catch (eFetch) {
+      } finally {
+        orderInFlight = false;
+        if (submitBtn) submitBtn.disabled = false;
+      }
       status('Online checkout is not accepting orders right now. The draft can still request Featured by email.', true);
     }
     var payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
@@ -432,4 +482,5 @@
   setTierUI();
   syncLocation();
   renderUrlCheck();
+  checkPendingOrder();
 })();

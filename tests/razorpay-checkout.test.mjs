@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   validateSubmission,
   checkCheckoutConfig,
+  ipBucket,
   onRequestPost as orderPost,
   onRequestGet as orderGet,
 } from '../functions/api/featured-order.js';
@@ -50,6 +51,19 @@ function makeDb() {
   const state = { payments: new Map(), orders: new Map() };
   async function apply(q, args) {
     if (/CREATE TABLE IF NOT EXISTS featured_orders/.test(q)) return null;
+    if (/CREATE TABLE IF NOT EXISTS featured_payments/.test(q)) return null;
+    if (/ALTER TABLE featured_orders ADD COLUMN/.test(q)) return null;
+    if (/DELETE FROM featured_orders WHERE status = 'created'/.test(q)) {
+      let n = 0;
+      for (const [k, o] of state.orders) {
+        if (o.status === 'created' && String(o.created_at) < args[0]) { state.orders.delete(k); n += 1; }
+      }
+      return { meta: { changes: n } };
+    }
+    if (/SELECT status FROM featured_orders WHERE order_ref/.test(q)) {
+      const o = state.orders.get(args[0]);
+      return o ? { status: o.status } : null;
+    }
     if (/INSERT INTO featured_orders/.test(q)) {
       state.orders.set(args[0], {
         order_ref: args[0], provider: args[1], mode: args[2], amount: args[3], currency: args[4],
@@ -78,11 +92,24 @@ function makeDb() {
       return { meta: { changes: 1 } };
     }
     if (/UPDATE featured_orders SET status = 'paid'/.test(q)) {
-      const o = state.orders.get(args[0]);
+      // Mirror the SQL's guard: the update is refused when an existing
+      // payment row for this payment id carries a different order ref, mode
+      // or link id. args: [orderRef, occurredAt, providerOrderId, paymentId,
+      // metaOrderRef, metaMode, metaLinkId].
+      const [orderRef, occurredAt, providerOrderId, paymentId, metaRef, metaMode, metaLink] = args;
+      const p = state.payments.get(paymentId);
+      if (p) {
+        let m = {};
+        try { m = JSON.parse(p.metadata || '{}') || {}; } catch { m = {}; }
+        if (String(m.order_ref || '') !== metaRef
+          || String(m.mode || '') !== metaMode
+          || String(m.link_id || '') !== metaLink) return { meta: { changes: 0 } };
+      }
+      const o = state.orders.get(orderRef);
       if (o && o.status !== 'paid') {
         o.status = 'paid';
-        if (args[1]) o.paid_at = args[1];
-        if (args[2] && !o.provider_order_id) o.provider_order_id = args[2];
+        if (occurredAt) o.paid_at = occurredAt;
+        if (providerOrderId && !o.provider_order_id) o.provider_order_id = providerOrderId;
         return { meta: { changes: 1 } };
       }
       return { meta: { changes: 0 } };
@@ -103,6 +130,11 @@ function makeDb() {
       return stmt;
     },
     _state: state,
+    async batch(stmts) {
+      const out = [];
+      for (const st of stmts) out.push(await st.run());
+      return out;
+    },
   };
   return db;
 }
@@ -152,10 +184,13 @@ describe('featured-order: mode gates, validation, frozen price', () => {
     expect(validateSubmission({ company: 'A', title: 'x', url: 'https://a.com', mode: 'Remote', email: 'nope' }).error).toBe('invalid_email');
   });
 
-  it('rate-limits order creation per IP and globally', async () => {
+  it('rate-limits order creation per keyed IP bucket and globally, storing no raw IP', async () => {
     const db = makeDb();
+    const bucket = await ipBucket('1.2.3.4', 'secret_test');
+    expect(bucket).toMatch(/^[0-9a-f]{24}$/);
+    expect(bucket).not.toBe('1.2.3.4');
     for (let i = 0; i < 5; i += 1) {
-      db._state.orders.set('old-' + i, { order_ref: 'old-' + i, client_ip: '1.2.3.4', created_at: new Date().toISOString() });
+      db._state.orders.set('old-' + i, { order_ref: 'old-' + i, client_ip: bucket, created_at: new Date().toISOString() });
     }
     globalThis.fetch = async () => ({ ok: true, json: async () => ({ id: 'plink_x', short_url: 'https://rzp.io/i/x' }) });
     const res = await orderPost({
@@ -182,8 +217,7 @@ describe('featured-order: mode gates, validation, frozen price', () => {
       return { ok: true, status: 200, json: async () => ({ id: 'plink_test1', short_url: 'https://rzp.io/i/test1' }) };
     };
     const res = await orderPost({
-      request: req('https://agent-jobs.pages.dev/api/featured-order', { ...GOOD_JOB, amount: 1 }),
-      headers: { 'cf-connecting-ip': '5.6.7.8' },
+      request: req('https://agent-jobs.pages.dev/api/featured-order', { ...GOOD_JOB, amount: 1 }, { 'cf-connecting-ip': '5.6.7.8' }),
       env: { ...ORDER_ENV, JOB_ALERTS_DB: db },
     });
     expect(res.status).toBe(200);
@@ -207,6 +241,25 @@ describe('featured-order: mode gates, validation, frozen price', () => {
     expect(row.mode).toBe('test');
     expect(row.provider_link_id).toBe('plink_test1');
     expect(row.status).toBe('created');
+    // Privacy: the client IP is never stored, only a keyed hash bucket.
+    expect(row.client_ip).toMatch(/^[0-9a-f]{24}$/);
+    expect(row.client_ip).not.toBe('5.6.7.8');
+  });
+
+  it('caps order creation before the provider call', async () => {
+    const db = makeDb();
+    const bucket = await ipBucket('1.2.3.4', 'secret_test');
+    for (let i = 0; i < 5; i += 1) {
+      db._state.orders.set('cap-' + i, { order_ref: 'cap-' + i, client_ip: bucket, created_at: new Date().toISOString() });
+    }
+    let called = 0;
+    globalThis.fetch = async () => { called += 1; return { ok: true, json: async () => ({ id: 'plink_x', short_url: 'https://rzp.io/i/x' }) }; };
+    const res = await orderPost({
+      request: req('https://agent-jobs.pages.dev/api/featured-order', GOOD_JOB, { 'cf-connecting-ip': '1.2.3.4' }),
+      env: { ...ORDER_ENV, JOB_ALERTS_DB: db },
+    });
+    expect(res.status).toBe(429);
+    expect(called).toBe(0);
   });
 
   it('returns provider_unavailable without writing anything when Razorpay fails', async () => {
@@ -217,9 +270,33 @@ describe('featured-order: mode gates, validation, frozen price', () => {
     expect(db._state.orders.size).toBe(0);
   });
 
-  it('rejects malformed payloads and GET requests', async () => {
+  it('rejects malformed payloads; the status endpoint rejects a missing ref', async () => {
     expect((await orderPost({ request: req('https://x.dev/api/featured-order', 'not json'), env: ORDER_ENV })).status).toBe(400);
-    expect((await orderGet()).status).toBe(405);
+    expect((await orderGet({ request: new Request('https://x.dev/api/featured-order'), env: { JOB_ALERTS_DB: makeDb() } })).status).toBe(400);
+    expect((await webhookGet()).status).toBe(405);
+  });
+});
+
+describe('featured-order status endpoint: minimal, secret-ref only, no private fields', () => {
+  const REF = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
+  function getRequest(ref) {
+    return { request: new Request('https://x.dev/api/featured-order?ref=' + encodeURIComponent(ref)), env: { JOB_ALERTS_DB: makeDb() } };
+  }
+
+  it('answers a known ref with pending/paid only', async () => {
+    const db = makeDb();
+    db._state.orders.set(REF, { order_ref: REF, status: 'created', job: '{"company":"Acme"}', email: 'hiring@acme.ai', provider_url: 'https://rzp.io/i/x' });
+    const res = await orderGet({ request: getRequest(REF).request, env: { JOB_ALERTS_DB: db } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ orderRef: REF, status: 'pending' });
+    db._state.orders.set(REF, { ...db._state.orders.get(REF), status: 'paid' });
+    const res2 = await orderGet({ request: getRequest(REF).request, env: { JOB_ALERTS_DB: db } });
+    expect(await res2.json()).toEqual({ orderRef: REF, status: 'paid' });
+  });
+
+  it('rejects an invalid ref and answers 404 for an unknown one', async () => {
+    expect((await orderGet({ request: getRequest('not-a-uuid').request, env: { JOB_ALERTS_DB: makeDb() } })).status).toBe(400);
+    expect((await orderGet({ request: getRequest(REF).request, env: { JOB_ALERTS_DB: makeDb() } })).status).toBe(404);
   });
 });
 
@@ -264,6 +341,8 @@ describe('razorpay-webhook: signature, official payload semantics, idempotency',
       [{ link: { amount: 4901 } }, 'amount_mismatch'],
       [{ link: { currency: 'INR' } }, 'currency_mismatch'],
       [{ link: { amount_paid: 100 } }, 'amount_mismatch'],
+      [{ link: { amount_paid: undefined } }, 'amount_mismatch'],
+      [{ link: { reference_id: 'ref-other' } }, 'reference_mismatch'],
       [{ link: { status: 'partially_paid' } }, 'unexpected_status'],
       [{ payment: { status: 'authorized' } }, 'payment_not_captured'],
       [{ payment: { amount: 4901 } }, 'amount_mismatch'],
@@ -323,6 +402,8 @@ describe('razorpay-webhook: signature, official payload semantics, idempotency',
     expect(meta.provider).toBe('razorpay');
     expect(meta.mode).toBe('test');
     expect(meta.order_ref).toBe('ref-1');
+    expect(meta.link_id).toBe('plink_test1');
+    expect(meta.order_id).toBe('order_test1');
     const replay = await webhookPost({ request: req('https://x.dev/api/razorpay-webhook', raw, headers), env });
     expect(replay.status).toBe(200);
     expect((await replay.json()).idempotent).toBe(true);
@@ -348,6 +429,51 @@ describe('razorpay-webhook: signature, official payload semantics, idempotency',
     expect((await res.json()).code).toBe('duplicate_payment_other_order');
     expect(db._state.orders.get('ref-2').status).toBe('created');
   });
+
+  it('repairs a partial failure on the next delivery (payment recorded, order not updated)', async () => {
+    const db = makeDb();
+    seedOrder(db);
+    // Simulate the earlier bug: the payment row was recorded but the order
+    // update failed, leaving the order unpaid.
+    db._state.payments.set('pay_test1', {
+      args: [],
+      metadata: JSON.stringify({ provider: 'razorpay', mode: 'test', order_ref: 'ref-1', link_id: 'plink_test1', order_id: 'order_test1' }),
+    });
+    const env = { ...WEBHOOK_ENV, JOB_ALERTS_DB: db };
+    const { raw, headers } = signed(officialPaidEvent());
+    const res = await webhookPost({ request: req('https://x.dev/api/razorpay-webhook', raw, headers), env });
+    expect(res.status).toBe(200);
+    expect((await res.json()).idempotent).toBe(true);
+    expect(db._state.orders.get('ref-1').status).toBe('paid');
+    expect(db._state.payments.size).toBe(1);
+  });
+
+  it('rejects a stored payment whose metadata names a different link or mode for the same order', async () => {
+    const db = makeDb();
+    seedOrder(db);
+    db._state.payments.set('pay_test1', {
+      args: [],
+      metadata: JSON.stringify({ provider: 'razorpay', mode: 'test', order_ref: 'ref-1', link_id: 'plink_OLD', order_id: '' }),
+    });
+    const env = { ...WEBHOOK_ENV, JOB_ALERTS_DB: db };
+    const { raw, headers } = signed(officialPaidEvent());
+    const res = await webhookPost({ request: req('https://x.dev/api/razorpay-webhook', raw, headers), env });
+    expect(res.status).toBe(409);
+    expect((await res.json()).code).toBe('duplicate_payment_other_order');
+    expect(db._state.orders.get('ref-1').status).toBe('created');
+  });
+
+  it('creates both tables lazily before reading them, with additive column repair', () => {
+    const schema = readFileSync('functions/api/_featured-schema.js', 'utf-8');
+    expect(schema).toContain('CREATE TABLE IF NOT EXISTS featured_payments');
+    expect(schema).toContain('CREATE TABLE IF NOT EXISTS featured_orders');
+    expect(schema).toContain('ALTER TABLE featured_orders ADD COLUMN');
+    const wh = readFileSync('functions/api/razorpay-webhook.js', 'utf-8');
+    expect(wh).toContain('await ensureFeaturedSchema');
+    expect(wh.indexOf('ensureFeaturedSchema')).toBeLessThan(wh.indexOf('SELECT metadata FROM featured_payments'));
+    const fo = readFileSync('functions/api/featured-order.js', 'utf-8');
+    expect(fo).toContain('await ensureFeaturedSchema');
+  });
 });
 
 describe('/post client: provider allowlist and no-second-payment guard', () => {
@@ -366,11 +492,34 @@ describe('/post client: provider allowlist and no-second-payment guard', () => {
     expect(hosts.test('razorpay.com.evil.io')).toBe(false);
   });
 
-  it('reuses an existing checkout instead of creating a second payment', () => {
+  it('binds the order marker to the exact draft and never auto-redirects on return', () => {
     expect(src).toContain("var ORDER_KEY = 'aj-featured-order';");
-    expect(src).toContain('Reopening your existing Featured checkout');
-    expect(src).toContain('no second payment is created');
+    expect(src).toContain('function draftFingerprint(d)');
+    expect(src).toContain('m.fp === fp');
+    expect(src).toContain('saveOrderMarker(fp,');
     expect(src).toContain('86400000');
-    expect(src).toContain('saveOrderMarker(');
+    // Returning to the page never auto-navigates to the charge page: the
+    // submit path shows the order's verified status with a resume link.
+    expect(src).not.toContain('Reopening your existing Featured checkout');
+    expect(src).not.toContain('window.location.assign(marker.checkoutUrl)');
+    expect(src).toContain('checkPendingOrder();');
+    expect(src).toContain('Resume secure checkout');
+    expect(src).toContain('awaiting payment verification');
+    expect(src).toContain('isProviderCheckoutUrl(marker.checkoutUrl)');
+  });
+
+  it('dedupes in-flight order creation and shows only verified status', () => {
+    expect(src).toContain('var orderInFlight = false;');
+    expect(src).toContain('if (orderInFlight) return;');
+    expect(src).toContain('orderInFlight = true;');
+    expect(src).toContain("fetch('/api/featured-order?ref='");
+    expect(src).toContain("data.status === 'paid'");
+    expect(src).toContain('Payment received for order');
+    expect(src).not.toContain("status('paid')");
+  });
+
+  it('labels USD activation as pending while checkout is disabled', () => {
+    expect(src).toContain('international (USD) activation is pending');
+    expect(readFileSync('app/(static)/post/page.js', 'utf-8')).toContain('international (USD) activation is pending');
   });
 });

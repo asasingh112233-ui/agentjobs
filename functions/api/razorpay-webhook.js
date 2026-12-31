@@ -9,35 +9,38 @@
 // test-mode payments can never mark production orders paid.
 //
 // Only payment_link.paid events are recorded. Per Razorpay's official
-// payload for payment-link webhooks, the event carries payment_link, order
-// and payment entities. Everything that matters is verified against OUR OWN
-// stored order before anything is written:
-//   - link status 'paid', amount 4900, currency USD, amount_paid 4900;
+// payload for payment-link webhooks (razorpay.com/docs/webhooks/
+// payment-links), the event carries payment_link, order and payment
+// entities. Everything that matters is verified against OUR OWN stored order
+// before anything is written:
+//   - link status 'paid', amount 4900, currency USD and amount_paid exactly
+//     4900 (required, not merely checked when present);
+//   - reference_id and notes.order_ref must agree when both are present;
 //   - payment entity present, status 'captured', amount 4900, currency USD
 //     (the payment id comes from payment.entity.id, never from the link id);
-//   - the payment link id must equal the order's stored provider_link_id AND
-//     the order reference (notes.order_ref / reference_id) must match;
-//   - when an order_id is present (payment.order_id or the order entity), it
-//     is recorded on first sight and must never contradict the stored one;
+//   - the order's stored provider_link_id must be nonempty and equal the
+//     paying link id, AND the order reference must match;
+//   - an order_id (payment.order_id or the order entity) is recorded on
+//     first sight and must never contradict the stored one;
 //   - if link.payments[] is present, at least one payment must be captured.
 // Anything else is rejected and nothing is recorded.
 //
-// Recording is idempotent on the provider payment id. A duplicate delivery of
-// the same payment is answered idempotently; the same payment id claiming a
-// DIFFERENT order is rejected (409), so one payment can never mark two
-// orders. A verified payment only marks the order paid in D1: the listing is
-// never auto-published and never displayed as accepted until the maintainer's
-// human review. A rejected Featured draft is refunded under the site's
-// existing 7-day policy.
+// Recording is atomic and idempotent on the provider payment id: the payment
+// insert and the order update run in one D1 batch, and the update is
+// conditional on no existing payment row for the same payment id carrying a
+// different order reference, mode or link id. A replay after a partial
+// failure (payment recorded, order not yet updated) repairs the order on the
+// next delivery; a duplicate delivery is answered idempotently; the same
+// payment id claiming a DIFFERENT order is rejected (409) both up front and
+// inside the batch guard, so one payment can never mark two orders even when
+// deliveries race. A verified payment only marks the order paid in D1: the
+// listing is never auto-published and never displayed as accepted until the
+// maintainer's human review. A rejected Featured draft is refunded under the
+// site's existing 7-day policy.
 //
 // No keys, secrets or signatures belong in code, commits or logs.
 
-const FEATURED_AMOUNT_MINOR = 4900;
-const FEATURED_CURRENCY = 'USD';
-
-function reply(status, payload) {
-  return Response.json(payload, { status, headers: { 'Cache-Control': 'no-store' } });
-}
+import { FEATURED_AMOUNT_MINOR, FEATURED_CURRENCY, ensureFeaturedSchema, reply } from './_featured-schema.js';
 
 function constantTimeEquals(a, b) {
   if (a.length !== b.length) return false;
@@ -99,7 +102,7 @@ export async function onRequestPost({ request, env }) {
   if (amount !== FEATURED_AMOUNT_MINOR) return reply(400, { code: 'amount_mismatch' });
   if (String(link.currency || '').toUpperCase() !== FEATURED_CURRENCY) return reply(400, { code: 'currency_mismatch' });
   const amountPaid = Number(link.amount_paid);
-  if (Number.isFinite(amountPaid) && amountPaid !== FEATURED_AMOUNT_MINOR) return reply(400, { code: 'amount_mismatch' });
+  if (amountPaid !== FEATURED_AMOUNT_MINOR) return reply(400, { code: 'amount_mismatch' });
 
   const payments = Array.isArray(link.payments) ? link.payments : [];
   if (payments.length && !payments.some((p) => p && String(p.status || '') === 'captured')) {
@@ -115,31 +118,19 @@ export async function onRequestPost({ request, env }) {
   if (String(payment.currency || '').toUpperCase() !== FEATURED_CURRENCY) return reply(400, { code: 'currency_mismatch' });
 
   const notes = (link.notes && typeof link.notes === 'object') ? link.notes : {};
-  const orderRef = String(notes.order_ref || link.reference_id || '');
+  const noteRef = String(notes.order_ref || '');
+  const refId = String(link.reference_id || '');
+  if (noteRef && refId && noteRef !== refId) return reply(400, { code: 'reference_mismatch' });
+  const orderRef = noteRef || refId;
   if (!orderRef) return reply(400, { code: 'missing_order_ref' });
 
+  const linkId = String(link.id || '');
   const providerOrderId = String((payment && payment.order_id) || (orderEntity && orderEntity.id) || '');
 
   if (!env.JOB_ALERTS_DB) return reply(503, { code: 'storage_unavailable' });
 
   try {
-    await env.JOB_ALERTS_DB.prepare(
-      `CREATE TABLE IF NOT EXISTS featured_orders (
-        order_ref TEXT PRIMARY KEY,
-        provider TEXT NOT NULL,
-        mode TEXT NOT NULL DEFAULT '',
-        amount TEXT NOT NULL,
-        currency TEXT NOT NULL,
-        status TEXT NOT NULL DEFAULT 'created',
-        job TEXT NOT NULL DEFAULT '{}',
-        provider_link_id TEXT NOT NULL DEFAULT '',
-        provider_order_id TEXT NOT NULL DEFAULT '',
-        provider_url TEXT NOT NULL DEFAULT '',
-        client_ip TEXT NOT NULL DEFAULT '',
-        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-        paid_at TEXT NOT NULL DEFAULT ''
-      )`,
-    ).run();
+    await ensureFeaturedSchema(env.JOB_ALERTS_DB);
     const order = await env.JOB_ALERTS_DB.prepare(
       'SELECT order_ref, provider, mode, amount, currency, status, provider_link_id, provider_order_id FROM featured_orders WHERE order_ref = ?1',
     ).bind(orderRef).first();
@@ -148,8 +139,9 @@ export async function onRequestPost({ request, env }) {
     if (String(order.mode || '') !== mode) return reply(400, { code: 'order_mode_mismatch' });
     if (String(order.amount) !== String(FEATURED_AMOUNT_MINOR)) return reply(400, { code: 'order_mismatch' });
     if (String(order.currency).toUpperCase() !== FEATURED_CURRENCY) return reply(400, { code: 'order_mismatch' });
-    // The stored immutable link id must match the link that paid it.
-    if (String(order.provider_link_id || '') !== String(link.id || '')) {
+    // The stored immutable link id must be present and must match the link
+    // that paid it.
+    if (!String(order.provider_link_id || '') || String(order.provider_link_id) !== linkId) {
       return reply(400, { code: 'order_mismatch' });
     }
     // An order_id, once recorded, must never contradict the stored one.
@@ -157,44 +149,54 @@ export async function onRequestPost({ request, env }) {
       return reply(400, { code: 'order_mismatch' });
     }
 
-    // One payment id can never mark two orders: an existing row for this
-    // payment that names a different order is a hard reject.
+    // Up-front duplicate guard: an existing payment row for this id that
+    // names a different order, mode or link is a hard reject. The batch
+    // guard below re-checks the same conditions, covering a race.
+    let existed = false;
     const existing = await env.JOB_ALERTS_DB.prepare(
       'SELECT metadata FROM featured_payments WHERE payment_id = ?1',
     ).bind(paymentId).first();
     if (existing) {
-      let existingOrder = '';
-      try { existingOrder = String((JSON.parse(String(existing.metadata || '{}')) || {}).order_ref || ''); } catch { existingOrder = ''; }
-      if (existingOrder && existingOrder !== orderRef) return reply(409, { code: 'duplicate_payment_other_order' });
+      let meta = {};
+      try { meta = JSON.parse(String(existing.metadata || '{}')) || {}; } catch { meta = {}; }
+      if (String(meta.order_ref || '') !== orderRef
+        || String(meta.mode || '') !== mode
+        || String(meta.link_id || '') !== linkId) {
+        return reply(409, { code: 'duplicate_payment_other_order' });
+      }
+      existed = true;
     }
 
     const email = String(payment.email || (link.customer && link.customer.email) || '');
     const occurredAt = isoFromUnix(payment.created_at)
       || isoFromUnix(link.updated_at)
       || new Date().toISOString();
-    const inserted = await env.JOB_ALERTS_DB.prepare(
-      `INSERT INTO featured_payments (payment_id, status, amount, currency, email, metadata, occurred_at)
-       VALUES (?1, 'captured', ?2, ?3, ?4, ?5, ?6)
-       ON CONFLICT(payment_id) DO NOTHING`,
-    ).bind(
-      paymentId, String(FEATURED_AMOUNT_MINOR), FEATURED_CURRENCY, email,
-      JSON.stringify({ provider: 'razorpay', mode, order_ref: orderRef, link_id: String(link.id || ''), order_id: providerOrderId }),
-      occurredAt,
-    ).run();
-    const fresh = inserted && inserted.meta && typeof inserted.meta.changes === 'number'
-      ? inserted.meta.changes > 0
-      : null;
+    const meta = JSON.stringify({ provider: 'razorpay', mode, order_ref: orderRef, link_id: linkId, order_id: providerOrderId });
 
-    if (fresh !== false) {
-      await env.JOB_ALERTS_DB.prepare(
+    // One atomic batch: record the payment (idempotent on its id) and update
+    // the order, with the update refused when an existing payment row for
+    // this payment id carries a different order reference, mode or link id.
+    // Because the update runs on every delivery, a replay also repairs a
+    // earlier partial failure (payment recorded, order not yet updated).
+    await env.JOB_ALERTS_DB.batch([
+      env.JOB_ALERTS_DB.prepare(
+        `INSERT INTO featured_payments (payment_id, status, amount, currency, email, metadata, occurred_at)
+         VALUES (?1, 'captured', ?2, ?3, ?4, ?5, ?6)
+         ON CONFLICT(payment_id) DO NOTHING`,
+      ).bind(paymentId, String(FEATURED_AMOUNT_MINOR), FEATURED_CURRENCY, email, meta, occurredAt),
+      env.JOB_ALERTS_DB.prepare(
         `UPDATE featured_orders SET status = 'paid',
            paid_at = COALESCE(NULLIF(?2, ''), strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
            provider_order_id = CASE WHEN provider_order_id = '' THEN ?3 ELSE provider_order_id END
-         WHERE order_ref = ?1 AND status != 'paid'`,
-      ).bind(orderRef, occurredAt, providerOrderId).run();
-    }
+         WHERE order_ref = ?1 AND status != 'paid'
+           AND NOT EXISTS (SELECT 1 FROM featured_payments WHERE payment_id = ?4
+             AND (json_extract(metadata, '$.order_ref') != ?5
+               OR json_extract(metadata, '$.mode') != ?6
+               OR json_extract(metadata, '$.link_id') != ?7))`,
+      ).bind(orderRef, occurredAt, providerOrderId, paymentId, orderRef, mode, linkId),
+    ]);
 
-    if (fresh === false) return reply(200, { idempotent: true, recorded: paymentId, order: orderRef });
+    if (existed) return reply(200, { idempotent: true, recorded: paymentId, order: orderRef });
     return reply(200, { recorded: paymentId, order: orderRef });
   } catch {
     return reply(503, { code: 'storage_unavailable' });

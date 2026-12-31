@@ -16,9 +16,22 @@
 //      public paid flow exists and no production order is ever created from
 //      test credentials until the merchant identity, bank settlement and
 //      USD/international activation are genuinely confirmed on Razorpay;
-//   3. abuse guard - new orders are capped per client IP and globally per
-//      hour (429 rate_limited), so repeated clicks or scripts cannot mint
-//      payment links before live enablement.
+//   3. abuse guard - the per-bucket and global hourly rate caps run BEFORE
+//      any provider call (429 rate_limited), so repeated clicks or scripts
+//      cannot mint payment links before live enablement. The order row is
+//      written only after the provider link exists.
+//
+// Privacy: the client IP is never stored. A non-reversible hash bucket
+// (HMAC-SHA256 of the IP keyed with the server's Razorpay key secret,
+// truncated) goes into the client_ip column for the hourly rate limit, and
+// stale unpaid checkout rows older than 30 days are deleted on each order
+// creation. Paid rows are kept for the refund/audit trail.
+//
+// GET ?ref=<order-ref> is the minimal safe status lookup for the /post page:
+// it answers with the order reference and a coarse status only ('paid' once
+// the webhook has verified a captured USD 4900 payment, 'pending'
+// otherwise). It never returns job details, emails or provider URLs. The
+// order reference is a server-generated UUID and acts as the lookup secret.
 //
 // Fulfilment stays manual: a webhook-verified payment only marks the order
 // paid in D1. Nothing is auto-published; a Featured draft that fails the same
@@ -28,17 +41,15 @@
 // Test mode uses Razorpay test keys with this exact code path; only the key
 // values differ. Keys and secrets stay out of code, commits and logs.
 
-const FEATURED_AMOUNT_MINOR = 4900; // USD 49.00, one-time, 30 days
-const FEATURED_CURRENCY = 'USD';
+import { FEATURED_AMOUNT_MINOR, FEATURED_CURRENCY, ensureFeaturedSchema, reply } from './_featured-schema.js';
+
 const FEATURED_PROVIDER = 'razorpay';
 const RAZORPAY_API_URL = 'https://api.razorpay.com/v1/payment_links';
 const KEY_PREFIX = { test: 'rzp_test_', live: 'rzp_live_' };
-const MAX_ORDERS_PER_IP_PER_HOUR = 5;
+const MAX_ORDERS_PER_BUCKET_PER_HOUR = 5;
 const MAX_ORDERS_PER_HOUR = 30;
-
-function reply(status, payload) {
-  return Response.json(payload, { status, headers: { 'Cache-Control': 'no-store' } });
-}
+const STALE_CREATED_DAYS = 30;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 function readText(value, max) {
   const s = String(value ?? '').trim();
@@ -59,7 +70,7 @@ export function checkCheckoutConfig(env) {
 
 // Same rules as the /post form's client validation, re-checked here: the
 // server never trusts the client. Any client-sent amount/currency/reference
-// field is ignored by design; the price lives only in the constants above.
+// field is ignored by design; the price lives only in the schema module.
 export function validateSubmission(body) {
   if (!body || typeof body !== 'object') return { error: 'invalid_payload' };
   const company = readText(body.company, 120);
@@ -105,29 +116,23 @@ export async function createPaymentLink(env, orderRef, job, origin) {
   return res.json();
 }
 
-async function ensureTables(db) {
-  await db.prepare(
-    `CREATE TABLE IF NOT EXISTS featured_orders (
-      order_ref TEXT PRIMARY KEY,
-      provider TEXT NOT NULL,
-      mode TEXT NOT NULL DEFAULT '',
-      amount TEXT NOT NULL,
-      currency TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'created',
-      job TEXT NOT NULL DEFAULT '{}',
-      provider_link_id TEXT NOT NULL DEFAULT '',
-      provider_order_id TEXT NOT NULL DEFAULT '',
-      provider_url TEXT NOT NULL DEFAULT '',
-      client_ip TEXT NOT NULL DEFAULT '',
-      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-      paid_at TEXT NOT NULL DEFAULT ''
-    )`,
-  ).run();
+// Non-reversible keyed bucket for rate limiting: the raw IP is never stored.
+export async function ipBucket(ip, secret) {
+  if (!ip || !secret) return '';
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(String(secret)),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(String(ip)));
+  return Array.from(new Uint8Array(mac)).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
 }
 
-async function countRecentOrders(db, cutoff, ip) {
-  const stmt = ip
-    ? db.prepare('SELECT COUNT(*) AS n FROM featured_orders WHERE created_at >= ?1 AND client_ip = ?2').bind(cutoff, ip)
+async function countRecentOrders(db, cutoff, bucket) {
+  const stmt = bucket
+    ? db.prepare('SELECT COUNT(*) AS n FROM featured_orders WHERE created_at >= ?1 AND client_ip = ?2').bind(cutoff, bucket)
     : db.prepare('SELECT COUNT(*) AS n FROM featured_orders WHERE created_at >= ?1').bind(cutoff);
   const row = await stmt.first();
   return Number(row && row.n || 0);
@@ -148,11 +153,19 @@ export async function onRequestPost({ request, env }) {
 
   const ip = String(request.headers.get('cf-connecting-ip') || '').trim().slice(0, 64);
   const mode = String(env.RAZORPAY_MODE).trim().toLowerCase();
+  const bucket = await ipBucket(ip, env.RAZORPAY_KEY_SECRET);
 
   try {
-    await ensureTables(env.JOB_ALERTS_DB);
+    await ensureFeaturedSchema(env.JOB_ALERTS_DB);
+    // Retention: stale unpaid checkouts older than 30 days drop out; paid
+    // rows stay for the refund/audit trail.
+    const staleCutoff = new Date(Date.now() - STALE_CREATED_DAYS * 86400000).toISOString();
+    await env.JOB_ALERTS_DB.prepare(
+      "DELETE FROM featured_orders WHERE status = 'created' AND created_at < ?1",
+    ).bind(staleCutoff).run();
     const cutoff = new Date(Date.now() - 3600000).toISOString();
-    if (ip && (await countRecentOrders(env.JOB_ALERTS_DB, cutoff, ip)) >= MAX_ORDERS_PER_IP_PER_HOUR) {
+    // Rate caps run BEFORE any provider call.
+    if (bucket && (await countRecentOrders(env.JOB_ALERTS_DB, cutoff, bucket)) >= MAX_ORDERS_PER_BUCKET_PER_HOUR) {
       return reply(429, { code: 'rate_limited' });
     }
     if ((await countRecentOrders(env.JOB_ALERTS_DB, cutoff, '')) >= MAX_ORDERS_PER_HOUR) {
@@ -179,7 +192,7 @@ export async function onRequestPost({ request, env }) {
     ).bind(
       orderRef, FEATURED_PROVIDER, mode, String(FEATURED_AMOUNT_MINOR), FEATURED_CURRENCY,
       JSON.stringify(checked.job), String(link.id || ''), String(link.order_id || ''),
-      checkoutUrl, ip,
+      checkoutUrl, bucket,
     ).run();
   } catch {
     return reply(503, { code: 'storage_unavailable' });
@@ -188,6 +201,22 @@ export async function onRequestPost({ request, env }) {
   return reply(200, { orderRef, checkoutUrl, amount: FEATURED_AMOUNT_MINOR, currency: FEATURED_CURRENCY, mode });
 }
 
-export async function onRequestGet() {
-  return reply(405, { code: 'method_not_allowed' });
+// Minimal, safe status lookup for the /post page. The order reference is a
+// server-generated UUID and the only input accepted; the response carries no
+// private fields, only the reference and a coarse paid/pending status.
+export async function onRequestGet({ request, env }) {
+  const ref = String(new URL(request.url).searchParams.get('ref') || '').trim().toLowerCase();
+  if (!UUID_RE.test(ref)) return reply(400, { code: 'invalid_ref' });
+  if (!env.JOB_ALERTS_DB) return reply(503, { code: 'storage_unavailable' });
+  try {
+    await ensureFeaturedSchema(env.JOB_ALERTS_DB);
+    const row = await env.JOB_ALERTS_DB.prepare(
+      'SELECT status FROM featured_orders WHERE order_ref = ?1',
+    ).bind(ref).first();
+    if (!row) return reply(404, { code: 'unknown_ref' });
+    const status = String(row.status) === 'paid' ? 'paid' : 'pending';
+    return reply(200, { orderRef: ref, status });
+  } catch {
+    return reply(503, { code: 'storage_unavailable' });
+  }
 }

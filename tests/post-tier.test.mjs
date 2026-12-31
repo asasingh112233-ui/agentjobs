@@ -72,7 +72,7 @@ describe('/post page rework', () => {
   });
 
   it('shows the Featured payment note instead of a dead checkout promise', () => {
-    expect(raw).toContain('No online checkout yet. Send the draft and we reply with the payment link.');
+    expect(raw).toContain('No online checkout yet while international (USD) activation is pending. Send the draft and we reply with the payment link.');
   });
 
   it('shows the ATS hint as a row of hiring-system chips plus a short warning line', () => {
