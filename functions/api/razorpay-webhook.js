@@ -92,8 +92,9 @@ export async function onRequestPost({ request, env }) {
   }
 
   const event = String(body && body.event || '');
-  if (event === 'payment_link.expired' || event === 'payment_link.canceled' || event === 'payment_link.cancelled') {
-    return handleLinkClosed(env, body, 'expired', mode);
+  if (event === 'payment_link.expired') return handleLinkClosed(env, body, 'expired', mode);
+  if (event === 'payment_link.canceled' || event === 'payment_link.cancelled') {
+    return handleLinkClosed(env, body, 'cancelled', mode);
   }
   if (event !== 'payment_link.paid') return reply(200, { ignored: event || 'unknown_type' });
 

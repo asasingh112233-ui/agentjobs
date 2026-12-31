@@ -535,7 +535,8 @@ describe('razorpay-webhook: provider-confirmed link expiry and cancellation', ()
       const e = signed(closedEvent(ev));
       const res = await webhookPost({ request: req('https://x.dev/api/razorpay-webhook', e.raw, e.headers), env });
       expect(res.status).toBe(200);
-      expect(db._state.orders.get('ref-1').status).toBe('expired');
+      expect((await res.json()).status).toBe('cancelled');
+      expect(db._state.orders.get('ref-1').status).toBe('cancelled');
     }
   });
 
