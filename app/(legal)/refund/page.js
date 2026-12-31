@@ -24,7 +24,7 @@ export default function Page() {
   </ul>
 
   <h2 >How refunds are paid</h2>
-  <p >Refunds are returned to the original payment method through our payment provider, Paddle. Paddle is the merchant of record and appears on your receipt. Refunds usually settle within 5-10 business days depending on your bank or card.</p>
+  <p >Refunds are returned to the original payment method through our payment provider, as shown on your receipt. Refunds usually settle within 5-10 business days depending on your bank or card.</p>
 
   <h2 >Everything else</h2>
   <p >Browsing, searching, and posting a standard (free) listing cost nothing, so there is nothing to refund on them. Nothing on this page changes your statutory rights.</p>

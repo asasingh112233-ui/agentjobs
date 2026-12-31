@@ -140,3 +140,39 @@ describe('/post page rework', () => {
     expect(js).toContain("btn.textContent = 'Send for review'");
   });
 });
+
+// Featured payment safety: the form must never trust user-controlled query
+// params (payment_status / payment_id / status) as payment proof. The only
+// payment confirmation lives server-side (provider webhook -> database), so
+// no client path may display "Payment confirmed" or inject a payment ref
+// into the review email based on the address bar.
+describe('/post featured payment safety', () => {
+  const js = readFileSync('public/post-form.js', 'utf-8');
+  const refund = readFileSync('app/(legal)/refund/page.js', 'utf-8');
+
+  it('reads no payment state from the query string and claims no payment', () => {
+    expect(js).not.toContain("get('payment_id')");
+    expect(js).not.toContain("get('payment_status')");
+    expect(js).not.toContain("get('status')");
+    expect(js).not.toContain('PAID_OK');
+    expect(js).not.toContain('Payment confirmed');
+    expect(js).not.toContain('Payment ref');
+  });
+
+  it('keeps checkout behind a configured payment link and the email review path otherwise', () => {
+    expect(js).toContain('safeUrl(CONFIG.dodoPaymentLinkUrl)');
+    expect(js).toContain("'Continue to Featured checkout'");
+    expect(js).toContain("'Send Featured for review'");
+    expect(js).toContain('No direct checkout link is active yet');
+    expect(js).toContain("'[AgentJobs FEATURED listing] '");
+    expect(js).toContain('restoreStashedDraft');
+  });
+
+  it('names the refund provider neutrally on the receipt, 7-day policy unchanged', () => {
+    expect(refund).not.toContain('Paddle');
+    expect(refund).not.toContain('Dodo');
+    expect(refund).toContain('through our payment provider');
+    expect(refund).toContain('within 7 days of purchase');
+    expect(refund).toContain('no questions asked');
+  });
+});

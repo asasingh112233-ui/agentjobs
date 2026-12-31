@@ -56,12 +56,11 @@
   }
   var CONFIG = readConfig();
 
-  /* Dodo Payments return params: after a successful Featured checkout the
-     buyer lands back on /post with payment_id / payment_status in the query. */
-  var Q = new URLSearchParams(window.location.search);
-  var PAID_REF = String(Q.get('payment_id') || '');
-  var PAID_STATUS = String(Q.get('payment_status') || Q.get('status') || '');
-  var PAID_OK = PAID_STATUS === 'succeeded' || PAID_STATUS === 'paid';
+  /* Payment state is NEVER taken from the URL. Query params such as
+     payment_status / payment_id are user-controlled and prove nothing; the
+     only record of a completed checkout lives with the provider (webhook ->
+     server database). A stashed draft in sessionStorage is the only return
+     signal, and it only restores the employer's own form fields. */
 
   /* Known hiring-system hosts: a direct posting on one of these gets a green
      tick while typing. A careers home page (a careers/jobs path on a plain
@@ -160,10 +159,10 @@
     if (!btn) return;
     var payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
     if (tier === 'featured') {
-      btn.textContent = (payHref && !PAID_OK) ? 'Continue to Featured checkout' : 'Send Featured for review';
-      if (note) note.textContent = (payHref && !PAID_OK)
+      btn.textContent = payHref ? 'Continue to Featured checkout' : 'Send Featured for review';
+      if (note) note.textContent = payHref
         ? 'Opens the secure checkout. Come back here after paying.'
-        : 'Opens your email app. You send the email from there.';
+        : 'Opens your email app. You send the email from there. Online checkout is not active yet, so the draft requests Featured placement by email.';
     } else {
       btn.textContent = 'Send for review';
       if (note) note.textContent = 'Opens your email app. You send the email from there.';
@@ -210,7 +209,6 @@
       'Listing tier: Featured (' + String(CONFIG.featuredPriceLabel || '$49 · 30 days') + ')',
       'Payment link: ' + (payHref || 'Requested via email'),
     ];
-    if (PAID_REF) lines.push('Payment ref: ' + PAID_REF + ' (' + (PAID_STATUS || 'unknown status') + ')');
     return lines;
   }
 
@@ -271,7 +269,7 @@
       return;
     }
     var payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
-    if (payHref && !PAID_OK) {
+    if (payHref) {
       try { sessionStorage.setItem(STASH_KEY, JSON.stringify(d)); } catch (e2) {}
       var params = new URLSearchParams();
       params.set('redirect_url', window.location.origin + '/post');
@@ -282,12 +280,7 @@
       status('Opening the secure Dodo Payments checkout — come back to this page after paying and send the listing email to finish.');
       return;
     }
-    if (PAID_OK) {
-      sendDraft(d, tier, 'Payment confirmed' + (PAID_REF ? ' (ref ' + PAID_REF + ')' : '')
-        + '. Send the listing email from your mail client to finish. It will be marked Featured once it passes the same checks.');
-    } else {
-      sendDraft(d, tier, 'No direct checkout link is active yet, so the draft requests Featured placement by email instead. Send it from your mail client and we will reply with the payment link.');
-    }
+    sendDraft(d, tier, 'No direct checkout link is active yet, so the draft requests Featured placement by email instead. Send it from your mail client and we will reply with the payment link.');
   }
 
   function onCopy() {
@@ -315,23 +308,24 @@
     }
   }
 
-  function restorePaidDraft() {
-    if (!PAID_OK) return;
+  /* Returns from checkout restore the employer's OWN stashed fields only.
+     Nothing about payment is claimed here: proof comes from the provider's
+     webhook records server-side, never from anything this page can read. */
+  function restoreStashedDraft() {
+    var stashed = null;
+    try { stashed = JSON.parse(sessionStorage.getItem(STASH_KEY) || 'null'); } catch (e) { stashed = null; }
+    if (!stashed || typeof stashed !== 'object') return;
     var feat = document.querySelector('input[name="tier"][value="featured"]');
     if (feat) feat.checked = true;
     try {
-      var stashed = JSON.parse(sessionStorage.getItem(STASH_KEY) || 'null');
-      if (stashed && typeof stashed === 'object') {
-        var map = { company: 'pf-company', title: 'pf-title', url: 'pf-url', mode: 'pf-mode', location: 'pf-location', email: 'pf-email', notes: 'pf-notes' };
-        Object.keys(map).forEach(function (k) {
-          var el = $(map[k]);
-          if (el && stashed[k]) el.value = stashed[k];
-        });
-      }
+      var map = { company: 'pf-company', title: 'pf-title', url: 'pf-url', mode: 'pf-mode', location: 'pf-location', email: 'pf-email', notes: 'pf-notes' };
+      Object.keys(map).forEach(function (k) {
+        var el = $(map[k]);
+        if (el && stashed[k]) el.value = stashed[k];
+      });
       sessionStorage.removeItem(STASH_KEY);
     } catch (e) {}
-    status('Payment confirmed' + (PAID_REF ? ' (ref ' + PAID_REF + ')' : '')
-      + '. Your listing details are restored. Send the listing email to finish, and it will be marked Featured once it passes the same checks.');
+    status('Your listing details are restored. Send the listing email to finish; the Featured mark is applied only after the same review and the payment is confirmed from the provider\'s records, not from this page.');
   }
 
   function resetForAnother() {
@@ -373,7 +367,7 @@
   var modeSelect = $('pf-mode');
   if (modeSelect) modeSelect.addEventListener('change', syncLocation);
 
-  restorePaidDraft();
+  restoreStashedDraft();
   setTierUI();
   syncLocation();
   renderUrlCheck();

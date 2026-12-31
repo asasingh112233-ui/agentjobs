@@ -114,13 +114,10 @@ function readConfig() {
 }
 const CONFIG = readConfig();
 
-/* Dodo Payments return params: after a successful Featured checkout the buyer
-   lands back on the site with payment_id / payment_status in the query. */
+/* URL query params are never trusted as payment proof: payment_status /
+   payment_id in the address bar are user-controlled. A completed checkout is
+   confirmed only from the provider's webhook records, server-side. */
 const URL_PARAMS = new URLSearchParams(location.search);
-const PAID_REF = String(URL_PARAMS.get('payment_id') || '');
-const PAID_STATUS = String(URL_PARAMS.get('payment_status') || URL_PARAMS.get('status') || '');
-const PAID_OK = PAID_STATUS === 'succeeded' || PAID_STATUS === 'paid';
-let paidToastShown = false;
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -2474,21 +2471,6 @@ function route() {
     ? 'Post a Role — AgentJobs'
     : 'AgentJobs — Verified AI Agent Engineering Jobs';
 
-  if (PAID_OK && !paidToastShown && $('#toast-stack')) {
-    paidToastShown = true;
-    URL_PARAMS.delete('payment_id');
-    URL_PARAMS.delete('payment_status');
-    URL_PARAMS.delete('status');
-    URL_PARAMS.delete('signature');
-    const rest = URL_PARAMS.toString();
-    history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
-    showToast({
-      message: 'Payment received' + (PAID_REF ? ' (ref ' + PAID_REF + ')' : '')
-        + ' — fill in the role details below and the Featured listing goes live within 24 hours',
-      duration: 10000
-    });
-  }
-
   if (!isPost && JOBS.length > 0 && (h === '' || h === '#/' || h.startsWith('#/?'))) {
     hydrateFiltersFromUrl();
     render(false);
@@ -2870,7 +2852,6 @@ $('#choose-free-btn').addEventListener('click', () => syncTierUI('free'));
 $('#choose-featured-btn').addEventListener('click', () => syncTierUI('featured'));
 $('#p-tier').addEventListener('change', (e) => syncTierUI(e.target.value));
 syncTierUI('free');
-if (PAID_OK) syncTierUI('featured');
 
 /* Open the Dodo payment link with the listing details attached as metadata so
    the payment record carries what the employer paid for. */
@@ -2938,7 +2919,7 @@ $('#pjform').addEventListener('submit', (e) => {
     : 'Free ($0)';
   const payHref = safeUrl(CONFIG.dodoPaymentLinkUrl);
   const payLine = selectedTier === 'featured'
-    ? `\nPayment link: ${payHref !== '#' ? payHref : 'Requested via email'}${PAID_REF ? `\nPayment ref: ${PAID_REF} (${PAID_STATUS || 'unknown status'})` : ''}`
+    ? `\nPayment link: ${payHref !== '#' ? payHref : 'Requested via email'}`
     : '';
   const body = `Listing tier: ${tierLabel}${payLine}\nRole title: ${v('p-title')}\nCompany: ${v('p-company')}\nWork mode: ${v('p-mode')}\nLocation: ${v('p-loc')}\nCompensation: ${v('p-sal')}\nTags: ${v('p-tags')}\nApply URL: ${v('p-url')}\n\nSummary:\n${v('p-sum')}\n\n— submitted via agent-jobs.pages.dev`;
 
