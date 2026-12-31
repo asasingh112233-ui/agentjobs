@@ -53,12 +53,18 @@ function makeDb() {
     if (/CREATE TABLE IF NOT EXISTS featured_orders/.test(q)) return null;
     if (/CREATE TABLE IF NOT EXISTS featured_payments/.test(q)) return null;
     if (/ALTER TABLE featured_orders ADD COLUMN/.test(q)) return null;
-    if (/DELETE FROM featured_orders WHERE status = 'created'/.test(q)) {
+    if (/UPDATE featured_orders SET client_ip = ''/.test(q)) {
       let n = 0;
-      for (const [k, o] of state.orders) {
-        if (o.status === 'created' && String(o.created_at) < args[0]) { state.orders.delete(k); n += 1; }
+      for (const [, o] of state.orders) {
+        if (o.status === 'created' && String(o.created_at) < args[0]) { o.client_ip = ''; n += 1; }
       }
       return { meta: { changes: n } };
+    }
+    if (/UPDATE featured_orders SET status = \?2 WHERE order_ref = \?1 AND status = 'created'/.test(q)) {
+      const [orderRef, closedStatus] = args;
+      const o = state.orders.get(orderRef);
+      if (o && o.status === 'created') { o.status = closedStatus; return { meta: { changes: 1 } }; }
+      return { meta: { changes: 0 } };
     }
     if (/SELECT status FROM featured_orders WHERE order_ref/.test(q)) {
       const o = state.orders.get(args[0]);
@@ -234,6 +240,10 @@ describe('featured-order: mode gates, validation, frozen price', () => {
     expect(parsed.reminder_enable).toBe(false);
     expect(parsed.reference_id).toBe(body.orderRef);
     expect(parsed.notes.order_ref).toBe(body.orderRef);
+    // The link itself expires 24h after creation (aligned with the /post
+    // checkout marker), so a stale link can never outlive its order context.
+    expect(parsed.expire_by).toBeGreaterThan(Math.floor(Date.now() / 1000) + 86000);
+    expect(parsed.expire_by).toBeLessThan(Math.floor(Date.now() / 1000) + 86800);
     expect(sent.init.headers.Authorization.startsWith('Basic ')).toBe(true);
     const row = db._state.orders.get(body.orderRef);
     expect(row.amount).toBe('4900');
@@ -473,6 +483,123 @@ describe('razorpay-webhook: signature, official payload semantics, idempotency',
     expect(wh.indexOf('ensureFeaturedSchema')).toBeLessThan(wh.indexOf('SELECT metadata FROM featured_payments'));
     const fo = readFileSync('functions/api/featured-order.js', 'utf-8');
     expect(fo).toContain('await ensureFeaturedSchema');
+    // No order row is ever deleted: a link Razorpay has not expired stays
+    // payable, so a deleted 'created' row would orphan it. Stale rows lose
+    // only their rate-limit bucket.
+    expect(fo).not.toContain('DELETE FROM featured_orders');
+    expect(fo).toContain("UPDATE featured_orders SET client_ip = ''");
+    expect(wh).toContain('handleLinkClosed');
+    expect(wh).toContain("'payment_link.expired'");
+    expect(wh).toContain("'payment_link.cancelled'");
+  });
+});
+
+describe('razorpay-webhook: provider-confirmed link expiry and cancellation', () => {
+  function signed(payload, secret = SECRET) {
+    const raw = JSON.stringify(payload);
+    const sig = createHmac('sha256', secret).update(raw).digest('hex');
+    return { raw, headers: { 'x-razorpay-signature': sig } };
+  }
+  function seedOrder(db, patch = {}) {
+    db._state.orders.set('ref-1', {
+      order_ref: 'ref-1', provider: 'razorpay', mode: 'test', amount: '4900', currency: 'USD',
+      status: 'created', provider_link_id: 'plink_test1', provider_order_id: '', ...patch,
+    });
+  }
+  function closedEvent(event, overrides = {}) {
+    const link = {
+      id: 'plink_test1', status: event === 'payment_link.expired' ? 'expired' : 'cancelled',
+      amount: 4900, currency: 'USD', reference_id: 'ref-1', notes: { order_ref: 'ref-1' },
+      ...overrides,
+    };
+    return { event, payload: { payment_link: { entity: link } } };
+  }
+
+  it('closes a created order when the provider confirms the link expired', async () => {
+    const db = makeDb();
+    seedOrder(db);
+    const env = { ...WEBHOOK_ENV, JOB_ALERTS_DB: db };
+    const e = signed(closedEvent('payment_link.expired'));
+    const res = await webhookPost({ request: req('https://x.dev/api/razorpay-webhook', e.raw, e.headers), env });
+    expect(res.status).toBe(200);
+    expect((await res.json())).toEqual({ recorded: 'plink_test1', order: 'ref-1', status: 'expired' });
+    expect(db._state.orders.get('ref-1').status).toBe('expired');
+    expect(db._state.payments.size).toBe(0);
+  });
+
+  it('closes a created order on cancellation, US spelling included', async () => {
+    const db = makeDb();
+    const env = { ...WEBHOOK_ENV, JOB_ALERTS_DB: db };
+    for (const ev of ['payment_link.cancelled', 'payment_link.canceled']) {
+      seedOrder(db, { status: 'created' });
+      const e = signed(closedEvent(ev));
+      const res = await webhookPost({ request: req('https://x.dev/api/razorpay-webhook', e.raw, e.headers), env });
+      expect(res.status).toBe(200);
+      expect(db._state.orders.get('ref-1').status).toBe('expired');
+    }
+  });
+
+  it('never demotes a paid order, even by a late expiry delivery', async () => {
+    const db = makeDb();
+    seedOrder(db, { status: 'paid' });
+    const env = { ...WEBHOOK_ENV, JOB_ALERTS_DB: db };
+    const e = signed(closedEvent('payment_link.expired'));
+    const res = await webhookPost({ request: req('https://x.dev/api/razorpay-webhook', e.raw, e.headers), env });
+    expect(res.status).toBe(200);
+    expect(db._state.orders.get('ref-1').status).toBe('paid');
+  });
+
+  it('rejects closed-link events that do not match the stored order', async () => {
+    const db = makeDb();
+    const env = { ...WEBHOOK_ENV, JOB_ALERTS_DB: db };
+    seedOrder(db);
+    let e = signed(closedEvent('payment_link.expired', { id: 'plink_other' }));
+    let res = await webhookPost({ request: req('https://x.dev/api/razorpay-webhook', e.raw, e.headers), env });
+    expect(res.status).toBe(400);
+    expect(db._state.orders.get('ref-1').status).toBe('created');
+    e = signed(closedEvent('payment_link.expired', { reference_id: 'ref-unknown', notes: { order_ref: 'ref-unknown' } }));
+    res = await webhookPost({ request: req('https://x.dev/api/razorpay-webhook', e.raw, e.headers), env });
+    expect(res.status).toBe(400);
+    seedOrder(db, { mode: 'live' });
+    e = signed(closedEvent('payment_link.expired'));
+    res = await webhookPost({ request: req('https://x.dev/api/razorpay-webhook', e.raw, e.headers), env });
+    expect(res.status).toBe(400);
+    e = signed(closedEvent('payment_link.expired'), 'wrong');
+    res = await webhookPost({ request: req('https://x.dev/api/razorpay-webhook', e.raw, e.headers), env });
+    expect(res.status).toBe(401);
+    expect(db._state.payments.size).toBe(0);
+  });
+
+  it('stale unpaid rows keep their reference but lose only the IP bucket', async () => {
+    const db = makeDb();
+    const old = new Date(Date.now() - 45 * 86400000).toISOString();
+    db._state.orders.set('stale-1', {
+      order_ref: 'stale-1', provider: 'razorpay', mode: 'test', amount: '4900', currency: 'USD',
+      status: 'created', provider_link_id: 'plink_stale', provider_order_id: '',
+      client_ip: 'aabbccddeeff001122334455', created_at: old,
+    });
+    db._state.orders.set('fresh-1', {
+      order_ref: 'fresh-1', provider: 'razorpay', mode: 'test', amount: '4900', currency: 'USD',
+      status: 'created', provider_link_id: 'plink_fresh', provider_order_id: '',
+      client_ip: 'aabbccddeeff001122334455', created_at: new Date().toISOString(),
+    });
+    db._state.orders.set('stale-paid', {
+      order_ref: 'stale-paid', provider: 'razorpay', mode: 'test', amount: '4900', currency: 'USD',
+      status: 'paid', provider_link_id: 'plink_paid', provider_order_id: '',
+      client_ip: 'aabbccddeeff001122334455', created_at: old,
+    });
+    globalThis.fetch = async () => ({ ok: true, json: async () => ({ id: 'plink_x', short_url: 'https://rzp.io/i/x' }) });
+    const res = await orderPost({
+      request: req('https://agent-jobs.pages.dev/api/featured-order', GOOD_JOB, { 'cf-connecting-ip': '2.3.4.5' }),
+      env: { ...ORDER_ENV, JOB_ALERTS_DB: db },
+    });
+    expect(res.status).toBe(200);
+    // The stale unpaid row survived with its reference; only its bucket is gone.
+    expect(db._state.orders.has('stale-1')).toBe(true);
+    expect(db._state.orders.get('stale-1').provider_link_id).toBe('plink_stale');
+    expect(db._state.orders.get('stale-1').client_ip).toBe('');
+    expect(db._state.orders.get('fresh-1').client_ip).not.toBe('');
+    expect(db._state.orders.get('stale-paid').client_ip).toBe('aabbccddeeff001122334455');
   });
 });
 

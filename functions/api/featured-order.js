@@ -23,9 +23,15 @@
 //
 // Privacy: the client IP is never stored. A non-reversible hash bucket
 // (HMAC-SHA256 of the IP keyed with the server's Razorpay key secret,
-// truncated) goes into the client_ip column for the hourly rate limit, and
-// stale unpaid checkout rows older than 30 days are deleted on each order
-// creation. Paid rows are kept for the refund/audit trail.
+// truncated) goes into the client_ip column for the hourly rate limit. Order
+// rows are never deleted: a Razorpay payment link stays payable long after
+// creation (six months by default), so deleting an unconfirmed row would
+// orphan its link (a customer could still pay it, and the webhook would find
+// no order to match). Stale unpaid rows older than 30 days lose only their
+// rate-limit bucket; the immutable order/payment reference stays until the
+// provider itself confirms a terminal state via the webhook
+// (payment_link.expired / cancelled). Paid rows are kept for the refund and
+// audit trail.
 //
 // GET ?ref=<order-ref> is the minimal safe status lookup for the /post page:
 // it answers with the order reference and a coarse status only ('paid' once
@@ -49,6 +55,10 @@ const KEY_PREFIX = { test: 'rzp_test_', live: 'rzp_live_' };
 const MAX_ORDERS_PER_BUCKET_PER_HOUR = 5;
 const MAX_ORDERS_PER_HOUR = 30;
 const STALE_CREATED_DAYS = 30;
+// Payment links expire 24h after creation, aligned with the /post page's
+// checkout marker and resume window, so a stale link can never outlive the
+// order's retry context. Razorpay refuses payment after expire_by.
+const LINK_TTL_SECONDS = 24 * 3600;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 function readText(value, max) {
@@ -100,6 +110,7 @@ export async function createPaymentLink(env, orderRef, job, origin) {
     notes: { order_ref: orderRef, product: 'featured_listing_30d' },
     notify: { sms: false, email: false },
     reminder_enable: false,
+    expire_by: Math.floor(Date.now() / 1000) + LINK_TTL_SECONDS,
     callback_url: `${origin}/post`,
     callback_method: 'get',
   };
@@ -157,11 +168,13 @@ export async function onRequestPost({ request, env }) {
 
   try {
     await ensureFeaturedSchema(env.JOB_ALERTS_DB);
-    // Retention: stale unpaid checkouts older than 30 days drop out; paid
-    // rows stay for the refund/audit trail.
+    // Retention: no order row is ever deleted (see the header note). A
+    // status-created row keeps its immutable reference until the provider
+    // confirms the link expired or was cancelled; only the stale rate-limit
+    // bucket is redacted, and never inside the 1-hour rate window.
     const staleCutoff = new Date(Date.now() - STALE_CREATED_DAYS * 86400000).toISOString();
     await env.JOB_ALERTS_DB.prepare(
-      "DELETE FROM featured_orders WHERE status = 'created' AND created_at < ?1",
+      "UPDATE featured_orders SET client_ip = '' WHERE status = 'created' AND created_at < ?1",
     ).bind(staleCutoff).run();
     const cutoff = new Date(Date.now() - 3600000).toISOString();
     // Rate caps run BEFORE any provider call.

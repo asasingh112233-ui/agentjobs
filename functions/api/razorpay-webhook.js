@@ -8,7 +8,11 @@
 // a delivery is only ever applied to orders recorded in the SAME mode, so
 // test-mode payments can never mark production orders paid.
 //
-// Only payment_link.paid events are recorded. Per Razorpay's official
+// payment_link.paid is the only event that records a payment. The provider's
+// own terminal link states (payment_link.expired / payment_link.cancelled,
+// per razorpay.com/docs/webhooks/payment-links) close an unpaid order so
+// nothing can later pay a link the provider has ended; a paid order is never
+// demoted and no payment row is touched. Per Razorpay's official
 // payload for payment-link webhooks (razorpay.com/docs/webhooks/
 // payment-links), the event carries payment_link, order and payment
 // entities. Everything that matters is verified against OUR OWN stored order
@@ -88,6 +92,9 @@ export async function onRequestPost({ request, env }) {
   }
 
   const event = String(body && body.event || '');
+  if (event === 'payment_link.expired' || event === 'payment_link.canceled' || event === 'payment_link.cancelled') {
+    return handleLinkClosed(env, body, 'expired', mode);
+  }
   if (event !== 'payment_link.paid') return reply(200, { ignored: event || 'unknown_type' });
 
   const payload = (body && body.payload && typeof body.payload === 'object') ? body.payload : {};
@@ -198,6 +205,47 @@ export async function onRequestPost({ request, env }) {
 
     if (existed) return reply(200, { idempotent: true, recorded: paymentId, order: orderRef });
     return reply(200, { recorded: paymentId, order: orderRef });
+  } catch {
+    return reply(503, { code: 'storage_unavailable' });
+  }
+}
+
+// Provider-confirmed terminal state for a payment link: closes the matching
+// order without touching any payment row. Guards mirror the paid path (the
+// signature is already verified upstream): the order must exist, belong to
+// Razorpay, be in the same mode, and carry the same immutable link id. Only
+// a 'created' order moves, so a paid order can never be demoted even by a
+// late or racing delivery. The order row itself is retained: it is the audit
+// reference for a link the provider says can no longer be paid.
+export async function handleLinkClosed(env, body, terminalStatus, mode) {
+  const payload = (body && body.payload && typeof body.payload === 'object') ? body.payload : {};
+  const link = payload.payment_link && payload.payment_link.entity;
+  if (!link || typeof link !== 'object') return reply(400, { code: 'invalid_payload' });
+
+  const notes = (link.notes && typeof link.notes === 'object') ? link.notes : {};
+  const noteRef = String(notes.order_ref || '');
+  const refId = String(link.reference_id || '');
+  if (noteRef && refId && noteRef !== refId) return reply(400, { code: 'reference_mismatch' });
+  const orderRef = noteRef || refId;
+  const linkId = String(link.id || '');
+  if (!orderRef || !linkId) return reply(400, { code: 'missing_order_ref' });
+
+  if (!env.JOB_ALERTS_DB) return reply(503, { code: 'storage_unavailable' });
+  try {
+    await ensureFeaturedSchema(env.JOB_ALERTS_DB);
+    const order = await env.JOB_ALERTS_DB.prepare(
+      'SELECT order_ref, provider, mode, provider_link_id FROM featured_orders WHERE order_ref = ?1',
+    ).bind(orderRef).first();
+    if (!order) return reply(400, { code: 'unknown_order' });
+    if (String(order.provider) !== 'razorpay') return reply(400, { code: 'order_mismatch' });
+    if (String(order.mode || '') !== mode) return reply(400, { code: 'order_mode_mismatch' });
+    if (!String(order.provider_link_id || '') || String(order.provider_link_id) !== linkId) {
+      return reply(400, { code: 'order_mismatch' });
+    }
+    await env.JOB_ALERTS_DB.prepare(
+      "UPDATE featured_orders SET status = ?2 WHERE order_ref = ?1 AND status = 'created'",
+    ).bind(orderRef, terminalStatus).run();
+    return reply(200, { recorded: linkId, order: orderRef, status: terminalStatus });
   } catch {
     return reply(503, { code: 'storage_unavailable' });
   }
