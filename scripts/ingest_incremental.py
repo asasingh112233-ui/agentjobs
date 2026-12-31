@@ -170,12 +170,28 @@ def key_of(j):
 VERIFY_UA = (UA.get("User-Agent") if isinstance(UA, dict) else UA) + " AgentJobsLinkCheck/1.0"
 
 def verify_apply(url, timeout=10):
-    """One polite GET. Returns the int HTTP status, or a short error string."""
+    """One polite GET. Returns the int HTTP status, or a short error string.
+    A redirect that lands on a job-board error page (URL contains error=true)
+    is NOT a success: it is returned as "redirect-error-page" (unknown), never
+    as a 2xx, so it can never pass the verification gate."""
     try:
         req = urllib.request.Request(url, headers={"User-Agent": VERIFY_UA, "Accept": "*/*"}, method="GET")
         with urllib.request.urlopen(req, timeout=timeout) as resp:
+            final = ""
+            try:
+                final = resp.geturl() or ""
+            except Exception:
+                final = ""
+            if "error=true" in final.lower():
+                return "redirect-error-page"
             return resp.status
     except urllib.error.HTTPError as exc:
+        try:
+            final = exc.geturl() or ""
+        except Exception:
+            final = ""
+        if "error=true" in final.lower():
+            return "redirect-error-page"
         return exc.code
     except (socket.timeout, TimeoutError):
         return "timeout"
@@ -193,6 +209,28 @@ def verify_batch(urls, conc):
         for u, st in zip(urls, ex.map(verify_apply, urls)):
             out[u] = st
     return out
+
+def ats_closure_receipt(job, reg, k):
+    """Official ATS statement that a role is gone, required before removal.
+    Greenhouse: the per-job board API returning 404 (Job not found). Boards
+    without a verified per-job endpoint: the receipt is the role's absence
+    from two consecutive successful GETs of the official board listing, and
+    the receipt row names that endpoint. Any unclear or still-listed official
+    answer returns None, which holds the job (never removed) until evidence
+    exists."""
+    platform, token = k.split(":", 1)
+    jid = str(job.get("id", ""))
+    if not jid.lower().startswith(token.lower() + "-"):
+        return None
+    ats_id = jid[len(token) + 1:]
+    if platform == "greenhouse":
+        st = verify_apply(f"https://boards-api.greenhouse.io/v1/boards/{token}/jobs/{ats_id}", timeout=10)
+        if st == 404:
+            return {"kind": "greenhouse-job-api-404", "http": 404}
+        return None
+    return {"kind": "official-board-list-absence-x2", "platform": platform,
+            "endpoint": f"official {platform} board listing (two consecutive successful polls)"}
+
 
 def canonical_slug(name):
     """Company-page slug (lib/companies.mjs companySlug). One display name per slug."""
@@ -253,11 +291,22 @@ def main():
     promoted, dead_entries = [], []
     if due:
         statuses = verify_batch([q["job"]["applyUrl"] for q in due], link_conc)
+        existing_ids = {j["id"] for j in jobs}
+        existing_keys = {key_of(j) for j in jobs}
+        promote_skipped_dupes = 0
         keep = []
         for q in due:
             st = statuses.get(q["job"]["applyUrl"])
             if verified_code(st):
                 j = dict(q["job"]); j["verifiedAt"] = TODAY; j["verificationHistory"] = [TODAY]
+                if j["id"] in existing_ids or key_of(j) in existing_keys:
+                    # The board already holds this role from an earlier sighting:
+                    # promoting the quarantined copy again would duplicate the row
+                    # (the fresh-roles dedupe never sees the pending path). Drop
+                    # the pending entry; the existing row keeps its own history.
+                    promote_skipped_dupes += 1
+                    continue
+                existing_ids.add(j["id"]); existing_keys.add(key_of(j))
                 promoted.append(j)
             else:
                 q["attempts"] = int(q.get("attempts", 0)) + 1
@@ -419,19 +468,53 @@ def main():
                 "nextRecheckAt": (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=48)).strftime("%Y-%m-%dT%H:%M:%SZ")})
     pending.extend(quarantined_now)
 
-    # Removal: source-absence on two consecutive successful polls.
-    removed = []
+    # Removal: source-absence on TWO CONSECUTIVE SUCCESSFUL polls. Errored
+    # sources never enter `results`, so their membership row (ids + absence
+    # map) is left untouched and none of their roles can be called absent.
+    # First absence on a successful poll is recorded with its date; reappearance
+    # clears it; a second consecutive absence on a later successful poll makes
+    # the role a removal candidate, which is then gated on an official ATS
+    # closure receipt (no receipt = held, kept listed). Per-job evidence is
+    # recorded in the ingest log either way. The pre-seed hand-verified set is
+    # never touched (firstSeenAt <= SEED_LAST_VERIFIED).
+    removed, removal_evidence = [], []
     for k, rows in results:
         cur_ids = {f'{reg[k]["token"]}-{r["atsId"]}' for r in rows if r.get("atsId")}
         prev = membership.get(k) or {}
-        if prev.get("lastOk"):
-            gone = set(prev.get("ids") or []) - cur_ids
-            if gone:
-                gone_l = {g.lower() for g in gone}
-                for j in jobs:
-                    if j["id"].lower() in gone_l and (j.get("firstSeenAt") or "")[:10] > SEED_LAST_VERIFIED:
-                        removed.append(j["id"])
-        membership[k] = {"lastOk": TODAY, "ids": sorted(cur_ids)}
+        prev_ids = {str(i).lower() for i in (prev.get("ids") or [])}
+        prev_absent = {str(i).lower(): d for i, d in (prev.get("absent") or {}).items()}
+        cur_lower = {str(i).lower() for i in cur_ids}
+        newly_absent, confirmed_gone = {}, []
+        for g in prev_ids - cur_lower:
+            newly_absent[g] = TODAY
+        for g, d in prev_absent.items():
+            if g in cur_lower:
+                continue  # reappeared: absence record cleared
+            if d and d != TODAY:
+                confirmed_gone.append(g)
+            else:
+                newly_absent.setdefault(g, d or TODAY)
+        membership[k] = {"lastOk": TODAY, "ids": sorted(cur_ids), "absent": newly_absent}
+        if not confirmed_gone:
+            continue
+        gone_set = set(confirmed_gone)
+        cand = [j for j in jobs
+                if j["id"].lower() in gone_set
+                and (j.get("firstSeenAt") or "")[:10] > SEED_LAST_VERIFIED]
+        for j in cand:
+            last_st = j.get("linkStatus")
+            last_st_s = last_st if isinstance(last_st, int) else (str(last_st)[:60] if last_st else "none")
+            receipt = ats_closure_receipt(j, reg, k)
+            if receipt:
+                removed.append(j["id"])
+                removal_evidence.append({"id": j["id"], "company": j.get("company", ""),
+                    "title": j.get("title", ""), "firstSeenAt": j.get("firstSeenAt", ""),
+                    "absenceFirstSeen": prev_absent.get(j["id"].lower(), ""), "absenceConfirmed": TODAY,
+                    "lastStatus": last_st_s, "receipt": receipt})
+            else:
+                removal_evidence.append({"id": j["id"], "held": "no official ATS closure receipt; kept listed",
+                    "absenceFirstSeen": prev_absent.get(j["id"].lower(), ""), "absenceConfirmed": TODAY,
+                    "lastStatus": last_st_s})
     removed_set = {r.lower() for r in removed}
     if removed_set:
         jobs = [j for j in jobs if j["id"].lower() not in removed_set]
@@ -457,6 +540,8 @@ def main():
              "linkOk": len(new_jobs), "linkQuarantined": len(quarantined_now),
              "pendingRechecked": len(due), "promotedFromPending": len(promoted),
              "deadLettered": len(dead_entries), "pendingTotal": len(pending),
+             "promoteSkippedDuplicates": len(due) and (promote_skipped_dupes if due else 0) or 0,
+             "removalEvidence": removal_evidence,
              "seconds": round(time.time() - t0, 1)}
     log.append(entry); log[:] = log[-60:]
 

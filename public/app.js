@@ -1123,7 +1123,7 @@ function jobShareUrl(j) {
 
 function shareLinksHtml(j) {
   const url = jobShareUrl(j);
-  const text = `${j.title} at ${j.company} (${j.workMode} · ${j.location}) — verified AI agent role on AgentJobs`;
+  const text = `${j.title} at ${j.company} (${j.workMode} · ${j.location}) — AI agent role on AgentJobs`;
   const xHref = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
   const liHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
   return `
@@ -1553,7 +1553,7 @@ function renderEmptyState(isError) {
       <div class="empty-state" role="status">
         <div>${svgIcon('alert', 20)}</div>
         <h3 class="empty-title">Could Not Load Job Listings</h3>
-        <p class="empty-desc">The verified dataset could not be reached right now — reload the listings or open the JSON feed directly</p>
+        <p class="empty-desc">The dataset could not be reached right now — reload the listings or open the JSON feed directly</p>
         <div class="empty-actions">
           <button type="button" class="btn-primary" id="empty-retry">Reload Job Listings</button>
           <a class="btn-secondary" href="./data/jobs.json">Open JSON Dataset</a>
@@ -1702,7 +1702,7 @@ function applyData(d) {
   $('#floc').innerHTML = `<option value="">All Locations (${numFmt.format(locs.length)})</option>` +
     locs.map((l) => `<option value="${esc(l)}">${esc(l)} (${numFmt.format(locCounts.get(l))})</option>`).join('');
 
-  $('#updated').textContent = META.updatedAt ? `Dataset verified ${formatDateLabel(META.updatedAt)}` : '';
+  $('#updated').textContent = META.updatedAt ? `Dataset updated ${formatDateLabel(META.updatedAt)}` : '';
 
   hydrateFiltersFromUrl();
   render(false);

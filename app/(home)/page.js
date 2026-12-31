@@ -429,7 +429,7 @@ export default function Home() {
     <div className="wrap">
       <div className="numbers-head">
         <h2 className="sec-title" id="numbers-title">Where the roles are</h2>
-        <p>{SSR_TOTAL.toLocaleString('en-US')} verified openings across {SSR_COMPANIES_N} companies, counted straight from their hiring pages</p>
+        <p>{SSR_TOTAL.toLocaleString('en-US')} listed openings across {SSR_COMPANIES_N} companies, counted straight from their hiring pages</p>
       </div>
       <div className="panels">
         <div className="panel">
@@ -642,7 +642,7 @@ export default function Home() {
       <div className="result-meta" aria-live="polite">
         <span>Showing <b data-shown="1">{SSR_AGENT_N}</b> of {SSR_TOTAL.toLocaleString('en-US')} roles</span>
         <button type="button" className="linkbtn" data-save-search="1">Save this search</button>
-        <span className="mono" style={{ fontSize: 12 }}>Dataset verified {SSR_UPDATED}</span>
+        <span className="mono" style={{ fontSize: 12 }}>Dataset updated {SSR_UPDATED}</span>
       </div>
       <h3 className="featured-title">Featured Placements</h3>
       <div className="cards" data-cards="1">
