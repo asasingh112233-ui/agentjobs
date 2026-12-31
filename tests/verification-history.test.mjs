@@ -63,11 +63,17 @@ describe('verification history trail', () => {
     expect(block).toContain('Original posting');
   });
 
+  // Picked dynamically: the nightly refresh legitimately promotes any role to
+  // a two-check trail (Dec 31 promoted coinbase-8175471), so pinning one
+  // single-check id breaks a day after it is refreshed. The dataset always
+  // holds single-check roles (freshly ingested roles get exactly one), so
+  // assert the no-trail contract on whichever one ships today.
   it('omits the trail when only one check exists', () => {
-    const job = data.jobs.find((j) => j.id === 'coinbase-8175471');
+    const job = data.jobs.find((j) => j.verificationHistory.length === 1);
+    expect(job, 'a single-check role exists in the dataset').toBeTruthy();
     const html = readFileSync(`out/jobs/${job.id}.html`, 'utf-8');
     const block = html.match(/<p class="verified">([\s\S]*?)<\/p>/)?.[1] || '';
-    expect(block).toContain('Verified 2026-12-20');
+    expect(block).toContain('Verified ' + job.verifiedAt.slice(0, 10));
     expect(block).not.toContain('verified-trail');
     expect(block).not.toContain('<time');
   });
