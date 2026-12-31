@@ -9,6 +9,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var INBOX = 'asasingh112233@fo.wajo.ai';
   var STASH_KEY = 'aj-featured-draft';
+  var ORDER_KEY = 'aj-featured-order';
 
   /* A legacy share link may still point at the old hash route (#/post). */
   try {
@@ -110,6 +111,31 @@
       var u = new URL(String(v || '').trim());
       return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
     } catch (e) { return ''; }
+  }
+
+  /* Only the payment provider's own hosted checkout domains may be opened.
+     Everything the server returns is checked against this list. */
+  var PROVIDER_HOSTS = /^(rzp\.io|([a-z0-9-]+\.)*razorpay\.com)$/i;
+  function isProviderCheckoutUrl(v) {
+    try {
+      var u = new URL(String(v || '').trim());
+      return u.protocol === 'https:' && PROVIDER_HOSTS.test(u.hostname);
+    } catch (e) { return false; }
+  }
+
+  /* A checkout already created for this draft is reused instead of minting a
+     second payment link, so repeated submits can never create a second
+     charge. The marker expires after 24 hours. */
+  function readOrderMarker() {
+    try {
+      var m = JSON.parse(sessionStorage.getItem(ORDER_KEY) || 'null');
+      if (m && m.checkoutUrl && Date.now() - Number(m.at || 0) < 86400000) return m;
+    } catch (e) {}
+    return null;
+  }
+
+  function saveOrderMarker(orderRef, checkoutUrl) {
+    try { sessionStorage.setItem(ORDER_KEY, JSON.stringify({ orderRef: orderRef, checkoutUrl: checkoutUrl, at: Date.now() })); } catch (e) {}
   }
 
   function draft() {
@@ -275,6 +301,13 @@
       return;
     }
     if (CONFIG.razorpayCheckoutEnabled) {
+      var marker = readOrderMarker();
+      if (marker && isProviderCheckoutUrl(marker.checkoutUrl)) {
+        try { sessionStorage.setItem(STASH_KEY, JSON.stringify(d)); } catch (eStash0) {}
+        window.location.assign(marker.checkoutUrl);
+        status('Reopening your existing Featured checkout. It is the same $49 order, so no second payment is created. Come back after paying and send the listing email to finish.');
+        return;
+      }
       try {
         var res = await fetch('/api/featured-order', {
           method: 'POST',
@@ -285,10 +318,11 @@
           var data = null;
           try { data = await res.json(); } catch (eJson) {}
           var dest = data && data.checkoutUrl ? String(data.checkoutUrl) : '';
-          if (/^https:\/\//i.test(dest)) {
+          if (isProviderCheckoutUrl(dest)) {
+            saveOrderMarker(data && data.orderRef ? String(data.orderRef) : '', dest);
             try { sessionStorage.setItem(STASH_KEY, JSON.stringify(d)); } catch (eStash) {}
             window.location.assign(dest);
-            status('Opening Razorpay\u2019s secure checkout. Come back to this page after paying and send the listing email to finish.');
+            status('Opening Razorpay\u2019s secure checkout. Card details go to Razorpay. Come back to this page after paying and send the listing email to finish.');
             return;
           }
         }
