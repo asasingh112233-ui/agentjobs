@@ -21,7 +21,7 @@ export default function Page() {
 
   <h2 >No guarantee on listings</h2>
   <ul >
-    <li >Every apply link is checked by hand at the time a role is added, but postings close and change without notice. Confirm the details on the employer's own page before you apply.</li>
+    <li >Apply links are checked when a role is added and re-checked on a schedule, but postings close and change without notice. Confirm the details on the employer's own page before you apply.</li>
     <li >Job descriptions, titles, and compensation are provided by the employers that listed them. AgentJobs does not warrant their accuracy.</li>
   </ul>
 

@@ -587,12 +587,32 @@ function ajRankStable(jobs) {
       if (el.hasAttribute('data-more')) { state.shown += PAGE; renderList(); return; }
       if (el.hasAttribute('data-reset')) {
         state = { view: state.view, q: '', mode: '', sen: '', topic: '', company: '', place: '', salary: 0, unsal: true, sort: state.sort, deep: false, shown: PAGE };
+        if (coFilter) coFilter.value = '';
+        applyCoFilter();
         syncControls(); renderList(); return;
       }
       if (el.hasAttribute('data-toast-x')) { var tl = $('[data-toast]'); if (tl) tl.hidden = true; return; }
     });
     var qi = $('[data-q]');
     if (qi) qi.addEventListener('input', function () { state.q = qi.value; state.shown = PAGE; syncControls(); renderList(); });
+    /* Company list filter: a plain text input that narrows the native select's
+     * existing options. The select keeps its own keyboard nav, reset handling
+     * and saved/URL state; the filter is view-only sugar and holds no state. */
+    var coFilter = $('[data-company-filter]');
+    var coSel = $('[data-company]');
+    var applyCoFilter = function () {
+      if (!coFilter || !coSel) return;
+      var v = coFilter.value.trim().toLowerCase();
+      for (var i = 1; i < coSel.options.length; i++) {
+        coSel.options[i].hidden = !!v && coSel.options[i].text.toLowerCase().indexOf(v) === -1;
+      }
+    };
+    if (coFilter) {
+      coFilter.addEventListener('input', applyCoFilter);
+      coFilter.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { coFilter.value = ''; applyCoFilter(); }
+      });
+    }
     var bind = function (sel, key, parse) {
       var el2 = $(sel);
       if (!el2) return;

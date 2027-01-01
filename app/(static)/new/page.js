@@ -23,11 +23,11 @@ export default function New() {
   return (
     <main>
       <p className="nav"><a href="/">AgentJobs</a> · <a href="/jobs/">All roles</a> · <a href="/salaries">Salary data</a></p>
-      <h1>Newest verified roles</h1>
+      <h1>Newest checked roles</h1>
       <p>
-        The 100 most recently verified of {open.length} open roles, newest first
-        {newestDate ? ' — latest batch verified ' + newestDate : ''}. Every apply link is checked
-        by hand against the original listing. For the full searchable board, see{' '}
+        The 100 most recently checked of {open.length} open roles, newest first
+        {newestDate ? ' — latest batch checked ' + newestDate : ''}. Apply links are re-checked on
+        a schedule; every role carries its latest check date. For the full searchable board, see{' '}
         <a href="/jobs/">all roles</a>.
       </p>
       <ul>
@@ -35,7 +35,7 @@ export default function New() {
           <li key={job.id}>
             <a href={'/jobs/' + job.id}>{job.title}</a>
             {' '}· <span translate="no">{job.company}</span>
-            {' '}· {job.workMode} · {job.location} · verified {String(job.verifiedAt || '').slice(0, 10)}
+            {' '}· {job.workMode} · {job.location} · checked {String(job.verifiedAt || '').slice(0, 10)}
           </li>
         ))}
       </ul>

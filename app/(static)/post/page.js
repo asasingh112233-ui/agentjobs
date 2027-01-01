@@ -201,7 +201,7 @@ export default function Post() {
       </header>
       <div className="post-wrap">
         <h1 className="post-title">Post a role, free</h1>
-        <p className="post-lede">Free to list. A human checks every apply link before it goes live.</p>
+        <p className="post-lede">Free to list. New submissions are reviewed before going live, and apply links are re-checked on a schedule.</p>
         <p className="post-note">Submitting opens a draft in your own email app. You send it from there. Nothing is listed until the check passes.</p>
         <p className="post-skip">
           Prefer to skip the form? Email <a href="mailto:asasingh112233@fo.wajo.ai">asasingh112233@fo.wajo.ai</a> or DM{' '}

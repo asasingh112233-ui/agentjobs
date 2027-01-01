@@ -5,6 +5,7 @@ import { CITIES, jobsForCity } from '../../../../../lib/cities';
 import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../../../../../lib/topic-pages';
 import { esc, escAttr } from '../../../../../lib/htmlutil';
 import { buildJobListLd } from '../../../../../lib/job-ld';
+import { linkStats, linkCheckDateLabel } from '../../../../../lib/link-status.mjs';
 import { subscribeBarHtml } from '../../../../../lib/subscribe-bar.mjs';
 import JobsPerfHints from '../../../../../components/JobsPerfHints';
 import { OPEN_SORTED, PAGES, PER_PAGE } from '../../sorted-jobs';
@@ -13,6 +14,8 @@ const n = OPEN_SORTED.length;
 const stamp = monthStamp();
 const cities = CITIES.map((c) => ({ ...c, count: jobsForCity(c, OPEN_SORTED).length }));
 const remoteN = OPEN_SORTED.filter((j) => j.workMode === 'Remote').length;
+const LINK = linkStats(OPEN_SORTED);
+const LINK_DATE = linkCheckDateLabel(LINK.latestOkAt);
 
 function bandTop(salary) {
   const m = String(salary || '').match(/^\$(?:US\$)?([\d,.]+)(K)?\s*-\s*\$(?:US\$)?([\d,.]+)(K)?$/i);
@@ -56,7 +59,7 @@ function buildBody(page) {
   const to = Math.min(page * PER_PAGE, n);
   return '<p class="eyebrow">AgentJobs · The full ledger</p>\n'
     + '<h1>All ' + n + ' listed AI agent engineering roles</h1>\n'
-    + '<p class="meta">Every apply link is checked against the original posting before it goes up. Snapshot: ' + stamp + '.</p>\n'
+    + '<p class="meta">Listings link straight to the employer\u2019s original posting. Apply links are re-checked on a schedule: ' + LINK.ok.toLocaleString('en-US') + ' of ' + LINK.total.toLocaleString('en-US') + ' returned HTTP 200 at the latest check' + (LINK_DATE ? ' (' + LINK_DATE + ')' : '') + '. Snapshot: ' + stamp + '.</p>\n'
     + '<p class="nav">Browse by place: <a href="/jobs/remote/">Remote (' + remoteN + ')</a> · ' + cityLine
     + ' · <a href="/regions/">Regions</a> · <a href="/companies/">Companies</a> · <a href="/jobs/200k/">$200K+ salary bands (' + highPayN + ')</a> · <a href="/jobs/rss.xml">RSS</a></p>\n'
     + '<p class="nav">Browse by topic: ' + topicLine + '</p>\n'

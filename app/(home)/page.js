@@ -1,11 +1,13 @@
 import { JOBS, SITE } from '../../lib/data';
 import { jobTopics } from '../../lib/job-topics.mjs';
-import { esc, safeUrl } from '../../lib/htmlutil';
+import { esc, escAttr, safeUrl } from '../../lib/htmlutil';
 import { companyLogo } from '../../lib/company-logos.mjs';
 import { ajIsHandVerified, ajIsAgentRole, ajRankStable } from '../../lib/role-class.mjs';
 import { TOPIC_CATALOG, jobsForTopicFrom } from '../../lib/topic-catalog.mjs';
 import { CITIES, jobsForCity } from '../../lib/cities';
 import { buildJobListLd } from '../../lib/job-ld.mjs';
+import { topRegions } from '../../lib/regions.mjs';
+import { linkStats, linkCheckDateLabel } from '../../lib/link-status.mjs';
 
 /* Homepage rebuilt 1:1 from the approved Pomelo preview (?s=znj): same layout,
  * type (Uncut Sans / Crimson Pro / Fragment Mono, self-hosted), colors, device
@@ -18,6 +20,10 @@ import { buildJobListLd } from '../../lib/job-ld.mjs';
 const SSR_JOBS = JOBS.jobs.filter((j) => j.status !== 'closed');
 const SSR_TOTAL = SSR_JOBS.length;
 const SSR_COMPANIES_N = new Set(SSR_JOBS.map((j) => j.company)).size;
+/* Apply-link state from the last recorded scheduled check (data/link_status.json):
+ * truthful counts only — a non-200 or missing record is unconfirmed, never relabelled. */
+const SSR_LINK = linkStats(SSR_JOBS);
+const SSR_LINK_DATE = linkCheckDateLabel(SSR_LINK.latestOkAt);
 const modeKey = (j) => String((j && j.workMode) || '').toLowerCase().replace(/[^a-z]/g, '');
 const SSR_REMOTE_JOBS = SSR_JOBS.filter((j) => modeKey(j) === 'remote');
 const SSR_REMOTE_N = SSR_REMOTE_JOBS.length;
@@ -160,6 +166,10 @@ const SSR_PLACE_LINKS = (() => {
   return '<a href="/jobs/remote/">Remote (' + SSR_REMOTE_N + ')</a> · ' + parts.join(' · ')
     + ' · <a href="/jobs/200k/">$200K+ (' + SSR_HIGH_N + ')</a>';
 })();
+/* Crawlable, no-JS navigation to the region pages: same dataset as /regions/. */
+const SSR_REGION_LINKS = topRegions(SSR_JOBS)
+  .map((r) => '<a href="/regions/' + escAttr(r.slug) + '/">' + esc(r.name) + ' (' + r.count + ')</a>')
+  .join(' · ');
 
 /* Logo tile: the real brand mark when the generated manifest has one, the
  * letter tile otherwise; the same few marks that read better on dark get the
@@ -394,8 +404,13 @@ export default function Home() {
 <main id="main" tabIndex={-1}>
   <section className="hero" id="top">
     <div className="wrap hero-copy">
-      <h1>AI &amp; <span style={{ whiteSpace: 'nowrap' }}>Engineering Jobs,</span> Verified at the Source</h1>
-      <p className="lede">Direct ATS roles building agents, evals, and tool-use infrastructure. Free to browse, free to post, every apply link checked.</p>
+      <h1>AI &amp; <span style={{ whiteSpace: 'nowrap' }}>Engineering Jobs,</span> Straight from the Source</h1>
+      <p className="lede">
+        Direct ATS roles building agents, evals, and tool-use infrastructure. Free to browse, free to post.{' '}
+        {SSR_LINK.ok.toLocaleString('en-US')} of {SSR_LINK.total.toLocaleString('en-US')} apply links last returned HTTP 200 at the scheduled
+        check{SSR_LINK_DATE ? ' on ' + SSR_LINK_DATE : ''}; the other {SSR_LINK.unconfirmed.toLocaleString('en-US')} are listed but not
+        confirmed at that check.
+      </p>
       <div className="hero-cta">
         <button className="btn btn-dark" data-nav-view="all">Browse {SSR_TOTAL.toLocaleString('en-US')} Open Roles</button>
         <a className="linkbtn linkbtn-hero" href="#top10">This Week&rsquo;s Top 10</a>
@@ -411,7 +426,9 @@ export default function Home() {
       </div>
       <div className="live mono">
         <span className="dot" aria-hidden="true" />
-        <span>Dataset {SSR_UPDATED}<br />Last verification check ran {SSR_CHECK_AGE_WORDS}.</span>
+        <span>Dataset {SSR_UPDATED}<br />Last verification check ran {SSR_CHECK_AGE_WORDS}.
+        <br />Apply links: {SSR_LINK.ok.toLocaleString('en-US')} of {SSR_LINK.total.toLocaleString('en-US')} returned HTTP 200 at the last
+        check{SSR_LINK_DATE ? ' (' + SSR_LINK_DATE + ')' : ''}; {SSR_LINK.unconfirmed.toLocaleString('en-US')} not confirmed at that check.</span>
       </div>
     </div>
   </div>
@@ -522,6 +539,14 @@ export default function Home() {
     </div>
   </section>
   <section data-agentjobs-atlas="" data-atlas-source="/data/jobs.json" data-role-base="/jobs/"></section>
+  <section className="block" aria-label="Browse jobs by hiring region" style={{ paddingTop: 0 }}>
+    <div className="wrap">
+      <p className="lede" style={{ maxWidth: 780, marginBottom: 10 }}>
+        <b>Browse by region:</b> the hiring hubs with the most listed roles right now, each with its own page.
+      </p>
+      <p style={{ margin: 0 }} dangerouslySetInnerHTML={{ __html: SSR_REGION_LINKS }} />
+    </div>
+  </section>
   <section className="block" id="jobs" aria-labelledby="jobs-title">
     <div className="wrap">
       <div id="top10" style={{ marginBottom: 96 }}>
@@ -530,7 +555,7 @@ export default function Home() {
         </div>
         <p className="lede" style={{ maxWidth: 720, marginBottom: 24 }}>
           {SSR_TOP10.length >= 10
-            ? `Ten hand-verified roles with the deepest re-check trails: every apply link checked at least ${SSR_TOP10_MIN_CHECKS} times, newest verified first. Curated from the live dataset, no paid placement.`
+            ? `Ten hand-verified roles with the deepest re-check trails: each apply link checked at least ${SSR_TOP10_MIN_CHECKS} times, newest verified first. Curated from the live dataset, no paid placement.`
             : `Only ${SSR_TOP10.length} hand-verified role${SSR_TOP10.length === 1 ? '' : 's'} has deep enough re-check trails right now. A shorter, real list beats a padded one.`}
         </p>
         <div className="cards" data-top10="1">
@@ -606,9 +631,18 @@ export default function Home() {
               {TOPIC_CATALOG.map((t) => <option key={t.slug} value={t.slug}>{t.label}</option>)}
             </select>
           </label>
-          <label className="field">
+          <label className="field" htmlFor="aj-company-select">
             <span>Company</span>
-            <select data-company="1" defaultValue="">
+            <input
+              type="text"
+              data-company-filter="1"
+              placeholder="Type to narrow"
+              aria-label="Filter the company list"
+              aria-controls="aj-company-select"
+              autoComplete="off"
+              style={{ width: '100%', boxSizing: 'border-box', margin: '0 0 6px', padding: '6px 10px', fontSize: 13, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-2, transparent)', color: 'inherit' }}
+            />
+            <select id="aj-company-select" data-company="1" defaultValue="">
               <option value="">All Companies</option>
               {COMPANY_OPTIONS.map((c) => <option key={c}>{c}</option>)}
             </select>
@@ -723,6 +757,7 @@ export default function Home() {
   <div className="browse">
     <div>Browse by topic: <span dangerouslySetInnerHTML={{ __html: SSR_TOPIC_LINKS }} /></div>
     <div>Browse by place: {SSR_PLACE_LINKS ? <span dangerouslySetInnerHTML={{ __html: SSR_PLACE_LINKS }} /> : null}</div>
+    <div>Browse by region: <span dangerouslySetInnerHTML={{ __html: SSR_REGION_LINKS }} /></div>
     <div className="foot-dir">Explore: <a href="/jobs/">Full ledger (every role)</a> · <a href="/companies/">Companies</a> · <a href="/regions/">Regions</a> · <a href="/salaries">Salaries</a> · <a href="/how-we-verify">How we verify</a> · <a href="/mcp">MCP server</a> · <a href="/resume-checker">Resume checker</a> · <a href="/job-alerts">Job alerts</a> · <a href="/saved">Saved &amp; tracker</a> · <a href="/weekly">Weekly digest</a> · <a href="/guides/">Guides</a></div>
   </div>
   <div className="bottom">

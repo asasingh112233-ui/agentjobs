@@ -2,6 +2,8 @@ import { SITE } from '../../../../lib/data';
 import { openJobs, jobPath } from '../../../../lib/job-discovery';
 import { topRegions, regionBySlug, jobsForRegion } from '../../../../lib/regions.mjs';
 import { monthStamp } from '../../../../lib/topic-pages';
+import linkStatusRaw from '../../../../data/link_status.json';
+import { linkCheckedDay } from '../../../../lib/link-status.mjs';
 import { esc, escAttr } from '../../../../lib/htmlutil';
 
 export function generateStaticParams() {
@@ -13,9 +15,9 @@ export async function generateMetadata({ params }) {
   const r = regionBySlug(slug, openJobs);
   if (!r) return {};
   const stamp = monthStamp();
-  const title = r.count + ' AI agent engineering jobs in ' + r.name + ' (' + stamp + ') | AgentJobs';
-  const desc = r.count + ' listed AI agent engineering role' + (r.count === 1 ? '' : 's')
-    + ' hiring in ' + r.name + ' in ' + stamp + '. Every listing is re-checked against its original posting.';
+  const title = r.count + ' AI & engineering jobs in ' + r.name + ' (' + stamp + ') | AgentJobs';
+  const desc = r.count + ' listed AI & engineering role' + (r.count === 1 ? '' : 's')
+    + ' in ' + r.name + ' in ' + stamp + '. Listings link to the employer\u2019s original posting; apply links are re-checked on a schedule.';
   return {
     title,
     description: desc,
@@ -43,25 +45,55 @@ export default async function RegionPage({ params }) {
     .filter((o) => o.slug !== r.slug)
     .map((o) => '<a href="/regions/' + escAttr(o.slug) + '/">' + esc(o.name) + ' (' + o.count + ')</a>')
     .join(' \u00b7 ');
-  const rows = jobs.map((job) =>
-    '<li><a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a> \u2014 '
-    + esc(job.company) + ' \u00b7 ' + esc(job.location)
-    + (job.salary ? ' \u00b7 ' + esc(job.salary) : '')
-    + '</li>'
-  ).join('\n');
+  /* Eligibility is surfaced ONLY where the posting itself states it: a regional
+   * scope the employer wrote into the location ("Remote - EU", "(USA or
+   * Canada)"). Nothing is inferred: no visa, no worldwide default. */
+  const SCOPE_WORDS = '(?:US|USA|United States|Canada|UK|United Kingdom|European Union|EU|EEA|EMEA|APAC|LATAM|NORDICS|Global|Worldwide)';
+  const scopeRe = new RegExp('\\b' + SCOPE_WORDS + '\\b', 'i');
+  /* A tail qualifies as a posted eligibility statement only when it is built
+   * from scope words, connectors and a few stock qualifiers - never when a
+   * scope word merely appears somewhere inside a longer city list. */
+  const SEP = "(?:\\s*(?:[|,/\\u2013-]|\\band\\b|\\bor\\b|only)\\s*)";
+  const tailRe = new RegExp('^\\s*(?:remote\\s*[-:\\u2013]\\s*)?(?:' + SCOPE_WORDS + ')(?:' + SEP + '(?:' + SCOPE_WORDS + '|only))*(?:\\s*[:\\u2013-]\\s*(?:select locations|all locations|only|remote))?\\s*$', 'i');
+  function eligibilityPosted(location) {
+    const loc = String(location || '');
+    const paren = loc.match(/\(([^)]+)\)/);
+    if (paren && scopeRe.test(paren[1])) return paren[1].trim();
+    const pre = loc.match(/^(EU|European Union|EEA|EMEA|APAC|LATAM|NORDICS)\s+remote$/i);
+    if (pre) return pre[1];
+    if (tailRe.test(loc)) return loc.trim();
+    return '';
+  }
+  const rows = jobs.map((job) => {
+    const rec = linkStatusRaw[job.applyUrl];
+    const bits = [esc(job.company), esc(job.location)];
+    if (job.salary) bits.push(esc(job.salary));
+    if (rec) {
+      const day = linkCheckedDay(rec.checkedAt);
+      bits.push('apply link ' + esc(String(rec.status)) + (day ? ' (' + day + ')' : ' (no dated check yet)'));
+    } else {
+      bits.push('apply link not yet checked');
+    }
+    const elig = eligibilityPosted(job.location);
+    if (elig) bits.push('eligibility as posted: ' + esc(elig));
+    return '<li><a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a> \u2014 '
+      + bits.join(' \u00b7 ')
+      + '</li>';
+  }).join('\n');
 
   return (
     <main>
       <div dangerouslySetInnerHTML={{
         __html:
           '<p class="eyebrow">AgentJobs \u00b7 Region</p>\n'
-          + '<h1>AI agent engineering jobs in ' + esc(r.name) + '</h1>\n'
+          + '<h1>AI &amp; engineering jobs in ' + esc(r.name) + '</h1>\n'
           + '<p class="meta">' + jobs.length + ' listed open role' + (jobs.length === 1 ? '' : 's')
           + ' across ' + r.companies + ' compan' + (r.companies === 1 ? 'y' : 'ies')
           + (r.remote > 0 ? ' \u00b7 ' + r.remote + ' remote' : '')
           + ' in ' + esc(stamp) + '.</p>\n'
           + '<p class="nav"><a href="/regions/">All regions</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/companies/">Companies</a> \u00b7 <a href="/saved">Saved</a> \u00b7 <a href="/jobs/rss.xml">RSS</a></p>\n'
           + '<ul>\n' + rows + '\n</ul>\n'
+          + '<p class="meta">Link status is the last recorded scheduled check of each apply URL: 200 means the employer\u2019s page answered HTTP 200 that day; any other code, timeout or error means the link was not confirmed at that check (not proof a role is closed). Check dates are UTC. Eligibility is shown only where the posting itself states it.</p>\n'
           + '<hr />\n'
           + '<p class="nav">Other regions: ' + others + '</p>\n',
       }} />

@@ -4,6 +4,13 @@ import { readFileSync, existsSync } from 'node:fs';
 const data = JSON.parse(readFileSync('out/data/jobs.json', 'utf-8'));
 const SITE = 'https://agent-jobs.pages.dev';
 
+function pageFile(p) {
+  for (const f of [`out/${p}.html`, `out/${p}/index.html`]) {
+    if (existsSync(f)) return f;
+  }
+  return null;
+}
+
 function metaTags(html) {
   const tags = {};
   for (const m of html.matchAll(/<meta\s+[^>]*>/g)) {
@@ -21,7 +28,26 @@ describe('static pages render with real content', () => {
     expect(html).toContain('<title>');
     expect(html).toContain('href="/post"');
     expect(html).toContain('Featured Placements');
-    expect(html).toContain('Verified at the Source');
+    const flat = html.replace(/<!--.*?-->/g, ' ');
+    expect(html).toContain('Straight from the Source');
+    expect(flat).toMatch(/of\s+[\d,]+\s+apply links last returned HTTP 200 at the scheduled/);
+    expect(flat).not.toMatch(/[Ee]very apply link (is )?checked/i);
+    expect(html).not.toContain('Verified at the Source');
+  });
+
+  it('regions pages: engineering scope, dated link status, no universal verified claim', () => {
+    const idx = pageFile('regions');
+    expect(idx, 'regions index file').toBeTruthy();
+    const idxHtml = readFileSync(idx, 'utf-8');
+    expect(idxHtml).toContain('AI &amp; engineering jobs by region');
+    expect(idxHtml).not.toContain('Every apply link is checked');
+    expect(idxHtml).toMatch(/re-checked on a schedule/);
+    const regionFile = pageFile('regions/united-states');
+    expect(regionFile, 'united-states region page').toBeTruthy();
+    const regionHtml = readFileSync(regionFile, 'utf-8');
+    expect(regionHtml).toContain('AI &amp; engineering jobs in United States');
+    expect(regionHtml).toContain('apply link 200 (');
+    expect(regionHtml).toContain('Link status is the last recorded scheduled check');
   });
 
   it('support pages exist and are not empty shells', () => {
