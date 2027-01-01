@@ -45,9 +45,11 @@ export default async function RegionPage({ params }) {
     .filter((o) => o.slug !== r.slug)
     .map((o) => '<a href="/regions/' + escAttr(o.slug) + '/">' + esc(o.name) + ' (' + o.count + ')</a>')
     .join(' \u00b7 ');
-  /* Eligibility is surfaced ONLY where the posting itself states it: a regional
-   * scope the employer wrote into the location ("Remote - EU", "(USA or
-   * Canada)"). Nothing is inferred: no visa, no worldwide default. */
+  /* Remote scope is surfaced ONLY where the posting itself states it: a
+   * geographic scope the employer wrote into a remote location ("Remote - EU",
+   * "(USA or Canada)"). A plain city or country line is a location, never a
+   * scope claim, and nothing is inferred: no visa, no residency, no worldwide
+   * default. */
   const SCOPE_WORDS = '(?:US|USA|United States|Canada|UK|United Kingdom|European Union|EU|EEA|EMEA|APAC|LATAM|NORDICS|Global|Worldwide)';
   const scopeRe = new RegExp('\\b' + SCOPE_WORDS + '\\b', 'i');
   /* A tail qualifies as a posted eligibility statement only when it is built
@@ -55,13 +57,14 @@ export default async function RegionPage({ params }) {
    * scope word merely appears somewhere inside a longer city list. */
   const SEP = "(?:\\s*(?:[|,/\\u2013-]|\\band\\b|\\bor\\b|only)\\s*)";
   const tailRe = new RegExp('^\\s*(?:remote\\s*[-:\\u2013]\\s*)?(?:' + SCOPE_WORDS + ')(?:' + SEP + '(?:' + SCOPE_WORDS + '|only))*(?:\\s*[:\\u2013-]\\s*(?:select locations|all locations|only|remote))?\\s*$', 'i');
-  function eligibilityPosted(location) {
+  function remoteScopePosted(location) {
     const loc = String(location || '');
+    if (!/remote/i.test(loc)) return '';
     const paren = loc.match(/\(([^)]+)\)/);
     if (paren && scopeRe.test(paren[1])) return paren[1].trim();
     const pre = loc.match(/^(EU|European Union|EEA|EMEA|APAC|LATAM|NORDICS)\s+remote$/i);
     if (pre) return pre[1];
-    if (tailRe.test(loc)) return loc.trim();
+    if (tailRe.test(loc)) return loc.replace(/^\s*remote\s*[-:\u2013]\s*/i, '').trim();
     return '';
   }
   const rows = jobs.map((job) => {
@@ -74,8 +77,8 @@ export default async function RegionPage({ params }) {
     } else {
       bits.push('apply link not yet checked');
     }
-    const elig = eligibilityPosted(job.location);
-    if (elig) bits.push('eligibility as posted: ' + esc(elig));
+    const scope = remoteScopePosted(job.location);
+    if (scope) bits.push('Remote scope as posted: ' + esc(scope));
     return '<li><a href="' + escAttr(jobPath(job)) + '">' + esc(job.title) + '</a> \u2014 '
       + bits.join(' \u00b7 ')
       + '</li>';
@@ -93,7 +96,7 @@ export default async function RegionPage({ params }) {
           + ' in ' + esc(stamp) + '.</p>\n'
           + '<p class="nav"><a href="/regions/">All regions</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/companies/">Companies</a> \u00b7 <a href="/saved">Saved</a> \u00b7 <a href="/jobs/rss.xml">RSS</a></p>\n'
           + '<ul>\n' + rows + '\n</ul>\n'
-          + '<p class="meta">Link status is the last recorded scheduled check of each apply URL: 200 means the employer\u2019s page answered HTTP 200 that day; any other code, timeout or error means the link was not confirmed at that check (not proof a role is closed). Check dates are UTC. Eligibility is shown only where the posting itself states it.</p>\n'
+          + '<p class="meta">Link status is the last recorded scheduled check of each apply URL: 200 means the employer\u2019s page answered HTTP 200 that day; any other code, timeout or error means the link was not confirmed at that check (not proof a role is closed). Check dates are UTC. Remote scope is shown only where the posting itself states it; a plain city or country line is not a scope claim, and visa or residency rules are never inferred.</p>\n'
           + '<hr />\n'
           + '<p class="nav">Other regions: ' + others + '</p>\n',
       }} />

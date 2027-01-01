@@ -24,6 +24,36 @@ function loadDom(url = 'https://agent-jobs.pages.dev/') {
   return window;
 }
 
+import { linkStats } from '../lib/link-status.mjs';
+import linkStatusMap from '../data/link_status.json';
+
+describe('linkStats: listed vs confirmed counts', () => {
+  it('counts ok, non-200 and not-in-map rows; total is always ok + unconfirmed', () => {
+    const entries = Object.entries(linkStatusMap);
+    const okUrl = entries.find(([, r]) => String(r.status) === '200')[0];
+    const badUrl = entries.find(([, r]) => String(r.status) !== '200')[0];
+    const jobs = [
+      { applyUrl: okUrl },
+      { applyUrl: badUrl },
+      { applyUrl: badUrl },
+      { applyUrl: 'https://not-in-link-map.example/role' },
+    ];
+    const s = linkStats(jobs);
+    expect(s.total).toBe(4);
+    expect(s.ok).toBe(1);
+    expect(s.unconfirmed).toBe(3);
+    expect(s.missing).toBe(1);
+    expect(s.total).toBe(s.ok + s.unconfirmed);
+  });
+
+  it('holds the invariant on the real board', () => {
+    const s = linkStats(data.jobs.filter((j) => j.status !== 'closed'));
+    expect(s.total).toBe(s.ok + s.unconfirmed);
+    expect(s.missing).toBeLessThanOrEqual(s.unconfirmed);
+    expect(s.unconfirmed).toBe(s.total - s.ok);
+  });
+});
+
 describe('apply-link status classifier', () => {
   it('classifies ok, dead (404/410/5xx/timeout), and unknown statuses accurately', () => {
     for (const s of [200, 204, 301, 302, 308]) {

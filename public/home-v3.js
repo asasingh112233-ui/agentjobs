@@ -165,7 +165,7 @@ function ajRankStable(jobs) {
       + '<div class="card-top">' + logoHtml(j.company)
       + '<div><div class="co">' + esc(j.company) + '</div>'
       + '<div class="meta mono">' + esc(j.sourceName) + ' \u00b7 ' + esc(String(j.verifiedAt || '').slice(0, 10)) + '</div></div>'
-      + '<span class="badge">' + (hand ? '\u2713 Hand-verified' : '\u2713 Verified') + '</span></div>'
+      + '<span class="badge">' + (hand ? '\u2713 Hand-verified' : '\u2713 Link checked') + '</span></div>'
       + '<h3>' + esc(j.title) + '</h3>'
       + (j.summary ? '<p>' + esc(j.summary) + '</p>' : '')
       + tags
@@ -251,7 +251,7 @@ function ajRankStable(jobs) {
       var msg = emptyBox.querySelector('.empty');
       if (msg) msg.textContent = state.savedOnly
         ? 'No saved roles yet. Tap the star on any role to keep it here.'
-        : 'No verified roles match those filters right now.';
+        : 'No roles match those filters right now.';
     }
     // tab counts
     var agentN = state.view === 'agent' ? baseList().length : JOBS.filter(ajIsAgentRole).length;
@@ -368,7 +368,7 @@ function ajRankStable(jobs) {
     var live = $('.live.mono span:last-child');
     if (live && stamp && words) live.innerHTML = 'Dataset ' + esc(stamp) + '<br>Last verification check ran ' + esc(words) + '.';
     var rm = $('.result-meta .mono');
-    if (rm && stamp) rm.textContent = 'Dataset verified ' + stamp;
+    if (rm && stamp) rm.textContent = 'Dataset updated ' + stamp;
   }
 
   /* Device screen: rotate the highlighted role every 3.2s, pause on hover. */

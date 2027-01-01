@@ -100,9 +100,23 @@ describe('accessibility: markup, ARIA, keyboard & live regions', () => {
     for (const sel of ['[data-sort]', '[data-topic]', '[data-company]', '[data-place]', '[data-salary]']) {
       const el = doc.querySelector(sel);
       expect(el, sel).toBeTruthy();
-      const label = el.closest('label');
-      expect(label && label.textContent.trim().length > 0, sel + ' has an accessible name').toBe(true);
+      const wrapLabel = el.closest('label');
+      const named = (wrapLabel && wrapLabel.textContent.trim().length > 0)
+        || el.getAttribute('aria-label')
+        || el.getAttribute('aria-labelledby');
+      expect(named, sel + ' has an accessible name').toBeTruthy();
     }
+    /* No label element wraps more than one labelable control: a compound label
+     * mashes both controls' names together. The company filter input is
+     * separately named and points at the select it narrows. */
+    for (const l of doc.querySelectorAll('label')) {
+      expect(l.querySelectorAll('input,select,textarea').length, 'label wraps at most one control').toBeLessThanOrEqual(1);
+    }
+    const coFilter = doc.querySelector('[data-company-filter]');
+    expect(coFilter?.getAttribute('aria-label')).toBe('Filter the company list');
+    expect(coFilter?.getAttribute('aria-controls')).toBe('aj-company-select');
+    expect(doc.querySelector('[data-company]')?.getAttribute('aria-labelledby')).toBe('aj-company-label');
+    expect(doc.getElementById('aj-company-label')?.textContent.trim()).toBe('Company');
     const q = doc.querySelector('[data-q]');
     expect(q.getAttribute('aria-label')).toBeTruthy();
     expect(doc.querySelector('[data-detail-dlg]')?.getAttribute('aria-label')).toBeTruthy();

@@ -33,6 +33,10 @@ describe('static pages render with real content', () => {
     expect(flat).toMatch(/of\s+[\d,]+\s+apply links last returned HTTP 200 at the scheduled/);
     expect(flat).not.toMatch(/[Ee]very apply link (is )?checked/i);
     expect(html).not.toContain('Verified at the Source');
+    expect(html).not.toContain('Dataset verified');
+    expect(html).not.toContain('Every listing on the board carries');
+    expect(html).not.toContain('No verified roles match');
+    expect(html).not.toContain('indexes verified');
   });
 
   it('regions pages: engineering scope, dated link status, no universal verified claim', () => {
@@ -48,6 +52,16 @@ describe('static pages render with real content', () => {
     expect(regionHtml).toContain('AI &amp; engineering jobs in United States');
     expect(regionHtml).toContain('apply link 200 (');
     expect(regionHtml).toContain('Link status is the last recorded scheduled check');
+    expect(regionHtml).toContain('Remote scope as posted: ');
+    expect(regionHtml).not.toContain('eligibility as posted');
+    const ukFile = pageFile('regions/united-kingdom');
+    if (ukFile) {
+      const ukHtml = readFileSync(ukFile, 'utf-8');
+      expect(ukHtml).not.toContain('eligibility as posted');
+      for (const m of ukHtml.matchAll(/Remote scope as posted: [^<]*/g)) {
+        expect(m[0], 'UK scope labels name a remote scope').toMatch(/[Rr]emote|EU|UK|Europe|Worldwide|Global/);
+      }
+    }
   });
 
   it('support pages exist and are not empty shells', () => {

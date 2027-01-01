@@ -631,8 +631,8 @@ export default function Home() {
               {TOPIC_CATALOG.map((t) => <option key={t.slug} value={t.slug}>{t.label}</option>)}
             </select>
           </label>
-          <label className="field" htmlFor="aj-company-select">
-            <span>Company</span>
+          <div className="field">
+            <span id="aj-company-label">Company</span>
             <input
               type="text"
               data-company-filter="1"
@@ -642,11 +642,11 @@ export default function Home() {
               autoComplete="off"
               style={{ width: '100%', boxSizing: 'border-box', margin: '0 0 6px', padding: '6px 10px', fontSize: 13, borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface-2, transparent)', color: 'inherit' }}
             />
-            <select id="aj-company-select" data-company="1" defaultValue="">
+            <select id="aj-company-select" data-company="1" aria-labelledby="aj-company-label" defaultValue="">
               <option value="">All Companies</option>
               {COMPANY_OPTIONS.map((c) => <option key={c}>{c}</option>)}
             </select>
-          </label>
+          </div>
           <label className="field">
             <span>Location</span>
             <select data-place="1" defaultValue="">
@@ -682,7 +682,7 @@ export default function Home() {
       <div className="cards" data-cards="1">
         {SSR_FEATURED.map((j) => <JobCard key={String(j.id || '')} j={j} saved={false} />)}
       </div>
-      <div hidden data-empty="1"><div className="empty">No verified roles match those filters right now.</div></div>
+      <div hidden data-empty="1"><div className="empty">No roles match those filters right now.</div></div>
       <div className="more">
         <button className="btn btn-line" data-more="1">Show more roles <span className="mono" style={{ fontSize: 13, color: 'var(--ink-3)' }} data-left="1">{Math.max(0, SSR_AGENT_N - 24)} left</span></button>
       </div>
@@ -693,7 +693,7 @@ export default function Home() {
       <div className="about-grid">
         <h2 className="sec-title" id="about-title">Why this board exists</h2>
         <div>
-          <p className="big">Stale aggregators and generic AI job spam bury real engineering work. AgentJobs indexes verified, direct-ATS roles for engineers building agent harnesses, evals, tool calling, MCP, and sandbox infra, with zero candidate paywalls or login walls. Every listing is an engineering role: sales, recruiting, product, support and other non-engineering titles never make the board.</p>
+          <p className="big">Stale aggregators and generic AI job spam bury real engineering work. AgentJobs indexes direct-ATS roles for engineers building agent harnesses, evals, tool calling, MCP, and sandbox infra, with zero candidate paywalls or login walls. Every listing is an engineering role: sales, recruiting, product, support and other non-engineering titles never make the board.</p>
           <a className="btn btn-line btn-sm" href="/data/jobs.json" target="_blank" rel="noopener noreferrer" style={{ marginTop: 28 }}>Open JSON Dataset ↗</a>
         </div>
       </div>
@@ -733,7 +733,7 @@ export default function Home() {
               );
             })}
           </ul>
-          <p className="case-note">Every listing on the board carries a trail like this one: the apply link is re-checked and every check is dated.</p>
+          <p className="case-note">The hand-verified roles carry full trails like this one: the apply link is re-checked and every check is dated.</p>
         </aside>
       </div>
     </div>
