@@ -646,8 +646,8 @@ describe('/post client: provider allowlist and no-second-payment guard', () => {
     expect(src).not.toContain("status('paid')");
   });
 
-  it('labels USD activation as pending while checkout is disabled', () => {
+  it('states the disabled-checkout truthfully while checkout is off', () => {
     expect(src).toContain('international (USD) activation is pending');
-    expect(readFileSync('app/(static)/post/page.js', 'utf-8')).toContain('international (USD) activation is pending');
+    expect(readFileSync('app/(static)/post/page.js', 'utf-8')).toContain('Online checkout is currently unavailable. You may send an enquiry about a featured listing; we will confirm availability before asking for payment. Standard listings remain free.');
   });
 });

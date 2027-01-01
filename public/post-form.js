@@ -391,7 +391,7 @@
       status('Opening the secure Dodo Payments checkout — come back to this page after paying and send the listing email to finish.');
       return;
     }
-    sendDraft(d, tier, 'No direct checkout link is active yet, so the draft requests Featured placement by email instead. Send it from your mail client and we will reply with the payment link.');
+    sendDraft(d, tier, 'No direct checkout link is active yet, so the draft requests Featured placement by email instead. Send it from your mail client and we will confirm availability before asking for payment.');
   }
 
   function onCopy() {
