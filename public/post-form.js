@@ -233,7 +233,7 @@
         btn.textContent = payHref ? 'Continue to Featured checkout' : 'Send Featured for review';
         if (note) note.textContent = payHref
           ? 'Opens the secure checkout. Come back here after paying.'
-          : 'Opens your email app. You send the email from there. Online checkout is not active yet while international (USD) activation is pending, so the draft requests Featured placement by email.';
+          : 'Opens your email app. You send the email from there. Online checkout is currently unavailable, so the draft requests Featured placement by email as an enquiry.';
       }
     } else {
       btn.textContent = 'Send for review';
