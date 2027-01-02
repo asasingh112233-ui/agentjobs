@@ -1,8 +1,8 @@
 # AgentJobs
 
-> A free job board for AI agent engineering roles. Listings come from the companies' own ATS boards (Greenhouse, Ashby, Lever, SmartRecruiters, plus a small Workable board), and each job links straight to the company's application page. Apply links are re-checked on a schedule; the latest per-URL check status ships with the dataset. No accounts, no payments, no middlemen.
+> A free job board for AI agent engineering roles. Listings come from the companies' own ATS boards (Greenhouse, Ashby, Lever, SmartRecruiters, plus a small Workable board), and each job links straight to the company's application page. Apply links are re-checked on a schedule; the latest per-URL check status ships with the dataset. No accounts and no middlemen; browsing and applying are free.
 
-Every role here is for engineers building AI agents, evals, and tool-use infrastructure. Coverage and verification dates are published in the dataset and through the MCP server.
+The catalog leans toward engineers building AI agents, evals, and tool-use infrastructure, alongside broader AI and engineering roles at the same companies. Coverage and verification dates are published in the dataset and through the MCP server.
 
 
 7484 roles across 957 companies (2674 fully remote)
@@ -34,7 +34,7 @@ Filter by work mode, seniority, company and location, or search titles and tags.
 
 ## For employers
 
-Post a role free by email: the Post a Role link on the home page opens a prefilled mail to the editor. Only real, currently-open agent-engineering roles are accepted; each submission is reviewed by the editor before publishing. Featured placement is available on request by email; there is no paid checkout on this site.
+Post a role free by email: the Post a Role link on the home page opens a prefilled mail to the editor. Only real, currently-open agent-engineering roles are accepted; each submission is reviewed by the editor before publishing. Featured placement is $49 for 30 days, arranged by email enquiry; there is no online payment or automated checkout on this site.
 
 ## Contact
 

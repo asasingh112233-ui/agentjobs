@@ -94,7 +94,7 @@ describe('company page Organization JSON-LD', () => {
       '@type': 'Organization',
       name: 'No Such Company',
       url: SITE + '/companies/no-such-company/',
-      description: '1 of 1 listed AI agent engineering roles open at No Such Company right now.',
+      description: '1 listed AI agent engineering role on file for No Such Company.',
     });
     expect(slugify('No Such Company')).toBe('no-such-company');
   });

@@ -54,7 +54,9 @@ export async function generateJobMetadata({ params }) {
   const job = JOBS.jobs.find((j) => j.id === slug);
   if (!job) return {};
   const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const latestCheck = verificationHistory(job)[0] || String(job.verifiedAt || '').slice(0, 10);
+  const metaLinkRec = linkRecord(job.applyUrl);
+  const latestCheck = (metaLinkRec && metaLinkRec.checkedAt ? String(metaLinkRec.checkedAt).slice(0, 10) : '')
+    || verificationHistory(job)[0] || String(job.verifiedAt || '').slice(0, 10);
   const ym = latestCheck.slice(0, 7);
   const vstamp = /^\d{4}-\d{2}$/.test(ym) ? MONTH_NAMES[Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4) : '';
   const title = job.title + ' \u2014 ' + job.company + (vstamp ? ' (checked ' + vstamp + ')' : '') + ' | AgentJobs';
@@ -134,14 +136,22 @@ export default function JobStatic({ slug }) {
   const history = verificationHistory(job);
   const verifiedDay = String(job.verifiedAt || '').slice(0, 10);
   const linkRec = linkRecord(job.applyUrl);
+  const latestDay = (linkRec && linkRec.checkedAt ? String(linkRec.checkedAt).slice(0, 10) : '') || verifiedDay;
   let linkNote = 'Apply link not yet re-checked since listing';
   if (linkRec) {
-    if (linkRec.status === '200') {
-      linkNote = 'Apply link returned HTTP 200 at the latest check'
-        + (linkRec.checkedAt ? ' (' + linkCheckDateLabel(linkRec.checkedAt) + ')' : '');
+    const checkedBit = linkRec.checkedAt ? ' (' + linkCheckDateLabel(linkRec.checkedAt) + ')' : '';
+    if (String(linkRec.status) === '200') {
+      linkNote = 'Apply link returned HTTP 200 at the latest check' + checkedBit;
+    } else if (/\d{3}$/.test(String(linkRec.status))) {
+      linkNote = 'Latest check returned HTTP ' + esc(linkRec.status) + checkedBit
+        + ': unconfirmed, not proof the role is closed';
+    } else if (String(linkRec.status) === 'closed') {
+      linkNote = 'Latest check found the posting closed at the source' + checkedBit;
+    } else if (/timeout/i.test(String(linkRec.status))) {
+      linkNote = 'Latest check timed out before returning an HTTP status' + checkedBit
+        + ': unconfirmed, not proof the role is closed';
     } else {
-      linkNote = 'Latest check returned HTTP ' + esc(linkRec.status)
-        + (linkRec.checkedAt ? ' (' + linkCheckDateLabel(linkRec.checkedAt) + ')' : '')
+      linkNote = 'Latest check did not return an HTTP status' + checkedBit
         + ': unconfirmed, not proof the role is closed';
     }
   }
@@ -171,7 +181,8 @@ export default function JobStatic({ slug }) {
     + (ROLE_FIT_ELIGIBLE && ROLE_FIT_ELIGIBLE.has(String(job.id || ''))
       ? '<p class="nav"><a href="' + SITE + '/resume-checker?role=' + encodeURIComponent(String(job.id || '')) + '">Compare your resume with this role</a></p>\n'
       : '<p class="nav"><a href="' + SITE + '/resume-checker">General resume checker</a></p>\n')
-    + '<p class="verified">Last checked ' + esc(verifiedDay) + (historyTrail ? ' \u00b7' + historyTrail : '') + ' \u00b7 '
+    + '<p class="verified">Latest check ' + esc(latestDay) + (historyTrail ? ' \u00b7' + historyTrail : '')
+    + (verifiedDay && verifiedDay !== latestDay ? ' \u00b7 Source verified ' + esc(verifiedDay) : '') + ' \u00b7 '
     + linkNote + ' \u00b7 ' + (sourceHref ? '<a href="' + escAttr(sourceHref) + '" rel="noopener noreferrer">Original posting</a>' : 'Original posting') + '</p>\n'
     + '<hr />\n' + nav;
 

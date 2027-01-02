@@ -58,9 +58,9 @@ describe('company page trust row', () => {
       const openJobs = jobs.filter((j) => j.status !== 'closed'
         && !(j.expiresAt && new Date(j.expiresAt) <= new Date()));
       const latest = jobs.map((j) => String(j.verifiedAt || '').slice(0, 10)).sort().pop();
-      const openCell = trust.querySelector('[data-trust="open-roles"]');
-      expect(text(openCell), `${name}: open roles`).toBe(openJobs.length + ' open role' + (openJobs.length === 1 ? '' : 's'));
-      expect(openCell.querySelector('.company-trust-num').textContent, `${name}: count`).toBe(String(openJobs.length));
+      const openCell = trust.querySelector('[data-trust="listed-roles"]');
+      expect(text(openCell), `${name}: listed roles`).toBe(jobs.length + ' listed role' + (jobs.length === 1 ? '' : 's'));
+      expect(openCell.querySelector('.company-trust-num').textContent, `${name}: count`).toBe(String(jobs.length));
 
       const dateCell = trust.querySelector('[data-trust="last-verified"]');
       expect(text(dateCell), `${name}: last verified label`).toContain('last verified');

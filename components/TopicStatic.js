@@ -17,8 +17,8 @@ export function generateTopicMetadata(topic) {
   const LINK = linkStats(openJobs);
   const LINK_DATE = linkCheckDateLabel(LINK.latestOkAt);
   const desc = n + ' listed ' + topic.label.toLowerCase() + ' role' + (n === 1 ? '' : 's')
-    + ' hiring in ' + stamp + '. Apply links are re-checked on a schedule: ' + LINK.ok.toLocaleString('en-US') + ' of '
-    + LINK.total.toLocaleString('en-US') + ' returned HTTP 200 at the latest check' + (LINK_DATE ? ' (' + LINK_DATE + ')' : '') + '.';
+    + ' hiring in ' + stamp + '. Apply links are re-checked on a schedule. Board-wide, ' + LINK.ok.toLocaleString('en-US') + ' of '
+    + LINK.total.toLocaleString('en-US') + ' apply links returned HTTP 200 at the latest check' + (LINK_DATE ? ' (' + LINK_DATE + ')' : '') + '.';
   const image = SITE + '/og/topics/' + topic.slug + '.png';
   return {
     title,
@@ -54,8 +54,8 @@ export default function TopicStatic({ topic }) {
     '<p class="eyebrow">AgentJobs \u00b7 ' + esc(topic.label) + ' roles</p>\n'
     + '<h1>' + esc(topic.h1 || topic.label + ' jobs') + '</h1>\n'
     + '<p class="meta">' + n + ' listed role' + (n === 1 ? '' : 's') + ' hiring in ' + stamp
-    + '. Apply links are re-checked on a schedule: ' + LINK.ok.toLocaleString('en-US') + ' of '
-    + LINK.total.toLocaleString('en-US') + ' returned HTTP 200 at the latest check'
+    + '. Apply links are re-checked on a schedule. Board-wide, ' + LINK.ok.toLocaleString('en-US') + ' of '
+    + LINK.total.toLocaleString('en-US') + ' apply links returned HTTP 200 at the latest check'
     + (LINK_DATE ? ' (' + LINK_DATE + ')' : '') + '. Snapshot: ' + stamp + '.</p>\n'
     + (topic.blurb ? '<p class="meta">' + esc(topic.blurb) + '</p>\n' : '')
     + '<p class="nav"><a href="/">AgentJobs home</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/jobs/remote/">Remote jobs</a> \u00b7 <a href="/jobs/200k/">$200K+ roles</a> \u00b7 <a href="/regions/">All regions</a> \u00b7 <a href="/guides/">Guides</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'

@@ -25,8 +25,8 @@ const n = jobs.length;
 export const metadata = {
   title: n + ' AI agent engineering jobs with $200K+ salary bands (' + stamp + ') | AgentJobs',
   description: n + ' listed AI agent engineering role' + (n === 1 ? '' : 's') + ' in ' + stamp
-    + ' whose posted salary band reaches $200,000 or more at the top end. Apply links are re-checked on a schedule: '
-    + LINK.ok.toLocaleString('en-US') + ' of ' + LINK.total.toLocaleString('en-US') + ' returned HTTP 200 at the latest check'
+    + ' whose posted salary band reaches $200,000 or more at the top end. Apply links are re-checked on a schedule. Board-wide, '
+    + LINK.ok.toLocaleString('en-US') + ' of ' + LINK.total.toLocaleString('en-US') + ' apply links returned HTTP 200 at the latest check'
     + (LINK_DATE ? ' (' + LINK_DATE + ')' : '') + '.',
   alternates: { canonical: SITE + '/jobs/200k/' },
   openGraph: { type: 'website', title: n + ' AI agent engineering jobs with $200K+ salary bands (' + stamp + ') | AgentJobs', url: SITE + '/jobs/200k/' },

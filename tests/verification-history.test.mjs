@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { linkRecord } from '../lib/link-status.mjs';
 
 const data = JSON.parse(readFileSync('out/data/jobs.json', 'utf-8'));
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -54,11 +55,15 @@ describe('verification history trail', () => {
     const job = data.jobs.find((j) => j.id === 'stripe-8144196');
     const html = readFileSync(`out/jobs/${job.id}.html`, 'utf-8');
     const block = html.match(/<p class="verified">([\s\S]*?)<\/p>/)?.[1] || '';
-    expect(block).toContain('Last checked ' + job.verifiedAt.slice(0, 10));
+    const latestDay = (linkRecord(job.applyUrl)?.checkedAt || job.verifiedAt).slice(0, 10);
+    expect(block).toContain('Latest check ' + latestDay);
     expect(block).toContain('class="verified-trail"');
     expect(block).toContain('recent checks');
     for (const day of job.verificationHistory) {
       expect(block).toContain(`<time datetime="${day}">${shortDay(day)}</time>`);
+    }
+    if (latestDay !== job.verifiedAt.slice(0, 10)) {
+      expect(block).toContain('Source verified ' + job.verifiedAt.slice(0, 10));
     }
     expect(block).toContain('Original posting');
   });
@@ -73,7 +78,8 @@ describe('verification history trail', () => {
     expect(job, 'a single-check role exists in the dataset').toBeTruthy();
     const html = readFileSync(`out/jobs/${job.id}.html`, 'utf-8');
     const block = html.match(/<p class="verified">([\s\S]*?)<\/p>/)?.[1] || '';
-    expect(block).toContain('Last checked ' + job.verifiedAt.slice(0, 10));
+    const latestDay = (linkRecord(job.applyUrl)?.checkedAt || job.verifiedAt).slice(0, 10);
+    expect(block).toContain('Latest check ' + latestDay);
     expect(block).not.toContain('verified-trail');
     expect(block).not.toContain('<time');
   });

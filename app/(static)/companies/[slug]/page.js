@@ -32,11 +32,11 @@ export function generateMetadata({ params }) {
   const c = companyBySlug(params.slug);
   if (!c) return {};
   return {
-    title: c.name + ' AI agent engineering jobs (' + c.open + ' open) | AgentJobs',
-    description: c.open + ' of ' + c.total + ' listed AI agent engineering roles open at ' + c.name
-      + ' right now. Apply links are re-checked on a schedule.',
+    title: c.name + ' AI agent engineering jobs (' + c.total + ' listed) | AgentJobs',
+    description: c.total + ' listed AI agent engineering roles at ' + c.name
+      + '. Apply links are re-checked on a schedule.',
     alternates: { canonical: SITE + '/companies/' + c.slug + '/' },
-    openGraph: { type: 'website', title: c.name + ' AI agent engineering jobs (' + c.open + ' open) | AgentJobs', url: SITE + '/companies/' + c.slug + '/' },
+    openGraph: { type: 'website', title: c.name + ' AI agent engineering jobs (' + c.total + ' listed) | AgentJobs', url: SITE + '/companies/' + c.slug + '/' },
   };
 }
 
@@ -68,10 +68,10 @@ export default function CompanyPage({ params }) {
       + esc(relVerified || longDate(trust.latest)) + '</time>'
     : '<span>not yet checked</span>';
   const trustRow = '<div class="company-trust" role="group" aria-label="Company verification summary">'
-    + '<span class="company-trust-item company-trust-open" data-trust="open-roles">'
+    + '<span class="company-trust-item company-trust-open" data-trust="listed-roles">'
     + '<span class="live-dot" aria-hidden="true"></span>'
-    + '<strong class="company-trust-num">' + trust.open + '</strong> <span class="company-trust-label">'
-    + (trust.open === 1 ? 'open role' : 'open roles') + '</span></span>'
+    + '<strong class="company-trust-num">' + trust.total + '</strong> <span class="company-trust-label">'
+    + (trust.total === 1 ? 'listed role' : 'listed roles') + '</span></span>'
     + '<span class="company-trust-divider" aria-hidden="true"></span>'
     + '<span class="company-trust-item company-trust-date" data-trust="last-verified">'
     + '<span class="company-trust-label">last verified</span> ' + verifiedLabel + '</span>'
@@ -90,7 +90,7 @@ export default function CompanyPage({ params }) {
           '<p class="eyebrow">AgentJobs \u00b7 Company</p>\n'
           + '<h1>' + esc(c.name) + '</h1>\n'
           + trustRow
-          + '<p class="meta">' + trust.open + ' of ' + trust.total + ' listed AI agent engineering roles open right now'
+          + '<p class="meta">' + trust.total + ' listed AI agent engineering role' + (trust.total === 1 ? '' : 's')
           + (trust.remote > 0 ? ' \u00b7 ' + trust.remote + ' remote' : '')
           + '.</p>\n'
           + '<p class="meta">Apply links: ' + C_LINK.ok.toLocaleString('en-US') + ' of ' + C_LINK.total.toLocaleString('en-US')
@@ -99,7 +99,7 @@ export default function CompanyPage({ params }) {
           + '<p class="nav"><a href="/companies/">All companies</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/salaries">Salary data</a> \u00b7 <a href="/how-we-verify/">How we verify</a></p>\n'
           + '<ul>\n' + rows + '\n</ul>\n'
           + '<hr />\n'
-          + '<p class="nav">Open-role counts come from our own re-check of ' + esc(c.name) + '\u2019s job board; closed roles stay listed with their verification history. See <a href="/how-we-verify/">how we verify</a>.</p>\n'
+          + '<p class="nav">Listed counts come from the employer job boards; apply links are re-checked on a schedule and unconfirmed responses are never counted closed. See <a href="/how-we-verify/">how we verify</a>.</p>\n'
       }} />
     </main>
   );

@@ -14,8 +14,8 @@ export function generateLocationMetadata(city) {
   const stamp = monthStamp();
   const title = n + ' AI agent engineering jobs in ' + city.name + ' (' + stamp + ') | AgentJobs';
   const desc = n + ' listed AI agent engineering role' + (n === 1 ? '' : 's') + ' hiring in ' + city.name + ' in ' + stamp +
-    '. Apply links are re-checked on a schedule: ' + LINK.ok.toLocaleString('en-US') + ' of '
-    + LINK.total.toLocaleString('en-US') + ' returned HTTP 200 at the latest check' + (LINK_DATE ? ' (' + LINK_DATE + ')' : '') + '.';
+    '. Apply links are re-checked on a schedule. Board-wide, ' + LINK.ok.toLocaleString('en-US') + ' of '
+    + LINK.total.toLocaleString('en-US') + ' apply links returned HTTP 200 at the latest check' + (LINK_DATE ? ' (' + LINK_DATE + ')' : '') + '.';
   return {
     title,
     description: desc,
@@ -42,9 +42,9 @@ export default function LocationStatic({ city }) {
     '<p class="eyebrow">AgentJobs \u00b7 ' + esc(city.name) + ' roles</p>\n'
     + '<h1>AI agent engineering jobs in ' + esc(city.name) + '</h1>\n'
     + '<p class="meta">' + jobs.length + ' listed role' + (jobs.length === 1 ? '' : 's')
-    + ' hiring in ' + esc(city.name) + ' in ' + stamp + '. Apply links are re-checked on a schedule: '
+    + ' hiring in ' + esc(city.name) + ' in ' + stamp + '. Apply links are re-checked on a schedule. Board-wide, '
     + LINK.ok.toLocaleString('en-US') + ' of ' + LINK.total.toLocaleString('en-US')
-    + ' returned HTTP 200 at the latest check' + (LINK_DATE ? ' (' + LINK_DATE + ')' : '') + '. Snapshot: ' + stamp + '.</p>\n'
+    + ' apply links returned HTTP 200 at the latest check' + (LINK_DATE ? ' (' + LINK_DATE + ')' : '') + '. Snapshot: ' + stamp + '.</p>\n'
     + '<p class="nav"><a href="/">AgentJobs home</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 '
     + '<a href="/jobs/remote/">Remote jobs</a> \u00b7 <a href="/jobs/200k/">$200K+ roles</a> \u00b7 <a href="/regions/">All regions</a> \u00b7 <a href="/guides/">Guides</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
     + '<ul>\n' + list + '\n</ul>\n'
