@@ -4,13 +4,21 @@ import { TOPIC_PAGES, jobsForTopic, monthStamp } from '../lib/topic-pages';
 import { CITIES, jobsForCity } from '../lib/cities';
 import { esc, escAttr } from '../lib/htmlutil';
 import { buildJobListLd } from '../lib/job-ld.mjs';
+import { linkStats, linkCheckDateLabel } from '../lib/link-status.mjs';
+
+// Board-wide apply-link status, computed once per build from data/link_status.json.
+const LINK = linkStats(openJobs);
+const LINK_DATE = linkCheckDateLabel(LINK.latestOkAt);
 
 export function generateTopicMetadata(topic) {
   const n = jobsForTopic(topic).length;
   const stamp = monthStamp();
   const title = n + ' ' + topic.label + ' jobs (' + stamp + ') | AgentJobs';
-  const desc = n + ' verified ' + topic.label.toLowerCase() + ' role' + (n === 1 ? '' : 's')
-    + ' hiring in ' + stamp + '. Every listing is re-checked against its original posting before it goes up.';
+  const LINK = linkStats(openJobs);
+  const LINK_DATE = linkCheckDateLabel(LINK.latestOkAt);
+  const desc = n + ' listed ' + topic.label.toLowerCase() + ' role' + (n === 1 ? '' : 's')
+    + ' hiring in ' + stamp + '. Apply links are re-checked on a schedule: ' + LINK.ok.toLocaleString('en-US') + ' of '
+    + LINK.total.toLocaleString('en-US') + ' returned HTTP 200 at the latest check' + (LINK_DATE ? ' (' + LINK_DATE + ')' : '') + '.';
   const image = SITE + '/og/topics/' + topic.slug + '.png';
   return {
     title,
@@ -45,10 +53,12 @@ export default function TopicStatic({ topic }) {
   const body =
     '<p class="eyebrow">AgentJobs \u00b7 ' + esc(topic.label) + ' roles</p>\n'
     + '<h1>' + esc(topic.h1 || topic.label + ' jobs') + '</h1>\n'
-    + '<p class="meta">' + n + ' verified role' + (n === 1 ? '' : 's') + ' hiring in ' + stamp
-    + '. Every listing is re-checked against its original posting before it goes up.</p>\n'
+    + '<p class="meta">' + n + ' listed role' + (n === 1 ? '' : 's') + ' hiring in ' + stamp
+    + '. Apply links are re-checked on a schedule: ' + LINK.ok.toLocaleString('en-US') + ' of '
+    + LINK.total.toLocaleString('en-US') + ' returned HTTP 200 at the latest check'
+    + (LINK_DATE ? ' (' + LINK_DATE + ')' : '') + '. Snapshot: ' + stamp + '.</p>\n'
     + (topic.blurb ? '<p class="meta">' + esc(topic.blurb) + '</p>\n' : '')
-    + '<p class="nav"><a href="/">AgentJobs home</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/jobs/remote/">Remote jobs</a> \u00b7 <a href="/jobs/200k/">$200K+ roles</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
+    + '<p class="nav"><a href="/">AgentJobs home</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/jobs/remote/">Remote jobs</a> \u00b7 <a href="/jobs/200k/">$200K+ roles</a> \u00b7 <a href="/regions/">All regions</a> \u00b7 <a href="/guides/">Guides</a> \u00b7 <a href="/rss.xml">RSS</a></p>\n'
     + '<ul>\n' + list + '\n</ul>\n'
     + '<hr />\n'
     + '<p class="nav">More by topic: ' + topicLinks + '</p>\n'

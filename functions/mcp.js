@@ -53,6 +53,25 @@ const tools = [
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
+// Best-effort per-isolate rate cap for JSON-RPC POSTs. Cloudflare's edge
+// already absorbs floods, and the free plan has no shared counter binding,
+// so this only blunts bursts that land in the same isolate. Real MCP
+// clients send a handful of requests per session; 60/min per IP is generous.
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = 60;
+const rateBuckets = new Map();
+function rateLimited(ip) {
+  const now = Date.now();
+  const b = rateBuckets.get(ip);
+  if (!b || now - b.start > RATE_WINDOW_MS) {
+    if (rateBuckets.size > 5000) rateBuckets.clear();
+    rateBuckets.set(ip, { start: now, n: 1 });
+    return false;
+  }
+  b.n += 1;
+  return b.n > RATE_MAX;
+}
+
 function usdLowerBound(salary) {
   const match = salary.match(/^(?:US\$|\$)([\d,.]+)(K)?(?=\s|$)/i);
   if (!match || /\b(?:CAD|AUD|NZD|SGD|HKD|hour|hr|month|week)\b/i.test(salary)) return null;
@@ -190,6 +209,9 @@ export async function onRequest(context) {
   }
   if (request.method !== 'POST') {
     return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD, POST' } });
+  }
+  if (rateLimited(request.headers.get('cf-connecting-ip') || 'unknown')) {
+    return rpcError(null, -32600, 'Rate limited', 429);
   }
   if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     return rpcError(null, -32600, 'Content-Type must be application/json', 415);

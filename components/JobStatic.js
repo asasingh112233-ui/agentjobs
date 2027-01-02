@@ -8,6 +8,7 @@ import { cityForLocation } from '../lib/cities';
 import { jobTopics, topicsFor } from '../lib/job-topics.mjs';
 import { buildJobPostingLd } from '../lib/job-ld.mjs';
 import { usdRange, bandMid, fmtK, marketStats } from '../lib/salary-stats.mjs';
+import { linkRecord, linkCheckDateLabel } from '../lib/link-status.mjs';
 import JobsPerfHints from './JobsPerfHints';
 
 // Market context for job pages that carry a posted band: computed once from the
@@ -53,9 +54,10 @@ export async function generateJobMetadata({ params }) {
   const job = JOBS.jobs.find((j) => j.id === slug);
   if (!job) return {};
   const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const ym = String(job.verifiedAt || '').slice(0, 7);
+  const latestCheck = verificationHistory(job)[0] || String(job.verifiedAt || '').slice(0, 10);
+  const ym = latestCheck.slice(0, 7);
   const vstamp = /^\d{4}-\d{2}$/.test(ym) ? MONTH_NAMES[Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4) : '';
-  const title = job.title + ' \u2014 ' + job.company + (vstamp ? ' (verified ' + vstamp + ')' : '') + ' | AgentJobs';
+  const title = job.title + ' \u2014 ' + job.company + (vstamp ? ' (checked ' + vstamp + ')' : '') + ' | AgentJobs';
   const roleImage = '/og/jobs/' + job.id + '.png';
   const image = SITE + (existsSync(join(process.cwd(), 'public', roleImage)) ? roleImage : '/og-image.png');
   const desc = job.summary.slice(0, 157).replace(/\s+$/, '');
@@ -115,7 +117,7 @@ export default function JobStatic({ slug }) {
       const diffK = Math.round((mid - pool.medianMid) / 1000);
       const relation = diffK === 0 ? 'right at' : Math.abs(diffK) + 'K ' + (diffK > 0 ? 'above' : 'below');
       marketLine = '<p class="meta salary-context">Posted-band midpoint ' + fmtK(mid) + ' sits ' + relation
-        + ' the median for the ' + pool.count + ' verified open roles'
+        + ' the median for the ' + pool.count + ' listed open roles'
         + (pool === MARKET_ALL ? '' : ' at the ' + esc(job.seniority) + ' level')
         + ' with a posted band (median ' + fmtK(pool.medianMid) + ', from our own '
         + '<a href="' + SITE + '/salaries">salary ledger</a>; bands are as posted by employers, USD only).</p>\n';
@@ -131,6 +133,18 @@ export default function JobStatic({ slug }) {
   const sourceHref = safeUrl(job.sourceUrl);
   const history = verificationHistory(job);
   const verifiedDay = String(job.verifiedAt || '').slice(0, 10);
+  const linkRec = linkRecord(job.applyUrl);
+  let linkNote = 'Apply link not yet re-checked since listing';
+  if (linkRec) {
+    if (linkRec.status === '200') {
+      linkNote = 'Apply link returned HTTP 200 at the latest check'
+        + (linkRec.checkedAt ? ' (' + linkCheckDateLabel(linkRec.checkedAt) + ')' : '');
+    } else {
+      linkNote = 'Latest check returned HTTP ' + esc(linkRec.status)
+        + (linkRec.checkedAt ? ' (' + linkCheckDateLabel(linkRec.checkedAt) + ')' : '')
+        + ': unconfirmed, not proof the role is closed';
+    }
+  }
   const historyTrail = history.length > 1
     ? ' <span class="verified-trail"><span class="verified-trail-label">recent checks</span> '
       + history.map((day) => {
@@ -142,7 +156,7 @@ export default function JobStatic({ slug }) {
       + '</span>'
     : '';
   const body = crumbs
-    + '<p class="eyebrow">AgentJobs \u00b7 Verified role</p>\n'
+    + '<p class="eyebrow">AgentJobs \u00b7 Listed role</p>\n'
     + (job.status === 'closed' ? '<p class="closed-note">The application link for this role stopped responding on our nightly checks, so it is flagged as closed until the next data refresh confirms it.</p>\n' : '')
     + '<h1>' + esc(job.title) + '</h1>\n'
     + '<p class="meta">' + meta + '</p>\n'
@@ -157,7 +171,8 @@ export default function JobStatic({ slug }) {
     + (ROLE_FIT_ELIGIBLE && ROLE_FIT_ELIGIBLE.has(String(job.id || ''))
       ? '<p class="nav"><a href="' + SITE + '/resume-checker?role=' + encodeURIComponent(String(job.id || '')) + '">Compare your resume with this role</a></p>\n'
       : '<p class="nav"><a href="' + SITE + '/resume-checker">General resume checker</a></p>\n')
-    + '<p class="verified">Verified ' + esc(verifiedDay) + (historyTrail ? ' \u00b7' + historyTrail : '') + ' \u00b7 ' + (sourceHref ? '<a href="' + escAttr(sourceHref) + '" rel="noopener noreferrer">Original posting</a>' : 'Original posting') + '</p>\n'
+    + '<p class="verified">Last checked ' + esc(verifiedDay) + (historyTrail ? ' \u00b7' + historyTrail : '') + ' \u00b7 '
+    + linkNote + ' \u00b7 ' + (sourceHref ? '<a href="' + escAttr(sourceHref) + '" rel="noopener noreferrer">Original posting</a>' : 'Original posting') + '</p>\n'
     + '<hr />\n' + nav;
 
   const ld = buildJobPostingLd(job, SITE);

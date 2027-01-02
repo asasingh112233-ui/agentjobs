@@ -3,6 +3,7 @@ import { companyBySlug, companyJobs, companiesAll, companyTrust } from '../../..
 import { jobPath } from '../../../../lib/job-discovery';
 import { esc, escAttr } from '../../../../lib/htmlutil';
 import { companyOrganizationLd } from '../../../../lib/company-ld.mjs';
+import { linkStats, linkCheckDateLabel } from '../../../../lib/link-status.mjs';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -33,7 +34,7 @@ export function generateMetadata({ params }) {
   return {
     title: c.name + ' AI agent engineering jobs (' + c.open + ' open) | AgentJobs',
     description: c.open + ' of ' + c.total + ' listed AI agent engineering roles open at ' + c.name
-      + ' right now. Every listing re-checked against the company\u2019s own job board.',
+      + ' right now. Apply links are re-checked on a schedule.',
     alternates: { canonical: SITE + '/companies/' + c.slug + '/' },
     openGraph: { type: 'website', title: c.name + ' AI agent engineering jobs (' + c.open + ' open) | AgentJobs', url: SITE + '/companies/' + c.slug + '/' },
   };
@@ -52,6 +53,9 @@ export default function CompanyPage({ params }) {
   }
   const jobs = companyJobs(c);
   const trust = companyTrust(jobs);
+  const companyOpen = jobs.filter((j) => j.status !== 'closed');
+  const C_LINK = linkStats(companyOpen);
+  const C_LINK_DATE = linkCheckDateLabel(C_LINK.latestOkAt);
   const organizationLd = companyOrganizationLd({ name: c.name, slug: c.slug, jobs, trust, site: SITE });
   const rows = jobs.map((job) => {
     const salary = job.salary ? ' \u00b7 ' + esc(job.salary) : '';
@@ -89,10 +93,13 @@ export default function CompanyPage({ params }) {
           + '<p class="meta">' + trust.open + ' of ' + trust.total + ' listed AI agent engineering roles open right now'
           + (trust.remote > 0 ? ' \u00b7 ' + trust.remote + ' remote' : '')
           + '.</p>\n'
+          + '<p class="meta">Apply links: ' + C_LINK.ok.toLocaleString('en-US') + ' of ' + C_LINK.total.toLocaleString('en-US')
+          + ' returned HTTP 200 at the latest check' + (C_LINK_DATE ? ' (' + C_LINK_DATE + ')' : '')
+          + '; other responses stay listed as unconfirmed, never counted closed.</p>\n'
           + '<p class="nav"><a href="/companies/">All companies</a> \u00b7 <a href="/jobs/">All roles</a> \u00b7 <a href="/salaries">Salary data</a> \u00b7 <a href="/how-we-verify/">How we verify</a></p>\n'
           + '<ul>\n' + rows + '\n</ul>\n'
           + '<hr />\n'
-          + '<p class="nav">Open roles are counted the moment we re-check ' + esc(c.name) + '\u2019s own job board; closed roles stay listed with their verification history. See <a href="/how-we-verify/">how we verify</a>.</p>\n'
+          + '<p class="nav">Open-role counts come from our own re-check of ' + esc(c.name) + '\u2019s job board; closed roles stay listed with their verification history. See <a href="/how-we-verify/">how we verify</a>.</p>\n'
       }} />
     </main>
   );

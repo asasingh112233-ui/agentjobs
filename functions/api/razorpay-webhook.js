@@ -45,6 +45,7 @@
 // No keys, secrets or signatures belong in code, commits or logs.
 
 import { FEATURED_AMOUNT_MINOR, FEATURED_CURRENCY, ensureFeaturedSchema, reply } from './_featured-schema.js';
+import { readText } from '../../lib/read-request-json.mjs';
 
 function constantTimeEquals(a, b) {
   if (a.length !== b.length) return false;
@@ -75,7 +76,11 @@ function isoFromUnix(value) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const rawBody = await request.text();
+  // Real payment-link deliveries are a few KB; refuse anything larger before
+  // it is buffered, and before any signature work is spent on it.
+  const rawRead = await readText(request, 65536);
+  if (rawRead.tooLarge) return reply(413, { code: 'invalid_payload' });
+  const rawBody = rawRead.text;
   const secret = env.RAZORPAY_WEBHOOK_SECRET;
   if (!secret) return reply(503, { code: 'webhook_not_configured' });
   const mode = String(env.RAZORPAY_MODE || '').trim().toLowerCase();

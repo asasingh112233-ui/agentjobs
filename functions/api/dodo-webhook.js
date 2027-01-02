@@ -62,8 +62,13 @@ async function verifySignature(rawBody, headers, secretRaw) {
     .some((part) => constantTimeEquals(expected, b64urlDecode(part.slice(3))));
 }
 
+import { readText } from '../../lib/read-request-json.mjs';
+
 export async function onRequestPost({ request, env }) {
-  const rawBody = await request.text();
+  // Bounded read: refuse oversized deliveries before buffering or HMAC work.
+  const rawRead = await readText(request, 65536);
+  if (rawRead.tooLarge) return reply(413, { code: 'invalid_payload' });
+  const rawBody = rawRead.text;
   const secret = env.DODO_WEBHOOK_SECRET;
   if (!secret) return reply(503, { code: 'webhook_not_configured' });
 

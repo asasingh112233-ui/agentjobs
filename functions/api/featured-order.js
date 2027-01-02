@@ -48,6 +48,7 @@
 // values differ. Keys and secrets stay out of code, commits and logs.
 
 import { FEATURED_AMOUNT_MINOR, FEATURED_CURRENCY, ensureFeaturedSchema, reply } from './_featured-schema.js';
+import { readJson } from '../../lib/read-request-json.mjs';
 
 const FEATURED_PROVIDER = 'razorpay';
 const RAZORPAY_API_URL = 'https://api.razorpay.com/v1/payment_links';
@@ -152,7 +153,11 @@ async function countRecentOrders(db, cutoff, bucket) {
 export async function onRequestPost({ request, env }) {
   let body;
   try {
-    body = await request.json();
+    // Bounded read: a real order submission is well under 4 KB; refuse
+    // anything larger before it is buffered or parsed.
+    const parsed = await readJson(request, 4096);
+    if (parsed.tooLarge) return reply(413, { code: 'invalid_payload' });
+    body = parsed.message;
   } catch {
     return reply(400, { code: 'invalid_payload' });
   }

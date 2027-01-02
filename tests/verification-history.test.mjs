@@ -54,7 +54,7 @@ describe('verification history trail', () => {
     const job = data.jobs.find((j) => j.id === 'stripe-8144196');
     const html = readFileSync(`out/jobs/${job.id}.html`, 'utf-8');
     const block = html.match(/<p class="verified">([\s\S]*?)<\/p>/)?.[1] || '';
-    expect(block).toContain('Verified ' + job.verifiedAt.slice(0, 10));
+    expect(block).toContain('Last checked ' + job.verifiedAt.slice(0, 10));
     expect(block).toContain('class="verified-trail"');
     expect(block).toContain('recent checks');
     for (const day of job.verificationHistory) {
@@ -73,7 +73,7 @@ describe('verification history trail', () => {
     expect(job, 'a single-check role exists in the dataset').toBeTruthy();
     const html = readFileSync(`out/jobs/${job.id}.html`, 'utf-8');
     const block = html.match(/<p class="verified">([\s\S]*?)<\/p>/)?.[1] || '';
-    expect(block).toContain('Verified ' + job.verifiedAt.slice(0, 10));
+    expect(block).toContain('Last checked ' + job.verifiedAt.slice(0, 10));
     expect(block).not.toContain('verified-trail');
     expect(block).not.toContain('<time');
   });
